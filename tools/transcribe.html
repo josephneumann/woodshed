@@ -149,6 +149,7 @@ import { Midi } from '@tonejs/midi';
 import guitarDb from '@tombatossals/chords-db/lib/guitar.json';
 
 const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 
 // SVG icon snippets reused by JS state updates
 const SVG_MIC = '<svg class="li" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/></svg>';
@@ -170,6 +171,13 @@ let takeSource = 'file';         // set at each entry point (mic|file|selfcheck)
 let currentTakeId = null;        // id of the archived take now shown (null = a fresh, unsaved transcription)
 let lastAudioBlob = null, lastAudioName = '';   // the raw recording/file, kept so it can be saved for the student's own archive
 function setAudioBlob(blob, name){ lastAudioBlob = blob || null; lastAudioName = name || ''; const b = $('saveAudio'); if (b) b.disabled = !lastAudioBlob; }
+const repParams = new URLSearchParams(location.search);
+const repContext = repParams.get('repItemId') ? {
+  itemId: repParams.get('repItemId') || '',
+  title: repParams.get('repTitle') || '',
+  sectionIndex: repParams.has('sectionIndex') ? Number(repParams.get('sectionIndex')) : null,
+  sectionName: repParams.get('sectionName') || '',
+} : null;
 
 // ---- fingering: DP optimizer over time-events, with idiomatic chord shapes from chords-db ----
 const DB_KEYS = ['C','C#','D','Eb','E','F','F#','G','Ab','A','Bb','B'];   // chords-db key spelling per pitch class
@@ -369,12 +377,12 @@ async function archiveTake(notes){
   const dur = lastBuffer ? lastBuffer.duration : (notes.length ? Math.max(...notes.map(n=>n.startTimeSeconds+n.durationSeconds)) : 0);
   const take = {
     ts: Date.now(),
-    source: takeSource,
+    source: repContext ? ((repContext.title || 'Repertoire') + (repContext.sectionName ? ' — ' + repContext.sectionName : '')) : takeSource,
     durationSec: +dur.toFixed(2),
     noteCount: notes.length,
-    report: buildReport(),
+    report: (repContext ? ('REPERTOIRE TAKE — ' + (repContext.title || 'song') + (repContext.sectionName ? ' / ' + repContext.sectionName : '') + '\n') : '') + buildReport(),
     notes: packNotes(notes),
-    meta: { tempoEstimate: tempoEstimate(notes) }
+    meta: Object.assign({ tempoEstimate: tempoEstimate(notes) }, repContext ? { repertoire: repContext } : {})
   };
   const id = await saveTake(take);
   currentTakeId = id;
@@ -1002,9 +1010,11 @@ async function refreshTakes(){
   const shown = takes.slice(0, 50);
   list.innerHTML = shown.map(t => {
     const bpm = t.meta && t.meta.tempoEstimate ? ` · ~${t.meta.tempoEstimate} BPM` : '';
+    const rep = t.meta && t.meta.repertoire;
+    const repLabel = rep ? ` · ${esc(rep.title || 'Repertoire')}${rep.sectionName ? ' / ' + esc(rep.sectionName) : ''}` : '';
     return `<div class="take-item" data-id="${t.id}">
       <div class="take-when">${fmtWhen(t.ts)}<span class="src">${SRC_LABEL[t.source]||t.source||'take'}</span></div>
-      <div class="take-stat">${fmtDur(t.durationSec)} · <span class="tab-num">${t.noteCount}</span> notes${bpm}</div>
+      <div class="take-stat">${fmtDur(t.durationSec)} · <span class="tab-num">${t.noteCount}</span> notes${bpm}${repLabel}</div>
       <div class="take-actions">
         <button class="rbtn take-load" data-id="${t.id}">Reload</button>
         <button class="rbtn take-brief" data-id="${t.id}">Ask the Instructor</button>
@@ -1044,8 +1054,14 @@ async function reloadTake(id){
 }
 refreshTakes();   // fill the count on load
 
+// linked from Repertoire: open a specific archived take.
+const takeHash = location.hash.match(/^#take=(\d+)$/);
+if (takeHash) {
+  setTakesOpen(true);
+  reloadTake(+takeHash[1]);
+}
 // arrived from the practice plan's "Record a take" — land ready to record (scroll + highlight the button; user still taps it for the mic gesture)
-if (location.hash === '#record'){
+else if (location.hash === '#record'){
   const r = $('rec');
   if (r){
     r.scrollIntoView({ block:'center' });

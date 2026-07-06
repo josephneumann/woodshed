@@ -26,7 +26,7 @@ writes travel as SSE `client` events that the open page applies via `Stats`.
 | Course extracts, glossary | reference/*.md | read only | read_file |
 | Resource Library | reference/resource-library.json | append only (dedup by URL) | add_resource |
 | **Coach memory** (durable notes about the student, auto-loaded into every request's system prompt) | student/coach-memory.md | read + write | update_memory (append/replace) |
-| **Repertoire queue** (song library; array order = priority; repertoire.html edits it via /api/repertoire) | student/repertoire.json | read + write (whole file) | read_file / write_file |
+| **Repertoire queue** (song library; array order = priority; repertoire.html edits it via /api/repertoire; item `url` = source/tutorial, item `backingUrl` = backing track link) | student/repertoire.json | read + write (whole file) | read_file / write_file |
 | **Tone presets** (Tone Studio rigs; page edits via /api/tones; board state arrives as context.tone) | student/tone-presets.json | read + write (append on confirm) | read_file / write_file |
 | **Sound identity** (My Sound page — target tone/style; page edits via /api/identity; page state arrives as context.identity) | student/sound-identity.json | read + write (statement/influences on approval) | read_file / write_file |
 | **Practice stats** (shared truth; every tool syncs its localStorage here via /api/stats so phone + desktop don't fork history) | student/practice-stats.json | **read only** — stats are EVIDENCE, never fabricated | read_file |

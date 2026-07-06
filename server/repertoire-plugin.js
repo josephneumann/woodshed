@@ -5,10 +5,12 @@
 
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs'
 import { resolve, dirname } from 'node:path'
-import { randomBytes } from 'node:crypto'
+import { createHash, randomBytes } from 'node:crypto'
 
 const DATA_REL = 'student/repertoire.json'
 const MAX_BYTES = 2 * 1024 * 1024   // cap the JSON PUT body so a huge post can't buffer unbounded
+const ITEM_STATUSES = new Set(['learning', 'queued', 'paused', 'performing', 'retired'])
+const SECTION_STATUSES = new Set(['queued', 'learning', 'done'])
 
 function today() {
   const d = new Date()
@@ -16,24 +18,158 @@ function today() {
   return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate())
 }
 
-function loadData(root) {
-  try { return JSON.parse(readFileSync(resolve(root, DATA_REL), 'utf8')) }
-  catch (e) { return { version: 1, updated: today(), items: [] } }
+function dataPath(root) {
+  return resolve(root, DATA_REL)
 }
 
-function validate(body) {
-  if (!body || !Array.isArray(body.items)) return 'items array required'
+export function computeRev(raw) {
+  return createHash('sha256').update(String(raw || '')).digest('hex').slice(0, 16)
+}
+
+export function currentRev(root) {
+  try { return computeRev(readFileSync(dataPath(root), 'utf8')) }
+  catch (e) { return null }
+}
+
+function isObj(x) { return !!x && typeof x === 'object' && !Array.isArray(x) }
+function cleanStr(x) { return String(x == null ? '' : x).trim() }
+function numOrUndef(x) {
+  const n = Number(x)
+  return Number.isFinite(n) ? n : undefined
+}
+function validAssetPath(p, prefix) {
+  if (!p) return true
+  const s = String(p)
+  return s.startsWith(prefix) && !s.includes('..') && !s.includes('\\') && !s.includes('\0')
+}
+function validHttpUrl(p) {
+  if (!p) return true
+  return /^https?:\/\//i.test(String(p))
+}
+
+function normalizeLadder(ladder) {
+  if (!Array.isArray(ladder)) return []
+  return ladder.filter(isObj).map((e) => {
+    const out = { ...e }
+    out.bpm = Math.max(1, Math.round(numOrUndef(e.bpm) || 0))
+    out.date = cleanStr(e.date || today())
+    out.clean = e.clean !== false
+    return out
+  }).filter((e) => e.bpm > 0)
+}
+
+function normalizeSection(sec) {
+  sec = isObj(sec) ? sec : {}
+  const out = { ...sec }
+  out.name = cleanStr(out.name)
+  out.status = SECTION_STATUSES.has(out.status) ? out.status : 'queued'
+  if (!out.name) out.name = 'Untitled section'
+  const target = numOrUndef(out.targetBpm)
+  if (target && target > 0) out.targetBpm = Math.round(target)
+  else delete out.targetBpm
+  for (const k of ['loopA', 'loopB']) {
+    const n = numOrUndef(out[k])
+    if (n != null && n >= 0) out[k] = +n.toFixed(2)
+    else delete out[k]
+  }
+  if (out.loopA != null && out.loopB != null && out.loopB <= out.loopA) delete out.loopB
+  out.ladder = normalizeLadder(out.ladder)
+  if (out.notes != null) out.notes = cleanStr(out.notes)
+  return out
+}
+
+function normalizeItem(item) {
+  item = isObj(item) ? item : {}
+  const out = { ...item }
+  out.id = cleanStr(out.id)
+  out.title = cleanStr(out.title)
+  out.artist = cleanStr(out.artist)
+  out.url = cleanStr(out.url)
+  out.backingUrl = cleanStr(out.backingUrl || out.backingTrackUrl)
+  delete out.backingTrackUrl
+  out.source = cleanStr(out.source)
+  out.status = ITEM_STATUSES.has(out.status) ? out.status : 'queued'
+  out.sections = Array.isArray(out.sections) ? out.sections.map(normalizeSection) : []
+  out.why = cleanStr(out.why)
+  out.notes = cleanStr(out.notes)
+  out.added = cleanStr(out.added)
+  if (out.audio != null) out.audio = cleanStr(out.audio)
+  if (Array.isArray(out.charts)) {
+    out.charts = out.charts.filter(isObj).map((c) => ({ ...c, name: cleanStr(c.name), path: cleanStr(c.path) })).filter((c) => c.path)
+  } else {
+    delete out.charts
+  }
+  return out
+}
+
+export function normalizeData(body) {
+  body = isObj(body) ? body : {}
+  const out = { ...body }
+  delete out._rev
+  out.version = Number.isFinite(Number(out.version)) ? Number(out.version) : 1
+  out.updated = cleanStr(out.updated)
+  out.items = Array.isArray(out.items) ? out.items.map(normalizeItem) : []
+  return out
+}
+
+function withRev(data, rev) {
+  return rev ? { ...data, _rev: rev } : data
+}
+
+function loadData(root) {
+  try {
+    const raw = readFileSync(dataPath(root), 'utf8')
+    return withRev(normalizeData(JSON.parse(raw)), computeRev(raw))
+  } catch (e) {
+    return { version: 1, updated: today(), items: [] }
+  }
+}
+
+export function validate(body) {
+  if (!isObj(body)) return 'object body required'
+  if (!Array.isArray(body.items)) return 'items array required'
   for (const item of body.items) {
-    if (!item.id || !item.title) return 'each item must have id and title'
+    if (!isObj(item)) return 'each item must be an object'
+    if (!cleanStr(item.id) || !cleanStr(item.title)) return 'each item must have id and title'
+    if (item.status != null && !ITEM_STATUSES.has(item.status)) return `invalid item status: ${item.status}`
+    if (item.backingUrl && !validHttpUrl(item.backingUrl)) return 'backingUrl must be an http(s) URL'
+    if (item.audio && !validAssetPath(item.audio, 'student/song-audio/')) return 'audio path must live under student/song-audio/'
+    if (item.charts != null && !Array.isArray(item.charts)) return 'charts must be an array'
+    for (const c of item.charts || []) {
+      if (!isObj(c) || !validAssetPath(c.path, 'student/charts/')) return 'chart paths must live under student/charts/'
+    }
+    if (item.sections != null && !Array.isArray(item.sections)) return 'sections must be an array'
+    for (const sec of item.sections || []) {
+      if (!isObj(sec)) return 'each section must be an object'
+      if (!cleanStr(sec.name)) return 'each section must have a name'
+      if (sec.status != null && !SECTION_STATUSES.has(sec.status)) return `invalid section status: ${sec.status}`
+      if (sec.targetBpm != null) {
+        const bpm = numOrUndef(sec.targetBpm)
+        if (!bpm || bpm < 20 || bpm > 320) return 'section targetBpm must be 20-320'
+      }
+      for (const k of ['loopA', 'loopB']) {
+        if (sec[k] != null) {
+          const n = numOrUndef(sec[k])
+          if (n == null || n < 0) return `${k} must be a non-negative number`
+        }
+      }
+      if (sec.loopA != null && sec.loopB != null && Number(sec.loopB) <= Number(sec.loopA)) return 'section loopB must be after loopA'
+      if (sec.ladder != null && !Array.isArray(sec.ladder)) return 'section ladder must be an array'
+      for (const e of sec.ladder || []) {
+        if (!isObj(e) || !(numOrUndef(e.bpm) > 0)) return 'ladder entries need a positive bpm'
+      }
+    }
   }
   return null
 }
 
 function saveData(root, data) {
+  data = normalizeData(data)
   data.updated = today()
-  const abs = resolve(root, DATA_REL)
+  const abs = dataPath(root)
   mkdirSync(dirname(abs), { recursive: true })
   writeFileSync(abs, JSON.stringify(data, null, 2))
+  return loadData(root)
 }
 
 function json(res, obj, status) {
@@ -161,11 +297,16 @@ export function middleware(opts) {
         if (over) return
         let body
         try { body = JSON.parse(raw || '{}') } catch (e) { json(res, { error: 'invalid JSON' }, 400); return }
+        const rev = currentRev(root)
+        if (rev && body._rev !== rev) {
+          json(res, { error: 'repertoire changed elsewhere; reload before saving', currentRev: rev }, 409)
+          return
+        }
         const err = validate(body)
         if (err) { json(res, { error: err }, 400); return }
         try {
-          saveData(root, body)
-          json(res, { ok: true, updated: body.updated })
+          const saved = saveData(root, body)
+          json(res, { ok: true, updated: saved.updated, _rev: saved._rev })
         } catch (e) {
           json(res, { error: 'write failed: ' + (e && e.message ? e.message : String(e)) }, 500)
         }

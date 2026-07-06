@@ -62,6 +62,10 @@ textarea{resize:vertical;min-height:56px}
 .section-row{display:flex;align-items:center;gap:8px;padding:5px 0;border-bottom:1px solid hsl(var(--border)/.5);font-size:.85rem}
 .section-row:last-of-type{border-bottom:0}
 .section-name{flex:1;min-width:0}
+.section-title{display:block}
+.section-note{display:block;color:var(--muted);font-size:.74rem;line-height:1.35;margin-top:2px}
+.sec-actions{display:flex;gap:4px;align-items:center;flex-wrap:wrap}
+.sec-actions .arr-btn{width:25px;height:25px;border-radius:6px}
 .add-section{display:flex;gap:6px;margin-top:8px}
 .add-section input{flex:1;font-size:.82rem;padding:5px 9px}
 
@@ -146,6 +150,11 @@ svg.li{display:inline-block;width:1em;height:1em;min-width:0;max-width:none;stro
 .chart-item{display:flex;align-items:center;gap:10px;margin-bottom:8px;flex-wrap:wrap}
 .chart-thumb{max-width:100%;max-height:280px;border:1px solid var(--line);border-radius:8px;display:block;margin-top:6px}
 .wb-file{font-size:.76rem}
+.wb-rec{border-color:hsl(var(--destructive));color:hsl(var(--destructive))}
+.wb-rec.on{background:hsl(var(--destructive));border-color:hsl(var(--destructive));color:white}
+.wb-status{font-size:.75rem;color:var(--muted)}
+.wb-status.err{color:hsl(var(--destructive))}
+.wb-status.ok{color:var(--good)}
 
 @media(max-width:480px){body{padding:14px}.wb-row{gap:7px}.wb-speed input[type=range]{width:90px}}
 </style>
@@ -187,6 +196,10 @@ svg.li{display:inline-block;width:1em;height:1em;min-width:0;max-width:none;stro
       <div class="full">
         <label for="addUrl">YouTube / source URL</label>
         <input type="url" id="addUrl" placeholder="https://…">
+      </div>
+      <div class="full">
+        <label for="addBackingUrl">Backing track URL</label>
+        <input type="url" id="addBackingUrl" placeholder="https://youtube.com/…">
       </div>
       <div class="full">
         <label for="addWhy">Why this song?</label>
@@ -284,10 +297,18 @@ async function doSave() {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(data),
     });
-    if (!r.ok) throw new Error('HTTP ' + r.status);
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) {
+      if (r.status === 409) throw Object.assign(new Error(j.error || 'changed elsewhere'), { conflict: true });
+      throw new Error(j.error || ('HTTP ' + r.status));
+    }
+    if (j._rev) data._rev = j._rev;
+    if (j.updated) data.updated = j.updated;
     showSave('save-ok', '✓ Saved');
   } catch (e) {
-    showSave('save-err', '✗ Save failed — ' + (e && e.message ? e.message : 'network error'));
+    showSave('save-err', e && e.conflict
+      ? '✗ Save blocked — repertoire changed elsewhere. Reload before editing.'
+      : '✗ Save failed — ' + (e && e.message ? e.message : 'network error'));
   }
 }
 
@@ -317,6 +338,8 @@ function render() {
 
     const url = (item.url || '').trim();
     const isHttpUrl = /^https?:/i.test(url);
+    const backingUrl = (item.backingUrl || '').trim();
+    const isBackingUrl = /^https?:/i.test(backingUrl);
 
     card.innerHTML = `
       <div class="q-card-top">
@@ -344,6 +367,10 @@ function render() {
               <svg class="li" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 10.5a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z"/><path d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1 1 15 0Z"/></svg>
               Open
             </a>` : (url ? `<span style="font-size:.8rem;color:var(--muted);word-break:break-all">${esc(url)}</span>` : '')}
+            ${isBackingUrl ? `<a class="icon-btn" href="${esc(backingUrl)}" target="_blank" rel="noopener" aria-label="Open backing track">
+              <svg class="li" viewBox="0 0 24 24" aria-hidden="true"><polygon points="6 3 20 12 6 21 6 3"/></svg>
+              Backing track
+            </a>` : (backingUrl ? `<span style="font-size:.8rem;color:var(--muted);word-break:break-all">${esc(backingUrl)}</span>` : '')}
             <button class="icon-btn" data-action="toggleSections" data-idx="${idx}" aria-expanded="false">
               <svg class="li" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
               Sections
@@ -377,11 +404,25 @@ function buildSectionsHtml(item, idx) {
     <div class="section-row">
       <button type="button" class="section-main" data-action="toggleWorkbench" data-idx="${idx}" data-si="${si}" aria-expanded="${isOpen ? 'true' : 'false'}">
         <svg class="li wb-caret${isOpen ? ' open' : ''}" viewBox="0 0 24 24" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
-        <span class="section-name">${esc(sec.name)}${mastered ? ' <svg class="li sec-check" viewBox="0 0 24 24" aria-hidden="true" title="Clean at target tempo"><path d="M20 6 9 17l-5-5"/></svg>' : ''}</span>
+        <span class="section-name"><span class="section-title">${esc(sec.name)}${mastered ? ' <svg class="li sec-check" viewBox="0 0 24 24" aria-hidden="true" title="Clean at target tempo"><path d="M20 6 9 17l-5-5"/></svg>' : ''}</span>${sec.notes ? '<span class="section-note">' + esc(sec.notes) + '</span>' : ''}</span>
       </button>
       <button type="button" class="${esc(schipClass(sec.status))}" data-action="cycleSectionStatus" data-idx="${idx}" data-si="${si}" title="Click to change status">
         ${esc(SECTION_LABEL[sec.status] || sec.status)}
       </button>
+      <div class="sec-actions">
+        <button class="arr-btn" data-action="moveSectionUp" data-idx="${idx}" data-si="${si}" aria-label="Move section up" ${si === 0 ? 'disabled' : ''}>
+          <svg class="li" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5"/><path d="M5 12l7-7 7 7"/></svg>
+        </button>
+        <button class="arr-btn" data-action="moveSectionDown" data-idx="${idx}" data-si="${si}" aria-label="Move section down" ${si === (item.sections || []).length - 1 ? 'disabled' : ''}>
+          <svg class="li" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14"/><path d="M5 12l7 7 7-7"/></svg>
+        </button>
+        <button class="arr-btn" data-action="editSection" data-idx="${idx}" data-si="${si}" aria-label="Edit section">
+          <svg class="li" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.1 2.1 0 0 1 3 3L12 15l-4 1 1-4Z"/></svg>
+        </button>
+        <button class="arr-btn danger" data-action="deleteSection" data-idx="${idx}" data-si="${si}" aria-label="Delete section">
+          <svg class="li" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>
+        </button>
+      </div>
     </div>
     ${isOpen ? `<div class="workbench" data-wb="${item.id}:${si}">${buildWorkbenchHtml(item, idx, si)}</div>` : ''}
   `;
@@ -430,6 +471,13 @@ function buildWorkbenchHtml(item, idx, si) {
   const target = sec.targetBpm || '';
   const lc = latestCleanBpm(ladder);
   const pct = masteryPct(ladder, target);
+  const backingUrl = (item.backingUrl || '').trim();
+  const backingLink = /^https?:/i.test(backingUrl)
+    ? `<a class="wb-btn primary" href="${esc(backingUrl)}" target="_blank" rel="noopener">
+        <svg class="li" viewBox="0 0 24 24" aria-hidden="true"><polygon points="6 3 20 12 6 21 6 3"/></svg>
+        Open backing track
+      </a>`
+    : '';
   // AUDIO bay
   let audioBay;
   if (item.audio) {
@@ -449,6 +497,7 @@ function buildWorkbenchHtml(item, idx, si) {
           <span class="wb-loopinfo" data-role="loopinfo">${hasLoop ? 'A ' + fmtT(sec.loopA) + ' – B ' + fmtT(sec.loopB) : 'no loop set'}</span>
         </div>
         <div class="wb-row">
+          ${backingLink}
           <label class="wb-speed">Speed <input type="range" data-role="speed" min="50" max="100" step="5" value="100"><span class="wb-speedval" data-role="speedval">100%</span></label>
           <button class="wb-btn" data-role="countin" data-action="wbCountin" title="Toggle a 4-click count-in before the loop">Count-in: off</button>
         </div>
@@ -458,12 +507,13 @@ function buildWorkbenchHtml(item, idx, si) {
     audioBay = `
       <div class="wb-bay">
         <div class="bay-label">Loop player</div>
-        <div class="wb-empty">No audio attached to this song yet.</div>
+        <div class="wb-empty">${backingLink ? 'Backing track is stored as a link for this song.' : 'No backing track link or local audio attached yet.'}</div>
+        ${backingLink ? '<div class="wb-row">' + backingLink + '</div>' : ''}
         <div class="wb-row">
           <input type="file" class="wb-file" data-role="audiofile" accept="audio/mpeg,audio/wav,audio/webm,audio/ogg,audio/mp4,audio/x-m4a,audio/aac,audio/flac,audio/*">
           <button class="wb-btn primary" data-action="wbUploadAudio" data-idx="${idx}">Attach audio</button>
         </div>
-        <div class="wb-note">Attach an audio file for this song (up to ~25MB). It powers the loop player for every section.</div>
+        <div class="wb-note">A YouTube backing track link is enough for practice. Local audio is optional and only needed for the built-in A/B loop player.</div>
       </div>`;
   }
   // TEMPO LADDER bay
@@ -491,6 +541,13 @@ function buildWorkbenchHtml(item, idx, si) {
   const takesBay = `
       <div class="wb-bay" data-role="takesbay">
         <div class="bay-label">Linked takes</div>
+        <div class="wb-row">
+          <button class="wb-btn wb-rec" data-action="wbRecordTake" data-idx="${idx}" data-si="${si}">
+            <svg class="li" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="6"/></svg>
+            Record take
+          </button>
+          <span class="wb-status" data-role="recstatus">Saved takes link to this section automatically.</span>
+        </div>
         <div data-role="takeslist"><div class="wb-empty">Loading takes…</div></div>
       </div>`;
   return audioBay + ladderBay + takesBay;
@@ -535,6 +592,10 @@ $('qList').addEventListener('click', e => {
   if (action === 'down') { moveItem(idx, idx + 1); return; }
   if (action === 'cycleStatus') { cycleStatus(idx); return; }
   if (action === 'cycleSectionStatus') { cycleSectionStatus(idx, parseInt(el.dataset.si, 10)); return; }
+  if (action === 'moveSectionUp') { moveSection(idx, parseInt(el.dataset.si, 10), -1); return; }
+  if (action === 'moveSectionDown') { moveSection(idx, parseInt(el.dataset.si, 10), 1); return; }
+  if (action === 'editSection') { editSection(idx, parseInt(el.dataset.si, 10)); return; }
+  if (action === 'deleteSection') { deleteSection(idx, parseInt(el.dataset.si, 10)); return; }
   if (action === 'toggleSections') { toggleSections(data.items[idx], el); return; }
   if (action === 'addSection') { addSection(idx, el); return; }
   if (action === 'edit') { editItem(idx); return; }
@@ -550,6 +611,7 @@ $('qList').addEventListener('click', e => {
   if (action === 'wbUploadAudio') { wbUploadAudio(idx, el); return; }
   if (action === 'wbUploadChart') { wbUploadChart(idx, el); return; }
   if (action === 'wbDeleteChart') { wbDeleteChart(idx, parseInt(el.dataset.ci, 10)); return; }
+  if (action === 'wbRecordTake') { wbRecordTake(idx, si, el); return; }
 });
 
 // changes to number inputs (target BPM) — commit on input
@@ -622,6 +684,52 @@ function addSection(idx, btn) {
   if (area) area.innerHTML = buildSectionsHtml(item, idx);
   scheduleSave();
 }
+function moveSection(idx, si, dir) {
+  const item = data.items[idx];
+  if (!item || !Array.isArray(item.sections)) return;
+  const to = si + dir;
+  if (to < 0 || to >= item.sections.length) return;
+  const [sec] = item.sections.splice(si, 1);
+  item.sections.splice(to, 0, sec);
+  if (openWorkbench.itemId === item.id) {
+    if (openWorkbench.si === si) openWorkbench.si = to;
+    else if (dir < 0 && openWorkbench.si === to) openWorkbench.si = si;
+    else if (dir > 0 && openWorkbench.si === to) openWorkbench.si = si;
+  }
+  const area = $('sections-' + item.id);
+  if (area) { area.innerHTML = buildSectionsHtml(item, idx); if (openWorkbench.itemId === item.id && openWorkbench.si >= 0) initWorkbench(item, idx, openWorkbench.si); }
+  scheduleSave();
+}
+function editSection(idx, si) {
+  const item = data.items[idx], sec = item && item.sections && item.sections[si];
+  if (!sec) return;
+  const name = prompt('Section name', sec.name || '');
+  if (name == null) return;
+  const trimmed = name.trim();
+  if (!trimmed) return;
+  const notes = prompt('Section notes / current drill', sec.notes || '');
+  sec.name = trimmed;
+  if (notes != null) {
+    const n = notes.trim();
+    if (n) sec.notes = n; else delete sec.notes;
+  }
+  const area = $('sections-' + item.id);
+  if (area) { area.innerHTML = buildSectionsHtml(item, idx); if (openWorkbench.itemId === item.id && openWorkbench.si >= 0) initWorkbench(item, idx, openWorkbench.si); }
+  scheduleSave();
+}
+function deleteSection(idx, si) {
+  const item = data.items[idx], sec = item && item.sections && item.sections[si];
+  if (!sec) return;
+  if (!confirm('Remove section "' + sec.name + '"? Its loop, target, ladder, and notes will be removed.')) return;
+  item.sections.splice(si, 1);
+  if (openWorkbench.itemId === item.id) {
+    if (openWorkbench.si === si) openWorkbench = { itemId: null, si: -1 };
+    else if (openWorkbench.si > si) openWorkbench.si -= 1;
+  }
+  const area = $('sections-' + item.id);
+  if (area) area.innerHTML = buildSectionsHtml(item, idx);
+  scheduleSave();
+}
 
 function deleteItem(idx) {
   if (!confirm('Remove "' + data.items[idx].title + '" from the queue?')) return;
@@ -651,6 +759,10 @@ function editItem(idx) {
         <input type="url" id="et_url" value="${esc(item.url || '')}">
       </div>
       <div class="full">
+        <label style="font-size:.75rem;color:var(--muted);display:block;margin-bottom:3px">Backing track URL</label>
+        <input type="url" id="et_backingUrl" value="${esc(item.backingUrl || '')}">
+      </div>
+      <div class="full">
         <label style="font-size:.75rem;color:var(--muted);display:block;margin-bottom:3px">Why</label>
         <textarea id="et_why" rows="2">${esc(item.why || '')}</textarea>
       </div>
@@ -671,6 +783,7 @@ function editItem(idx) {
     item.title = title;
     item.artist = $('et_artist').value.trim();
     item.url = $('et_url').value.trim();
+    item.backingUrl = $('et_backingUrl').value.trim();
     item.why = $('et_why').value.trim();
     item.notes = $('et_notes').value.trim();
     render();
@@ -711,7 +824,7 @@ function teardownWorkbench() {
 function initWorkbench(item, idx, si) {
   const wb = document.querySelector('[data-wb="' + item.id + ':' + si + '"]');
   if (!wb) return;
-  loadTakesInto(wb, item);
+  loadTakesInto(wb, item, si);
   const audio = wb.querySelector('[data-role="audio"]');
   if (!audio) return;
   const sec = item.sections[si];
@@ -933,46 +1046,183 @@ function wbDeleteChart(idx, ci) {
   scheduleSave();
 }
 
+// ---- record + linked takes archive (same IndexedDB store as Transcribe) ----
+const TAKES_DB = 'woodshedTakes', TAKES_STORE = 'takes';
+function takesDB() {
+  return new Promise((resolve, reject) => {
+    const req = indexedDB.open(TAKES_DB, 1);
+    req.onupgradeneeded = () => {
+      const db = req.result;
+      if (!db.objectStoreNames.contains(TAKES_STORE)) db.createObjectStore(TAKES_STORE, { keyPath: 'id', autoIncrement: true });
+    };
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error);
+  });
+}
+async function takesStore(mode) {
+  const db = await takesDB();
+  return db.transaction(TAKES_STORE, mode).objectStore(TAKES_STORE);
+}
+async function saveTake(take) {
+  try {
+    const store = await takesStore('readwrite');
+    return await new Promise((resolve, reject) => {
+      const req = store.add(take);
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => reject(req.error);
+    });
+  } catch (e) {
+    console.warn('take not archived:', e);
+    return null;
+  }
+}
+async function listTakes() {
+  try {
+    const store = await takesStore('readonly');
+    return await new Promise((resolve, reject) => {
+      const req = store.getAll();
+      req.onsuccess = () => resolve((req.result || []).sort((a, b) => (b.ts || b.id || 0) - (a.ts || a.id || 0)));
+      req.onerror = () => reject(req.error);
+    });
+  } catch (e) { return []; }
+}
+function tempoEstimatePacked(notes) {
+  const rows = (notes || []).map(n => Number(n.start) || 0).sort((a, b) => a - b);
+  const filtered = [];
+  rows.forEach(t => { if (!filtered.length || t - filtered[filtered.length - 1] > 0.14) filtered.push(t); });
+  const iois = filtered.slice(1).map((t, i) => t - filtered[i]);
+  if (iois.length < 2) return null;
+  const sorted = iois.slice().sort((a, b) => a - b), med = sorted[Math.floor(sorted.length / 2)];
+  return med ? Math.round(60 / med) : null;
+}
+function safeTakeLabel(s) {
+  return String(s || '').toLowerCase().replace(/[^a-z0-9_-]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40);
+}
+async function uploadRawTake(blob, item, sec) {
+  try {
+    const r = await fetch('/api/coach/upload', {
+      method: 'POST',
+      headers: {
+        'Content-Type': blob.type || 'audio/webm',
+        'X-Take-Name': safeTakeLabel((item.title || 'repertoire') + '-' + (sec.name || 'section')),
+      },
+      body: blob,
+    });
+    const j = await r.json().catch(() => ({}));
+    return r.ok && j.ok ? j.path : '';
+  } catch (e) { return ''; }
+}
+function recordStatus(btn, cls, msg) {
+  const wb = btn.closest('.workbench');
+  const el = wb && wb.querySelector('[data-role="recstatus"]');
+  if (!el) return;
+  el.className = 'wb-status' + (cls ? ' ' + cls : '');
+  el.textContent = msg;
+}
+let repRec = null; // { recorder, stream, chunks, btn, itemId, si }
+async function wbRecordTake(idx, si, btn) {
+  const item = data.items[idx], sec = item && item.sections && item.sections[si];
+  if (!item || !sec) return;
+  if (repRec && repRec.btn === btn && repRec.recorder && repRec.recorder.state === 'recording') {
+    try { repRec.recorder.stop(); } catch (e) {}
+    return;
+  }
+  if (repRec && repRec.recorder && repRec.recorder.state === 'recording') {
+    recordStatus(btn, 'err', 'Another section is recording. Stop that take first.');
+    return;
+  }
+  try {
+    const stream = window.WoodshedMic && WoodshedMic.getStream
+      ? await WoodshedMic.getStream()
+      : await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
+    const chunks = [];
+    let recorder;
+    try { recorder = new MediaRecorder(stream); }
+    catch (e) { recorder = new MediaRecorder(stream, { mimeType: 'audio/webm' }); }
+    repRec = { recorder, stream, chunks, btn, itemId: item.id, si };
+    recorder.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); };
+    recorder.onstop = async () => {
+      btn.classList.remove('on');
+      btn.innerHTML = '<svg class="li" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="6"/></svg> Record take';
+      try { stream.getTracks().forEach(t => t.stop()); } catch (e) {}
+      repRec = null;
+      if (!chunks.length) { recordStatus(btn, 'err', 'Nothing recorded. Hold Record a little longer before stopping.'); return; }
+      const blob = new Blob(chunks, { type: chunks[0]?.type || 'audio/webm' });
+      recordStatus(btn, '', 'Analyzing take…');
+      try {
+        const mod = await import('./analyze.js');
+        const analysis = await mod.analyzeBlob(blob);
+        const recording = await uploadRawTake(blob, item, sec);
+        const bpm = tempoEstimatePacked(analysis.notes);
+        const take = {
+          ts: Date.now(),
+          source: item.title + ' — ' + sec.name,
+          durationSec: analysis.durationSec,
+          noteCount: analysis.noteCount,
+          report: 'REPERTOIRE TAKE — ' + item.title + ' / ' + sec.name + '\n' + analysis.report,
+          notes: analysis.notes,
+          recording,
+          meta: {
+            tempoEstimate: bpm,
+            repertoire: { itemId: item.id, title: item.title, sectionIndex: si, sectionName: sec.name },
+          },
+        };
+        const id = await saveTake(take);
+        if (typeof Stats !== 'undefined' && Stats.activity) Stats.activity('repertoire');
+        recordStatus(btn, 'ok', id ? 'Saved take #' + id + ' · ' + analysis.noteCount + ' notes' : 'Analyzed, but the browser did not save the take.');
+        const wb = document.querySelector('[data-wb="' + item.id + ':' + si + '"]');
+        if (wb) loadTakesInto(wb, item, si);
+      } catch (e) {
+        recordStatus(btn, 'err', 'Take failed — ' + (e && e.message ? e.message : 'analysis error'));
+      }
+    };
+    recorder.start();
+    btn.classList.add('on');
+    btn.innerHTML = '<svg class="li" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/></svg> Stop';
+    recordStatus(btn, '', 'Recording… play the section, then press Stop.');
+  } catch (e) {
+    recordStatus(btn, 'err', 'Mic error — ' + ((e && e.name) || 'unavailable'));
+  }
+}
+
 // ---- linked takes (IndexedDB woodshedTakes/takes) ----
 // Transcribe stores takes as NOTES ONLY (no audio blob) — {ts, source, durationSec,
 // noteCount, report, notes, meta}. There's no per-take title field, so we match a take
 // to a song when the song title appears (case-insensitive) in its source or report text,
 // and link out to transcribe.html rather than offering blob A/B compare.
-function loadTakesInto(wb, item) {
+async function loadTakesInto(wb, item, si) {
   const listEl = wb.querySelector('[data-role="takeslist"]');
   if (!listEl) return;
-  let req;
-  try { req = indexedDB.open('woodshedTakes'); }
-  catch (e) { listEl.innerHTML = '<div class="wb-empty">Takes archive unavailable.</div>'; return; }
-  req.onerror = () => { listEl.innerHTML = '<div class="wb-empty">No takes recorded yet.</div>'; };
-  req.onsuccess = () => {
-    const db = req.result;
-    if (!db.objectStoreNames.contains('takes')) { listEl.innerHTML = '<div class="wb-empty">No takes recorded yet.</div>'; return; }
-    let all;
-    try { all = db.transaction('takes', 'readonly').objectStore('takes').getAll(); }
-    catch (e) { listEl.innerHTML = '<div class="wb-empty">No takes recorded yet.</div>'; return; }
-    all.onsuccess = (e) => {
-      const takes = (e.target.result || []).sort((a, b) => (b.ts || b.id || 0) - (a.ts || a.id || 0));
-      const title = (item.title || '').toLowerCase();
-      const matched = takes.filter(t => {
-        const hay = ((t.source || '') + ' ' + (t.report || '')).toLowerCase();
-        return title && hay.includes(title);
-      });
-      const shown = matched.length ? matched : takes.slice(0, 6);
-      if (!shown.length) { listEl.innerHTML = '<div class="wb-empty">No takes yet — record one in Transcribe.</div>'; return; }
-      const note = matched.length
-        ? matched.length + ' take' + (matched.length === 1 ? '' : 's') + ' mention this song.'
-        : 'No takes mention this song by name — showing recent takes. (Transcribe saves note data only, not audio, so takes link out rather than play here.)';
-      listEl.innerHTML = '<div class="wb-note" style="margin:0 0 6px">' + esc(note) + '</div>' + shown.map(t => {
-        const d = t.ts ? new Date(t.ts).toLocaleDateString(undefined, { month: 'short', day: 'numeric' }) : '—';
-        const dur = t.durationSec ? Math.round(t.durationSec) + 's' : '—';
-        return '<div class="wb-take"><span class="tk-when">' + esc(d) + '</span>' +
-          '<span class="tk-meta">' + esc(t.source || 'take') + ' · ' + (t.noteCount || 0) + ' notes · ' + dur + '</span>' +
-          '<a href="transcribe.html#take=' + esc(t.id) + '" title="Open in Transcribe">Open ↗</a></div>';
-      }).join('');
-    };
-    all.onerror = () => { listEl.innerHTML = '<div class="wb-empty">Could not read takes.</div>'; };
-  };
+  const takes = await listTakes();
+  const title = (item.title || '').toLowerCase();
+  const section = item.sections && item.sections[si];
+  const sectionName = (section && section.name || '').toLowerCase();
+  const linked = takes.filter(t => {
+    const rep = t.meta && t.meta.repertoire;
+    return rep && rep.itemId === item.id && (rep.sectionIndex === si || String(rep.sectionName || '').toLowerCase() === sectionName);
+  });
+  const songLinked = takes.filter(t => t.meta && t.meta.repertoire && t.meta.repertoire.itemId === item.id);
+  const titleMatched = takes.filter(t => {
+    const hay = ((t.source || '') + ' ' + (t.report || '')).toLowerCase();
+    return title && hay.includes(title);
+  });
+  const shown = linked.length ? linked : (songLinked.length ? songLinked : (titleMatched.length ? titleMatched : takes.slice(0, 6)));
+  if (!shown.length) { listEl.innerHTML = '<div class="wb-empty">No takes yet — record one here or in Transcribe.</div>'; return; }
+  const note = linked.length
+    ? linked.length + ' take' + (linked.length === 1 ? '' : 's') + ' linked to this section.'
+    : songLinked.length
+      ? songLinked.length + ' take' + (songLinked.length === 1 ? '' : 's') + ' linked to this song.'
+      : titleMatched.length
+        ? titleMatched.length + ' take' + (titleMatched.length === 1 ? '' : 's') + ' mention this song.'
+        : 'No linked takes yet — showing recent takes.';
+  listEl.innerHTML = '<div class="wb-note" style="margin:0 0 6px">' + esc(note) + '</div>' + shown.map(t => {
+    const d = t.ts ? new Date(t.ts).toLocaleDateString(undefined, { month: 'short', day: 'numeric' }) : '—';
+    const dur = t.durationSec ? Math.round(t.durationSec) + 's' : '—';
+    const rec = t.recording ? '<a href="/' + esc(t.recording) + '" target="_blank" rel="noopener" title="Open saved audio">Audio ↗</a>' : '';
+    return '<div class="wb-take"><span class="tk-when">' + esc(d) + '</span>' +
+      '<span class="tk-meta">' + esc(t.source || 'take') + ' · ' + (t.noteCount || 0) + ' notes · ' + dur + '</span>' +
+      '<a href="transcribe.html#take=' + esc(t.id) + '" title="Open in Transcribe">Open ↗</a>' + rec + '</div>';
+  }).join('');
 }
 
 // ---- add form ----
@@ -987,7 +1237,7 @@ $('addCancelBtn').onclick = () => {
   $('addPanel').style.display = 'none';
   $('addToggleBtn').setAttribute('aria-expanded', 'false');
   $('addTitle').value = ''; $('addArtist').value = '';
-  $('addUrl').value = ''; $('addWhy').value = '';
+  $('addUrl').value = ''; $('addBackingUrl').value = ''; $('addWhy').value = '';
 };
 $('addSaveBtn').onclick = () => {
   const title = $('addTitle').value.trim();
@@ -997,6 +1247,7 @@ $('addSaveBtn').onclick = () => {
     title,
     artist: $('addArtist').value.trim(),
     url: $('addUrl').value.trim(),
+    backingUrl: $('addBackingUrl').value.trim(),
     source: '',
     status: 'queued',
     sections: [],
