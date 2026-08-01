@@ -25,6 +25,8 @@ const playable = (midi) => midi >= OPEN_MIDI[0] && midi <= OPEN_MIDI[5] + MAX_FR
 // Basic Pitch thresholds — the tool's defaults (onset, frame, min note length in frames)
 const ONSET = 0.5, FRAME = 0.3, MINLEN = 11
 const EVT_GAP = 0.14   // onsets within this many seconds count as one strum/event
+const MAX_ANALYZE_BYTES = 20 * 1024 * 1024
+const MAX_ANALYZE_SECONDS = 120
 
 // lazy AudioContext (decode + offline resample both need one)
 let actx = null
@@ -99,10 +101,16 @@ function buildReport(notes, durationSec) {
 }
 
 export async function analyzeBlob(blob) {
+  if (blob && blob.size > MAX_ANALYZE_BYTES) {
+    throw new Error('Recording is too large to analyze in-browser; keep takes under 20MB.')
+  }
   const model = await ensureModel()
   const arrayBuffer = await blob.arrayBuffer()
   const audioBuffer = await audioCtx().decodeAudioData(arrayBuffer)
   const durationSec = audioBuffer.duration
+  if (durationSec > MAX_ANALYZE_SECONDS) {
+    throw new Error('Recording is too long to analyze in-browser; keep takes under 2 minutes.')
+  }
   const float32 = await resampleTo22050(audioBuffer)
 
   // evaluateModel calls back once PER BATCH — accumulate, don't overwrite, or only

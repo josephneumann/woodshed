@@ -817,7 +817,7 @@ fetch('../student/progress-data.json').then(r=>r.ok?r.json():Promise.reject()).t
     'technique-drills': {label:'Technique drills',   href:'technique-drills.html'},
   };
   if(!due||!due.length){
-    $('benchList').innerHTML='<li class="bench-item bench-empty" style="border-top:0;padding-top:0;display:flex;align-items:center;gap:12px"><img src="../assets/stamps/stamp-shed.png" alt="" style="width:44px;height:44px;border-radius:50%;opacity:.85">Nothing due — the bench is clear.</li>';
+    $('benchList').innerHTML='<li class="bench-item bench-empty" style="border-top:0;padding-top:0;display:flex;align-items:center;gap:12px"><img src="../assets/stamps/small/stamp-shed.png" alt="" style="width:44px;height:44px;border-radius:50%;opacity:.85">Nothing due — the bench is clear.</li>';
   } else {
     const shown=due.slice(0,5);
     $('benchList').innerHTML=shown.map(it=>{

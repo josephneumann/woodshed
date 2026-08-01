@@ -284,12 +284,12 @@ const Stats=(function(){
         if(t==='transcribe')transcribed=true; } });
       const streak=this.streakDays();
       return [
-        {id:'shed',     img:'stamp-shed.png',     label:'First day in the shed', earned:activeDays.length>=1},
-        {id:'metronome',img:'stamp-metronome.png',label:'First clean tempo gate',earned:tempos>=1},
-        {id:'string',   img:'stamp-string.png',   label:'First transcribed take',earned:transcribed},
-        {id:'flame',    img:'stamp-flame.png',    label:'7-day streak',          earned:streak>=7},
-        {id:'picks',    img:'stamp-picks.png',    label:'100 questions answered',earned:answered>=100},
-        {id:'laurel',   img:'stamp-laurel.png',   label:'30 days at the bench',  earned:activeDays.length>=30},
+        {id:'shed',     img:'small/stamp-shed.png',     label:'First day in the shed', earned:activeDays.length>=1},
+        {id:'metronome',img:'small/stamp-metronome.png',label:'First clean tempo gate',earned:tempos>=1},
+        {id:'string',   img:'small/stamp-string.png',   label:'First transcribed take',earned:transcribed},
+        {id:'flame',    img:'small/stamp-flame.png',    label:'7-day streak',          earned:streak>=7},
+        {id:'picks',    img:'small/stamp-picks.png',    label:'100 questions answered',earned:answered>=100},
+        {id:'laurel',   img:'small/stamp-laurel.png',   label:'30 days at the bench',  earned:activeDays.length>=30},
       ]; },
 
     /* ---- review queue: sleep-aware confirmations (pillar 3) ----

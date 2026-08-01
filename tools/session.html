@@ -250,21 +250,32 @@ function render(justId){
   }
   markNowPlaying();
   const lg=$('logBtn');
-  if(lg)lg.addEventListener('click',()=>{
+  if(lg)lg.addEventListener('click',async ()=>{
+    if(lg.disabled)return;
+    lg.disabled=true;
+    const oldText=lg.textContent;
+    lg.textContent='Logging...';
     const doneItems=plan.items.filter(it=>isDone(it.id));
     const ids=doneItems.map(it=>it.id);
     const mins=doneItems.reduce((s,it)=>s+(+it.minutes||0),0);
-    const arr=loadSessions().filter(s=>s.date!==today);
-    arr.push({date:today,planDate:plan.date,phase:plan.phase,done:ids.length,total:plan.items.length,minutes:mins,items:ids,note:''});
-    saveSessions(arr);
     // files-as-truth: the same log lands as a session record (upsert by id — re-logging amends)
     const rec={id:'s-'+today.replace(/-/g,'')+'-log',date:today,minutes:Math.max(1,Math.min(600,mins||1)),
       source:'logged',phase:String(plan.phase||'').slice(0,200),
       steps:plan.items.slice(0,20).map(it=>({tool:String(it.tool||'chat').slice(0,60),title:String(it.name).slice(0,160),minutes:Math.min(120,+it.minutes||0),completed:isDone(it.id),planItemId:String(it.id).slice(0,60)})),
       toolStats:{}};
-    fetch('/api/sessions',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(rec)})
-      .then(r=>{if(r.ok)refreshSessions();}).catch(()=>{});
-    render();
+    try{
+      const r=await fetch('/api/sessions',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(rec)});
+      if(!r.ok)throw new Error('HTTP '+r.status);
+      const arr=loadSessions().filter(s=>s.date!==today);
+      arr.push({date:today,planDate:plan.date,phase:plan.phase,done:ids.length,total:plan.items.length,minutes:mins,items:ids,note:''});
+      saveSessions(arr);
+      refreshSessions();
+      render();
+    }catch(e){
+      lg.disabled=false;
+      lg.textContent=oldText;
+      alert('Could not save the session log: '+(e&&e.message?e.message:'network error'));
+    }
   });
   const db=$('debriefBtn');
   if(db)db.addEventListener('click',()=>{

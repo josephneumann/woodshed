@@ -301,15 +301,18 @@
   function el(cls, html) { var d = document.createElement('div'); d.className = cls; if (html != null) d.innerHTML = html; return d; }
   function textNode(cls, text) { var d = document.createElement('div'); d.className = cls; d.textContent = text; return d; }
   function escapeHtml(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function escapeLinkAttr(s) { return String(s == null ? '' : s).replace(/"/g, '&quot;').replace(/'/g, '&#39;'); }
 
   // =====================================================================
   //  MARKDOWN — escape-first, streaming-safe (tolerates unterminated fences)
   // =====================================================================
   function mdInline(s) {
-    s = s.replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>');
+    s = s.replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, function (_, txt, url) {
+      return '<a href="' + escapeLinkAttr(url) + '" target="_blank" rel="noopener">' + txt + '</a>';
+    });
     s = s.replace(/(^|[^"(>])(https?:\/\/[^\s<]+)/g, function (_, pre, url) {
       var trail = ''; var mTrail = url.match(/[.,;:!?)]+$/); if (mTrail) { trail = mTrail[0]; url = url.slice(0, -trail.length); }
-      return pre + '<a href="' + url + '" target="_blank" rel="noopener">' + url + '</a>' + trail;
+      return pre + '<a href="' + escapeLinkAttr(url) + '" target="_blank" rel="noopener">' + url + '</a>' + trail;
     });
     s = s.replace(/\*\*([^*\n]+)\*\*/g, '<strong>$1</strong>');
     s = s.replace(/(^|[\s(])\*([^*\n]+)\*/g, '$1<em>$2</em>');
@@ -1044,7 +1047,12 @@
       close();
       psToast('Logged. Nice work.');
     });
-    setTimeout(function () { if (card.parentNode) close(); }, 90 * 1000);  // don't haunt the page
+    setTimeout(function () {
+      var note = card.querySelector('.wsc-cer-note');
+      if (!card.parentNode) return;
+      if (grade || (note && note.value.trim()) || document.activeElement === note) return;
+      close();
+    }, 90 * 1000);
   }
 
   function psToast(text) {
@@ -1623,10 +1631,21 @@
     var ctx = captureContext();
     pendingExtra = null; window.__coachTake = null;   // consumed
 
-    var coachEl = null; var coachText = '';
+    var coachEl = null; var coachText = ''; var coachRenderTimer = 0;
     function ensureCoach() {
       hideThinking(ui);
       if (!coachEl) { coachEl = addMsg(ui, 'coach', '', Date.now(), true); }
+    }
+    function flushCoachRender() {
+      if (coachRenderTimer) { clearTimeout(coachRenderTimer); coachRenderTimer = 0; }
+      if (!coachEl) return;
+      coachEl._plain = coachText;
+      coachEl.innerHTML = md(coachText);
+      maybeScroll(ui);
+    }
+    function scheduleCoachRender() {
+      if (coachRenderTimer) return;
+      coachRenderTimer = setTimeout(flushCoachRender, 50);
     }
     // auto-title only fires via the server 'session' event; nothing to guess here
 
@@ -1665,9 +1684,9 @@
             if (wasNew) refreshSessionLists();
           }
         }
-        else if (evt.type === 'text') { ensureCoach(); coachText += evt.delta; coachEl._plain = coachText; coachEl.innerHTML = md(coachText); maybeScroll(ui); }
+        else if (evt.type === 'text') { ensureCoach(); coachText += evt.delta; scheduleCoachRender(); }
         else if (evt.type === 'client') { applyClientAction(evt); }
-        else if (evt.type === 'tool') { hideThinking(ui); addTool(ui, evt.name, evt.path || evt.detail || ''); coachEl = null; coachText = ''; }
+        else if (evt.type === 'tool') { flushCoachRender(); hideThinking(ui); addTool(ui, evt.name, evt.path || evt.detail || ''); coachEl = null; coachText = ''; }
         else if (evt.type === 'error') { hideThinking(ui); addErr(ui, evt.message || 'The coach hit an error.'); }
         else if (evt.type === 'done') { /* stream ends when body closes */ }
       }
@@ -1682,6 +1701,7 @@
     function finish() {
       streaming = false; abortCtrl = null; activeUI = null;
       hideThinking(ui);
+      flushCoachRender();
       if (coachEl && !coachText) { coachEl.textContent = '(no response)'; }
       spendToolLines(ui);
       mountedUIs.forEach(function (u) { setSendReady(u); updateSendState(u); });
@@ -1691,6 +1711,7 @@
     function onStopped(ui) {
       streaming = false; abortCtrl = null; activeUI = null;
       hideThinking(ui);
+      flushCoachRender();
       var s = textNode('wsc-stopped', '— stopped —'); ui.log.appendChild(s); maybeScroll(ui);
       spendToolLines(ui);
       mountedUIs.forEach(function (u) { setSendReady(u); updateSendState(u); });
@@ -1774,15 +1795,15 @@
         window.__coachTake = { report: analysis.report, recording: path, noteCount: analysis.noteCount, durationSec: analysis.durationSec };
         addStatus(ui, 'take analyzed · ' + analysis.noteCount + ' notes · ' + analysis.durationSec.toFixed(1) + 's' + (path ? ' · saved' : ''));
       } else {
-        window.__coachTake = { report: 'RECORDING ANALYSIS — automatic note detection failed on this take. The raw audio was saved' + (path ? ' at ' + path : '') + '; ask the student what they played and how it felt.', recording: path, noteCount: 0, durationSec: 0 };
-        addErr(ui, 'Couldn’t analyze the notes, but the take was saved. Tell the Instructor what you played.');
+        window.__coachTake = { report: 'RECORDING ANALYSIS — automatic note detection failed on this take. ' + (path ? 'The raw audio was saved at ' + path + '.' : 'The raw audio was not saved.') + ' Ask the student what they played and how it felt.', recording: path, noteCount: 0, durationSec: 0 };
+        addErr(ui, path ? 'Couldn’t analyze the notes, but the take was saved. Tell the Instructor what you played.' : 'Couldn’t analyze the notes or save the audio. Try again with a shorter take.');
       }
       if (!ui.ta.value) { ui.ta.value = 'Debrief this take.'; updateSendState(ui); saveDraft(ui); }
       ui.ta.focus();
     }).catch(function (e) {
       if (statusLine && statusLine.parentNode) statusLine.parentNode.removeChild(statusLine);
       ui.mic.disabled = false;
-      addErr(ui, 'Recording saved locally but the upload failed (' + (e && e.message ? e.message : 'network error') + ').');
+      addErr(ui, 'Recording could not be saved (' + (e && e.message ? e.message : 'network error') + '). Try again with a shorter take.');
     });
   }
   function uploadTake(blob) {

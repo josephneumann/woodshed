@@ -166,7 +166,7 @@ const MAX_FRET = 15;                                   // playable range: open E
 const playable = midi => midi >= OPEN_MIDI[0] && midi <= OPEN_MIDI[5] + MAX_FRET;
 
 // transcription state (drives playback / export / fretboard)
-let lastNotes = null, lastBuffer = null, lastRootPc = 0, rollMeta = null;
+let lastNotes = null, lastBuffer = null, lastRootPc = 0, rollMeta = null, rollBase = null, playNoteWindows = [];
 let takeSource = 'file';         // set at each entry point (mic|file|selfcheck) so the archive records how the take was made
 let currentTakeId = null;        // id of the archived take now shown (null = a fresh, unsaved transcription)
 let lastAudioBlob = null, lastAudioName = '';   // the raw recording/file, kept so it can be saved for the student's own archive
@@ -327,6 +327,7 @@ const progress = p => { $('prog').style.width = Math.round(p*100)+'%'; };
 // v1 stores only the notes summary + report + metadata, NOT the audio blob (size). Notes are the
 // compact plain shape {midi,start,dur,amp}; render maps them back to Basic Pitch's field names.
 const TAKES_DB = 'woodshedTakes', TAKES_STORE = 'takes';
+const TAKES_FALLBACK_KEY = 'woodshedTakesFallback';
 function takesDB(){
   return new Promise((resolve, reject) => {
     const req = indexedDB.open(TAKES_DB, 1);
@@ -335,32 +336,76 @@ function takesDB(){
     req.onerror = () => reject(req.error);
   });
 }
-function tx(mode){ return takesDB().then(db => db.transaction(TAKES_STORE, mode).objectStore(TAKES_STORE)); }
+async function withTakesStore(mode, fn){
+  const db = await takesDB();
+  return await new Promise((resolve, reject) => {
+    const tx = db.transaction(TAKES_STORE, mode);
+    const store = tx.objectStore(TAKES_STORE);
+    let settled = false;
+    tx.oncomplete = () => { if (!settled) resolve(); };
+    tx.onerror = () => reject(tx.error);
+    tx.onabort = () => reject(tx.error || new Error('take archive transaction aborted'));
+    try {
+      fn(store, (value) => { settled = true; resolve(value); }, reject);
+    } catch (e) { reject(e); }
+  });
+}
 // map Basic Pitch note events → the compact archive shape (and back on reload)
 const packNotes = notes => (notes||[]).map(n => ({ midi:n.pitchMidi, start:+(n.startTimeSeconds||0), dur:+(n.durationSeconds||0), amp:+(n.amplitude||0) }));
 const unpackNotes = rows => (rows||[]).map(r => ({ pitchMidi:r.midi, startTimeSeconds:r.start, durationSeconds:r.dur, amplitude:r.amp }));
 async function saveTake(take){
   try{
-    const store = await tx('readwrite');
-    return await new Promise((resolve, reject) => { const req = store.add(take); req.onsuccess = () => resolve(req.result); req.onerror = () => reject(req.error); });
-  }catch(e){ console.warn('take not archived:', e); return null; }
+    return await withTakesStore('readwrite', (store, resolve, reject) => { const req = store.add(take); req.onsuccess = () => resolve(req.result); req.onerror = () => reject(req.error); });
+  }catch(e){ console.warn('take not archived:', e); return saveFallbackTake(take); }
+}
+function fallbackTakes(){
+  try{
+    const rows = JSON.parse(localStorage.getItem(TAKES_FALLBACK_KEY)||'[]');
+    return Array.isArray(rows) ? rows : [];
+  }catch(e){ return []; }
+}
+function fallbackCopy(take){
+  return {
+    ...take,
+    id: take.id || (Date.now()*1000 + Math.floor(Math.random()*1000)),
+    fallback: true,
+  };
+}
+function saveFallbackTake(take){
+  const copy = fallbackCopy(take);
+  let rows = fallbackTakes().filter(t => t && t.id !== copy.id);
+  rows.unshift(copy);
+  rows = rows.slice(0,100);
+  try{
+    localStorage.setItem(TAKES_FALLBACK_KEY, JSON.stringify(rows));
+    return copy.id;
+  }catch(e){
+    try{
+      copy.notes = Array.isArray(copy.notes) ? copy.notes.slice(0,400) : [];
+      copy.report = String(copy.report||'').slice(0,8000);
+      localStorage.setItem(TAKES_FALLBACK_KEY, JSON.stringify([copy, ...fallbackTakes().slice(0,25)]));
+      return copy.id;
+    }catch(e2){ console.warn('fallback take archive failed:', e2); return null; }
+  }
 }
 async function listTakes(){
   try{
-    const store = await tx('readonly');
-    return await new Promise((resolve, reject) => { const req = store.getAll(); req.onsuccess = () => resolve((req.result||[]).sort((a,b)=>b.id-a.id)); req.onerror = () => reject(req.error); });
-  }catch(e){ return []; }
+    const rows = await withTakesStore('readonly', (store, resolve, reject) => { const req = store.getAll(); req.onsuccess = () => resolve(req.result||[]); req.onerror = () => reject(req.error); });
+    return rows.concat(fallbackTakes()).sort((a,b)=>(b.ts||b.id||0)-(a.ts||a.id||0));
+  }catch(e){ return fallbackTakes().sort((a,b)=>(b.ts||b.id||0)-(a.ts||a.id||0)); }
 }
 async function getTake(id){
   try{
-    const store = await tx('readonly');
-    return await new Promise((resolve, reject) => { const req = store.get(id); req.onsuccess = () => resolve(req.result||null); req.onerror = () => reject(req.error); });
-  }catch(e){ return null; }
+    const row = await withTakesStore('readonly', (store, resolve, reject) => { const req = store.get(id); req.onsuccess = () => resolve(req.result||null); req.onerror = () => reject(req.error); });
+    return row || fallbackTakes().find(t => Number(t.id) === Number(id)) || null;
+  }catch(e){ return fallbackTakes().find(t => Number(t.id) === Number(id)) || null; }
 }
 async function deleteTake(id){
   try{
-    const store = await tx('readwrite');
-    return await new Promise((resolve, reject) => { const req = store.delete(id); req.onsuccess = () => resolve(); req.onerror = () => reject(req.error); });
+    await withTakesStore('readwrite', (store, resolve, reject) => { const req = store.delete(id); req.onsuccess = () => resolve(); req.onerror = () => reject(req.error); });
+  }catch(e){}
+  try{
+    localStorage.setItem(TAKES_FALLBACK_KEY, JSON.stringify(fallbackTakes().filter(t => Number(t.id) !== Number(id))));
   }catch(e){}
 }
 // rough tempo estimate from onset IOIs (same basis as the report's median-IOI number), or null
@@ -495,7 +540,9 @@ function render(notes){
   const maxT = Math.max(lastBuffer ? lastBuffer.duration : 0, noteEnd, 1);   // span the WHOLE recording, not just the notes
   const midis = notes.map(n=>n.pitchMidi);
   const loM = Math.min(...midis)-2, hiM = Math.max(...midis)+2;
-  rollMeta = { loM, hiM, maxT, span: Math.max(1, hiM-loM) };
+  rollMeta = { loM, hiM, maxT, span: Math.max(1, hiM-loM), maxDur: Math.max(...notes.map(n=>n.durationSeconds || 0), 0) };
+  rollBase = null;
+  playNoteWindows = notes.map((n,i)=>({ i, start:n.startTimeSeconds, end:n.startTimeSeconds+n.durationSeconds })).sort((a,b)=>a.start-b.start);
   drawFret(null); drawRoll(null, null);
   const tab = generateTab(notes); $('tab').textContent = tab; $('tabhead').style.display = tab ? 'flex' : 'none';
   // table (first 40)
@@ -503,9 +550,13 @@ function render(notes){
   $('tableWrap').innerHTML = `<table><thead><tr><th>Note</th><th>Start</th><th>Length</th><th>Confidence</th></tr></thead><tbody>${rows}</tbody></table>` + (notes.length>40?`<div class="hint">…and ${notes.length-40} more.</div>`:'');
   $('play').disabled = false; $('midi').disabled = false;
 }
-function drawRoll(playheadT, active){
-  const cv = $('roll'), ctx = cv.getContext('2d'); ctx.clearRect(0,0,cv.width,cv.height);
+function ensureRollBase(){
+  const cv = $('roll');
   if (!lastNotes || !lastNotes.length || !rollMeta) return;
+  if (rollBase) return;
+  rollBase = document.createElement('canvas');
+  rollBase.width = cv.width; rollBase.height = cv.height;
+  const ctx = rollBase.getContext('2d');
   const { loM, hiM, maxT, span } = rollMeta;
   const x = t => 40 + (t/maxT)*(cv.width-50);
   const y = m => 10 + (1-(m-loM)/span)*(cv.height-20);
@@ -514,9 +565,26 @@ function drawRoll(playheadT, active){
   // vertical time markers so the full duration is legible
   const stepT = maxT > 24 ? 5 : maxT > 10 ? 2 : 1;
   for (let ts=0; ts<=maxT+0.001; ts+=stepT){ const xx = x(ts); ctx.strokeStyle = 'rgba(255,255,255,.05)'; ctx.beginPath(); ctx.moveTo(xx,4); ctx.lineTo(xx,cv.height-16); ctx.stroke(); ctx.fillText(ts+'s', xx+2, cv.height-4); }
-  lastNotes.forEach((n,i) => { const h = Math.max(4,(cv.height-20)/span-2), act = !!(active && active.has(i));
-    ctx.fillStyle = act ? '#ffffff' : `hsl(38,70%,${35+Math.min(40,n.amplitude*60)}%)`;
+  lastNotes.forEach((n) => { const h = Math.max(4,(cv.height-20)/span-2);
+    ctx.fillStyle = `hsl(38,70%,${35+Math.min(40,n.amplitude*60)}%)`;
     ctx.fillRect(x(n.startTimeSeconds), y(n.pitchMidi)-h/2, Math.max(3, x(n.startTimeSeconds+n.durationSeconds)-x(n.startTimeSeconds)), h); });
+}
+function drawRoll(playheadT, active){
+  const cv = $('roll'), ctx = cv.getContext('2d'); ctx.clearRect(0,0,cv.width,cv.height);
+  if (!lastNotes || !lastNotes.length || !rollMeta) return;
+  ensureRollBase();
+  if (rollBase) ctx.drawImage(rollBase, 0, 0);
+  const { loM, maxT, span } = rollMeta;
+  const x = t => 40 + (t/maxT)*(cv.width-50);
+  const y = m => 10 + (1-(m-loM)/span)*(cv.height-20);
+  if (active && active.size) {
+    active.forEach(i => {
+      const n = lastNotes[i]; if (!n) return;
+      const h = Math.max(4,(cv.height-20)/span-2);
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(x(n.startTimeSeconds), y(n.pitchMidi)-h/2, Math.max(3, x(n.startTimeSeconds+n.durationSeconds)-x(n.startTimeSeconds)), h);
+    });
+  }
   if (playheadT != null){ ctx.strokeStyle = '#f59f0a'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(x(playheadT),4); ctx.lineTo(x(playheadT),cv.height-4); ctx.stroke(); }
 }
 
@@ -546,6 +614,25 @@ function initPlaybackControls(){
 
 // ---- playback + synced animation ----
 let playSrc = null, playRAF = null, playStart = 0, playLooping = false;
+function lowerBoundStarts(arr, t){
+  let lo = 0, hi = arr.length;
+  while (lo < hi) {
+    const mid = (lo + hi) >> 1;
+    if (arr[mid].start < t) lo = mid + 1;
+    else hi = mid;
+  }
+  return lo;
+}
+function activeNotesAt(t){
+  const active = new Set();
+  if (!playNoteWindows.length || !rollMeta) return active;
+  const from = lowerBoundStarts(playNoteWindows, Math.max(0, t - (rollMeta.maxDur || 0) - 0.02));
+  for (let i=from; i<playNoteWindows.length && playNoteWindows[i].start <= t; i++) {
+    const w = playNoteWindows[i];
+    if (t < w.end) active.add(w.i);
+  }
+  return active;
+}
 function stopPlayback(){
   playLooping = false;
   if (playSrc){ try{ playSrc.onended = null; playSrc.stop(); }catch(e){} playSrc = null; }
@@ -588,6 +675,7 @@ async function startPlayback(){
   };
   playSrc.onended = scheduleEnded;
   $('play').innerHTML = SVG_STOP + ' Stop';
+  let lastFretKey = '';
   const tick = () => {
     if (!playSrc){ stopPlayback(); return; }
     // advance audio position by the wall-clock delta scaled by the live rate
@@ -596,9 +684,10 @@ async function startPlayback(){
     lastWall = nowWall;
     if (!playLooping && audioPos > rawDur + 0.15){ stopPlayback(); return; }
     const loopedT = audioPos % rawDur;
-    const active = new Set();
-    lastNotes.forEach((n,i) => { if (loopedT >= n.startTimeSeconds && loopedT < n.startTimeSeconds + n.durationSeconds) active.add(i); });
-    drawRoll(Math.max(0, loopedT), active); drawFret(active);
+    const active = activeNotesAt(loopedT);
+    drawRoll(Math.max(0, loopedT), active);
+    const fretKey = Array.from(active).join(',');
+    if (fretKey !== lastFretKey) { drawFret(active); lastFretKey = fretKey; }
     playRAF = requestAnimationFrame(tick);
   };
   tick();
@@ -982,7 +1071,15 @@ async function startRec(){
 }
 $('rec').onclick = () => (mediaRec && mediaRec.state==='recording') ? mediaRec.stop() : startRec();
 $('file').onclick = () => $('fileInput').click();
-$('fileInput').onchange = async e => { const f=e.target.files[0]; if(!f) return; takeSource='file'; setAudioBlob(f, f.name); status('Decoding '+f.name+'…'); runOnBuffer(await decode(await f.arrayBuffer())); };
+$('fileInput').onchange = async e => {
+  const f=e.target.files[0]; if(!f) return;
+  try {
+    takeSource='file'; setAudioBlob(f, f.name); status('Decoding '+esc(f.name)+'…');
+    runOnBuffer(await decode(await f.arrayBuffer()));
+  } catch(err) {
+    status('<span style="color:var(--bad)">Couldn\'t decode '+esc(f.name)+': '+esc(err&&err.message?err.message:'unsupported audio')+'</span>');
+  }
+};
 $('testTone').onclick = () => { takeSource='selfcheck'; setAudioBlob(null); runOnFloat(synth([69], 2)); };            // A4
 $('testChord').onclick = () => { takeSource='selfcheck'; setAudioBlob(null); runOnFloat(synth([60,64,67], 2)); };     // C major
 
@@ -1038,7 +1135,13 @@ async function refreshTakes(){
       bpmGuess: t.meta && t.meta.tempoEstimate != null ? t.meta.tempoEstimate : null,
     });
   });
-  list.querySelectorAll('.take-del').forEach(b => b.onclick = async () => { await deleteTake(+b.dataset.id); if (currentTakeId === +b.dataset.id) currentTakeId = null; refreshTakes(); });
+  list.querySelectorAll('.take-del').forEach(b => b.onclick = async () => {
+    const id = +b.dataset.id;
+    if (!confirm('Delete this stored take? This cannot be undone.')) return;
+    await deleteTake(id);
+    if (currentTakeId === id) currentTakeId = null;
+    refreshTakes();
+  });
 }
 
 // re-render the piano roll / fretboard / tab from a stored take's notes (no audio → playback disabled)

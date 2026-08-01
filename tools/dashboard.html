@@ -151,7 +151,9 @@
 const $=id=>document.getElementById(id);
 // DOMAINS is provided by stats.js as a global const — use it directly.
 
-function esc(s){return String(s==null?'':s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));}
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
+function escAttr(s){return esc(s).replace(/'/g,'&#39;');}
+function escQuoted(s){return String(s==null?'':s).replace(/"/g,'&quot;').replace(/'/g,'&#39;');}
 
 /* ---- count-up animation ---- */
 function countUp(el, target, duration){
@@ -224,7 +226,7 @@ function buildActivityChart(){
     const label=total>0?`<text x="${x+barW/2}" y="${Math.max(10,y-4)}" text-anchor="middle" font-size="10" fill="var(--ink)" opacity="0.75" class="tab-num">${total}</text>`:'';
     const delay=(i*40)+'ms';
     // whole column is a click target → that day's sessions in the timeline below
-    return `<g data-date="${date}" style="cursor:pointer"><title>${date} — see sessions</title>
+    return `<g data-date="${date}" tabindex="0" role="button" aria-label="${escAttr(date)} — see sessions" style="cursor:pointer"><title>${date} — see sessions</title>
 <rect x="${x-gap/2}" y="0" width="${barW+gap}" height="${H}" fill="transparent"/>
 <rect class="chart-bar" x="${x}" y="${y}" width="${barW}" height="${bh}" rx="3" fill="${col}" opacity="${opacity}" style="animation-delay:${delay}"/>
 ${label}
@@ -324,7 +326,7 @@ function buildPatternCalendar(){
     const fill=d.active?(isToday?'hsl(var(--brand))':'var(--accent2)'):'var(--line)';
     const op=d.active?'1':'0.5';
     const title=d.date+(d.active?' · '+d.minutes+' min — see sessions':' · rest');
-    return `<span class="cal-dot" data-date="${d.date}" title="${title}" style="width:13px;height:13px;border-radius:4px;background:${fill};opacity:${op};display:inline-block;cursor:pointer"></span>`;
+    return `<span class="cal-dot" data-date="${d.date}" tabindex="0" role="button" aria-label="${escAttr(title)}" title="${escAttr(title)}" style="width:13px;height:13px;border-radius:4px;background:${fill};opacity:${op};display:inline-block;cursor:pointer"></span>`;
   }).join('');
   return `<div style="font-size:11px;color:var(--muted);margin-bottom:8px">Practice pattern — last 30 days</div>
 <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px">${dots}</div>`;
@@ -577,10 +579,11 @@ function render(d){
   const ratedAny=DOMAINS.some(([k])=>latest[k]!=null);
   const hasHistory=history.length>1;
 
-  // Merge tempo stats from Stats (metronome + technique-drills)
+  // Merge tempo stats from Stats (metronome + technique-drills + repertoire)
   const statTemposMet=Stats.totals('metronome',90).tempos||[];
   const statTemposDrills=Stats.totals('technique-drills',90).tempos||[];
-  const allStatTempos=[...statTemposMet,...statTemposDrills];
+  const statTemposRep=Stats.totals('repertoire',90).tempos||[];
+  const allStatTempos=[...statTemposMet,...statTemposDrills,...statTemposRep];
 
   // Build domain tiles — mark numeric values for count-up
   const domainTiles=DOMAINS.map(([k,name])=>{
@@ -678,6 +681,13 @@ document.addEventListener('click',e=>{
   const t=e.target.closest('.act-chart g[data-date], .cal-dot[data-date]');
   if(t)revealSessionsFor(t.dataset.date);
 });
+document.addEventListener('keydown',e=>{
+  if(e.key!=='Enter'&&e.key!==' ')return;
+  const t=e.target.closest('.act-chart g[data-date], .cal-dot[data-date]');
+  if(!t)return;
+  e.preventDefault();
+  revealSessionsFor(t.dataset.date);
+});
 
 $('fileinput').onchange=e=>{
   const f=e.target.files[0]; if(!f)return;
@@ -705,7 +715,7 @@ function renderBriefingMd(src){
       // the coach writes repo-root paths (tools/x.html); this page lives IN tools/
       if(/^tools\//.test(url))url=url.slice(6);
       if(/^javascript:/i.test(url))url='#';
-      return '<a href="'+url+'">'+txt+'</a>'; });
+      return '<a href="'+escQuoted(url)+'">'+txt+'</a>'; });
     s=s.replace(/\*\*([^*]+)\*\*/g,'<strong>$1</strong>');
     s=s.replace(/(^|[\s(])\*([^*]+)\*/g,'$1<em>$2</em>');
     return s;
