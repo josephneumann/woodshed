@@ -54,7 +54,8 @@
   .choices button:disabled{cursor:default}
   .feedback{margin-top:14px;font-size:15px;min-height:20px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
   .feedback .ok{color:var(--good)}.feedback .no{color:var(--bad)}
-  svg{display:block;width:100%;min-width:560px}
+  /* scoped to the fretboard — a bare svg{} rule here leaks into the injected chat drawer's icons */
+  .board-wrap svg{display:block;width:100%;min-width:560px}
   .board-wrap{overflow-x:auto}
   /* let the fretboard break out wider than the reading column — it's the hero of this panel */
   #revealPanel{width:min(960px,calc(100vw - 32px));max-width:none;margin-left:50%;transform:translateX(-50%)}

@@ -66,8 +66,12 @@
     if (document.getElementById('wsc-style')) return;
     var s = document.createElement('style'); s.id = 'wsc-style';
     s.textContent =
+      // immunity shield: tool pages may set global svg sizing (fretboards use
+      // svg{width:100%;min-width:NNNpx}) — neutralize min/max inside every
+      // injected chat surface so those rules can't blow up the icons
+      '.wsc-chip svg,.wsc-drawer svg,.wsc-full svg{min-width:0;max-width:none;min-height:0;max-height:none}'
       /* guitar-pick chip — plectrum silhouette, point down */
-      '.wsc-chip{position:fixed;right:20px;bottom:20px;width:46px;height:52px;border-radius:0;'
+      + '.wsc-chip{position:fixed;right:20px;bottom:20px;width:46px;height:52px;border-radius:0;'
       + 'background:none;border:none;cursor:pointer;'
       + 'display:inline-flex;align-items:center;justify-content:center;z-index:9998;'
       + 'padding:0;transition:transform .15s ease,filter .15s ease;'
