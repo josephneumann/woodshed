@@ -97,6 +97,12 @@ const MIME = {
   '.mp3': 'audio/mpeg',
   '.wav': 'audio/wav',
   '.webm': 'audio/webm',
+  '.ogg': 'audio/ogg',
+  '.m4a': 'audio/mp4',
+  '.mp4': 'audio/mp4',
+  '.aac': 'audio/aac',
+  '.flac': 'audio/flac',
+  '.pdf': 'application/pdf',
 }
 function mimeFor(p) { return MIME[extname(p).toLowerCase()] || 'application/octet-stream' }
 
@@ -154,9 +160,9 @@ function securityHeaders(res) {
 
 // ---------- helpers ----------
 function clientIp(req) {
-  // Behind Caddy, the real IP arrives via X-Forwarded-For. Trust the first hop only.
+  // Trust proxy-provided addresses only when the deployment opts into it.
   const xff = req.headers['x-forwarded-for']
-  if (typeof xff === 'string' && xff.length) return xff.split(',')[0].trim()
+  if (process.env.WOODSHED_TRUST_PROXY === '1' && typeof xff === 'string' && xff.length) return xff.split(',')[0].trim()
   return (req.socket && req.socket.remoteAddress) || 'unknown'
 }
 

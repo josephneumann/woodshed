@@ -3,8 +3,8 @@
 // middleware contract (standalone prod server mounts the named export).
 // No auth here — the prod server layer adds it.
 
-import { readFileSync, writeFileSync, mkdirSync } from 'node:fs'
-import { resolve, dirname } from 'node:path'
+import { readFileSync, writeFileSync, mkdirSync, renameSync } from 'node:fs'
+import { resolve, dirname, sep } from 'node:path'
 import { createHash, randomBytes } from 'node:crypto'
 
 const DATA_REL = 'student/repertoire.json'
@@ -50,8 +50,9 @@ function validHttpUrl(p) {
 function normalizeLadder(ladder) {
   if (!Array.isArray(ladder)) return []
   return ladder.filter(isObj).map((e) => {
+    const bpm = numOrUndef(e.bpm)
     const out = { ...e }
-    out.bpm = Math.max(1, Math.round(numOrUndef(e.bpm) || 0))
+    out.bpm = bpm == null ? 0 : Math.round(bpm)
     out.date = cleanStr(e.date || today())
     out.clean = e.clean !== false
     return out
@@ -168,7 +169,9 @@ function saveData(root, data) {
   data.updated = today()
   const abs = dataPath(root)
   mkdirSync(dirname(abs), { recursive: true })
-  writeFileSync(abs, JSON.stringify(data, null, 2))
+  const tmp = abs + '.tmp-' + process.pid + '-' + randomBytes(3).toString('hex')
+  writeFileSync(tmp, JSON.stringify(data, null, 2))
+  renameSync(tmp, abs)
   return loadData(root)
 }
 
@@ -254,7 +257,8 @@ function handleUpload(root, req, res) {
       const fname = stamp() + '-' + safeStem(body.name) + '-' + randomBytes(3).toString('hex') + '.' + ext
       const abs = resolve(dir, fname)
       // defence-in-depth: confirm the resolved path is still inside the target dir
-      if (abs !== resolve(dir, fname) || !abs.startsWith(dir)) { json(res, { ok: false, error: 'bad path' }, 400); return }
+      const dirWithSep = dir.endsWith(sep) ? dir : dir + sep
+      if (abs !== dir && !abs.startsWith(dirWithSep)) { json(res, { ok: false, error: 'bad path' }, 400); return }
       writeFileSync(abs, buf)
       json(res, { ok: true, path: 'student/' + subdir + '/' + fname })
     } catch (e) {

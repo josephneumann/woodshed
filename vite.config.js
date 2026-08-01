@@ -1,6 +1,6 @@
 import { defineConfig, loadEnv } from 'vite'
 import { resolve } from 'node:path'
-import { readdirSync, copyFileSync, mkdirSync } from 'node:fs'
+import { readdirSync, readFileSync, copyFileSync, mkdirSync } from 'node:fs'
 import coachPlugin from './server/coach-plugin.js'
 import repertoirePlugin from './server/repertoire-plugin.js'
 import tonesPlugin from './server/tones-plugin.js'
@@ -12,9 +12,31 @@ import sessionsPlugin from './server/sessions-plugin.js'
 
 // The shared layer is CLASSIC scripts referenced by <script src> (by design — see
 // theory.js header). Vite leaves those references untouched and does NOT copy the
-// files, so a production build must carry them over verbatim. coach.js is also
-// loaded dynamically by header.js at runtime, invisible to the bundler.
-const CLASSIC_SCRIPTS = ['theory.js', 'audio.js', 'stats.js', 'header.js', 'coach.js', 'pitch.js', 'mic.js']
+// files, so a production build must carry them over verbatim.
+function discoverClassicScripts(root) {
+  const toolsDir = resolve(root, 'tools')
+  const scripts = new Set()
+  const add = (src) => {
+    if (/^[a-z0-9._-]+\.js$/i.test(src)) scripts.add(src)
+  }
+  for (const f of readdirSync(toolsDir).filter((name) => name.endsWith('.html'))) {
+    const html = readFileSync(resolve(toolsDir, f), 'utf8')
+    const re = /<script\b([^>]*)\bsrc=["']([^"']+)["']([^>]*)>/gi
+    let m
+    while ((m = re.exec(html))) {
+      const attrs = (m[1] + ' ' + m[3]).toLowerCase()
+      if (!/\btype=["']module["']/.test(attrs)) add(m[2])
+    }
+  }
+  // Runtime-loaded classic scripts, e.g. header.js injects coach.js and mic.js.
+  for (const f of Array.from(scripts)) {
+    const js = readFileSync(resolve(toolsDir, f), 'utf8')
+    const re = /\bsrc\s*=\s*["']([^"']+\.js)["']/gi
+    let m
+    while ((m = re.exec(js))) add(m[1])
+  }
+  return Array.from(scripts).sort()
+}
 function copyClassicScripts(root) {
   return {
     name: 'woodshed-copy-classic-scripts',
@@ -22,7 +44,7 @@ function copyClassicScripts(root) {
     closeBundle() {
       const out = resolve(root, 'dist', 'tools')
       mkdirSync(out, { recursive: true })
-      for (const f of CLASSIC_SCRIPTS) copyFileSync(resolve(root, 'tools', f), resolve(out, f))
+      for (const f of discoverClassicScripts(root)) copyFileSync(resolve(root, 'tools', f), resolve(out, f))
     },
   }
 }

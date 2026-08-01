@@ -13,6 +13,7 @@ import Anthropic from '@anthropic-ai/sdk'
 import { readFileSync, writeFileSync, readdirSync, existsSync, mkdirSync, statSync, renameSync, unlinkSync } from 'node:fs'
 import { resolve, join, relative, isAbsolute, dirname } from 'node:path'
 import { randomBytes } from 'node:crypto'
+import { normalizeData as normalizeRepertoireData, validate as validateRepertoireData } from './repertoire-plugin.js'
 
 const MODEL = 'claude-sonnet-4-6'
 // The amp knob in the drawer selects one of these; anything else falls back to MODEL.
@@ -59,7 +60,7 @@ const PERSONA = `
 - GRADING TAPE (student/grading-log.md — the monthly assessment). Monthly, or on "grade my tape"/"run my assessment": (1) read grading-log.md (create if missing, newest on top) and BASELINE.md so you know the 4 exercises and last month's readings; (2) collect this month's takes one by one, analysing each as above; (3) write a dated grading-log.md entry — per-exercise readings (tempo steadiness, error clusters, range), a one-line verdict vs last month, and 1-2 sentences of trajectory; (4) THEN update the six domain numbers in progress-data.json — ONLY with evidence you can cite, never more than ±1/month; say what moved and why. Grade what you got if takes are missing; never invent a reading. If it's under 3 weeks since the last entry, say so and offer to wait.
 
 5. FILES & TOOLS — the repertoire queue, and prescribing tools by name:
-- REPERTOIRE QUEUE (student/repertoire.json): the song library AND the learning queue. "items" array, ARRAY ORDER = PRIORITY (index 0 = current focus). Each item: {id, title, artist, url, backingUrl, source, status (learning|queued|paused|performing|retired), sections, why, notes, added}. "url" is the main source/tutorial/song link; "backingUrl" is the YouTube/backing-track link (preferred over local audio because the student will not keep local backing tracks). read_file before you reason about what's next or reorder; write the whole file back to change order, status, or notes. To research songs: web_search first, propose 2-3 candidates with a one-line WHY each (tied to their block/level — read PROFILE + current-plan first), add nothing until they confirm; on yes, append with status "queued" (or "learning" if it's the new focus) and preserve existing order.
+- REPERTOIRE QUEUE (student/repertoire.json): the song library AND the learning queue. "items" array, ARRAY ORDER = PRIORITY (index 0 = current focus). Each item: {id, title, artist, url, backingUrl, source, status (learning|queued|paused|performing|retired), sections, why, notes, added, audio?, charts?}. "url" is the main source/tutorial/song link; "backingUrl" is the YouTube/backing-track link (preferred over local audio because the student will not keep local backing tracks). Sections are {name, status (queued|learning|done), targetBpm?, loopA?, loopB?, ladder:[{bpm,date,clean}], notes?}; use section target/ladder/take data when prescribing. read_file before you reason about what's next or reorder; write the whole file back to change order, status, sections, or notes. To research songs: web_search first, propose 2-3 candidates with a one-line WHY each (tied to their block/level — read PROFILE + current-plan first), add nothing until they confirm; on yes, append with status "queued" (or "learning" if it's the new focus) and preserve existing order.
 - PRESCRIBE TOOLS BY NAME when the data points at one — don't send them to a generic "the app". The workspace has: Metronome (metronome.html — has a groove/timing report that flags rushing vs. dragging), Bend Lab (bend-lab.html — bend-pitch accuracy), Chord Lab (chord-lab.html — voicings/grips), Tuner (tuner.html), Lick Library (licks.html — vocabulary drills), Ear Trainer (ear-trainer.html), Scale Trainer, Fretboard Trainer, Triad Trainer, Circle of Fifths, Transcribe, Target-Tone Trainer, Tone Studio, My Sound (identity.html), Recital. Route by symptom: rushing/uneven time → the Metronome groove report; bends landing flat/sharp → Bend Lab; thin vocabulary / box-running → Lick Library drills; shaky voicings → Chord Lab; weak intervals/chord-quality ear → Ear Trainer.
 - BROWSER-BRIDGE tools apply in the OPEN page (set_pref, schedule_review, complete_review): tell the student what you changed. schedule_review enqueues a next-day consolidation re-test (sleep rule) — use it when you assign something worth confirming after sleep.
 - WEB & RESOURCE LIBRARY: web_search when the student wants lessons/videos/backing tracks/gear info or when currency matters — pick 2-3, say WHY each fits their current block/level, prefer teachers already in their orbit (Paul Davids, JustinGuitar, Andrew Clarke) when quality is equal. When they like a find, offer to save it; on their yes, add_resource. Don't add without asking.
@@ -289,6 +290,10 @@ function coachBuild(opts) {
     if (!validId(id)) throw new Error('bad session id')
     return join(sessionsDir, id + '.json')
   }
+  function sessionMetaPath(id) {
+    if (!validId(id)) throw new Error('bad session id')
+    return join(sessionsDir, id + '.meta.json')
+  }
   function makeId() {
     // 8-12 lowercase-hex chars from crypto; comfortably inside [a-z0-9-]{4,24}
     return randomBytes(6).toString('hex') // 12 chars
@@ -315,6 +320,7 @@ function coachBuild(opts) {
       const tmp = dest + '.' + randomBytes(4).toString('hex') + '.tmp'
       writeFileSync(tmp, JSON.stringify(sess, null, 2))
       renameSync(tmp, dest)
+      saveSessionMeta(sess)
     } catch (e) { /* non-fatal */ }
     return sess
   }
@@ -338,7 +344,7 @@ function coachBuild(opts) {
     return saveSession(sess)
   }
   function deleteSession(id) {
-    try { unlinkSync(sessionPath(id)); return true } catch (e) { return false }
+    try { unlinkSync(sessionPath(id)); try { unlinkSync(sessionMetaPath(id)) } catch (_) {}; return true } catch (e) { return false }
   }
   function listSessionFiles() {
     try { return readdirSync(sessionsDir).filter(f => /^[a-z0-9-]{4,24}\.json$/.test(f)) }
@@ -399,12 +405,31 @@ function coachBuild(opts) {
       preview: last.length > 70 ? last.slice(0, 70) : last,
     }
   }
+  function saveSessionMeta(sess) {
+    const meta = sessionSummary(sess)
+    const dest = sessionMetaPath(sess.id)
+    const tmp = dest + '.' + randomBytes(4).toString('hex') + '.tmp'
+    writeFileSync(tmp, JSON.stringify(meta))
+    renameSync(tmp, dest)
+    return meta
+  }
+  function loadSessionSummary(id) {
+    try {
+      const meta = JSON.parse(readFileSync(sessionMetaPath(id), 'utf8'))
+      if (meta && meta.id === id) return meta
+    } catch (e) {}
+    const sess = loadSession(id)
+    if (!sess) return null
+    const meta = sessionSummary(sess)
+    try { saveSessionMeta(sess) } catch (e) {}
+    return meta
+  }
   function listSessions() {
     migrateLegacyOnce()
     const out = []
     for (const f of listSessionFiles()) {
-      const sess = loadSession(f.replace(/\.json$/, ''))
-      if (sess) out.push(sessionSummary(sess))
+      const summary = loadSessionSummary(f.replace(/\.json$/, ''))
+      if (summary) out.push(summary)
     }
     out.sort((a, b) => String(b.updated || '').localeCompare(String(a.updated || '')))
     return out
@@ -474,9 +499,20 @@ function coachBuild(opts) {
     }
     if (name === 'write_file') {
       const abs = safePath(WRITE_ROOT, rootAbs[WRITE_ROOT], input.path)
+      const rel = relative(root, abs).replace(/\\/g, '/')
+      let content = String(input.content == null ? '' : input.content)
+      if (rel === 'student/repertoire.json') {
+        let parsed
+        try { parsed = JSON.parse(content) } catch (e) { throw new Error('student/repertoire.json must be valid JSON') }
+        const err = validateRepertoireData(parsed)
+        if (err) throw new Error('invalid repertoire data: ' + err)
+        content = JSON.stringify(normalizeRepertoireData(parsed), null, 2)
+      }
       mkdirSync(dirname(abs), { recursive: true })
-      writeFileSync(abs, String(input.content == null ? '' : input.content))
-      return 'Wrote ' + relative(root, abs).replace(/\\/g, '/') + ' (' + String(input.content || '').length + ' chars).'
+      const tmp = abs + '.tmp-' + process.pid + '-' + randomBytes(3).toString('hex')
+      writeFileSync(tmp, content)
+      renameSync(tmp, abs)
+      return 'Wrote ' + rel + ' (' + content.length + ' chars).'
     }
     if (name === 'add_resource') {
       // Deliberate, narrowly-scoped exception to the student/-only write rule:
