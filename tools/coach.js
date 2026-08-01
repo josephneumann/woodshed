@@ -600,28 +600,54 @@
     if (document.getElementById('wsc-ps-style')) return;
     var s = document.createElement('style'); s.id = 'wsc-ps-style';
     s.textContent =
-      '.wsc-ps{position:fixed;left:50%;bottom:16px;transform:translateX(-50%) translateY(8px);z-index:70;'
-      + 'display:flex;align-items:center;gap:12px;max-width:min(560px,calc(100vw - 24px));'
+      // two-row card: step identity + big clock on top, a thin progress bar,
+      // then transport + step nav. Time-up does NOT auto-advance — the card
+      // flips into its amber "due" state and waits for the student.
+      '.wsc-ps{position:fixed;left:50%;bottom:14px;transform:translateX(-50%) translateY(8px);z-index:70;'
+      + 'display:flex;flex-direction:column;width:min(620px,calc(100vw - 20px));'
       + 'background:hsl(26 30% 10%/.97);color:hsl(38 30% 92%);border:1px solid hsl(38 35% 30%);'
-      + 'border-radius:12px;padding:9px 12px;box-shadow:0 8px 24px hsl(26 30% 4%/.5);'
-      + 'font-family:var(--font-ui),Inter,system-ui,sans-serif;font-size:.8rem;line-height:1.25;'
-      + 'opacity:0;transition:opacity .2s ease,transform .2s ease}'
+      + 'border-radius:14px;box-shadow:0 10px 30px hsl(26 30% 4%/.55);'
+      + 'font-family:var(--font-ui),Inter,system-ui,sans-serif;font-size:.8rem;line-height:1.3;'
+      + 'opacity:0;transition:opacity .2s ease,transform .2s ease,border-color .3s ease,box-shadow .3s ease}'
       + '.wsc-ps.show{opacity:1;transform:translateX(-50%) translateY(0)}'
-      + '.wsc-ps-num{flex:none;font-size:.66rem;letter-spacing:.05em;color:hsl(38 30% 62%);white-space:nowrap}'
-      + '.wsc-ps-mid{display:flex;flex-direction:column;gap:1px;min-width:0;flex:1 1 auto}'
-      + '.wsc-ps-title{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:hsl(40 35% 94%)}'
-      + '.wsc-ps-note{font-size:.7rem;color:hsl(38 22% 66%);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}'
-      + '.wsc-ps-time{flex:none;font-variant-numeric:tabular-nums;font-weight:600;font-size:.92rem;color:hsl(40 90% 62%);min-width:44px;text-align:right}'
-      + '.wsc-ps-open{flex:none;text-decoration:none;border:1px solid hsl(40 90% 55%/.55);color:hsl(40 90% 62%);'
-      + 'border-radius:8px;padding:4px 9px;font-size:.74rem;font-weight:600;white-space:nowrap;transition:.15s}'
-      + '.wsc-ps-open:hover{background:hsl(40 90% 55%/.14)}'
+      + '.wsc-ps.due{border-color:hsl(40 90% 55%/.7);box-shadow:0 10px 30px hsl(26 30% 4%/.55),0 0 22px hsl(40 90% 55%/.22)}'
+      + '.wsc-ps-head{display:flex;align-items:flex-start;gap:14px;padding:11px 16px 9px}'
+      + '.wsc-ps-lead{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:2px}'
+      + '.wsc-ps-eyebrow{font-size:.63rem;font-weight:650;letter-spacing:.09em;text-transform:uppercase;color:hsl(38 30% 62%)}'
+      + '.wsc-ps.due .wsc-ps-eyebrow{color:hsl(40 90% 62%)}'
+      + '.wsc-ps-title{font-weight:650;font-size:.92rem;color:hsl(40 35% 94%);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}'
+      + '.wsc-ps-note{font-size:.73rem;color:hsl(38 22% 66%);line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}'
+      + '.wsc-ps-time{flex:none;font-variant-numeric:tabular-nums;font-weight:650;font-size:1.4rem;line-height:1.15;color:hsl(40 90% 62%);text-align:right}'
+      + '.wsc-ps.due .wsc-ps-time{animation:wsc-ps-breathe 1.6s ease-in-out infinite}'
+      + '@keyframes wsc-ps-breathe{0%,100%{opacity:1}50%{opacity:.55}}'
+      + '.wsc-ps-bar{height:3px;border-radius:2px;background:hsl(38 35% 22%);margin:0 16px;overflow:hidden;flex:none}'
+      + '.wsc-ps-fill{height:100%;width:0;border-radius:2px;background:hsl(40 90% 55%);transition:width 1s linear}'
+      + '.wsc-ps-ctl{display:flex;align-items:center;gap:6px;padding:9px 12px 11px;flex-wrap:wrap}'
+      + '.wsc-ps-spacer{flex:1 1 auto}'
+      + '.wsc-ps-tbtn{flex:none;width:30px;height:30px;border-radius:8px;border:1px solid hsl(38 35% 30%);background:hsl(26 30% 14%);'
+      + 'color:hsl(38 30% 82%);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;padding:0;'
+      + 'transition:.15s;text-decoration:none;line-height:0;font-family:inherit}'
+      + '.wsc-ps-tbtn:hover{border-color:hsl(40 90% 55%);color:hsl(40 90% 62%)}'
+      + '.wsc-ps-tbtn:disabled{opacity:.35;cursor:default}'
+      + '.wsc-ps-tbtn:disabled:hover{border-color:hsl(38 35% 30%);color:hsl(38 30% 82%)}'
+      + '.wsc-ps-tbtn.confirm{width:auto;padding:0 10px;border-color:hsl(6 70% 55%);color:hsl(6 80% 70%);font-size:.72rem;font-weight:650;line-height:1}'
+      + '.wsc-ps-open{flex:none;display:inline-flex;align-items:center;gap:5px;height:30px;padding:0 11px;border-radius:8px;'
+      + 'border:1px solid hsl(40 90% 55%/.45);color:hsl(40 90% 62%);text-decoration:none;font-size:.74rem;font-weight:600;white-space:nowrap;transition:.15s}'
+      + '.wsc-ps-open:hover{background:hsl(40 90% 55%/.12)}'
+      + '.wsc-ps-next{flex:none;display:inline-flex;align-items:center;gap:5px;height:30px;padding:0 13px;border-radius:9px;'
+      + 'border:1px solid hsl(40 90% 55%/.55);background:hsl(40 90% 55%/.1);color:hsl(40 90% 62%);'
+      + 'font-family:inherit;font-size:.76rem;font-weight:650;cursor:pointer;transition:.15s;white-space:nowrap}'
+      + '.wsc-ps-next:hover{background:hsl(40 90% 55%/.2)}'
+      + '.wsc-ps.due .wsc-ps-next{background:hsl(40 90% 55%);border-color:hsl(40 90% 55%);color:#1a1407;animation:wsc-ps-nudge 1.5s ease-in-out infinite}'
+      + '@keyframes wsc-ps-nudge{0%,100%{box-shadow:0 0 0 0 hsl(40 90% 55%/.5)}55%{box-shadow:0 0 0 7px hsl(40 90% 55%/0)}}'
+      + '@media(max-width:560px){.wsc-ps-head{padding:10px 13px 8px}.wsc-ps-bar{margin:0 13px}.wsc-ps-ctl{padding:8px 10px 10px}'
+      + '.wsc-ps-time{font-size:1.15rem}.wsc-ps-note{display:none}}'
+      // legacy button styles — still worn by the ceremony card + toast
       + '.wsc-ps-btn{flex:none;border:1px solid hsl(38 35% 30%);background:hsl(26 30% 14%);color:hsl(38 30% 82%);'
       + 'border-radius:8px;padding:4px 8px;font-size:.72rem;cursor:pointer;transition:.15s;white-space:nowrap}'
       + '.wsc-ps-btn:hover{border-color:hsl(40 90% 55%);color:hsl(40 90% 62%)}'
-      + '.wsc-ps-ic{display:inline-flex;align-items:center;justify-content:center;padding:4px 6px;text-decoration:none;line-height:0}'
-      // min/max pinned: tool pages set global svg{width:100%;min-width:560px} for their fretboards
-      + '.wsc-ps-ic svg{width:14px;height:14px;min-width:14px;max-width:14px;min-height:14px;max-height:14px;stroke:currentColor;stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round;display:block}'
       + '.wsc-ps-end{color:hsl(38 22% 60%)}'
+      + '.wsc-ceremony{padding:14px 16px}'
       + '.wsc-ps-toast{position:fixed;left:50%;bottom:16px;transform:translateX(-50%) translateY(8px);z-index:70;'
       + 'background:hsl(26 30% 10%/.97);color:hsl(40 35% 92%);border:1px solid hsl(40 90% 55%/.5);border-radius:12px;'
       + 'padding:10px 16px;font-family:var(--font-ui),Inter,system-ui,sans-serif;font-size:.82rem;'
@@ -681,76 +707,135 @@
     if (state.cur >= state.steps.length) { finishPracticeSession(state); return; }
     psInjectStyles();
 
-    psEl = document.createElement('div'); psEl.className = 'wsc-ps'; psEl.setAttribute('role', 'status'); psEl.setAttribute('aria-live', 'polite');
     var step = state.steps[state.cur];
-    var num = document.createElement('span'); num.className = 'wsc-ps-num'; num.textContent = 'Step ' + (state.cur + 1) + '/' + state.steps.length;
-    var mid = document.createElement('div'); mid.className = 'wsc-ps-mid';
-    var title = document.createElement('span'); title.className = 'wsc-ps-title'; title.textContent = step.title;
-    mid.appendChild(title);
-    if (step.note) { var note = document.createElement('span'); note.className = 'wsc-ps-note'; note.textContent = step.note; mid.appendChild(note); }
-    var time = document.createElement('span'); time.className = 'wsc-ps-time';
+    var stepCount = state.steps.length;
+    var isLast = state.cur >= stepCount - 1;
+    var nextTitle = isLast ? '' : String(state.steps[state.cur + 1].title || '');
+    var total = step.minutes * 60;
+    var here = (location.pathname.split('/').pop() || '');
+
+    psEl = document.createElement('div'); psEl.className = 'wsc-ps'; psEl.setAttribute('role', 'status'); psEl.setAttribute('aria-live', 'polite');
+
+    // ---- head: step identity (full title + note, no truncation) + the clock ----
+    var head = el('wsc-ps-head');
+    var lead = el('wsc-ps-lead');
+    var eyebrow = textNode('wsc-ps-eyebrow', 'Step ' + (state.cur + 1) + ' of ' + stepCount);
+    var title = textNode('wsc-ps-title', step.title); title.title = step.title;
+    lead.appendChild(eyebrow); lead.appendChild(title);
+    if (step.note) { var note = textNode('wsc-ps-note', step.note); note.title = step.note; lead.appendChild(note); }
+    var time = el('wsc-ps-time');
+    head.appendChild(lead); head.appendChild(time);
+    psEl.appendChild(head);
+
+    // ---- thin progress bar: how far into this step you are ----
+    var bar = el('wsc-ps-bar'); var fill = el('wsc-ps-fill'); bar.appendChild(fill);
+    psEl.appendChild(bar);
+
+    // ---- controls: transport on the left, step nav on the right ----
+    var ctl = el('wsc-ps-ctl');
     // inline-pinned icon size: immune to page CSS (tool pages set global
     // svg{width:100%;min-width:560px} for fretboards) AND to a stale cached
     // stylesheet — the dimensions travel with the markup itself.
     var PS_IC_CSS = 'width:14px;height:14px;min-width:14px;max-width:14px;min-height:14px;max-height:14px;display:block';
-    var here = (location.pathname.split('/').pop() || '');
+    function psIcon(paths, filled) {
+      return '<svg viewBox="0 0 24 24" aria-hidden="true" style="' + PS_IC_CSS + '"'
+        + (filled ? ' fill="currentColor" stroke="none"' : ' fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"')
+        + '>' + paths + '</svg>';
+    }
+    function psTbtn(html, label) {
+      var b = document.createElement('button'); b.type = 'button'; b.className = 'wsc-ps-tbtn';
+      b.innerHTML = html; b.title = label; b.setAttribute('aria-label', label);
+      return b;
+    }
+
     // one click back to the bench: on a tool page, a small home-to-session link
     if (here !== 'session.html') {
-      var bench = document.createElement('a'); bench.className = 'wsc-ps-btn wsc-ps-ic'; bench.href = 'session.html';
+      var bench = document.createElement('a'); bench.className = 'wsc-ps-tbtn'; bench.href = 'session.html';
       bench.title = 'Back to your session'; bench.setAttribute('aria-label', 'Back to the session view');
-      bench.innerHTML = '<svg viewBox="0 0 24 24" style="' + PS_IC_CSS + '"><path d="m11 17-5-5 5-5"/><path d="M18 19V5a1 1 0 0 0-1-1h-4"/><path d="M6 12h12"/></svg>';
-      psEl.appendChild(bench);
+      bench.innerHTML = psIcon('<path d="m11 17-5-5 5-5"/><path d="M18 19V5a1 1 0 0 0-1-1h-4"/><path d="M6 12h12"/>');
+      ctl.appendChild(bench);
     }
-    psEl.appendChild(num); psEl.appendChild(mid); psEl.appendChild(time);
 
-    // timer controls: restart this step (rewind) + play/pause toggle — icons, like a transport
-    var restartBtn = document.createElement('button'); restartBtn.type = 'button'; restartBtn.className = 'wsc-ps-btn wsc-ps-ic';
-    restartBtn.title = 'Restart this step'; restartBtn.setAttribute('aria-label', 'Restart this step\'s timer');
-    restartBtn.innerHTML = '<svg viewBox="0 0 24 24" style="' + PS_IC_CSS + '"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg>';
+    var IC_PS_PLAY = psIcon('<polygon points="7 4 19 12 7 20 7 4"/>', true);
+    var IC_PS_PAUSE = psIcon('<rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/>', true);
+    var IC_PS_STOP = psIcon('<rect x="6" y="6" width="12" height="12" rx="2"/>', true);
+
+    var restartBtn = psTbtn(psIcon('<path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/>'), 'Restart this step\'s timer');
     restartBtn.addEventListener('click', function () { restartPracticeStep(); });
-    psEl.appendChild(restartBtn);
-    var pauseBtn = document.createElement('button'); pauseBtn.type = 'button'; pauseBtn.className = 'wsc-ps-btn wsc-ps-ic';
-    pauseBtn.title = state.paused ? 'Resume' : 'Pause';
-    pauseBtn.setAttribute('aria-label', state.paused ? 'Resume the timer' : 'Pause the timer');
-    pauseBtn.innerHTML = state.paused
-      ? '<svg viewBox="0 0 24 24" style="' + PS_IC_CSS + '"><polygon points="7 4 19 12 7 20 7 4" fill="currentColor" stroke="none"/></svg>'
-      : '<svg viewBox="0 0 24 24" style="' + PS_IC_CSS + '"><rect x="6" y="4" width="4" height="16" rx="1" fill="currentColor" stroke="none"/><rect x="14" y="4" width="4" height="16" rx="1" fill="currentColor" stroke="none"/></svg>';
+    ctl.appendChild(restartBtn);
+
+    var pauseBtn = psTbtn(state.paused ? IC_PS_PLAY : IC_PS_PAUSE, state.paused ? 'Resume the timer' : 'Pause the timer');
     pauseBtn.addEventListener('click', function () { togglePausePracticeSession(); });
-    psEl.appendChild(pauseBtn);
+    ctl.appendChild(pauseBtn);
 
-    // Open-tool link — plain navigation to the step's page (unless it's a chat-only step)
+    // End lives in the transport as a stop button; first tap arms, second confirms
+    var stopBtn = psTbtn(IC_PS_STOP, 'End the session');
+    stopBtn.addEventListener('click', function () {
+      if (stopBtn.classList.contains('confirm')) { endPracticeSession(); return; }
+      stopBtn.classList.add('confirm'); stopBtn.textContent = 'End?';
+      setTimeout(function () {
+        if (!stopBtn.classList.contains('confirm')) return;
+        stopBtn.classList.remove('confirm'); stopBtn.innerHTML = IC_PS_STOP;
+      }, 4000);
+    });
+    ctl.appendChild(stopBtn);
+
+    // Open-tool link — plain navigation to the step's page (unless it's a chat-only
+    // step), named after the tool so it reads as the step's destination
     if (step.tool && step.tool !== 'chat' && here !== step.tool) {
-      var open = document.createElement('a'); open.className = 'wsc-ps-open'; open.href = step.tool; open.textContent = 'Open tool';
-      psEl.appendChild(open);
+      var toolName = String(step.tool).replace(/\.html$/, '').split('-').map(function (w) {
+        return w.charAt(0).toUpperCase() + w.slice(1);
+      }).join(' ');
+      var open = document.createElement('a'); open.className = 'wsc-ps-open'; open.href = step.tool;
+      open.innerHTML = 'Open ' + escapeHtml(toolName) + ' ' + psIcon('<path d="M7 7h10v10"/><path d="M7 17 17 7"/>');
+      open.title = 'Go to ' + toolName + ' for this step';
+      ctl.appendChild(open);
     }
-    var prevBtn = document.createElement('button'); prevBtn.type = 'button'; prevBtn.className = 'wsc-ps-btn';
-    prevBtn.textContent = 'Back'; prevBtn.disabled = state.cur <= 0;
-    prevBtn.setAttribute('aria-label', 'Previous step');
-    prevBtn.addEventListener('click', function () { gotoPracticeStep(state.cur - 1); });
-    psEl.appendChild(prevBtn);
-    var nextBtn = document.createElement('button'); nextBtn.type = 'button'; nextBtn.className = 'wsc-ps-btn';
-    nextBtn.textContent = (state.cur >= state.steps.length - 1) ? 'Finish' : 'Next';
-    nextBtn.addEventListener('click', function () { advancePracticeSession(); });
-    var endBtn = document.createElement('button'); endBtn.type = 'button'; endBtn.className = 'wsc-ps-btn wsc-ps-end'; endBtn.textContent = 'End';
-    endBtn.title = 'End session'; endBtn.setAttribute('aria-label', 'End practice session');
-    endBtn.addEventListener('click', function () { endPracticeSession(); });
-    psEl.appendChild(nextBtn); psEl.appendChild(endBtn);
 
+    ctl.appendChild(el('wsc-ps-spacer'));
+
+    var prevBtn = psTbtn(psIcon('<path d="m15 18-6-6 6-6"/>'), 'Previous step');
+    prevBtn.disabled = state.cur <= 0;
+    prevBtn.addEventListener('click', function () { gotoPracticeStep(state.cur - 1); });
+    ctl.appendChild(prevBtn);
+
+    var nextBtn = document.createElement('button'); nextBtn.type = 'button'; nextBtn.className = 'wsc-ps-next';
+    nextBtn.innerHTML = (isLast ? 'Finish session' : 'Next step')
+      + psIcon(isLast ? '<path d="M20 6 9 17l-5-5"/>' : '<path d="m9 18 6-6-6-6"/>');
+    nextBtn.title = isLast ? 'Wrap up and log this session' : ('Up next: ' + (nextTitle || 'step ' + (state.cur + 2)));
+    nextBtn.setAttribute('aria-label', nextBtn.title);
+    nextBtn.addEventListener('click', function () { advancePracticeSession(); });
+    ctl.appendChild(nextBtn);
+
+    psEl.appendChild(ctl);
     document.body.appendChild(psEl);
     // full page only: reserve a lane below the chat panel so the fixed strip
     // sits under the docked composer instead of covering it
     if (FULL) document.body.classList.add('wsc-ps-live');
     requestAnimationFrame(function () { if (psEl) psEl.classList.add('show'); });
 
+    // ---- the clock. Time-up no longer auto-advances: chime once, flip the
+    // card into its amber "due" state (overtime counts up, Next pulses, the
+    // eyebrow names what's next) and wait for the student to move on.
+    var wasDue = null;   // null = first tick — a page loaded mid-overtime shows due but doesn't re-chime
     function tick() {
       var st = psLoad(); if (!st || !st.running) { renderPracticeStrip(); return; }
-      var total = st.steps[st.cur].minutes * 60;
       // while paused the clock reads as of the pause moment — frozen, dimmed
       var asOf = (st.paused && st.pausedAt) ? st.pausedAt : Date.now();
-      var left = total - Math.floor((asOf - st.stepStartedAt) / 1000);
-      time.textContent = fmtCountdown(left);   // the play/pause icon carries the paused state
+      var elapsed = Math.max(0, Math.floor((asOf - st.stepStartedAt) / 1000));
+      var left = total - elapsed;
+      var due = left <= 0;
+      if (wasDue !== null && due && !wasDue && !st.paused) psChime();
+      wasDue = due;
+      psEl.classList.toggle('due', due);
+      time.textContent = due ? '+' + fmtCountdown(-left) : fmtCountdown(left);
       time.style.opacity = st.paused ? '.55' : '';
-      if (!st.paused && left <= 0) { psChime(); advancePracticeSession(); }
+      fill.style.width = (Math.min(1, elapsed / total) * 100).toFixed(2) + '%';
+      eyebrow.textContent = st.paused
+        ? 'Step ' + (st.cur + 1) + ' of ' + stepCount + ' · paused'
+        : due
+          ? (isLast ? 'Time — last step done. Finish up' : 'Step ' + (st.cur + 1) + ' done — next: ' + nextTitle)
+          : 'Step ' + (st.cur + 1) + ' of ' + stepCount;
     }
     tick();
     psTimer = setInterval(tick, 1000);
