@@ -17,6 +17,7 @@
 const PracticeCore=(function(){
   const AWAY=5*60000;          // no page open, or no sign of life after time is up, for this long: they left
   const MIN_RECORD=2*60000;    // shorter than this was a false start
+  const MIN_STEP=60000;        // moving on sooner than this passes the step over, it does not do it
   const p2=n=>String(n).padStart(2,'0');
   const dateOf=ts=>{ const d=new Date(ts); return d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate()); };
   const file=tool=>String(tool||'').split(/[?#]/)[0];
@@ -62,6 +63,12 @@ const PracticeCore=(function(){
     return st;
   }
 
+  // moving on from the current step: done if it was given a fair try, and not if it was skipped
+  function leave(st,now,skipped){
+    const tried=stepMs(st,now)>=Math.min(MIN_STEP,st.steps[st.cur].minutes*30000);
+    return st.steps.map((s,i)=>i===st.cur&&tried&&!skipped?{...s,done:true}:s);
+  }
+
   function record(st,now,toolStats){
     const d=new Date(st.startedAt), date=dateOf(st.startedAt);
     const rec={id:'s-'+date.replace(/-/g,'')+'-'+p2(d.getHours())+p2(d.getMinutes()),date:date,startedAt:st.startedAt,endedAt:asOf(st,now),
@@ -71,7 +78,7 @@ const PracticeCore=(function(){
     if(st.coachSessionId)rec.coachSessionId=st.coachSessionId;
     return rec;
   }
-  return {AWAY,MIN_RECORD,dateOf,file,stepOf,fit,tie,stepMs,activeMs,pause,resume,notice,record};
+  return {AWAY,MIN_RECORD,dateOf,file,stepOf,fit,tie,stepMs,activeMs,pause,resume,notice,leave,record};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=PracticeCore;
 
@@ -114,13 +121,12 @@ if(typeof window!=='undefined')window.WoodshedPractice=(function(){
   const restart=()=>change(st=>({...C.resume(st,Date.now()),stepStartedAt:Date.now()}));
   function go(i){ change(st=>({...C.resume(st,Date.now()),cur:Math.max(0,Math.min(st.steps.length-1,i)),stepStartedAt:Date.now()})); }
   function open(tool){ const f=C.file(tool), to=!f||f==='chat'?'session.html':tool; if(C.file(to)!==page)location.href=to; }
-  // the step is done: tick it, then on to the next tool, or to the end
-  function next(){
+  // tick the step if it was done, then on to the next tool, or to the end
+  function next(skipped){
     const st=load(); if(!st)return;
-    const steps=st.steps.map((s,i)=>i===st.cur?{...s,done:true}:s);
-    setDone(st.steps[st.cur].id,true);
+    const now=Date.now(), steps=C.leave(st,now,skipped);
+    if(steps[st.cur].done)setDone(st.steps[st.cur].id,true);
     if(st.cur===steps.length-1){ write(KEY,{...st,steps:steps}); return end(); }
-    const now=Date.now();
     save({...C.resume(st,now),steps:steps,cur:st.cur+1,stepStartedAt:now});
     open(steps[st.cur+1].tool);
   }
@@ -207,6 +213,7 @@ if(typeof window!=='undefined')window.WoodshedPractice=(function(){
     const what=b.dataset.do, st=load(); if(!st)return;
     if(what==='pause')togglePause();
     else if(what==='next')next();
+    else if(what==='skip'){ sheet.close(); next(true); }
     else if(what==='stuck'){ if(sheet)sheet.close(); WoodshedCoach.open(); }
     else if(what==='again'){ restart(); sheet.close(); }
     else if(what==='before'){ go(st.cur-1); sheet.close(); open(load().steps[load().cur].tool); }
@@ -231,11 +238,12 @@ if(typeof window!=='undefined')window.WoodshedPractice=(function(){
   }
   function openSheet(){
     const v=now(); if(!v)return;
+    const away=C.file(v.step.tool)!==page&&C.file(v.step.tool)!=='chat';
     if(!sheet){ sheet=document.createElement('dialog'); sheet.className='bar-sheet'; sheet.setAttribute('aria-label','This step'); document.body.appendChild(sheet);
       sheet.addEventListener('click',e=>{ if(e.target===sheet)sheet.close(); else act(e); }); }
     sheet.innerHTML='<p class="muted">Step '+(v.cur+1)+' of '+v.steps.length+'</p><h2>'+esc(v.step.title)+'</h2>'
       +(v.step.note?'<p>'+esc(v.step.note)+'</p>':'')+(v.step.success?'<p><b>Done when</b> '+esc(v.step.success)+'</p>':'')
-      +'<div class="sheet-acts"><button type="button" class="btn" data-do="stuck">I’m stuck</button><button type="button" class="btn" data-do="again">Start this step again</button>'
+      +'<div class="sheet-acts">'+(away?'<a class="go sm" href="'+esc(v.step.tool)+'">Back to '+esc(nameOf(v.step.tool))+'</a>':'')+'<button type="button" class="btn" data-do="stuck">I’m stuck</button><button type="button" class="btn" data-do="again">Start this step again</button><button type="button" class="btn" data-do="skip">Skip this step</button>'
       +(v.cur?'<button type="button" class="btn" data-do="before">Back to the step before</button>':'')
       +'<a class="btn" href="session.html">See the whole session</a><button type="button" class="btn" data-do="end">End session</button></div>';
     sheet.showModal();

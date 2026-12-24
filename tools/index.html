@@ -144,14 +144,16 @@ function today(){
   }
   else if(!items.length)say('Pick up a guitar','No plan yet. Tell the Instructor what you want to play and it makes one with you.',['Make a plan','session.html']);
   else if(!left.length)say('Done for today',(played?count(played,'minute')+'. ':'')+'Rest is when it sinks in.',['Look back at it','session.html'],['Play it again',start(items)]);
-  else if(away>=10)say('Welcome back','Ten minutes is enough today. Start with something you know, and leave the rest for tomorrow.',['Start with 10 minutes',start(left,10)],['See the plan','session.html']);
-  else if(left.length<items.length)say(count(sum(left)||plan.totalMinutes||20,'minute')+' left',plan.target||plan.phase,['Carry on',start(left)],['See the plan','session.html']);
-  else say((sum(left)||plan.totalMinutes||20)+' minutes today',plan.target||plan.phase,['Start session',start(left)],sum(left)>13?['I only have ten',start(left,10)]:['See the plan','session.html']);
+  else if(away>=10)say('Welcome back','Ten minutes is enough today. Start with something you know, and leave the rest for tomorrow.',['Start with 10 minutes',start(left,10)],['See the plan','session.html#plan']);
+  else if(left.length<items.length)say(count(sum(left)||plan.totalMinutes||20,'minute')+' left',plan.target||plan.phase,['Carry on',start(left)],['See the plan','session.html#plan']);
+  else say((sum(left)||plan.totalMinutes||20)+' minutes today',plan.target||plan.phase,['Start session',start(left)],sum(left)>13?['I only have ten',start(left,10)]:['See the plan','session.html#plan']);
 
   const rows=run?run.steps.map((x,i)=>({name:x.title,min:x.minutes,tool:x.tool,done:x.done&&i!==run.cur,next:i===run.cur,go:()=>P.go(i)}))
     :items.map(it=>({name:it.name,min:it.minutes,tool:it.tool,done:done(it),next:it===left[0]}));
   $('steps').style.setProperty('--n',Math.min(7,rows.length)||1);
   $('steps').innerHTML=rows.slice(0,7).map(x=>`<li><a class="${x.done?'done':x.next?'next':''}"${x.next&&run?' aria-current="step"':''} href="${esc(P.file(x.tool)||'session.html')}"><b>${esc(x.name)}</b><span>${x.done?'Done':x.min?count(+x.min,'minute'):''}</span></a></li>`).join('');
+  // while a session runs, opening a step moves the session there too
+  if(run)$('steps').querySelectorAll('a').forEach((a,i)=>{ if(i!==run.cur)a.onclick=rows[i].go; });
 }
 
 /* ---- re-tests, the last two weeks, every tool ---- */

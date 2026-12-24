@@ -50,3 +50,12 @@ test('the record says what was done and which plan steps it was', () => {
   assert.deepEqual(r.steps[0], { tool: 'technique-drills.html', title: 'Spider', minutes: 4, completed: true, planItemId: 'warm' });
   assert.equal(r.steps[1].completed, false);
 });
+
+test('moving on ticks a step only when it was given a fair try', () => {
+  const st = { cur: 0, stepStartedAt: 0, steps: [{ title: 'A', minutes: 5 }, { title: 'B', minutes: 5 }] };
+  const done = (now, skipped) => !!C.leave(st, now, skipped)[0].done;
+  assert.equal(done(1000), false);
+  assert.equal(done(3 * 60000), true);
+  assert.equal(done(3 * 60000, true), false);
+  assert.equal(!!C.leave({ ...st, steps: [{ ...st.steps[0], done: true }, st.steps[1]] }, 1000)[0].done, true);
+});

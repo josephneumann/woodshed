@@ -92,7 +92,7 @@ const GRADES=['Rough','Solid','Nailed it'];
 
 /* Three faces of one page: what is planned, what is running, what was done.
    practice.js holds the truth; this page only draws it. */
-let plan=null, records=[], minutes=0, more=false;     // minutes: 0 = all of it. more: past "done", back at the plan
+let plan=null, records=[], minutes=0, more=location.hash==='#plan';     // minutes: 0 = all of it. more: past "done", back at the plan
 const P=()=>WoodshedPractice;
 const done=it=>P().isDone(it.id,records);
 const left=()=>plan.items.filter(it=>!done(it));
@@ -149,9 +149,9 @@ function drawRun(v){
       +'<div class="acts">'+(v.due?'<button class="go" id="next">'+esc(v.nextLabel)+'</button>'+(name?'<a class="btn" href="'+esc(s.tool)+'">Open '+esc(name)+'</a>':'')
         :(name?'<a class="go" href="'+esc(s.tool)+'">Open '+esc(name)+'</a>':'<button class="go" id="talk">Open the Instructor</button>')+'<button class="btn" id="next">'+esc(v.nextLabel)+'</button>')
       +'<button class="btn" id="pause">'+(v.paused?'Carry on':'Pause')+'</button></div>'
-      +'<div class="also"><button id="stuck">I’m stuck</button><button id="end">End session</button></div>');
+      +'<div class="also"><button id="stuck">I’m stuck</button><button id="skip">Skip this step</button><button id="end">End session</button></div>');
     $('side').innerHTML='<ol class="list" aria-label="Steps">'+v.steps.map((x,i)=>'<li class="'+(i===v.cur?'here':x.done?'done':'')+'"'+(i===v.cur?' aria-current="step"':'')+'><span class="mark"><i>'+(x.done&&i!==v.cur?TICK:'')+'</i></span><h3>'+(i===v.cur?esc(x.title):'<button class="jump" data-i="'+i+'">'+esc(x.title)+'</button>')+'</h3><span class="mins">'+x.minutes+' min</span></li>').join('')+'</ol>';
-    $('next').onclick=()=>P().next(); $('pause').onclick=()=>P().togglePause(); $('end').onclick=()=>P().end(); $('stuck').onclick=()=>WoodshedCoach.open();
+    $('next').onclick=()=>P().next(); $('skip').onclick=()=>P().next(true); $('pause').onclick=()=>P().togglePause(); $('end').onclick=()=>P().end(); $('stuck').onclick=()=>WoodshedCoach.open();
     if($('talk'))$('talk').onclick=()=>WoodshedCoach.open();
     document.querySelectorAll('.jump').forEach(b=>b.onclick=()=>P().go(+b.dataset.i));
   }

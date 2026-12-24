@@ -98,7 +98,7 @@ let saveTimer = null;
 let query = '';
 let ctxFilter = 'all';
 let slowMode = typeof Stats !== 'undefined' && Stats.getPref('licks', 'slow', false);   // 0.75x playback
-let openId = new URLSearchParams(location.search).get('item');   // the lick on the stand
+let openId = new URLSearchParams(location.search).get('item') || Stats.getPref('licks', 'open', null);   // the lick on the stand
 
 Stats.open('licks');
 
@@ -342,7 +342,7 @@ function turn(by) {
   openLick(data.licks[(i + by + n) % n].id);
   $(by > 0 ? 'next' : 'prev').focus();
 }
-function openLick(id) { openId = id; stopLick(); renderStand(); renderList(); }
+function openLick(id) { openId = id; Stats.setPref('licks', 'open', id); stopLick(); renderStand(); renderList(); }
 
 function renderDock(lick) {
   $('dock').innerHTML = `<button class="btn" id="play">Play</button>

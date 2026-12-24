@@ -175,7 +175,7 @@
 
   /* ---- what went wrong, and what to do about it ---- */
   const TROUBLE={
-    key:'The Instructor isn’t set up yet. Your plan and tools still work.',
+    key:'The Instructor isn’t set up yet. Put your Claude key in the file named .env, next to the app, as ANTHROPIC_API_KEY, and start the app again. The tools work without it.',
     credit:'The Claude account behind the Instructor is out of credit. Your plan and tools still work.',
     offline:'Can’t reach the Instructor. Check that the app is still running.',
     busy:'The Instructor is busy. Try again in a minute.',
@@ -349,7 +349,7 @@
       const d=dayName(c.updated), age=(Date.now()-c.updated)/86400000, group=d==='Today'||d==='Yesterday'?d:age<7?'This week':age<31?'This month':'Older';
       if(group!==day){ day=group; box.append(make('p','coach-day',group)); }
       const row=make('div','coach-chat'), open=make('button','',esc(c.title||'Untitled'),c.id===sid?{'aria-current':'true'}:{}), more=make('button','coach-ic',svg('more'),{'aria-label':'Rename or delete “'+(c.title||'Untitled')+'”'});
-      open.onclick=()=>{ if(live)return; view('chat'); show(c.id); };
+      open.onclick=()=>{ if(waiting())return; view('chat'); show(c.id); };
       menu(more,()=>[['Rename','',()=>rename(row,c)],['Delete','',()=>sure(row,c)]]);
       row.append(open,more); box.append(row);
     });
@@ -398,7 +398,7 @@
   let panel=null, scrim=null, from=null;
   const shown=()=>!!panel&&panel.classList.contains('coach-open');
   function build(root){
-    ui={root:root}; root.classList.add('coach');
+    ui={root:root}; root.classList.add('coach'); root.tabIndex=-1;
     const head=make('div','coach-top'), more=make('button','coach-ic coach-more',svg('more'),{'aria-label':'More',title:'More'});
     ui.back=make('button','coach-ic coach-back',svg('back'),{'aria-label':'Back to the chat'}); ui.back.hidden=true; ui.back.onclick=()=>view('chat');
     ui.name=make('p','coach-name','Instructor'); head.append(ui.back,ui.name);
@@ -431,8 +431,12 @@
     root.addEventListener('keydown',e=>{ if(e.key!=='Escape'||root.querySelector('.coach-menu'))return; e.preventDefault(); e.stopPropagation(); if(live)stop(); else if(ui.root.classList.contains('coach-listing'))view('chat'); else close(); });
     addEventListener('resize',latest);
   }
-  function ask(){ const text=ui.box.value.trim(); if(live||(!text&&!photo&&!take))return; ui.box.value=''; ui.size(); keep('coachDraft',''); send({text:text}); }
-  function anew(){ if(live)return; view('chat'); fresh(); ui.box.focus(); }
+  function ask(){ const text=ui.box.value.trim(); if(live||(!text&&!photo&&!take))return; ui.box.value=''; ui.size(); keep('coachDraft',''); send({text:text}); settle(); }
+  // one answer at a time: say so, rather than do nothing
+  function waiting(){ if(live)WoodshedPractice.say('Wait for the answer, or stop it first.'); return !!live; }
+  function anew(){ if(waiting())return; view('chat'); fresh(); ui.box.focus(); }
+  // keys stay with the Instructor; on a phone without bringing up the keyboard
+  function settle(){ (matchMedia('(hover:hover)').matches?ui.box:ui.root).focus({preventScroll:true}); }
   function view(which){
     const past=which==='past'; ui.root.classList.toggle('coach-listing',past); ui.back.hidden=!past;
     ui.name.textContent=past?'Past chats':FULL?title:'Instructor';
@@ -465,7 +469,7 @@
       if(question&&!live){ fresh(); return send({text:question.prompt,label:question.label}); }
       if(question||prefill){ ui.box.value=question?question.prompt:prefill; ui.size(); drawSend(); }
       if(!ui.log.childElementCount)drawHello(); else if(!live)drawAsks();
-      if(matchMedia('(hover:hover)').matches)ui.box.focus({preventScroll:true});
+      settle();
     });
   }
   function close(){

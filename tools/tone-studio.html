@@ -162,11 +162,11 @@
 </div>
 <dialog id="saveForm" aria-labelledby="saveTitle">
   <h2 id="saveTitle">Save this tone</h2>
-  <div class="form">
-    <label class="ctl"><span>Name</span><input type="text" id="saveName" placeholder="Cranked Blues Junior" autocomplete="off"></label>
+  <form method="dialog" class="form" id="saveBox">
+    <label class="ctl"><span>Name</span><input type="text" id="saveName" required placeholder="Cranked Blues Junior" autocomplete="off"></label>
     <label class="ctl"><span>What it is for</span><input type="text" id="saveDesc" placeholder="Slow blues leads, neck pickup" autocomplete="off"></label>
-    <div class="row"><button class="btn" id="saveCancelBtn">Cancel</button><button class="go sm" id="saveConfirmBtn">Save</button></div>
-  </div>
+    <div class="row"><button type="button" class="btn" id="saveCancelBtn">Cancel</button><button class="go sm">Save</button></div>
+  </form>
 </dialog>
 </main>
 <script>
@@ -819,9 +819,9 @@ $('presetList').addEventListener('click', e => {
 $('saveToggleBtn').onclick = () => { $('saveForm').showModal(); $('saveName').focus(); };
 $('saveCancelBtn').onclick = () => $('saveForm').close();
 $('saveForm').addEventListener('close', () => { $('saveName').value = ''; $('saveDesc').value = ''; });
-$('saveConfirmBtn').onclick = () => {
+$('saveBox').onsubmit = e => {
   const name = $('saveName').value.trim();
-  if (!name) { $('saveName').focus(); return; }
+  if (!name) { e.preventDefault(); return; }
   const st = currentBoardState();
   presets.push({
     id: uid(), name, desc: $('saveDesc').value.trim(),
@@ -831,7 +831,6 @@ $('saveConfirmBtn').onclick = () => {
     notes: '', createdBy: 'user',
     added: new Date().toISOString().slice(0, 10),
   });
-  $('saveCancelBtn').click();
   renderPresets();
   scheduleSave();
   WoodshedPractice.say(name + ' is in your saved tones');

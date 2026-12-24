@@ -700,6 +700,7 @@ function onConfirmPass(item){
   const targetBpm = parseBpmFromKey(item.key);
   Stats.review.complete(TOOL, item.key, true);
   Stats.tempo(TOOL, {bpm: targetBpm, label: 'confirmed'});
+  say('Still clean at '+targetBpm+' bpm. It held overnight.');
   confirmItem = null;
   confirmSloppyCount = 0;
   // Flash the banner as confirmed then remove it
@@ -959,11 +960,17 @@ restorePrefs();
 buildBeats();
 buildSub();
 renderPips();
-renderConfirmBanner();
 grooveShowLatency();
 // opened to test one tempo: ?item=tempo:84
-{ const want=parseBpmFromKey(new URLSearchParams(location.search).get('item')||''), test=want&&document.querySelector('.confirm-banner[data-key="tempo:'+want+'"] .btn');
-  if(test) test.click(); else if(want) setBpm(want); }
+const asked=parseBpmFromKey(new URLSearchParams(location.search).get('item')||'');
+function openTests(){
+  if(confirmItem) return;
+  renderConfirmBanner();
+  const test=asked&&document.querySelector('.confirm-banner[data-key="tempo:'+asked+'"] .btn');
+  if(test) test.click();
+}
+if(asked) setBpm(asked);
+openTests(); Stats.onSync(openTests);   // the item may have been queued on another device
 
 // surface the site-wide mic-input picker in the header (mic.js loads async via header.js)
 (function sp(){ if(window.WoodshedMic)WoodshedMic.showPicker(); else setTimeout(sp,150); })();

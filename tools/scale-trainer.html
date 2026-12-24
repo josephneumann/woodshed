@@ -177,12 +177,16 @@ function getMastery(){try{return JSON.parse(localStorage.getItem('scaleMastery')
 function setMastery(m){localStorage.setItem('scaleMastery',JSON.stringify(m));}
 const confirmed=b=>Stats.confirmations(30).some(c=>c.tool===TOOL&&c.key===reviewKey(b));
 let confirming=null; // {start,answered,correct}
+let verdict='';      // how the check went, until the next answer
 function recordConfirmation(ok){
+  verdict='';
   if(!confirming) return;
   confirming.answered++; if(ok) confirming.correct++;
   if(confirming.answered<8) return;
   const b=boxes.find(x=>x.start===confirming.start);
-  Stats.review.complete(TOOL,reviewKey(b),confirming.correct/confirming.answered>=0.75);
+  const held=confirming.correct/confirming.answered>=0.75;
+  Stats.review.complete(TOOL,reviewKey(b),held);
+  verdict=`${confirming.correct} of 8. ${held?'It held overnight, so this shape counts.':'It comes back tomorrow.'}`;
   confirming=null;
 }
 function dueBox(){
@@ -432,19 +436,20 @@ function renderAsk(){
     const weak=Stats.weakKeys(TOOL,{min:3,worst:20}).filter(w=>w.key.startsWith(scale+':')).slice(0,3).map(w=>w.key.split(':')[1]);
     title=target.answered?`${target.said===target.rel?'Yes, the':'It is the'} ${right}, ${nameOf(pcOf(target))}`:'Which degree is the bright note?';
     sub=confirming?`Next-day check: ${confirming.answered} of 8 answered, ${confirming.correct} right. You need 6.`
-      :t.a?`${Math.round(100*t.c/t.a)}% right of ${t.a} in the last 30 days.${weak.length?` Weakest: ${weak.join(', ')}.`:''}`:`In ${keyName()}. Count from the root.`;
+      :verdict?verdict:t.a?`${Math.round(100*t.c/t.a)}% right of ${t.a} in the last 30 days.${weak.length?` Weakest: ${weak.join(', ')}.`:''}`:`In ${keyName()}. Count from the root.`;
     if(view==='box') acts.push(...step);
     acts.push(['Next note','',()=>{pickTarget();render();},target.answered?'go':'']);
   }
   $('title').textContent=title; $('sub').textContent=sub;
-  const had=document.activeElement&&document.activeElement.closest('#acts')?[...$('acts').children].indexOf(document.activeElement):-1;
+  // the main button keeps the focus when it becomes another one, so a second press never lands on a different answer
+  const was=document.activeElement&&document.activeElement.closest('#acts')?document.activeElement:null, had=was?[...$('acts').children].indexOf(was):-1, main=was&&was.classList.contains('go');
   $('acts').replaceChildren(...acts.map(([text,label,fn,kind])=>{
     const b=document.createElement('button');
     b.className=kind==='go'?'go':'btn'+(kind?' '+kind:''); b.textContent=text; b.onclick=fn;
     if(label) b.setAttribute('aria-label',label);
     return b;
   }));
-  if(had>=0) ($('acts').children[had]||$('acts').lastElementChild).focus();
+  if(was) (main&&$('acts').querySelector('.go')||$('acts').children[had]||$('acts').lastElementChild).focus();
 }
 
 function seg(el,value){$(el).querySelectorAll('button').forEach(b=>{const on=b.dataset.v===String(value);b.classList.toggle('sel',on);b.setAttribute('aria-pressed',on);});}

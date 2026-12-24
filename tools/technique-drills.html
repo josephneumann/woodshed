@@ -332,8 +332,9 @@ let openId=null;
 function render(){
   const rot=rotation(), mas=mastered(), list=visible();
   $('cat').value=catFilter; $('lvl').value=lvlFilter; $('rotOnly').checked=rotOnly;
-  if(!openId){ // open on the next of today's drills, or the top of the pile
-    const next=session().find(id=>!todayDone().has(id)&&DRILLS.some(d=>d.id===id));
+  if(!openId){ // open on the one you had open today, or the next of today's drills, or the top of the pile
+    const was=Stats.getPref('technique-drills','open',{});
+    const next=was.day===Stats.today()&&DRILLS.some(d=>d.id===was.id)?was.id:session().find(id=>!todayDone().has(id)&&DRILLS.some(d=>d.id===id));
     show(next||(list[0]||DRILLS[0]).id);
   }
   $('drills').innerHTML=list.map((d,i)=>(i&&list[i-1].cat===d.cat?'':`<h3>${plain(d.cat)}</h3>`)
@@ -345,7 +346,7 @@ function render(){
 // ---- the open drill ----
 function show(id){
   if(player){player.stop();player=null;}
-  openId=id; const d=DRILLS.find(x=>x.id===id), ex=EX[id];
+  openId=id; Stats.setPref('technique-drills','open',{id,day:Stats.today()}); const d=DRILLS.find(x=>x.id===id), ex=EX[id];
   const [lead,...points]=d.how.split('\n'), items=points.filter(p=>p.startsWith('•')), rest=points.filter(p=>!p.startsWith('•'));
   $('open').innerHTML=`<button class="btn more" popovertarget="pile">Choose another drill</button>
     <h2>${d.name}</h2>

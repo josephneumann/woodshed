@@ -18,7 +18,7 @@
     {id:'neck',name:'Neck',tools:[
       ['fretboard','fretboard-trainer.html','Fretboard','Name and find every note','fretboard-trainer','notes neck names'],
       ['scales','scale-trainer.html','Scales','Shapes by heart, and how they join','scale-trainer','pentatonic modes major minor blues boxes shapes positions'],
-      ['triads','triad-trainer.html','Triads','Three-note chords up the neck','triad-trainer','chords inversions major minor diminished augmented'],
+      ['triads','triad-trainer.html','Triads','Three-note chords up the neck','triad-trainer','chords arpeggios inversions major minor diminished augmented'],
       ['chord-lab','chord-lab.html','Chord lab','Get the name of any chord you play','chord-lab','chords voicing name identify'],
       ['circle','circle-of-fifths.html','Circle of fifths','Keys, their chords and progressions','circle-of-fifths','keys chords progression relative']]},
     {id:'ear',name:'Ear',tools:[
@@ -26,12 +26,12 @@
       ['intervals','intervals-reference.html','Interval chart','All twelve, each with a song',null,'songs steps thirds fifths'],
       ['transcribe','transcribe.html','Transcribe','Turn a recording into notes and tab','transcribe','record recording take tab notes mic']]},
     {id:'hands',name:'Hands',tools:[
-      ['drills','technique-drills.html','Drills','Exercises for both hands','technique-drills','exercises warm-up technique spider legato picking'],
+      ['drills','technique-drills.html','Drills','Exercises for both hands','technique-drills','exercises warm-up warm up warmup technique spider legato picking arpeggios strumming string skipping'],
       ['bends','bend-lab.html','Bends','See whether a bend lands in tune','bend-lab','vibrato pitch bending'],
       ['target-tones','target-tone-trainer.html','Target tones','Solo over changes, chord by chord','target-tone','solo improvise chord tones backing guide'],
       ['licks','licks.html','Licks','Phrases you keep and drill','licks','phrases riffs vocabulary']]},
     {id:'songs',name:'Songs',tools:[
-      ['repertoire','repertoire.html','Repertoire','Songs you are learning, in sections',null,'songs setlist pieces'],
+      ['repertoire','repertoire.html','Repertoire','Songs you are learning, in sections',null,'songs setlist pieces loop sections'],
       ['recital','recital.html','Recital','The songs that are ready, to share',null,'print programme share pdf'],
       ['resources','resource-library.html','Resources','Lessons, tabs and backing tracks',null,'youtube videos courses lessons backing tracks books']]},
     {id:'sound',name:'Sound',tools:[

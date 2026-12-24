@@ -167,6 +167,7 @@ let asked=null, askedSet=null;
   else if(m==='chord')askedSet=holds(CHORDS,v=>name in v);
   else if(m==='degree')askedSet=holds(DEG_SETS,v=>v.includes(name));
   if(m&&(m==='interval'||askedSet)){mode=m;asked=name;} }
+let testing=null;   // the re-test this page was opened for: its key, until it is settled
 
 let cur=null,count=0,correct=0,streak=0,best=0;
 let activeIdx=[]; // for fretboard highlight
@@ -260,7 +261,7 @@ function modePrefix(){return mode==='interval'?'iv:':mode==='chord'?'ch:':'deg:'
 
 function pickAdaptiveItem(pool){
   // pool is an array of item strings (interval names / chord names / degree names)
-  if(asked&&pool.includes(asked)){const first=asked;asked=null;return first;}
+  if(asked&&pool.includes(asked)){const first=asked;asked=null;if(!testing)return first;}   // a test never gives itself away by coming first
   if(pool.length===1)return pool[0];
   const prefix=modePrefix();
   // 1. due-review keys first (highest priority, 50% chance if any due keys in pool)
@@ -310,10 +311,22 @@ function phase(){
   $('skipbtn').disabled=!live; $('hint').disabled=!live||told;
   $('choices').classList.toggle('waiting',!cur);
 }
+// opened to test one thing again: say so, and how far along it is
+const spoken=key=>{const k=friendlyKey(key);return key.startsWith('iv:')&&INTERVAL_LONG[k]||k;};
+function testLine(){
+  if(!testing)return '';
+  const said=sessionAnswers[testing]||[];
+  return `Test again today: ${spoken(testing)}, mixed in with the others. ${said.length} of 10 answered, ${said.filter(Boolean).length} right. You need 8.`;
+}
+function startTest(){
+  const key=new URLSearchParams(location.search).get('item'), it=key&&Stats.review.pending(TOOL,key);
+  testing=it&&it.due<=Stats.today()?key:null;
+  if(testing&&!cur)idle();
+}
 function idle(){                                   // settings changed: drop the live question
   clearCues();stopTones();cur=null;
   $('room').classList.remove('told');$('about').hidden=true;
-  $('question').textContent=ASK[mode];$('feedtext').textContent='';
+  $('question').textContent=ASK[mode];$('feedtext').textContent=testLine();
   buildChoices();phase();
 }
 function rnd(a){return a[Math.floor(Math.random()*a.length)];}
@@ -461,20 +474,15 @@ function schedulerCheck(key,ok){
 
   const pending=Stats.review.pending(TOOL,key);
   if(pending){
-    // check if we should complete the review (>=80% accuracy)
-    // prefer last-10 in-session answers; fall back to 30-day byKey if <10 in session
+    // a due re-test is settled by ten answers in this sitting: eight right and it held overnight
+    // (only once it is due: never the same day it was queued)
     const last10=sessionLast(key,10);
-    let acc=null;
-    if(last10.length>=10){
-      acc=boolAcc(last10);
-    } else {
-      const bk=Stats.byKey(TOOL,30);
-      const entry=bk[key];
-      if(entry&&entry.a>=10) acc=entry.c/entry.a;
-    }
-    // only complete items that are actually due (never same-day — consolidation across sleep)
-    if(acc!==null&&acc>=0.80&&pending.due<=Stats.today()){
-      Stats.review.complete(TOOL,key,true);
+    if(last10.length===10&&pending.due<=Stats.today()){
+      const held=boolAcc(last10)>=0.80;
+      Stats.review.complete(TOOL,key,held);
+      WoodshedPractice.say(`${spoken(key)}: ${last10.filter(Boolean).length} of 10. ${held?'It held overnight.':'It comes back tomorrow.'}`);
+      if(testing===key) testing=null;
+      sessionAnswers[key]=[];
       renderHist30(); // refresh due chip immediately
     }
   } else {
@@ -619,6 +627,7 @@ $('hint').onclick=()=>{if(cur&&cur.type==='interval'){$('feedtext').textContent=
 
 $('board').setAttribute('viewBox',neck.viewBox);
 buildIvSelector();fillDifficulty();modeHint();idle();renderHist30();
+startTest();Stats.onSync(()=>{renderHist30();if(!testing)startTest();});   // it may have been queued on another device
 Stats.open(TOOL);
 </script>
 </body>

@@ -335,20 +335,23 @@ const Stats=(function(){
          Returns the stored item. */
       add(tool,key,opts){ opts=opts||{}; const items=loadRev().items, id=revId(tool,key);
         const min=dayShift(1); // tomorrow — the earliest a re-test may land
-        const ex=items[id];
-        if(ex){ if(opts.note!=null)ex.note=opts.note;
+        const seen=this._view()[id];
+        if(seen){ const ex=items[id]={...seen}; if(opts.note!=null)ex.note=opts.note;
           if(!ex.due||ex.due<min)ex.due=min; } // never let a refresh pull the re-test into today
         else items[id]={tool:tool,key:key,note:opts.note||'',added:today(),due:min,attempts:0};
         saveRev(); return items[id]; },
       /* The queue VIEW: this device's local items overlaid with other devices' queued
-         items (from the boot fetch, `remoteDue`), keyed by tool|key. LOCAL WINS on a
-         collision — completes only ever touch the local branch, so a re-test this
-         device already resolved must not reappear from a stale remote copy. Cross-device
-         completion syncs on the next push cycle (the completing device drops the item
-         from its branch; the other device sees it gone on its next boot fetch). */
-      _view(){ const items=loadRev().items, m={};
-        for(const it of remoteDue){ if(it&&it.tool&&it.key!=null){ const id=revId(it.tool,it.key); if(!m[id])m[id]=it; } }
-        for(const id in items) m[id]=items[id];   // local overrides remote
+         items (from the boot fetch, `remoteDue`), keyed by tool|key. Each device writes only
+         its own branch, so two rules settle what the copies disagree on: an item confirmed on
+         a later day than it was queued is finished, whichever device passed it; otherwise the
+         copy due last wins, so a miss on one device is not asked again today on another. */
+      _view(){ const m={}, days=viewDays(), passed={};
+        for(const d in days) for(const tool in days[d]) (days[d][tool].confirms||[]).forEach(c=>{ const id=revId(tool,c.key); if(!(passed[id]>d))passed[id]=d; });
+        for(const it of Object.values(loadRev().items).concat(remoteDue)){
+          if(!it||!it.tool||it.key==null) continue;
+          const id=revId(it.tool,it.key);
+          if(passed[id]>it.added||(m[id]&&m[id].due>=it.due)) continue;
+          m[id]=it; }
         return m; },
       /* Items due on/before `dateStr` (defaults to today), oldest due first. */
       due(dateStr){ const d=dateStr||today(), items=this._view();
@@ -357,12 +360,12 @@ const Stats=(function(){
       /* Resolve a due re-test. pass=true → confirmed: remove the item, record a
          confirmation on today's day record, return {confirmed:true,attempts}.
          pass=false → attempts++, push the re-test to tomorrow, {confirmed:false}.
-         Completes only touch the LOCAL branch (see _view). */
-      complete(tool,key,pass){ const items=loadRev().items, id=revId(tool,key), it=items[id];
+         The item may have been queued on another device (see _view). */
+      complete(tool,key,pass){ const items=loadRev().items, id=revId(tool,key), it=this._view()[id];
         if(!it) return pass?{confirmed:true,attempts:0}:{confirmed:false};
         if(pass){ const attempts=(it.attempts||0)+1; delete items[id]; saveRev();
           addConfirm(tool,key); return {confirmed:true,attempts:attempts}; }
-        it.attempts=(it.attempts||0)+1; it.due=dayShift(1); saveRev();
+        items[id]={...it,attempts:(it.attempts||0)+1,due:dayShift(1)}; saveRev();
         return {confirmed:false}; },
       /* The queued item for tool|key (local or remote view), or null. */
       pending(tool,key){ return this._view()[revId(tool,key)]||null; },

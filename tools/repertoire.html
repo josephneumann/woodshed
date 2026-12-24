@@ -1071,7 +1071,6 @@ $('coachBtn').onclick = () => WoodshedCoach.open({ ask: { label: 'Find me three 
 // or the page unloads, so nothing keeps sounding in a backgrounded tab.
 function haltWorkbenchAudio() {
   if (wbCtx && wbCtx.audio) { try { wbCtx.audio.pause(); } catch (e) {} }
-  if (wbAudioCtx && wbAudioCtx.state === 'running') { try { wbAudioCtx.suspend(); } catch (e) {} }
 }
 document.addEventListener('visibilitychange', () => { if (document.hidden) haltWorkbenchAudio(); });
 window.addEventListener('pagehide', haltWorkbenchAudio);

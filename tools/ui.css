@@ -238,6 +238,7 @@ dialog.sure h2{margin:0 0 8px;text-wrap:balance}dialog.sure p{margin:0 0 20px}
    A word about something that just happened (practice.js say())
    ============================================================ */
 .notice{position:fixed;z-index:80;left:calc(50% - var(--side)/2);top:calc(var(--hdr) + 10px);translate:-50%;width:max-content;max-width:calc(100vw - 32px);padding:12px 20px;border-radius:var(--r);background:var(--ink);color:var(--bg);line-height:1.4}
+@media(max-width:760px){.notice{top:auto;bottom:calc(var(--bar,0px) + 14px)}}   /* on a phone the news is at the top, so the word about it goes below */
 .notice button{min-height:44px;margin:-10px -14px -10px 8px;padding:0 14px;border:0;background:none;color:inherit;font:inherit;font-weight:560;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 
 /* ============================================================
@@ -267,6 +268,7 @@ dialog.sure h2{margin:0 0 8px;text-wrap:balance}dialog.sure p{margin:0 0 20px}
 .bar-sheet h2{font-size:1.625rem;font-weight:var(--w-display);letter-spacing:-.02em;margin:2px 0 14px}
 .bar-sheet p{margin:0 0 10px;max-width:56ch}
 .sheet-acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
+@media(max-width:760px){.sheet-acts{display:grid}.sheet-acts>*{justify-content:center;width:100%}}
 
 /* ============================================================
    The Instructor (coach.js): a panel beside the page, a sheet over

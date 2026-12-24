@@ -189,6 +189,7 @@ $('cats').onclick=e=>{const c=e.target.closest('[data-cat]');if(c){catFilter=c.d
 CATS.forEach(c=>$('f-cat').add(new Option(c,c)));
 function openForm(r){
   $('linkDlgTitle').textContent=r?'Edit link':'Add a link';
+  $('f-url').onchange=()=>{const v=$('f-url').value.trim();if(v&&!/^[a-z]+:/i.test(v))$('f-url').value='https://'+v;};   // a pasted youtube.com/… is a link too
   $('f-title').value=r?r.title:'';$('f-url').value=r?r.url:'';$('f-cat').value=r?r.category:'Repertoire & Songs';
   $('f-type').value=r?r.type:'youtube-video';$('f-source').value=r?r.source||'':'';$('f-tags').value=r?(r.tags||[]).join(', '):'';$('f-note').value=r?r.note||'':'';
   editId=r?r.id:'';
