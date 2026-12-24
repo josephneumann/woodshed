@@ -85,7 +85,7 @@ test('a long conversation keeps one window for the whole turn and never starts o
   ], seed)
   try {
     await c.say({ message: 'Again', sessionId: 'seeded' })
-    assert.equal(c.asked[0].model, 'claude-sonnet-5-6')
+    assert.equal(c.asked[0].model, 'claude-opus-5-5')
     assert.equal(typeof c.asked[0].messages[0].content, 'string')
     assert.ok(c.asked[0].messages.length <= 40)
     assertAppendOnly(c.asked)

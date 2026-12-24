@@ -87,7 +87,7 @@ auto-titled) · `{"type":"text","delta"}` · `{"type":"tool","name"}` ·
 `{"type":"error","message"}`
 
 POST /api/coach body: `{message, context, model?, sessionId?, reset?, image?}` — model must be
-one of claude-sonnet-5-6 · claude-opus-5-6 · claude-opus-4-8 · claude-sonnet-4-6. A valid
+one of claude-opus-5-5 · claude-opus-5-6 · claude-sonnet-5-6 · claude-haiku-5-5 · claude-fable-5-2. A valid
 `sessionId` appends to that session; absent/unknown creates one (emitted as the first
 `session` event). `reset:true` clears the given session (legacy; the client no longer uses it).
 

@@ -15,9 +15,9 @@ import { resolve, join, relative, isAbsolute, dirname } from 'node:path'
 import { randomBytes } from 'node:crypto'
 import { normalizeData as normalizeRepertoireData, validate as validateRepertoireData } from './repertoire-plugin.js'
 
-const MODEL = 'claude-sonnet-5-6'
+const MODEL = 'claude-opus-5-5'
 // The model menu (COACH_MODELS in tools/coach.js) offers these; anything else falls back to MODEL.
-const ALLOWED_MODELS = ['claude-sonnet-5-6', 'claude-opus-5-6', 'claude-opus-4-8', 'claude-sonnet-4-6']
+const ALLOWED_MODELS = ['claude-opus-5-5', 'claude-opus-5-6', 'claude-sonnet-5-6', 'claude-haiku-5-5', 'claude-fable-5-2']
 // Generous ceiling: whole-file rewrites (self-healing plan/gear/repertoire syncs)
 // must fit inside ONE tool_use block — 4096 silently truncated ~11KB writes and
 // bricked sessions with dangling tool_use blocks (found by the night QA probe).

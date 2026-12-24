@@ -978,10 +978,11 @@
   //  MODEL CHOICE
   // =====================================================================
   var COACH_MODELS = [
-    ['claude-sonnet-5-6', 'Sonnet 5.6', 'Quick, for everyday questions'],
-    ['claude-opus-5-6', 'Opus 5.6', 'The most careful, for plans and feedback'],
-    ['claude-opus-4-8', 'Opus 4.8', 'Older Opus'],
-    ['claude-sonnet-4-6', 'Sonnet 4.6', 'Older Sonnet'],
+    ['claude-opus-5-5', 'Opus 5.5', 'Careful, for plans and feedback'],
+    ['claude-opus-5-6', 'Opus 5.6', 'The newest Opus, same price as 5.5'],
+    ['claude-sonnet-5-6', 'Sonnet 5.6', 'Quicker, half the price of Opus'],
+    ['claude-haiku-5-5', 'Haiku 5.5', 'Quick questions for almost nothing'],
+    ['claude-fable-5-2', 'Fable 5.2', 'The most capable, twice the price of Opus'],
   ]
   function getModelIdx() {
     var saved = ''
