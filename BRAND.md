@@ -1,184 +1,98 @@
-# Brand Identity — "The Woodshed"
+# The Woodshed: look and voice
 
-> Brand for The Woodshed — a personal guitar practice workspace — deliberately subdued, not
-> a product. The hub is **The Woodshed**; the AI coach inside it is **The Instructor**.
+The Woodshed is a personal guitar practice app. The coach inside it is **the Instructor**.
+"Woodshedding" is jazz slang for going off alone to practice until it is right, and the whole
+look comes from that: **a shed in the pines with one window lit.** We call it Lamplight.
 
-## The name
-**The Woodshed.** Jazz slang for the place you go to practice until it's right — private,
-disciplined, no audience. (Restored 2026-07-01 after a spell as "Joe's Guitar Hub"; the
-assets and launcher were named for it all along.)
+## Three kinds of light
 
-## Positioning & voice
-- **One-liner:** Tools for deliberate and focused learning of guitar.
-- **Personality:** quiet, personal, no hype.
-- **Personality:** demanding but warm; a master craftsman, not a hype coach. Analog
-  warmth (wood, worn frets, the amber glow of a tube amp) meets modern discipline
-  (clean, measured, data-honest). No fluff, no filler praise — same voice as The Instructor.
+| | What you see | When |
+|---|---|---|
+| **Night** | the shed after dark, grey-green mist, one warm window | default in the evening |
+| **Day** | the same place in white mist | bright rooms |
+| **Stage** | black, no scene, larger type | reading from a music stand in the dark |
 
-## Visual system
-- **Accent (brand):** warm amber / gold — `hsl(38 92% 50%)`. Used sparingly: primary
-  action, logo, links, active states, "focus" markers. Already wired into `tools/ui.css`.
-- **Neutrals:** shadcn **Zinc** (light + dark). Crisp, minimal, modern.
-- **Imagery palette:** espresso & walnut wood browns, brass/amber light, deep charcoal
-  shadows. Cinematic and intimate, never glossy stock.
-- **Type:** **Inter Variable** for UI, **Fraunces Variable** (display serif) for the
-  wordmark, heroes, and page titles — self-hosted in `public/fonts/`, tokens
-  `--font-ui` / `--font-display` in `tools/theme.css`.
-- **Logo mark:** **the pick** — a plectrum (point down) with the serif W
-  (`assets/pick-mark.svg`). One mark everywhere: favicon, header chip, the coach
-  launcher, and the chat avatar. The old woodshed-mark house glyph is retired.
-- **Mood words:** warm · focused · crafted · disciplined · analog · uncluttered.
+All three are designed; none is an inversion of another. The setting lives in the header.
 
-## Hero banner — how to use
-The home page (`tools/index.html`) hero loads **`assets/hero-image.jpg`** (project
-root). Current banner: a luxe rustic cabin with god-rays and three guitars (Grok
-Imagine, 16:9). A dark left + bottom scrim sits over it for headline legibility, so:
-- **Compose the subject on the RIGHT two-thirds**; keep the left third darker/simpler.
-- Target **~1600×520 px (≈16:5)**, JPG. `background-size:cover` handles minor crop.
+## The scene
 
----
+The same woods stand behind every page. `<html data-area="…">` picks which part:
 
-## Image-model prompts
+| Area | Scene | Pages |
+|---|---|---|
+| `today`, `songs` | the shed | home, session, Instructor, songs, gear, tone, sound, resources |
+| `neck`, `hands` | pines | fretboard, scales, triads, chords, circle, drills, bends, targets, licks |
+| `time` | trunks close up | metronome, tuner |
+| `ear`, `progress` | ridges | ear, intervals, transcribe, progress, recital |
 
-### Primary — cinematic / warm (matches the banner)
-```
-Cinematic ultra-wide close-up of a vintage semi-hollow electric guitar — the f-hole,
-body curve, and a few strings catching warm amber rim light. Deep espresso and walnut
-wood tones, soft brass glow like a tube amp in the dark, low-key moody studio lighting,
-shallow depth of field, fine grain, elegant and minimal. Subject sits in the right
-two-thirds of the frame; the left third falls into soft darkness (space for text).
-Editorial product photography, high detail, photorealistic. No text, no logos. 16:5
-ultra-wide banner.
-```
+The pictures are drawn in code by `scripts/draw-scenes.html` (open it from the dev server and
+click a picture to save it) and stored as `public/scenes/<place>-<night|day>.webp`. To change
+one, change the script, not the file. The scene sits behind the first screen of a page and
+fades out below it. Instruments are fine lines laid over it, so it always shows through.
 
-### Subject variations (swap the instrument to match your gear/goals)
-- **Jazz/blues (McCarty 594 / ES-335 vibe):** "...a semi-hollow archtop, f-hole and figured maple top, smoky amber light..."
-- **Country/Tele:** "...a worn butterscotch Telecaster, visible fret wear and player's-relic finish, warm workshop light..."
-- **Acoustic/fingerstyle:** "...an acoustic guitar soundhole and rosette, fingers resting on the fretboard mid-phrase, golden hour light..."
-- **Human/action:** "...a player's hand bending a string high on the neck, motion and intent, warm rim light, blurred background..."
+## Colour
 
-### Light-mode variant (airier, if you prefer a bright banner)
-```
-Bright, airy ultra-wide photo of an acoustic guitar on warm light-oak wood, soft
-natural window light, cream and honey tones, lots of negative space on the left,
-minimalist Scandinavian product photography, subtle warm amber accents, clean and
-calm. No text, no logos. 16:5 ultra-wide banner.
-```
+One palette for the whole app, in `tools/theme.css`. Everything else is mixed from it.
 
-### Negative prompt (for models that support one)
-```
-text, words, letters, watermark, logo, signature, busy background, clutter, neon,
-oversaturated, cartoon, illustration, lowres, blurry subject, deformed guitar,
-extra strings, distorted proportions, people's faces
-```
+| Token | Night | Day | Job |
+|---|---|---|---|
+| `--bg` | `#12191a` | `#e9ece9` | the ground |
+| `--ink` | `#e6e8e2` | `#1f2b2a` | text and lines |
+| `--panel` | `#1b2425` | `#f6f7f5` | the dock, dialogs |
+| `--lamp` | `#efc98c` | `#e2a94f` | a fill that means "this one, now" |
+| `--spark` | `#efc98c` | `#2c4441` | the one main action |
+| `--accent` | `#efc98c` | `#8a4f0c` | lamplight as text or a thin mark |
+| `--good` / `--bad` | `#8cc4a6` / `#e09a86` | `#356b4d` / `#a04434` | right and wrong |
 
-### Specs / placement
-- Aspect **16:5**, ~**1600×520** (or 1536×512). Export JPG.
-- Save to **`assets/hero-image.jpg`** (project root) — the hero (`tools/index.html`) picks it up automatically.
-- If you want it tucked behind the scrim more or less, tell me and I'll tune the overlay.
+**The lamp is rare.** The next step, the live beat, the string in tune, the root of the chord.
+Once or twice on a screen, never as decoration.
 
----
+Notes keep the same colours on every page: root lamplight, third blue, fifth moss, seventh
+mauve, other tones plain. The label always says the same thing as the colour.
 
-## Illustration program — "Luthier Modern"
+## Type
 
-Two generated-asset styles, two jobs. Photography stays the hero voice; these are the
-drawing voices. Full design rationale in DESIGN-GOAL.md.
+**Instrument Sans**, self-hosted from `public/fonts/` (SIL OFL 1.1). One family, light and
+close-set: titles and large readings at weight 460 with −0.03em tracking, text at 440–500,
+emphasis at 560. Nothing heavier than 600. Sentence case everywhere. Numbers are tabular.
 
-### Style A — The Plate (patent-drawing engraving)
-For tool mastheads, empty states, editorial art. Anchors the model on 19th-century
-patent plates / scientific engraving — canonical styles it reproduces faithfully.
+## The mark
 
-**Master prompt (change only the [SUBJECT]):**
-```
-Antique patent-drawing style technical illustration of [SUBJECT], fine single-weight
-sepia-black ink linework on warm aged cream paper, 19th-century scientific engraving
-aesthetic, orthographic elevation view, sparse cross-hatch and stipple shading,
-thin dimension lines with small arrowheads, generous empty margins, one small detail
-accented in warm amber-brass ink, precise, calm, minimal. No text, no letters,
-no numbers, no watermark.
-```
+A plectrum with one lit window, `assets/pick-mark.svg`. The header draws it in ink with the
+window cut out.
 
-**Dark-surface variant** (full-bleed espresso backgrounds): append
-`...drawn in ivory and brass ink on very dark espresso-brown paper, blueprint-plate style.`
-Default treatment on dark pages is simpler: show the cream plate as a "pinned paper"
-card — authentic to the workshop and one generation serves both themes.
+## Voice
 
-**Subjects per domain** (figure captions are set in Fraunces via CSS, never generated):
-- Ear → human ear beside a tuning fork, engraved sound-wave arcs
-- Time → exploded mechanical metronome: pendulum, escapement, sliding weight
-- Fretboard → guitar neck front elevation, nut-width dimension callout
-- Technique → anatomical hand (tendons visible, Gray's-Anatomy style) over a fretboard
-- Improvisation → archtop f-hole close study with a dotted melodic path
-- Reference → luthier bench tools in a row: calipers, fret file, string winder
-- Progress → soundhole rosette pattern, one ring section magnified
+Plain, short and useful: a good teacher, not a hype coach.
 
-### Style B — The Stamp (linocut ceremony marks)
-For badges, streaks, mastery burns — the ceremony layer. Pressed, not drawn.
+- Say what a thing does. "Start session", "Hear it", "Next root".
+- Say what happened and what to do next. "That is G♯, the 7. 4 of 9 found."
+- No praise for its own sake, no exclamation marks, no emoji, no capitals for effect.
 
-```
-Hand-carved linocut stamp print, circular badge composition of [SUBJECT], single
-burnt-sienna ink on cream paper, bold carved linework with visible hand-cut texture,
-slightly imperfect edges like a rubber stamp impression, folk workshop aesthetic,
-centered, generous margin. No text, no letters, no numbers.
-```
+## Not us
 
-Subjects: a tiny woodshed/cabin, crossed drumsticks→(use: crossed picks), a coiled
-guitar string, a flame (streaks), a metronome silhouette, laurel of guitar strings.
+Card grids, heavy slabs of colour, huge bold type, glow, fake wood or metal, stock
+photographs, small capitals above headings, strings of facts joined with dots, arrows on
+buttons.
 
-### Style C — Guitar portraits (gear library)
-Accurate instrument likenesses are an image-model job, not hand-drawn SVG (retired the
-Tone Studio silhouettes 2026-07-02 — shapes never landed). Portraits live in the **Gear
-Library**; Tone Studio stays functional/compact.
+## Gear portraits
 
-**Master prompt (swap the [INSTRUMENT] line per guitar):**
+Each guitar, amp and pedal has an engraved portrait in two finishes: `<id>.png` (ink on
+paper, for day) and `<id>-dark.png` (light lines on dark, for night), plus `-thumb` versions
+for rows. Guitars are in `assets/guitars/`, the rest in `assets/gear/`. Pages blend them into
+the scene (`multiply` by day, `screen` by night), so the paper never shows as a rectangle.
+
+`scripts/generate-gear-portraits.mjs` makes them and `scripts/make-gear-thumbs.py` cuts the
+thumbs. An instrument without a portrait shows the pick instead. The prompt, with the
+instrument swapped in:
+
 ```
 Antique patent-drawing style technical illustration of [INSTRUMENT], full front
 elevation, accurate body proportions and headstock shape for this exact model, fine
 single-weight sepia-black ink linework on warm aged cream paper, 19th-century
 scientific engraving aesthetic, sparse cross-hatch shading following the body contours,
-one small detail (pickup or rosette) accented in warm amber-brass ink, generous empty
-margins, precise, calm. No text, no letters, no numbers, no watermark.
+generous empty margins, precise, calm. No text, no letters, no numbers, no watermark.
 ```
 
-**[INSTRUMENT] lines for the current inventory** (keep the model name in the prompt —
-it anchors the silhouette):
-- `a PRS McCarty 594 electric guitar, double-cutaway carved figured-maple top, bird inlays, two humbuckers`
-- `a Suhr Classic S electric guitar, Stratocaster-style double-cutaway body, three single-coil pickups`
-- `a Fender American Vintage II Telecaster, single-cutaway slab body, butterscotch, black pickguard`
-- `a Martin 000 acoustic guitar, 14-fret auditorium body, herringbone rosette`
-- `a Cordoba nylon-string classical guitar, slotted headstock, fan-braced cedar top`
-- `a Martin DM dreadnought acoustic guitar, square-shouldered body`
-- `a 2025 Martin D-18 Modern Deluxe acoustic guitar, square-shouldered dreadnought body, dot inlays, tortoiseshell teardrop pickguard, open-gear tuners`
-
-Generate ~3:4 portrait, PNG, save to **`assets/guitars/<gearId>.png`** (gearId from
-`student/gear.json`, e.g. `assets/guitars/g-mccarty.png`). The Gear Library will show
-them when present; anything without an image falls back to the pick mark.
-
-**Status (2026-07-02): the full program is GENERATED** via `scripts/generate-gear-portraits.mjs`
-(xAI Grok Imagine). Every piece exists in BOTH finishes:
-- light `<id>.png` (sepia on cream) and dark `<id>-dark.png` (ivory + brass on espresso —
-  the dark-surface variant above). Guitars in `assets/guitars/`, amp + pedals in `assets/gear/`.
-- `scripts/make-gear-thumbs.py` builds `<name>-thumb.png` from each plate: auto-trimmed to
-  the drawn subject, 168×224, contrast-tuned for dark. **Pages use thumbs at row size and the
-  full plate in the lightbox** — full plates have generous margins and mud out below ~60px,
-  so regenerate thumbs whenever a plate changes.
-- The app swaps finishes with the theme (gear library, hub current-guitar card, hero).
-- Hero: `assets/plates/hero-plate-2.png` / `hero-plate-dark-2.png` (16:9, workshop wall;
-  dark one carries a pinned cream sheet on the left third for the headline). Originals kept.
-
-### Negative prompt (both styles)
-```
-photograph, photorealistic, 3D render, gradients, glow, neon, cartoon, anime, flat
-vector, thick uniform outlines, text, letters, numbers, watermark, signature, frame
-border, busy background, color other than described
-```
-
-### Workflow (Nano Banana / Gemini image)
-1. Generate ONE master plate (the metronome is a good calibration subject); iterate
-   until line weight + paper feel right.
-2. Feed the master back as a style-reference image for every other asset: "same style,
-   same paper, same line weight — now [SUBJECT]". Batch the whole set in one session.
-3. Generate 4:3 or 1:1 at the highest available resolution; export PNG; save to
-   `assets/plates/` and `assets/stamps/`.
-4. Keep amber accents rare — if the model over-colors, say "monochrome sepia ink except
-   one amber dimension line."
+Name the exact model; it anchors the outline. For the night finish add: *drawn in ivory ink
+on very dark paper, blueprint-plate style.*

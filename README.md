@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="assets/plates/hero-dark-moody.png" alt="A guitar resting on a luthier's workbench, caught in a shaft of amber lamplight" width="820">
+<img src="docs/home-night.webp" alt="The home page: 25 minutes today, over a shed in misty pines with one window lit" width="820">
 
 # The Woodshed
 
@@ -17,7 +17,7 @@ every promise in plain files on your own machine.*
 ---
 
 > *"Woodshedding" — musician's slang for disappearing into the shed until the hard
-> thing is played right. This is that shed, rebuilt in espresso and tweed.*
+> thing is played right. This is that shed, with the lamp on.*
 
 ---
 
@@ -72,8 +72,8 @@ ever diverges from what a file says, it fixes the file in the same breath. It:
   curriculum from whatever courses and materials *you* bring.
 - **Plans deliberately** — a weekly briefing with a through‑line, daily plans
   pulled from it, accuracy gates that don't let sloppiness advance the tempo.
-- **Drives guided sessions** — one button on the home page (the little tweed amp —
-  hover it) ignites a session: a transport strip with per‑step countdowns follows
+- **Drives guided sessions** — Start session on the home page begins one: a player with
+  per‑step countdowns follows
   you from tool to tool. Pausable, rewindable, one click back to the bench.
 - **Remembers everything** — every sitting becomes a durable session record:
   duration, steps done vs. planned, per‑tool numbers, your one‑tap grade, and a
@@ -133,13 +133,12 @@ cp .env.example .env
 # XAI_API_KEY=xai-...            ← optional: regenerate artwork with Grok Imagine
 ```
 
-Restart `npm run dev`, open the coach (the chip in the corner of any page), and say:
+Restart `npm run dev`, open the Instructor (at the right of the header on any page), and say:
 
 > **"Run my intake."**
 
 It will interview you, write your profile, build your curriculum, and put a plan
-on the home page. From then on, the tweed amp on the home page is your front door —
-one click starts today's session.
+on the home page. From then on, Start session on the home page is your front door.
 
 ### Your first week, honestly
 
@@ -231,22 +230,20 @@ terminal, reading and writing the same files. Two front doors, one shed.
 Caddy, scrypt‑hashed login (`npm run hash-pass`), secure cookies. The same practice
 files then sync between your desktop and phone through your own server.
 
-### Regenerating the artwork
+### The pictures
 
-Every engraved portrait, masthead motif, and hero plate is generated (xAI Grok
-Imagine) by the scripts in `scripts/` — one command each, both finishes. Add a
-pedal to your gear, give it a portrait to match.
+The misty scenes behind the pages are drawn in code: open `/scripts/draw-scenes.html`
+from the dev server, change what you like and click a picture to save it. Gear portraits
+are generated (xAI Grok Imagine) by `scripts/generate-gear-portraits.mjs`.
 
 ---
 
 ## The look
 
-Espresso and cream, tweed and amber. Fraunces for the display type, patent‑drawing
-line art that melts into the page, an amp CTA with a waveform dancing behind the
-nameplate and a speaker cab that drops down and thumps when you hover it. Light
-mode is a luthier's workbench at noon; dark mode is the same bench at midnight.
-**Stage mode** (the lamp in the header) dims everything but what you're reading —
-for practicing in a dark room without losing your night eyes.
+A shed in the pines with one window lit. Night is the scene after dark, Day is the same
+place in white mist, and **Stage** turns the room black and the type larger, for reading
+from a music stand. Lamplight marks the one thing that matters now. [BRAND.md](BRAND.md)
+has the look and [DESIGN-GOAL.md](DESIGN-GOAL.md) says how a page is put together.
 
 ---
 

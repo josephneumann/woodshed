@@ -1,0 +1,227 @@
+[
+  { "id": "min-1-four-steps-home", "name": "Four steps home", "scale": "minPent", "boxes": [1], "root": { "string": 2 }, "level": 1, "feel": "shuffle", "tempo": { "start": 55, "goal": 80 }, "beats": 4, "over": "the i chord, or the I7 in a blues", "listen": "The last note is the root. The four notes before it should lean into it, so hold it and let it settle.",
+    "notes": [
+      { "s": 4, "off": 1, "at": 0, "len": 0.667, "box": 1 },
+      { "s": 4, "off": -2, "at": 0.667, "len": 0.333, "box": 1 },
+      { "s": 3, "off": 0, "at": 1, "len": 0.667, "box": 1 },
+      { "s": 3, "off": -2, "at": 1.667, "len": 0.333, "box": 1 },
+      { "s": 2, "off": 0, "at": 2, "len": 2, "box": 1, "vib": true }
+    ] },
+  { "id": "min-1-question-answer", "name": "Question and answer", "scale": "minPent", "boxes": [1], "root": { "string": 2 }, "level": 1, "feel": "shuffle", "tempo": { "start": 55, "goal": 80 }, "beats": 8, "over": "the i chord, or the I7 in a blues", "listen": "Both halves start the same. The first stops on the 5 and sounds unfinished; the second stops on the root and closes it. Keep the silence between them.",
+    "notes": [
+      { "s": 2, "off": 0, "at": 0, "len": 0.667, "box": 1 },
+      { "s": 3, "off": -2, "at": 0.667, "len": 0.333, "box": 1 },
+      { "s": 3, "off": 0, "at": 1, "len": 0.667, "box": 1 },
+      { "s": 4, "off": -2, "at": 1.667, "len": 1.333, "box": 1, "vib": true },
+      { "s": 2, "off": 0, "at": 4, "len": 0.667, "box": 1 },
+      { "s": 3, "off": -2, "at": 4.667, "len": 0.333, "box": 1 },
+      { "s": 3, "off": 0, "at": 5, "len": 0.667, "box": 1 },
+      { "s": 3, "off": -2, "at": 5.667, "len": 0.333, "box": 1 },
+      { "s": 2, "off": 0, "at": 6, "len": 2, "box": 1, "vib": true }
+    ] },
+  { "id": "min-1-match-the-bend", "name": "Match the bend", "scale": "minPent", "boxes": [1], "root": { "string": 5 }, "level": 2, "feel": "shuffle", "tempo": { "start": 55, "goal": 90 }, "beats": 4, "over": "the i chord, or the I7 in a blues", "listen": "The bent note and the plain note after it are the same pitch, the 5. If they differ, the bend is out of tune.",
+    "notes": [
+      { "s": 3, "off": 2, "at": 0, "len": 1, "box": 1, "bend": [0, 2] },
+      { "s": 4, "off": 0, "at": 1, "len": 0.667, "box": 1 },
+      { "s": 4, "off": 3, "at": 1.667, "len": 0.333, "box": 1 },
+      { "s": 5, "off": 0, "at": 2, "len": 2, "box": 1, "vib": true }
+    ] },
+  { "id": "min-1-bend-release-root", "name": "Bend, release, pull, root", "scale": "minPent", "boxes": [1], "root": { "string": 2 }, "level": 2, "feel": "shuffle", "tempo": { "start": 55, "goal": 90 }, "beats": 4, "over": "the i chord, or the I7 in a blues", "listen": "One pick stroke carries three pitches: up to the 5, back to the 4, off to the flat 3. The release should be as slow and even as the bend.",
+    "notes": [
+      { "s": 3, "off": 0, "at": 0, "len": 1, "box": 1, "bend": [0, 2] },
+      { "s": 3, "off": 0, "at": 1, "len": 0.667, "box": 1, "how": "release", "bend": [2, 0] },
+      { "s": 3, "off": -2, "at": 1.667, "len": 0.333, "box": 1, "how": "pull" },
+      { "s": 2, "off": 0, "at": 2, "len": 2, "box": 1, "vib": true }
+    ] },
+  { "id": "min-1-repeating-triplet", "name": "Repeating triplet", "scale": "minPent", "boxes": [1], "root": { "string": 5 }, "level": 3, "feel": "triplets", "tempo": { "start": 50, "goal": 105 }, "beats": 4, "over": "the i chord, or the I7 in a blues", "listen": "Each beat starts on the bend. Listen for all three notes having equal length, and for the bend reaching the same pitch every time round.",
+    "notes": [
+      { "s": 3, "off": 2, "at": 0, "len": 0.333, "box": 1, "bend": [0, 2] },
+      { "s": 4, "off": 0, "at": 0.333, "len": 0.333, "box": 1 },
+      { "s": 5, "off": 0, "at": 0.667, "len": 0.333, "box": 1 },
+      { "s": 3, "off": 2, "at": 1, "len": 0.333, "box": 1, "bend": [0, 2] },
+      { "s": 4, "off": 0, "at": 1.333, "len": 0.333, "box": 1 },
+      { "s": 5, "off": 0, "at": 1.667, "len": 0.333, "box": 1 },
+      { "s": 3, "off": 2, "at": 2, "len": 0.333, "box": 1, "bend": [0, 2] },
+      { "s": 4, "off": 0, "at": 2.333, "len": 0.333, "box": 1 },
+      { "s": 5, "off": 0, "at": 2.667, "len": 0.333, "box": 1 },
+      { "s": 5, "off": 0, "at": 3, "len": 1, "box": 1, "vib": true }
+    ] },
+  { "id": "min-1-turnaround-to-root", "name": "Turnaround into the root", "scale": "minPent", "boxes": [1], "root": { "string": 0 }, "level": 2, "feel": "shuffle", "tempo": { "start": 60, "goal": 110 }, "beats": 4, "over": "the last two bars of a blues, or any i chord", "listen": "The 5 slips down through the blue note to the 4. Then the flat 3 is pushed slightly sharp before it drops to the low root.",
+    "notes": [
+      { "s": 2, "off": 0, "at": 0, "len": 0.667, "box": 1 },
+      { "s": 1, "off": 2, "at": 0.667, "len": 0.333, "box": 1 },
+      { "s": 1, "off": 1, "at": 1, "len": 0.667, "box": 1, "blue": true },
+      { "s": 1, "off": 0, "at": 1.667, "len": 0.333, "box": 1 },
+      { "s": 0, "off": 3, "at": 2, "len": 0.667, "box": 1, "bend": [0, 0.5] },
+      { "s": 0, "off": 0, "at": 2.667, "len": 1.333, "box": 1, "vib": true }
+    ] },
+  { "id": "min-1-low-hammer-riff", "name": "Low-string hammer riff", "scale": "minPent", "boxes": [1], "root": { "string": 0 }, "level": 2, "feel": "straight", "tempo": { "start": 55, "goal": 80 }, "beats": 4, "over": "a one-chord minor groove", "listen": "The gap after the first note is part of the riff. The hammered note should be as loud as the picked one.",
+    "notes": [
+      { "s": 0, "off": 0, "at": 0, "len": 0.5, "box": 1 },
+      { "s": 1, "off": 0, "at": 1, "len": 0.25, "box": 1 },
+      { "s": 1, "off": 2, "at": 1.25, "len": 0.25, "box": 1, "how": "hammer" },
+      { "s": 2, "off": 0, "at": 1.5, "len": 0.5, "box": 1 },
+      { "s": 2, "off": 2, "at": 2, "len": 0.25, "box": 1 },
+      { "s": 2, "off": 0, "at": 2.25, "len": 0.25, "box": 1, "how": "pull" },
+      { "s": 1, "off": 2, "at": 2.5, "len": 0.5, "box": 1 },
+      { "s": 0, "off": 0, "at": 3, "len": 1, "box": 1, "vib": true }
+    ] },
+  { "id": "min-1-double-stops", "name": "Two strings at once", "scale": "minPent", "boxes": [1], "root": { "string": 2 }, "level": 2, "feel": "shuffle", "tempo": { "start": 60, "goal": 110 }, "beats": 4, "over": "the i chord, or the I7 in a blues", "listen": "Both strings should sound at the same volume. The single root at the end feels bigger because the notes before it were pairs.",
+    "notes": [
+      { "s": 4, "off": -2, "at": 0, "len": 0.667, "box": 1 },
+      { "s": 5, "off": -2, "at": 0, "len": 0.667, "box": 1 },
+      { "s": 4, "off": -2, "at": 0.667, "len": 0.333, "box": 1 },
+      { "s": 5, "off": -2, "at": 0.667, "len": 0.333, "box": 1 },
+      { "s": 4, "off": 1, "at": 1, "len": 0.667, "box": 1 },
+      { "s": 5, "off": 1, "at": 1, "len": 0.667, "box": 1 },
+      { "s": 4, "off": -2, "at": 1.667, "len": 0.333, "box": 1 },
+      { "s": 5, "off": -2, "at": 1.667, "len": 0.333, "box": 1 },
+      { "s": 3, "off": 0, "at": 2, "len": 0.667, "box": 1 },
+      { "s": 4, "off": 1, "at": 2, "len": 0.667, "box": 1 },
+      { "s": 3, "off": -2, "at": 2.667, "len": 0.333, "box": 1 },
+      { "s": 4, "off": -2, "at": 2.667, "len": 0.333, "box": 1 },
+      { "s": 2, "off": 0, "at": 3, "len": 1, "box": 1, "vib": true }
+    ] },
+  { "id": "min-2-high-corner", "name": "The high corner", "scale": "minPent", "boxes": [2], "root": { "string": 4 }, "level": 2, "feel": "shuffle", "tempo": { "start": 55, "goal": 90 }, "beats": 4, "over": "the i chord, or the I7 in a blues", "listen": "The root is under your ring finger on the B string. The bend climbs from the 4 to the 5, then the line falls back to that root.",
+    "notes": [
+      { "s": 4, "off": -2, "at": 0, "len": 0.667, "box": 2 },
+      { "s": 4, "off": 0, "at": 0.667, "len": 0.333, "box": 2, "how": "hammer" },
+      { "s": 5, "off": 0, "at": 1, "len": 1, "box": 2, "bend": [0, 2] },
+      { "s": 5, "off": -2, "at": 2, "len": 0.667, "box": 2 },
+      { "s": 4, "off": 0, "at": 2.667, "len": 1.333, "box": 2, "vib": true }
+    ] },
+  { "id": "min-3-bend-the-third", "name": "Bend the third", "scale": "minPent", "boxes": [3], "root": { "string": 4 }, "level": 3, "feel": "shuffle", "tempo": { "start": 50, "goal": 80 }, "beats": 4, "over": "the i chord, or the I7 in a blues", "listen": "The flat 3 bends up to the 4, comes back, and drops to the root under your first finger. Hear the 4 before you bend to it.",
+    "notes": [
+      { "s": 3, "off": 2, "at": 0, "len": 0.667, "box": 3 },
+      { "s": 4, "off": 0, "at": 0.667, "len": 0.333, "box": 3 },
+      { "s": 4, "off": 3, "at": 1, "len": 1, "box": 3, "bend": [0, 2] },
+      { "s": 4, "off": 3, "at": 2, "len": 0.667, "box": 3, "how": "release", "bend": [2, 0] },
+      { "s": 4, "off": 0, "at": 2.667, "len": 1.333, "box": 3, "how": "pull", "vib": true }
+    ] },
+  { "id": "min-4-wait-then-answer", "name": "Wait, then answer", "scale": "minPent", "boxes": [4], "root": { "string": 3 }, "level": 1, "feel": "shuffle", "tempo": { "start": 55, "goal": 80 }, "beats": 8, "over": "the i chord, or the I7 in a blues", "listen": "Beat 1 is silent, so the phrase answers the band instead of starting with it. It dips under the root and comes back up to land.",
+    "notes": [
+      { "s": 4, "off": 1, "at": 1, "len": 0.667, "box": 4 },
+      { "s": 4, "off": -1, "at": 1.667, "len": 0.333, "box": 4 },
+      { "s": 3, "off": 0, "at": 2, "len": 0.667, "box": 4 },
+      { "s": 3, "off": -2, "at": 2.667, "len": 0.333, "box": 4 },
+      { "s": 2, "off": 0, "at": 3, "len": 0.667, "box": 4 },
+      { "s": 3, "off": -2, "at": 3.667, "len": 0.333, "box": 4 },
+      { "s": 3, "off": 0, "at": 4, "len": 2, "box": 4, "how": "hammer", "vib": true }
+    ] },
+  { "id": "min-5-two-pulls-home", "name": "Two pulls home", "scale": "minPent", "boxes": [5], "root": { "string": 3 }, "level": 1, "feel": "shuffle", "tempo": { "start": 55, "goal": 80 }, "beats": 4, "over": "the i chord, or the I7 in a blues", "listen": "The root sits under your first finger on the G string. The line passes it, goes below, and comes back. Only the return should sound finished.",
+    "notes": [
+      { "s": 3, "off": 3, "at": 0, "len": 0.667, "box": 5 },
+      { "s": 3, "off": 0, "at": 0.667, "len": 0.333, "box": 5, "how": "pull" },
+      { "s": 2, "off": 3, "at": 1, "len": 0.667, "box": 5 },
+      { "s": 2, "off": 0, "at": 1.667, "len": 0.333, "box": 5, "how": "pull" },
+      { "s": 2, "off": 3, "at": 2, "len": 0.667, "box": 5, "how": "hammer" },
+      { "s": 3, "off": 0, "at": 2.667, "len": 1.333, "box": 5, "vib": true }
+    ] },
+  { "id": "min-1-2-slide-connector", "name": "Box 1 to 2 slide", "scale": "minPent", "boxes": [1, 2], "root": { "string": 2 }, "level": 2, "feel": "shuffle", "tempo": { "start": 60, "goal": 100 }, "beats": 4, "over": "the i chord, or the I7 in a blues", "listen": "The slide on the B string lands on the root. That note is your new home base in box 2, so look at it as you arrive.",
+    "notes": [
+      { "s": 3, "off": 0, "at": 0, "len": 0.667, "box": 1 },
+      { "s": 4, "off": -2, "at": 0.667, "len": 0.333, "box": 1 },
+      { "s": 4, "off": 1, "at": 1, "len": 0.667, "box": 1 },
+      { "s": 4, "off": 3, "at": 1.667, "len": 0.333, "box": 2, "how": "slide" },
+      { "s": 5, "off": 1, "at": 2, "len": 0.667, "box": 2 },
+      { "s": 4, "off": 3, "at": 2.667, "len": 1.333, "box": 2, "vib": true }
+    ] },
+  { "id": "min-2-3-top-string-slide", "name": "Box 2 to 3 on the top string", "scale": "minPent", "boxes": [2, 3], "root": { "string": 4 }, "level": 2, "feel": "straight", "tempo": { "start": 60, "goal": 100 }, "beats": 4, "over": "the i chord, or the I7 in a blues", "listen": "The root on the B string is in both boxes: ring finger before the slide, first finger after it. Same note, new hand position.",
+    "notes": [
+      { "s": 4, "off": -2, "at": 0, "len": 0.5, "box": 2 },
+      { "s": 4, "off": 0, "at": 0.5, "len": 0.5, "box": 2, "how": "hammer" },
+      { "s": 5, "off": -2, "at": 1, "len": 0.5, "box": 2 },
+      { "s": 5, "off": 0, "at": 1.5, "len": 0.5, "box": 2 },
+      { "s": 5, "off": 2, "at": 2, "len": 0.5, "box": 3, "how": "slide" },
+      { "s": 4, "off": 3, "at": 2.5, "len": 0.5, "box": 3 },
+      { "s": 4, "off": 0, "at": 3, "len": 1, "box": 3, "how": "pull", "vib": true }
+    ] },
+  { "id": "min-3-4-same-root-twice", "name": "Box 3 to 4, one root in two places", "scale": "minPent", "boxes": [3, 4], "root": { "string": 4 }, "level": 3, "feel": "shuffle", "tempo": { "start": 50, "goal": 85 }, "beats": 4, "over": "the i chord, or the I7 in a blues", "listen": "The first note and the note after the slide are the same root on different strings. The bend at the end matches the top-string 5 that follows it.",
+    "notes": [
+      { "s": 4, "off": 0, "at": 0, "len": 0.667, "box": 3 },
+      { "s": 4, "off": 3, "at": 0.667, "len": 0.333, "box": 3, "how": "hammer" },
+      { "s": 3, "off": 2, "at": 1, "len": 0.667, "box": 3 },
+      { "s": 3, "off": 4, "at": 1.667, "len": 0.333, "box": 4, "how": "slide" },
+      { "s": 4, "off": 5, "at": 2, "len": 1, "box": 4, "bend": [0, 2] },
+      { "s": 5, "off": 2, "at": 3, "len": 1, "box": 4, "vib": true }
+    ] },
+  { "id": "min-4-5-climb-to-the-octave", "name": "Box 4 to 5, up to the high root", "scale": "minPent", "boxes": [4, 5], "root": { "string": 3 }, "level": 2, "feel": "shuffle", "tempo": { "start": 60, "goal": 95 }, "beats": 4, "over": "the i chord, or the I7 in a blues", "listen": "The slide from the 4 to the 5 sets up two steps to the high root. It should feel like climbing the last stairs.",
+    "notes": [
+      { "s": 5, "off": 1, "at": 0, "len": 0.667, "box": 4 },
+      { "s": 5, "off": -2, "at": 0.667, "len": 0.333, "box": 4, "how": "pull" },
+      { "s": 4, "off": 1, "at": 1, "len": 0.667, "box": 4 },
+      { "s": 4, "off": 3, "at": 1.667, "len": 0.333, "box": 5, "how": "slide" },
+      { "s": 5, "off": 1, "at": 2, "len": 0.667, "box": 5 },
+      { "s": 5, "off": 3, "at": 2.667, "len": 1.333, "box": 5, "how": "hammer", "vib": true }
+    ] },
+  { "id": "min-5-1-low-climb", "name": "Box 5 to 1, climbing in from below", "scale": "minPent", "boxes": [5, 1], "root": { "string": 0 }, "level": 2, "feel": "straight", "tempo": { "start": 60, "goal": 100 }, "beats": 4, "over": "the i chord, or the I7 in a blues", "listen": "The slide on the D string goes from the flat 7 into the root. That is the strongest arrival in this set, so give it weight.",
+    "notes": [
+      { "s": 1, "off": -2, "at": 0, "len": 0.5, "box": 5 },
+      { "s": 1, "off": 0, "at": 0.5, "len": 0.5, "box": 5, "how": "hammer" },
+      { "s": 2, "off": -3, "at": 1, "len": 0.5, "box": 5 },
+      { "s": 2, "off": 0, "at": 1.5, "len": 0.5, "box": 5, "how": "hammer" },
+      { "s": 2, "off": 2, "at": 2, "len": 0.5, "box": 1, "how": "slide" },
+      { "s": 3, "off": 0, "at": 2.5, "len": 0.5, "box": 1 },
+      { "s": 2, "off": 2, "at": 3, "len": 1, "box": 1, "vib": true }
+    ] },
+  { "id": "min-5-1-2-diagonal", "name": "The diagonal, three boxes", "scale": "minPent", "boxes": [5, 1, 2], "root": { "string": 0 }, "level": 3, "feel": "triplets", "tempo": { "start": 50, "goal": 100 }, "beats": 8, "over": "the i chord, or the I7 in a blues", "listen": "Two slides carry you through three boxes. If the slides sound like bumps, slow down until the triplets are even again.",
+    "notes": [
+      { "s": 0, "off": 0, "at": 0, "len": 0.333, "box": 5 },
+      { "s": 1, "off": -2, "at": 0.333, "len": 0.333, "box": 5 },
+      { "s": 1, "off": 0, "at": 0.667, "len": 0.333, "box": 5, "how": "hammer" },
+      { "s": 1, "off": 2, "at": 1, "len": 0.333, "box": 1, "how": "slide" },
+      { "s": 2, "off": 0, "at": 1.333, "len": 0.333, "box": 1 },
+      { "s": 2, "off": 2, "at": 1.667, "len": 0.333, "box": 1, "how": "hammer" },
+      { "s": 3, "off": 0, "at": 2, "len": 0.333, "box": 1 },
+      { "s": 3, "off": 2, "at": 2.333, "len": 0.333, "box": 1, "how": "hammer" },
+      { "s": 3, "off": 4, "at": 2.667, "len": 0.333, "box": 2, "how": "slide" },
+      { "s": 4, "off": 3, "at": 3, "len": 0.333, "box": 2 },
+      { "s": 4, "off": 5, "at": 3.333, "len": 0.333, "box": 2, "how": "hammer" },
+      { "s": 5, "off": 3, "at": 3.667, "len": 0.333, "box": 2 },
+      { "s": 4, "off": 5, "at": 4, "len": 2, "box": 2, "vib": true }
+    ] },
+  { "id": "maj-1-two-hammers-home", "name": "Two hammers home", "scale": "majPent", "boxes": [1], "root": { "string": 5 }, "level": 1, "feel": "straight", "tempo": { "start": 60, "goal": 100 }, "beats": 4, "over": "the I chord in a major key", "listen": "The 2 hammers to the 3, the 5 hammers to the 6, then the root. The 3 is what makes it sound major.",
+    "notes": [
+      { "s": 3, "off": -1, "at": 0, "len": 0.5, "box": 1 },
+      { "s": 3, "off": 1, "at": 0.5, "len": 0.5, "box": 1, "how": "hammer" },
+      { "s": 4, "off": 0, "at": 1, "len": 0.5, "box": 1 },
+      { "s": 4, "off": 2, "at": 1.5, "len": 0.5, "box": 1, "how": "hammer" },
+      { "s": 5, "off": 0, "at": 2, "len": 2, "box": 1, "vib": true }
+    ] },
+  { "id": "maj-1-blue-third", "name": "Flat third into third", "scale": "majPent", "boxes": [1], "root": { "string": 2 }, "level": 2, "feel": "shuffle", "tempo": { "start": 60, "goal": 110 }, "beats": 4, "over": "the I or I7 chord in a major blues", "listen": "The first note is a semitone out on purpose and is corrected at once. Make it short; the 3 is the real note.",
+    "notes": [
+      { "s": 3, "off": -2, "at": 0, "len": 0.333, "box": 1, "blue": true },
+      { "s": 3, "off": -1, "at": 0.333, "len": 0.667, "box": 1, "how": "hammer" },
+      { "s": 5, "off": -2, "at": 1, "len": 0.667, "box": 1 },
+      { "s": 4, "off": 0, "at": 1.667, "len": 0.333, "box": 1 },
+      { "s": 4, "off": -2, "at": 2, "len": 0.667, "box": 1 },
+      { "s": 3, "off": -1, "at": 2.667, "len": 0.333, "box": 1 },
+      { "s": 2, "off": 0, "at": 3, "len": 1, "box": 1, "vib": true }
+    ] },
+  { "id": "maj-5-country-bend", "name": "Country bend", "scale": "majPent", "boxes": [5], "root": { "string": 3 }, "level": 2, "feel": "straight", "tempo": { "start": 55, "goal": 90 }, "beats": 4, "over": "the I chord in a major key", "listen": "The 2 bends up to the 3, then the 5 and the root ring above it. Together those three pitches spell the chord.",
+    "notes": [
+      { "s": 3, "off": 2, "at": 0, "len": 1, "box": 5, "bend": [0, 2] },
+      { "s": 4, "off": 3, "at": 1, "len": 0.5, "box": 5 },
+      { "s": 5, "off": 3, "at": 1.5, "len": 0.5, "box": 5 },
+      { "s": 4, "off": 3, "at": 2, "len": 0.5, "box": 5 },
+      { "s": 3, "off": 2, "at": 2.5, "len": 0.5, "box": 5 },
+      { "s": 3, "off": 0, "at": 3, "len": 1, "box": 5, "how": "pull", "vib": true }
+    ] },
+  { "id": "maj-1-2-long-slide", "name": "Major box 1 to 2 slide", "scale": "majPent", "boxes": [1, 2], "root": { "string": 2 }, "level": 2, "feel": "straight", "tempo": { "start": 60, "goal": 95 }, "beats": 4, "over": "the I chord in a major key", "listen": "The slide goes from the 3 to the 5, both chord tones, so it sounds settled at each end. The root on the B string is home in box 2.",
+    "notes": [
+      { "s": 3, "off": -3, "at": 0, "len": 0.5, "box": 1 },
+      { "s": 3, "off": -1, "at": 0.5, "len": 0.5, "box": 1, "how": "hammer" },
+      { "s": 3, "off": 2, "at": 1, "len": 0.5, "box": 2, "how": "slide" },
+      { "s": 4, "off": 0, "at": 1.5, "len": 0.5, "box": 2 },
+      { "s": 4, "off": 3, "at": 2, "len": 2, "box": 2, "how": "hammer", "vib": true }
+    ] },
+  { "id": "maj-5-1-walk-up", "name": "Major walk-up, box 5 to 1", "scale": "majPent", "boxes": [5, 1], "root": { "string": 0 }, "level": 2, "feel": "straight", "tempo": { "start": 60, "goal": 105 }, "beats": 4, "over": "the I chord in a major key", "listen": "It starts on one root and ends on the next, an octave up. You are filling in the space between two roots.",
+    "notes": [
+      { "s": 0, "off": 0, "at": 0, "len": 0.5, "box": 5 },
+      { "s": 1, "off": -3, "at": 0.5, "len": 0.5, "box": 5 },
+      { "s": 1, "off": -1, "at": 1, "len": 0.5, "box": 5, "how": "hammer" },
+      { "s": 1, "off": 2, "at": 1.5, "len": 0.5, "box": 1, "how": "slide" },
+      { "s": 2, "off": -1, "at": 2, "len": 0.5, "box": 1 },
+      { "s": 2, "off": 2, "at": 2.5, "len": 1.5, "box": 1, "how": "hammer", "vib": true }
+    ] }
+]

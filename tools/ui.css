@@ -20,6 +20,8 @@
 .field{position:relative;isolation:isolate;margin-top:calc(var(--hdr)*-1);padding-top:var(--hdr);min-height:100svh;display:flex;flex-direction:column;padding-bottom:clamp(20px,3vw,40px)}
 .field::before,.scene::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:var(--scene) var(--scene-at)/cover;opacity:var(--scene-dim);
   -webkit-mask-image:linear-gradient(#000 45%,transparent 98%);mask-image:linear-gradient(#000 45%,transparent 98%)}
+/* quiet text needs more ink over the mist than on the plain page */
+.field{--muted:color-mix(in srgb,var(--ink) 88%,var(--bg))}
 .field.short{min-height:0}
 .field-main{flex:1;display:flex;flex-direction:column;justify-content:center;padding:0 var(--gut);min-width:0}
 .field-main.bleed{padding:0}

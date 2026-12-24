@@ -146,7 +146,7 @@ svg.li{display:inline-block;width:1.15em;height:1.15em;min-width:0;max-width:non
 .hdr-actions{display:flex;align-items:center;gap:2px}
 .hdr-btn.icon{padding:0}
 .hdr-btn[aria-pressed=true]{background:color-mix(in srgb,var(--ink) 14%,transparent)}
-.hdr-wall kbd{font-size:.75rem;opacity:.75}
+.hdr-wall kbd{font-size:.75rem}
 .hdr-coach{margin-left:6px;padding:0 16px 0 12px;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ink) 30%,transparent)}
 .hdr-coach svg{width:18px;height:21px;stroke:none;fill:currentColor}
 .hdr-now{display:none}

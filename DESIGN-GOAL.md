@@ -1,46 +1,31 @@
-# /goal — The Woodshed, marquee-ready
+# Design goal
 
-> The bar: someone who has never seen this app should recognize a screenshot of ANY
-> page as The Woodshed. Every page pixel-considered, both themes, desktop + mobile.
-> Quiet, warm, disciplined — a tube amp in a dark workshop, not a SaaS dashboard.
+Someone with a guitar in their hands should be able to look up, read the one thing that
+matters, and look back down. The rest of the page should be quiet enough to forget, and good
+enough to want to return to.
 
-## Identity pillars (what makes it OURS, not generic shadcn)
+[BRAND.md](BRAND.md) has the look. This file says how a page is put together and when it is done.
 
-1. **Espresso & paper, not zinc.** The neutral palette warms toward the brand imagery:
-   dark mode = espresso charcoal (hue ~26, not blue-zinc 240); light mode = warm paper.
-   The hero photograph should feel like it *emerged from* the page background.
-2. **Two voices of type.** Fraunces (display serif) = the craftsman's voice: wordmark,
-   page titles, and **big display numerals** (BPM dial, stat numbers ≥24px — like a
-   vintage amp faceplate). Inter = the working voice: everything else. Small stats use
-   `font-variant-numeric: tabular-nums`.
-3. **The fret line.** Our signature divider: a hairline with amber side-marker dots
-   (frets 3·5·7 of a neck). Used once or twice per page to separate major sections.
-   No other app has this; we use it with restraint.
-4. **One amber moment per screen.** Amber = "this is the action." Primary button,
-   active state, today's bar. Everything else stays quiet. If two things glow, neither does.
-5. **The masthead.** Every tool page opens the same way: kicker
-   (`THE WOODSHED · <DOMAIN>` in letterspaced caps, brand-strong), Fraunces h1,
-   one-line sub, fret line. A designed opening, not an h1 dropped on a page.
+## How a page is built
 
-## Pixel-polish checklist (every page must pass)
+1. **One instrument.** Every practice page is one thing: a neck, a number, a wheel, a trace.
+   It gets the first screen, edge to edge where that helps, over the scene (`.field`).
+2. **One main action**, the `.go` button. Everything else is a plain `.btn`.
+3. **One dock** for settings, within reach under the instrument. It is the only framed object.
+4. **The rest below** in `.page`: scores, history, how to use it. Lists are `.rows`, not cards.
+5. Library pages use a short field with title, search and filters, then rows.
 
-- [ ] Masthead present, correct domain kicker, sub ≤ 1.5 lines at 960px
-- [ ] Exactly one amber-dominant element visible per viewport
-- [ ] Big display numerals in Fraunces; small stats tabular Inter
-- [ ] Panel padding rhythm consistent (18/22px), gaps 14/16px, no orphan margins
-- [ ] Both themes: contrast ≥ AA for text, borders visible but quiet
-- [ ] Mobile 375px: header one line, no horizontal scroll except fretboard wraps
-- [ ] Hover/focus states on every interactive element; no dead cursors
-- [ ] No emoji in chrome, icons optically aligned (−0.12em baseline)
+Shared parts live in `tools/ui.css` (its header comment shows the skeleton) and the
+fretboard in `tools/neck.js`. A page's own `<style>` is only for its instrument. If two pages
+need the same thing, it moves to the shared file.
 
-## Domain kickers
+## Done means
 
-Ear Trainer / Interval Reference / Transcribe → `EAR` · Fretboard / Scale / Triad /
-Circle of Fifths → `FRETBOARD` · Metronome → `TIME` · Target-Tone → `IMPROVISATION` ·
-Technique & Drills → `TECHNIQUE` · Resource / Gear → `REFERENCE` · Dashboard → `PROGRESS`
-
-## Execution order
-
-1. Shared layer (theme.css): warm palettes, masthead + fretline components, numeral rules
-2. Per-page adoption (agent fleet): masthead, display numerals, fret lines, spacing sweep
-3. Obsessive QA: screenshot every page × theme × viewport; fix until the checklist holds
+- Read at arm's length: the reading, question or note is legible from a music stand.
+- Day, Night and Stage all looked at, at 1440 and 375 wide. No sideways scroll except the neck.
+- The lamp appears once or twice, and marks what matters now.
+- Text meets WCAG AA over the scene, not only over the plain ground.
+- Everything works from the keyboard, focus is visible, targets are 44px or more.
+- Motion only answers an action or marks time, and stops under reduced motion.
+- Empty, loading and error states say what to do next.
+- No console errors, and nothing loaded from another server.

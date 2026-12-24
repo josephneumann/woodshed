@@ -182,7 +182,7 @@ function readBody(req, limit = 1 << 20) {
   })
 }
 
-// ---------- login page (self-contained; espresso/cream Woodshed palette) ----------
+// ---------- login page (self-contained; the night palette from tools/theme.css) ----------
 function loginPage({ error } = {}) {
   const errBlock = error ? `<p class="err">${error}</p>` : ''
   return `<!doctype html>
@@ -192,51 +192,36 @@ function loginPage({ error } = {}) {
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>The Woodshed</title>
 <style>
-  :root{ --espresso:#2b1d12; --cream:#f1e7d3; --amber:#c8892b; --line:#5a4632; }
+  :root{ color-scheme:dark; --bg:#12191a; --ink:#e6e8e2; --panel:#1b2425; --line:#4a5151; --lamp:#efc98c; }
   *{ box-sizing:border-box; }
-  html,body{ height:100%; margin:0; }
   body{
-    background:var(--espresso);
-    color:var(--cream);
-    font-family:'Inter',system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
-    display:flex; align-items:center; justify-content:center; min-height:100vh; padding:24px;
+    margin:0; min-height:100vh; padding:24px; display:grid; place-items:center;
+    background:linear-gradient(#2f3a3a,var(--bg) 70%); color:var(--ink);
+    font:16px/1.5 'Helvetica Neue',Arial,sans-serif;
   }
-  .card{ width:100%; max-width:360px; text-align:center; }
-  .mark{ width:52px; height:59px; display:block; margin:0 auto 14px; filter:drop-shadow(0 4px 10px rgba(0,0,0,.35)); }
-  .kicker{ text-transform:uppercase; letter-spacing:.22em; font-size:11px; opacity:.6; margin:0 0 6px; }
-  h1{
-    font-family:'Fraunces',Georgia,'Times New Roman',serif;
-    font-weight:600; font-size:38px; margin:0 0 26px; letter-spacing:.01em;
-  }
-  form{ display:flex; flex-direction:column; gap:12px; text-align:left; }
-  label{ font-size:12px; letter-spacing:.04em; opacity:.75; }
+  .card{ width:100%; max-width:340px; }
+  .mark{ width:44px; height:44px; display:block; margin:0 0 18px -4px; }
+  h1{ font-weight:400; font-size:34px; line-height:1.1; margin:0 0 28px; letter-spacing:-.03em; }
+  form{ display:grid; gap:16px; }
+  label{ display:block; font-size:14px; margin-bottom:6px; }
   input{
-    width:100%; padding:11px 13px; border-radius:8px;
-    border:1px solid var(--line); background:#22160d; color:var(--cream);
-    font-size:15px; font-family:inherit;
+    width:100%; height:48px; padding:0 14px; border-radius:10px;
+    border:1px solid var(--line); background:var(--bg); color:var(--ink); font:inherit;
   }
-  input:focus{ outline:none; border-color:var(--amber); }
+  :focus-visible{ outline:2px solid var(--ink); outline-offset:2px; }
   button{
-    margin-top:8px; padding:12px; border:0; border-radius:8px; cursor:pointer;
-    background:var(--amber); color:#22160d; font-weight:600; font-size:15px; font-family:inherit;
-    letter-spacing:.02em;
+    margin-top:8px; min-height:52px; border:0; border-radius:99px; cursor:pointer;
+    background:var(--lamp); color:#2a1f0e; font:inherit; font-weight:500;
   }
-  button:hover{ filter:brightness(1.06); }
-  .err{ color:#e6a; background:rgba(200,60,80,.12); border:1px solid rgba(200,60,80,.35);
-    padding:9px 12px; border-radius:8px; font-size:13px; margin:0 0 4px; }
-  .foot{ margin-top:20px; font-size:11px; opacity:.4; }
+  .err{ color:#e09a86; margin:0; }
 </style>
 </head>
 <body>
   <main class="card">
-    <svg class="mark" viewBox="0 0 64 72" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-      <path d="M32 69 C 19 57, 6 39, 6 24 C 6 10, 16 4, 32 4 C 48 4, 58 10, 58 24 C 58 39, 45 57, 32 69 Z"
-            fill="var(--espresso)" stroke="var(--amber)" stroke-width="3.5" stroke-linejoin="round"/>
-      <text x="32" y="34" text-anchor="middle" dominant-baseline="central"
-            font-family="'Fraunces',Georgia,'Times New Roman',serif" font-weight="600" font-size="30"
-            fill="var(--cream)">W</text>
+    <svg class="mark" viewBox="0 0 64 64" aria-hidden="true">
+      <path d="M32 62C24.5 62 7.5 40.5 5 25.5 2.5 9.500 13 2 32 2s29.500 7.500 27 23.500C56.500 40.500 39.500 62 32 62Z" fill="#1b2425" stroke="#7f8a85" stroke-width="2"/>
+      <path d="M21.500 15h9.300v9.300h-9.300ZM33.200 15h9.300v9.300h-9.300ZM21.500 26.700h9.300V36h-9.300ZM33.200 26.700h9.300V36h-9.300Z" fill="#efc98c"/>
     </svg>
-    <p class="kicker">Practice room</p>
     <h1>The Woodshed</h1>
     <form id="f" method="post" action="/api/login" autocomplete="on">
       ${errBlock}
@@ -244,7 +229,6 @@ function loginPage({ error } = {}) {
       <div><label for="pass">Password</label><input id="pass" name="pass" type="password" autocomplete="current-password"></div>
       <button type="submit">Enter</button>
     </form>
-    <p class="foot">Local-first &middot; your data stays yours</p>
   </main>
 <script>
   // Submit as JSON so the API handles both form and fetch clients identically.
