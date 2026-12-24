@@ -10,11 +10,12 @@
 <script src="stats.js"></script>
 <script src="header.js" defer></script>
 <style>
-  /* a concert programme: the player's name, then the pieces, set straight onto the mist */
+  /* a concert program: the player's name, then the pieces, set straight onto the mist */
   .front{width:min(760px,100% - 2*var(--gut));margin:0 auto;flex:1;padding:clamp(28px,9vh,104px) 0 clamp(24px,5vh,64px)}
   .cover{text-align:center;margin-bottom:clamp(44px,9vh,104px)}
   .cover h1{font-size:clamp(2.75rem,6.4*var(--vw),5.5rem);line-height:1.02;letter-spacing:-.04em;text-wrap:balance}
   .cover p{margin:16px 0 0;font-size:1.1875rem}
+  #repertoire>p{text-align:center}
   .print{position:absolute;right:var(--gut);top:calc(var(--hdr) + 14px)}
   .front h2{font-size:1.0625rem;margin:0 0 10px}
   .set+.set{margin-top:clamp(32px,5vh,52px)}
@@ -63,7 +64,7 @@
       <h1 id="who">Recital</h1>
       <p id="date"></p>
     </div>
-    <div id="repertoire" role="status"><p>Fetching the programme.</p></div>
+    <div id="repertoire" role="status"><p>Fetching the program.</p></div>
   </div>
   <button class="go sm print" onclick="window.print()">Print or save as PDF</button>
 </section>
@@ -132,10 +133,12 @@ function piece(i){
   return `<article class="piece"><div class="${i.artist?'lead':''}"><h3>${esc(i.title)}</h3>${i.artist?`<span>${esc(i.artist)}</span>`:''}</div>${secs?`<ul>${secs}</ul>`:''}</article>`;
 }
 fetch('../student/repertoire.json').then(r=>r.ok?r.json():Promise.reject()).then(d=>{
-  $('repertoire').innerHTML=[['performing','Ready to perform'],['learning','In preparation']].map(([status,title])=>{
+  const pieces=[['performing','Ready to perform'],['learning','In preparation']].map(([status,title])=>{
     const items=(d.items||[]).filter(i=>i.status===status);
     return items.length?`<section class="set"><h2>${title}</h2>${items.map(piece).join('')}</section>`:'';
-  }).join('')||'<p>No pieces on the programme yet. Mark a song as learning or performing in Repertoire and it appears here.</p>';
+  }).join('');
+  document.querySelector('.print').hidden=!pieces;
+  $('repertoire').innerHTML=pieces||'<p>Nothing on the program yet. Mark a song as learning or performing in <a href="repertoire.html">Repertoire</a> and it appears here.</p>';
 }).catch(()=>{$('repertoire').innerHTML='<p>The repertoire did not load. Reload the page to try again.</p>';});
 
 // takes from IndexedDB

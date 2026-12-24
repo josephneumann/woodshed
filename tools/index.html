@@ -37,10 +37,11 @@
   @media(max-width:700px){.view{--w:var(--fit);--steps:0px}.woods{bottom:210px}.dark .home{--scene-dim:.6}}   /* on a phone the shed stands above the steps */
   /* a click on the shed: night comes down, or lifts, slowly */
   ::view-transition-old(root),::view-transition-new(root){animation-duration:1.4s;animation-timing-function:ease-in-out}
-  /* by day the pines behind the words are thinned out with mist */
-  html:not(.dark) .home::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(ellipse 46% 34% at 18% 27%,color-mix(in srgb,var(--bg) 80%,transparent),transparent)}
+  /* the woods behind the words are thinned out: with mist by day, with dark by night */
+  .home::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(ellipse 46% 34% at 18% 27%,color-mix(in srgb,var(--bg) var(--thin,80%),transparent),transparent)}
+  .dark .home{--thin:46%}
   /* one block, read straight down: what to do, where it stands, the button */
-  .home-top{padding:clamp(24px,7vh,76px) var(--gut) 0}
+  .home-top{padding:clamp(24px,7vh,76px) var(--gut) 20px}
   .home h1{font-size:clamp(2.6rem,5.7*var(--vw),5.25rem);line-height:1}
   .home .aim{margin:clamp(12px,2vh,20px) 0 clamp(18px,3vh,28px);max-width:46ch;font-size:clamp(1.0625rem,1.45*var(--vw),1.25rem);line-height:1.4;font-weight:460;text-wrap:pretty}
   .home .acts{display:flex;flex-wrap:wrap;align-items:center;gap:6px 22px}

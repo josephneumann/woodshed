@@ -14,6 +14,7 @@
   /* the song you are learning stands over the shed, laid out left to right as one line */
   html{scroll-behavior:smooth}
   .hero{min-height:min(80svh,820px);justify-content:space-between;gap:48px;padding-bottom:30px;--scene-dim:.8;--scene-at:68% 100%}
+  .dark .hero{--scene-dim:.72}
   @media(max-width:700px){.dark .hero{--scene-dim:.55}}
   .hero::before{-webkit-mask-image:linear-gradient(#000 80%,transparent);mask-image:linear-gradient(#000 80%,transparent)}
   .hero .acts .btn{background:color-mix(in srgb,var(--bg) 62%,transparent)}

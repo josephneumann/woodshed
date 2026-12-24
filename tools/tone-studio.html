@@ -431,6 +431,7 @@ function renderGuitarBay() {
   sel.innerHTML = guitars.map(g =>
     `<option value="${esc(g.id)}">${esc(g.name)}</option>`).join('');
   sel.value = board.guitarId;
+  if (!guitars.length) sel.add(new Option('No guitar yet'));
   const g = guitars.find(x => x.id === board.guitarId);
 
   $('guitarMeta').textContent = [g && g.specs && g.specs.tuning || 'E Standard', g && g.specs && g.specs.pickups].filter(Boolean).join(', ').replace(/, [A-Z](?=[a-z])/, m => m.toLowerCase());
@@ -785,6 +786,7 @@ function remember() { clearTimeout(rememberTimer); rememberTimer = setTimeout(()
 // ---------- PRESETS ----------
 function uid() { return Math.random().toString(36).slice(2, 10); }
 function guitarName(id) { const g = guitars.find(x => x.id === id); return g ? g.name : id; }
+const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
 function renderPresets() {
   const el = $('presetList');
   if (!presets.length) {
@@ -796,7 +798,7 @@ function renderPresets() {
     return `<li><div class="main">
         <h3>${esc(p.name)}${p.createdBy === 'coach' ? ' <span class="tag">From the Instructor</span>' : ''}</h3>
         ${p.desc ? `<p>${esc(p.desc)}</p>` : ''}
-        <p>${esc([guitarName(p.guitarId), p.pickup && p.pickup.toLowerCase() + ' pickup'].filter(Boolean).join(', '))}, ${chain.length ? 'through ' + esc(chain.join(', then ')) : 'straight into the amp'}</p>
+        <p>${esc(cap([guitarName(p.guitarId), p.pickup && p.pickup.toLowerCase() + ' pickup', chain.length ? 'through ' + chain.join(', then ') : 'straight into the amp'].filter(Boolean).join(', ')))}</p>
       </div>
       <div class="acts">
         <button class="btn sm" data-pact="load" data-id="${esc(p.id)}">Set the board to this</button>

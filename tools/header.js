@@ -32,7 +32,7 @@
       ['licks','licks.html','Licks','Phrases you keep and drill','licks','phrases riffs vocabulary']]},
     {id:'songs',name:'Songs',tools:[
       ['repertoire','repertoire.html','Repertoire','Songs you are learning, in sections',null,'songs setlist pieces loop sections'],
-      ['recital','recital.html','Recital','The songs that are ready, to share',null,'print programme share pdf'],
+      ['recital','recital.html','Recital','The songs that are ready, to share',null,'print program programme share pdf'],
       ['resources','resource-library.html','Resources','Lessons, tabs and backing tracks',null,'youtube videos courses lessons backing tracks books']]},
     {id:'sound',name:'Sound',tools:[
       ['tone-studio','tone-studio.html','Tone studio','Build a tone on your own rig','tone','amp pedals settings presets sound'],
@@ -49,6 +49,7 @@
     ear:[['intervals','Find a song for the one you keep missing'],['transcribe','Check your ear against a recording']],
     intervals:[['fretboard','Find the notes on the neck'],['transcribe','Pick them out of a real recording']],
     transcribe:[['licks','Drill the phrases you keep'],['repertoire','Work through the whole song']],
+    metronome:[['drills','Something to play to the click'],['scales','Bring a shape up to speed'],['target-tones','Play over chords instead of a click']],
     drills:[['metronome','Go faster only when it is clean'],['bends','Check your bends for pitch']],
     bends:[['licks','Put the bend into a phrase'],['drills','More work for the same fingers']],
     'target-tones':[['circle','Write a progression of your own'],['transcribe','Record a solo and see where you landed']],
@@ -90,7 +91,9 @@
   function headTags(){
     function add(rel,href,type){ if(document.querySelector('link[rel="'+rel+'"]'))return; var l=document.createElement('link'); l.rel=rel; l.href=href; if(type)l.type=type; document.head.appendChild(l); }
     add('icon','/woodshed-mark.svg','image/svg+xml');
+    add('apple-touch-icon','/icon-192.png');
     add('manifest','/manifest.webmanifest');
+    tint();
     if('serviceWorker' in navigator && (location.protocol==='https:'||/^(localhost|127\.0\.0\.1)$/.test(location.hostname))){
       // Vite serves live edits, so a caching worker would show stale pages: production only.
       try{
@@ -101,11 +104,17 @@
   }
 
   // ---- lighting: day and night ----
+  // the browser's own bar takes the colour of the page
+  function tint(){
+    var m=document.querySelector('meta[name=theme-color]');
+    if(!m){ m=document.createElement('meta'); m.name='theme-color'; document.head.appendChild(m); }
+    m.content=getComputedStyle(root).getPropertyValue('--bg').trim();
+  }
   function lighting(){ return root.classList.contains('dark')?'night':'day'; }
   function setLighting(l){
     root.classList.toggle('dark',l==='night');
     store('theme',l==='day'?'light':'dark');
-    syncLamp(); document.dispatchEvent(new CustomEvent('lighting',{detail:l}));
+    syncLamp(); tint(); document.dispatchEvent(new CustomEvent('lighting',{detail:l}));
   }
   window.WoodshedLighting={now:lighting,set:setLighting};
   function syncLamp(){ var l=lighting(); document.querySelectorAll('.lamp button').forEach(function(b){ b.setAttribute('aria-pressed',String(b.dataset.lamp===l)); }); }
@@ -164,7 +173,7 @@
     var b=document.createElement('button'); b.type='button'; b.className='hdr-btn icon hdr-mute';
     function sync(){ var m=getMuted(); b.innerHTML=svg(m?'off':'on'); b.setAttribute('aria-pressed',String(m)); b.title=m?'Sound is off':'Sound is on'; b.setAttribute('aria-label',m?'Turn sound on':'Turn sound off'); }
     b.addEventListener('click',function(){ setMuted(!getMuted()); sync(); }); sync();
-    header.querySelector('.hdr-actions').insertBefore(b,header.querySelector('.hdr-set'));
+    header.querySelector('.hdr-actions').prepend(b);   // first, so the links after it stand in the same place on every page
   }
 
   // ---- the wall ----

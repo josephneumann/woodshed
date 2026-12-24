@@ -9,7 +9,7 @@ const WoodshedMarkdown=(function(){
     const own=url.match(/^(?:\.{0,2}\/)*(?:tools\/)?([a-z0-9-]+\.html(?:[?#][^\s"]*)?)$/);
     return own?'<a href="'+own[1]+'">'+words+'</a>':words;
   }
-  const strong=s=>s.replace(/\*\*([^*\n]+)\*\*/g,'<strong>$1</strong>').replace(/(^|[\s(])\*([^*\n]+)\*/g,'$1<em>$2</em>');
+  const strong=s=>s.replace(/\*\*([^*\n]+)\*\*/g,'<strong>$1</strong>').replace(/(^|[\s(])\*([^*\n]+)\*/g,'$1<em>$2</em>').replace(/(^|[\s(])_([^_\n]+)_(?![\w])/g,'$1<em>$2</em>');
   function inline(s){
     const kept=[], keep=h=>'\u0001'+(kept.push(h)-1)+'\u0001';
     s=s.replace(/`([^`\n]+)`/g,(_,c)=>keep('<code>'+c+'</code>'))

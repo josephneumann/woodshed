@@ -26,7 +26,7 @@
 .field-main{flex:1;display:flex;flex-direction:column;justify-content:center;padding:0 var(--gut);min-width:0}
 .field-main.bleed{padding:0}
 .head-row{display:flex;align-items:flex-end;justify-content:space-between;gap:16px 32px;flex-wrap:wrap}
-.page{max-width:calc(1440px + var(--gut)*2);padding:clamp(32px,5*var(--vw),72px) var(--gut) 72px}
+.page{padding:clamp(32px,5*var(--vw),72px) var(--gut) 72px}
 .page>section{margin-bottom:clamp(40px,5*var(--vw),72px)}
 .page>section:last-child{margin-bottom:0}
 .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:clamp(32px,4*var(--vw),64px);align-items:start}
@@ -48,7 +48,7 @@
 .collapse[aria-expanded=false]::after{transform:rotate(-45deg)}
 
 /* where next (header.js): the last thing on a tool page */
-.onward{padding:0 var(--gut) 88px;max-width:calc(1440px + var(--gut)*2)}
+.onward{padding:0 var(--gut) 88px}
 .onward h2{font-size:1.0625rem;margin:0 0 14px}
 .onward div{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,min(340px,28*var(--vw))),1fr));gap:0 clamp(32px,4*var(--vw),64px)}
 @media(max-width:760px){.onward div{grid-template-columns:minmax(0,1fr)}}
@@ -73,7 +73,7 @@
   font-size:1rem;font-weight:520;line-height:1.15;text-decoration:none;cursor:pointer;white-space:nowrap}
 .btn:hover{border-color:currentColor;text-decoration:none}
 /* over the trees a button needs a little ground of its own */
-.field .btn:not(.plain,.on,[aria-pressed=true]){background:color-mix(in srgb,var(--bg) 42%,transparent)}
+.field .btn:is(.danger,:not(.plain,.on,[aria-pressed=true])){background:color-mix(in srgb,var(--bg) 42%,transparent)}
 .btn:active,.go:active{transform:translateY(1px)}
 .btn[aria-pressed=true],.btn.on{background:color-mix(in srgb,var(--ink) 18%,transparent);border-color:transparent}
 .btn:disabled,.go:disabled{opacity:.42;cursor:default;pointer-events:none}

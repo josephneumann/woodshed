@@ -22,3 +22,8 @@ test('quotes, lists, headings and a half-written code block', () => {
   assert.equal(md('## Today\n- **One**\n- Two'), '<p class="md-head">Today</p><ul><li><strong>One</strong></li><li>Two</li></ul>');
   assert.equal(md('Tab:\n```\ne|--5--'), '<p>Tab:</p><pre>e|--5--</pre>');
 });
+
+test('underscores make emphasis around words, never inside a name', () => {
+  assert.equal(md('_slow_ is fast'), '<p><em>slow</em> is fast</p>');
+  assert.equal(md('open my_file_name'), '<p>open my_file_name</p>');
+});

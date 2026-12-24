@@ -196,7 +196,7 @@ function words(text,x,y,colour,align,weight){cx.font=(weight||480)+' 15px "Instr
 function draw(){
   if(!W)return;
   cx.clearRect(0,0,W,H);
-  const vib=modeVal==='vibrato', gut=Math.max(16,Math.min(56,W*.034));
+  const vib=modeVal==='vibrato', gut=parseFloat(getComputedStyle(document.querySelector('.dock')).marginLeft);
   const top=vib?130:targetCents+60, bot=vib?-45:-45;
   const y=c=>H-((c-bot)/(top-bot))*H;
   const last=trace[trace.length-1], c=last?last.cents:null;
