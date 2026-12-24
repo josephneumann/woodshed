@@ -68,7 +68,7 @@
   .amp-panel{padding:12px 4px 12px;border:1px solid var(--draw);border-radius:7px}
   .amp-panel .between{padding:0 10px 10px;font-weight:560}
   .amp-panel .led{position:static}
-  .amp-panel .knob-bank{gap:10px 0}.amp-panel .knob-wrap{width:clamp(43px,12.5%,48px)}
+  .amp-panel .knob-bank{gap:10px 0;justify-content:space-evenly}.amp-panel .knob-wrap{width:clamp(43px,12.5%,48px)}
   .amp-box>svg{display:block;width:100%;height:auto;margin-top:12px;fill:none;stroke:var(--draw);stroke-width:1}
   .amp-box>svg .weave{stroke:color-mix(in srgb,var(--ink) 13%,transparent)}
   .amp-switch{display:flex;flex-direction:column;align-items:center;width:36px;border-radius:6px;line-height:1.2;cursor:pointer;user-select:none}
@@ -654,7 +654,7 @@ function renderChain() {
         <button class="btn sm icon plain" data-cact="remove" data-idx="${i}" aria-label="Take ${name} off the board">${ICON('M18 6 6 18M6 6l12 12')}</button>
         <button class="btn sm icon plain" data-cact="up" data-idx="${i}" aria-label="Move ${name} nearer the guitar"${i ? '' : ' disabled'}>${ICON('M9 5l7 7-7 7')}</button>
       </div></div>`;
-  }).join('') : '<p class="chain-empty">Straight into the amp. Pick a pedal from the shelf, or drag one up here.</p>';
+  }).join('') : '<p class="chain-empty">Straight into the amp. Pick a pedal from the shelf, or drag one here.</p>';
   board.chain.forEach((c, i) => Object.keys(c.settings).forEach(name =>
     el.querySelector(`[data-knobs="${i}"]`).appendChild(makeKnob({ name, value: c.settings[name], onChange: v => { c.settings[name] = v; } }))));
   drawCable();

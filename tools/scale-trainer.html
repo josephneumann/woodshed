@@ -38,11 +38,12 @@
   .banner{margin:10px var(--gut) 0}
   @container(max-width:900px){.neck svg{min-width:1080px}}
   .more{align-self:flex-end}
-  .more[open]{flex:1 1 100%}
+  .more[open]:not([hidden]){display:contents}   /* the button stays put, what it opens takes the next row */
+  .more::details-content{flex:1 1 100%}
   .more summary{display:inline-flex;list-style:none}
   .more summary::-webkit-details-marker{display:none}
   .more[open] summary{background:var(--panel2)}
-  .more>div{display:flex;flex-wrap:wrap;align-items:center;gap:14px 28px;padding-top:14px}
+  .more>div{display:flex;flex-wrap:wrap;align-items:center;gap:14px 28px}
   @media(max-width:560px){.ask .row{width:100%}.ask .row .go{flex:1}.ask p{min-height:4.4em}}
 
   .five{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:36px clamp(18px,2.4*var(--vw),36px)}
@@ -90,7 +91,7 @@
     <div class="ctl" id="viewCtl"><span>Show</span><div class="seg" id="view" role="group" aria-label="Show"><button data-v="all">Whole neck</button><button data-v="box">One shape</button></div></div>
     <div class="ctl"><span>Labels</span><div class="seg" id="labels" role="group" aria-label="Labels"><button data-v="deg">Degrees</button><button data-v="note">Notes</button><button data-v="root">Roots</button><button data-v="none">None</button></div></div>
     <label class="tog" id="randomCtl"><input type="checkbox" id="random"> A new key every time</label>
-    <details class="more" id="more"><summary class="btn">Chords and extra notes</summary><div>
+    <details class="more" id="more"><summary class="btn">More options</summary><div>
     <div class="chords" id="chordRow"><span class="ctl-label">Chords inside it</span><div class="chips" id="chords" role="group" aria-label="Chord inside the scale"></div>
       <div class="seg" id="arpSize" role="group" aria-label="Chord size"><button data-v="3">Triads</button><button data-v="4">7ths</button></div></div>
       <label class="tog"><input type="checkbox" id="showRel"> <span id="showRelText"></span></label>
@@ -250,6 +251,7 @@ function boardAction(t){
   if(mode==='roots') huntTap(c); else if(inRound()) roundTap(c);
 }
 $('board').onclick=e=>boardAction(e.target);
+$('more').ontoggle=()=>{ if($('more').open) $('more').parentNode.scrollIntoView({block:'nearest'}); };
 $('board').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();e.stopPropagation();boardAction(e.target);}};
 function pickBar(i){
   cur=boxes[i];

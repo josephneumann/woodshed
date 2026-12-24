@@ -18,7 +18,7 @@
 /* ---- layout ---- */
 /* the field starts under the clear header and shows the scene, fading into the page below */
 .field{position:relative;isolation:isolate;margin-top:calc(var(--hdr)*-1);padding-top:var(--hdr);min-height:calc(100svh - var(--bar));display:flex;flex-direction:column;padding-bottom:clamp(20px,3*var(--vw),40px)}
-.field::before,.scene::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:var(--scene) var(--scene-at)/cover;opacity:var(--scene-dim);
+.field::before,.scene::before{content:"";position:absolute;inset:0;bottom:max(0px,100% - 100svh);z-index:-1;pointer-events:none;background:var(--scene) var(--scene-at)/cover;opacity:var(--scene-dim);
   -webkit-mask-image:linear-gradient(#000 45%,transparent 98%);mask-image:linear-gradient(#000 45%,transparent 98%)}
 /* quiet text needs more ink over the mist than on the plain page */
 .field{--muted:color-mix(in srgb,var(--ink) 88%,var(--bg))}
@@ -60,8 +60,9 @@
 /* ---- the dock: the one framed object on a page, a pane of clear glass over the mist ---- */
 .dock{margin:clamp(16px,2.4*var(--vw),32px) var(--gut) 0;padding:18px 20px;border-radius:var(--r-dock);background:color-mix(in srgb,var(--panel) 82%,transparent);color:var(--ink);
   box-shadow:0 0 0 1px color-mix(in srgb,var(--ink) 14%,transparent);
-  display:flex;flex-wrap:wrap;gap:16px 24px;align-items:flex-end}
+  display:flex;flex-wrap:wrap;gap:20px 24px;align-items:flex-end}
 .dock>.go,.dock>.push{margin-left:auto}
+.dock .ctl>:last-child{min-height:48px}   /* every label in a row sits at one height */
 
 /* a labelled control */
 .ctl{display:grid;gap:7px;min-width:0;font-size:.875rem;font-weight:550}

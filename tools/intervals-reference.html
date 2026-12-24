@@ -18,9 +18,7 @@
   .slope{position:relative;flex:1;display:flex;flex-direction:column;margin:0 var(--gut);padding-top:14px}
   .lines{--run:56cqw;position:relative;flex:1;display:flex;flex-direction:column;padding-top:32px;container-type:inline-size}
   .frets span{position:absolute;top:30px;bottom:0;left:calc(var(--run)*var(--n)/12);border-left:1px solid color-mix(in srgb,var(--ink) 13%,transparent)}
-  .frets span:first-child b{translate:-5px 0}
-  .frets b{position:absolute;top:-30px;left:0;font-size:.9375rem;font-weight:500;color:var(--muted)}
-  .frets span+span b{translate:-50% 0}
+  .frets b{position:absolute;top:-30px;left:0;font-size:.9375rem;font-weight:500;color:var(--muted);translate:-50% 0}
   .iv{position:relative;flex:1 0 52px;display:flex;align-items:center;width:fit-content;padding:0;border:0;background:none;color:inherit;text-align:left;cursor:pointer}
   .iv::before{content:"";position:absolute;inset:2px -14px;border-radius:var(--r)}
   .iv:hover::before{background:color-mix(in srgb,var(--ink) 7%,transparent)}
