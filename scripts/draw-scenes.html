@@ -15,7 +15,7 @@
 const W=2400,H=1500,sheet=()=>{const c=document.createElement('canvas');c.width=W;c.height=H;return c}
 const dice=seed=>()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296}
 // where the shed's window is: the painted one and the lamp both ask here
-const windowOf=([sx,sy,s])=>[sx*W-s*.5,sy*H-s*.44,s*.27,s*.25]
+const windowOf=([sx,sy,s])=>[sx*W-s*.72,sy*H-s*.52,s*.5,s*.385]
 const draw=(o,plate)=>{
   const R=dice(o.seed), r=(a,b)=>a+R()*(b-a), S=dice(o.seed+1), rs=(a,b)=>a+S()*(b-a)   // S: the snow's own dice, so it never moves a tree
   const c=sheet(),paper=c.getContext('2d'),bin=plate&&sheet().getContext('2d'),lc=sheet(),lx=lc.getContext('2d')
@@ -59,9 +59,9 @@ const draw=(o,plate)=>{
         x.save();x.clip();for(let i=0;i<12;i++){const X=rs(0,1)*W,rx=rs(.08,.26)*W,ry=rs(5,13),Y=top+rs(.1,1)*110;x.filter='blur(7px)';x.fillStyle=rgba(i%2?white:col,rs(.12,.26));x.beginPath();x.ellipse(X,Y,rx,ry,rs(-.012,.012),0,7);x.fill()}x.filter='none';x.restore()}}
     if(l.shed){const [sx,sy,s]=l.shed,X=sx*W,Y=sy*H,[wx,wy,ww,wh]=windowOf(l.shed);x.fillStyle=col;x.beginPath();x.moveTo(X-s*.95,Y);x.lineTo(X-s*.95,Y-s*.62);x.lineTo(X-s*1.1,Y-s*.58);x.lineTo(X-s*.62,Y-s*1.22);x.lineTo(X+s*.72,Y-s*1.22);x.lineTo(X+s*1.12,Y-s*.56);x.lineTo(X+s*.97,Y-s*.6);x.lineTo(X+s*.97,Y);x.fill();x.fillRect(X+s*.34,Y-s*1.5,s*.15,s*.45)
       if(white)roof(X,Y,s,col)
-      x.filter='blur(26px)';x.fillStyle=rgba(o.lamp,.34);x.fillRect(wx-ww*.9,wy-wh*.7,ww*2.8,wh*2.6);x.filter='blur(1px)';x.fillStyle=o.lamp;x.fillRect(wx,wy,ww,wh);x.filter='none';x.fillStyle=col;x.fillRect(wx+ww*.47,wy,ww*.07,wh);x.fillRect(wx,wy+wh*.47,ww,wh*.06)
+      x.filter='blur(26px)';x.fillStyle=rgba(o.lamp,.34);x.fillRect(wx-ww*.9,wy-wh*.7,ww*2.8,wh*2.6);x.filter='blur(1px)';x.fillStyle=o.lamp;x.fillRect(wx,wy,ww,wh);x.filter='none';x.fillStyle=col;x.fillRect(wx+ww*.4835,wy,ww*.033,wh);x.fillRect(wx,wy+wh*.48,ww,wh*.04)
       if(white){x.fillStyle=white;x.beginPath();x.ellipse(wx+ww/2,wy+wh+2,ww*.62,3.4,0,Math.PI,0);x.fill()}
-      x.fillStyle=mix(col,o.lamp,.1);x.fillRect(X+s*.28,Y-s*.47,s*.24,s*.47)
+      x.fillStyle=mix(col,o.lamp,.1);x.fillRect(X+s*.4,Y-s*.5,s*.26,s*.5)
       if(white){bank(X-s*.75,Y+2,s*.62,s*.075);bank(X+s*.86,Y+2,s*.42,s*.1);bank(X+s*.1,Y+4,s*1.2,s*.04)}}
     x=main;if(l.blur)x.filter=`blur(${l.blur}px)`;x.drawImage(lc,0,0);x.filter='none'; if(l.mist)mist(l.mc||o.fog,...l.mist)}
   x=paper;if(plate&&plate[0])x.globalCompositeOperation='source-atop'
@@ -76,7 +76,7 @@ const row=n=>Array.from({length:n},(_,i)=>[(i/n+.013*((i*7)%5))%1,.006+.0012*((i
 const PLACES={
  shed:{seed:41,snow:true,day:{sky:['#c6cfce','#d5dcd9','#dfe4e1'],fog:'#d6ddda',near:'#8b9b95',glow:[.62,.38,.45,'#f6f1e6',.6]},layers:[
   {d:.1,n:46,h:.3,base:.68,blur:3,mist:[.8,.3,.85]},{d:.26,n:34,h:.42,base:.72,blur:1.6,mist:[.85,.35,.95]},{d:.48,n:15,h:.55,base:.76,blur:.8,gap:[.5,.82],mist:[.7,.5,1]},
-  {d:.8,ground:.765,shed:[.68,.775,118],mist:[.28,.6,1]},{d:.93,pines:[[.035,.93],[.105,.72],[.155,.5],[.21,.4],[.945,.98],[.995,.74],[.885,.6],[.845,.4]],base:.84,mist:[.2,.7,1]},{d:1,ground:.842}]},
+  {d:.8,ground:.765,shed:[.68,.775,150],mist:[.28,.6,1]},{d:.93,pines:[[.035,.93],[.105,.72],[.155,.5],[.21,.4],[.945,.98],[.995,.74],[.885,.6],[.845,.4]],base:.84,mist:[.2,.7,1]},{d:1,ground:.842}]},
  pines:{seed:77,layers:[
   {d:.1,n:50,h:.3,base:.8,blur:3,mist:[.8,.4,.95]},{d:.26,n:30,h:.44,base:.88,blur:1.8,mist:[.85,.5,1]},{d:.48,n:11,h:.6,base:.96,blur:.9,gap:[.34,.6],mist:[.7,.6,1]},
   {d:.9,pines:[[.02,.98],[.085,.7],[.135,.48],[.97,1.02],[.915,.72],[.865,.5]],base:1.02,mist:[.3,.75,1]}]},
@@ -97,7 +97,7 @@ function lamp(){
   halo(mx,my,170,130,.3)
   const y0=wy+wh*1.8,y1=y0+wh*4.4,q=x.createLinearGradient(0,y0,0,y1);q.addColorStop(0,on(.28));q.addColorStop(.35,on(.15));q.addColorStop(1,on(0))
   x.filter='blur(13px)';x.fillStyle=q;x.beginPath();x.moveTo(wx-2,y0);x.lineTo(wx+ww+2,y0);x.lineTo(wx+ww*2.5,y1);x.lineTo(wx-ww*1.5,y1);x.fill()
-  x.filter='blur(1px)';x.fillStyle='rgba(255,217,150,.8)';for(const [i,j] of [[0,0],[.54,0],[0,.53],[.54,.53]])x.fillRect(wx+ww*i,wy+wh*j,ww*.47,wh*.47)
+  x.filter='blur(1px)';x.fillStyle='rgba(255,217,150,.8)';for(const [i,j] of [[0,0],[.5165,0],[0,.52],[.5165,.52]])x.fillRect(wx+ww*i,wy+wh*j,ww*.4835,wh*.48)
   return c
 }
 const show=(c,name)=>{document.querySelector('main').append(c)

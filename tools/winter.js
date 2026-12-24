@@ -1,12 +1,12 @@
 /* Winter on Home. Snow drifts past the shed in slow gusts and blows aside for the pointer; the woods
-   shift a little in depth; the lamp in the window breathes. The shed warms up as today's steps get done:
+   shift a little in depth; the lamp in the window flickers. The shed warms up as today's steps get done:
    the lamp burns brighter and the chimney smokes. A click on the shed brings the night down, or lifts it.
    It all runs on one clock, and only while the scene can be seen: not in a hidden tab (the browser stops
    asking for frames) and not scrolled away. For reduced motion it holds still. */
 window.WoodshedWinter=(function(){
   const home=document.querySelector('.home'), view=home.querySelector('.view'), lamp=home.querySelector('.mid i'), shed=document.getElementById('shed');
   const canvas=home.querySelector('.snow'), c=canvas.getContext('2d'), calm=matchMedia('(prefers-reduced-motion: reduce)');
-  const CHIMNEY=[.7,.655];   // where its mouth is in the picture
+  const CHIMNEY=[.706,.622];   // where its mouth is in the picture
   const L=WoodshedLighting;
   let W=0, H=0, flakes=[], puffs=[], seen=false, frame=0, rest=0, last=0, t=Math.random()*1000, due=0;
   let warm=0, fire=false, eager=0, lift=0;                                   // how much is done today, and whether the pointer is on something that starts it
@@ -19,9 +19,12 @@ window.WoodshedWinter=(function(){
   // x and y are parts of the canvas, 0 to 1, so a resize moves nothing; z is nearness: most are far, a few are close
   const flake=()=>{ const z=Math.random()**2.5; return {x:Math.random(),y:Math.random(),z,vx:0,vy:0,r:1.3+3.4*z,a:.5+.45*Math.random()-.15*z,sway:Math.random()*6.28,rate:.4+Math.random()*.7}; };
 
-  // an oil lamp behind glass: it only ever swells and sinks, too slowly to catch the eye
+  // an oil lamp: a slow uneven breath, and now and then, when three slow waves meet, a dip with a shiver in it
   const glow=()=>.7+.2*warm+.1*lift;
-  function breathe(){ lamp.style.setProperty('--lit',(glow()+.045*Math.sin(t*.7)+.03*Math.sin(t*1.13+1)+.015*Math.sin(t*1.9+2)).toFixed(3)); }
+  function flicker(){
+    const breath=.05*Math.sin(t*.9)+.03*Math.sin(t*2.3+1), dip=Math.max(0,Math.sin(t*.61)+Math.sin(t*.97)+Math.sin(t*1.43)-1.6);
+    lamp.style.setProperty('--lit',(glow()+breath-dip*(.29+.12*Math.sin(t*17)+.07*Math.sin(t*29))).toFixed(3));
+  }
   function lean(dt){
     const k=1-Math.exp(-dt*2.6); lift+=(eager-lift)*k;
     at.x+=(mouse.x+.22*Math.sin(t*.13)-at.x)*k; at.y+=(mouse.y+.2*Math.sin(t*.1+2)-at.y)*k;
@@ -30,9 +33,10 @@ window.WoodshedWinter=(function(){
   function drawSmoke(dt){
     if(fire&&(due-=dt)<0){ due=.5; puffs.push({x:0,y:0,age:0,turn:Math.random()*6.28,life:7+Math.random()*3}); }
     const x0=view.offsetLeft+view.offsetWidth*CHIMNEY[0]-at.x*8, y0=view.offsetTop+view.offsetHeight*CHIMNEY[1]-at.y*3, s=view.offsetWidth/1500, puff=L.now()==='day'?smokeByDay:smoke;
-    puffs=puffs.filter(p=>p.age<p.life);
+    for(const p of puffs)p.age+=dt;
+    puffs=puffs.filter(p=>p.age<p.life);   // only then drawn: a puff past its life has no opacity to give, and would flash white
     for(const p of puffs){
-      p.age+=dt; const u=p.age/p.life, r=(5+34*u)*s;
+      const u=p.age/p.life, r=(5+34*u)*s;
       p.x+=(3+(12+7*Math.sin(t*.23))*u+3*Math.sin(t*.7+p.turn)*u)*s*dt; p.y-=(17-8*u)*s*dt;
       c.globalAlpha=.3*Math.min(1,u*9)*(1-u)**1.4*(.6+.4*warm); c.drawImage(puff,x0+p.x-r,y0+p.y-r,r*2,r*2);
     }
@@ -53,13 +57,13 @@ window.WoodshedWinter=(function(){
   function draw(dt,now){ c.clearRect(0,0,W,H); drawSmoke(dt); drawSnow(dt,now); }
   // about thirty frames a second is plenty for snow; while the scene leans after the pointer it takes every frame
   function tick(now){
-    const dt=Math.min(.1,(now-last)/1000); last=now; t+=dt; lean(dt); breathe(); draw(dt,now);
+    const dt=Math.min(.1,(now-last)/1000); last=now; t+=dt; lean(dt); flicker(); draw(dt,now); const story=WoodshedArrival.draw(dt);
     const next=()=>{ frame=requestAnimationFrame(tick); };
-    if(now-wind.when<1500)next(); else rest=setTimeout(next,25);
+    if(story||now-wind.when<1500)next(); else rest=setTimeout(next,25);
   }
   function run(){
     clearTimeout(rest); cancelAnimationFrame(frame);
-    if(calm.matches){ ['--px','--py'].forEach(p=>view.style.removeProperty(p)); lamp.style.setProperty('--lit',glow().toFixed(3)); }
+    if(calm.matches){ ['--px','--py'].forEach(p=>view.style.removeProperty(p)); lamp.style.setProperty('--lit',glow().toFixed(3)); WoodshedArrival.draw(0); }
     else if(seen){ last=performance.now(); frame=requestAnimationFrame(tick); }
   }
 

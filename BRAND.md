@@ -32,8 +32,14 @@ fades out below it. Instruments are fine lines laid over it, so it always shows 
 It is winter at the shed: snow on the roof, the boughs and the ground. On home it is alive
 (`tools/winter.js`). The scene there is three plates, `shed-<night|day>-<far|mid|near>.webp`, that
 shift a little in depth as the pointer moves; fine snow drifts past and blows aside for it; the lamp
-(`shed-lamp.webp`, its light alone) swells and sinks slowly. Nothing flashes. A click on the shed
-turns day to night and back.
+(`shed-lamp.webp`, its light alone) flickers like an oil lamp. Nothing else flashes. A click on the
+shed turns day to night and back.
+
+Once each time the app is opened, someone comes home (`tools/arrival.js`): an old man on a dog sled,
+a guitar strapped to it. He takes it on his back, walks past the window and goes in after the dog, and
+from then on he sits playing in the window. A click on the sled tells it again. It is drawn in the
+scene's own inks, small and unhurried, always above the steps and never over words. Feet stay where
+they land, and what walks leaves tracks.
 
 It also answers to practice. Each of today's steps has a lantern in the snow, lit once the step is
 done, and the shed warms up with them: a brighter window, smoke from the chimney. For reduced motion

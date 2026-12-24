@@ -12,6 +12,7 @@
 <script src="stats.js"></script>
 <script src="sleeves.js"></script>
 <script src="header.js" defer></script>
+<script src="arrival.js" defer></script>
 <script src="winter.js" defer></script>
 <style>
   /* the front door: today's practice, said over the shed */
@@ -19,27 +20,32 @@
   /* the woods in three depths (scripts/draw-scenes.html), which winter.js slides apart a little as the pointer moves */
   .home::before{content:none}
   .woods{position:absolute;inset:0;z-index:-1;overflow:hidden;container-type:size;opacity:var(--scene-dim);-webkit-mask-image:linear-gradient(#000 82%,transparent);mask-image:linear-gradient(#000 82%,transparent)}
-  .view{--w:max(100cqw + 56px,160cqh + 40px);position:absolute;width:var(--w);aspect-ratio:8/5;left:calc(.68*(100cqw - var(--w)));top:calc(.5*(100cqh - .625*var(--w)))}
+  .view{--fit:max(100cqw + 56px,160cqh + 40px);--w:calc(var(--fit)*1.2);position:absolute;width:var(--w);aspect-ratio:8/5;   /* a step nearer than would just cover, with the cabin and its ground staying where they stand */
+    left:calc(.68*(100cqw - var(--w)));top:min(.5*(100cqh - .625*var(--fit)) - .5*(var(--w) - var(--fit)),100cqh - var(--steps) - .5125*var(--w));--steps:164px}   /* and the sled's path always above the steps */
   .view>*{position:absolute;inset:0;background:0 0/100% 100%;transform:translate3d(calc(var(--px,0)*var(--deep)*1px),calc(var(--py,0)*var(--deep)*.4px),0);will-change:transform}
   .far{--deep:3;background-image:url('/scenes/shed-day-far.webp')}.dark .far{background-image:url('/scenes/shed-night-far.webp')}
   .mid{--deep:8;background-image:url('/scenes/shed-day-mid.webp')}.dark .mid{background-image:url('/scenes/shed-night-mid.webp')}
   .near{--deep:17;background-image:url('/scenes/shed-day-near.webp');pointer-events:none}.dark .near{background-image:url('/scenes/shed-night-near.webp')}
   .mid i{position:absolute;inset:0;background:url('/scenes/shed-lamp.webp') 0 0/100% 100%;opacity:var(--lit,.8);will-change:opacity}   /* the lamp turned up; --lit: winter.js */
-  .mid button{position:absolute;left:62.4%;top:65.4%;width:11.3%;height:12.4%;padding:0;border:0;background:none;cursor:pointer;border-radius:8px}
+  html:not(.dark) .mid i{opacity:calc(var(--lit,.8)*.62)}
+  .film{position:absolute;left:0;top:68%;width:100%;height:18%;pointer-events:none}   /* the sled and its rider: arrival.js */
+  .mid button{position:absolute;padding:0;border:0;background:none;cursor:pointer;border-radius:8px}
+  #shed{left:61.1%;top:64.2%;width:14%;height:13.4%}
+  #sled{left:55.6%;top:76.6%;width:5%;height:4.6%}
   .snow{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
   .dark .snow{opacity:.62}
-  @media(max-width:700px){.woods{bottom:210px}.dark .home{--scene-dim:.6}}   /* on a phone the shed stands above the steps */
+  @media(max-width:700px){.view{--w:var(--fit);--steps:0px}.woods{bottom:210px}.dark .home{--scene-dim:.6}}   /* on a phone the shed stands above the steps */
   /* a click on the shed: night comes down, or lifts, slowly */
   ::view-transition-old(root),::view-transition-new(root){animation-duration:1.4s;animation-timing-function:ease-in-out}
   /* by day the pines behind the words are thinned out with mist */
-  html:not(.dark) .home::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(ellipse 30% 26% at 87% 17%,color-mix(in srgb,var(--bg) 82%,transparent),transparent),radial-gradient(ellipse 42% 24% at 16% 20%,color-mix(in srgb,var(--bg) 70%,transparent),transparent)}
-  .home-top{display:grid;grid-template-columns:1fr auto;gap:20px 40px;align-items:end;padding:clamp(28px,8vh,84px) var(--gut) 0}
+  html:not(.dark) .home::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(ellipse 46% 34% at 18% 27%,color-mix(in srgb,var(--bg) 80%,transparent),transparent)}
+  /* one block, read straight down: what to do, where it stands, the button */
+  .home-top{padding:clamp(24px,7vh,76px) var(--gut) 0}
   .home h1{font-size:clamp(2.6rem,5.7*var(--vw),5.25rem);line-height:1}
-  .home .aim{margin:0 0 18px;max-width:36ch;font-size:1.0625rem;line-height:1.4;font-weight:460}
+  .home .aim{margin:clamp(12px,2vh,20px) 0 clamp(18px,3vh,28px);max-width:46ch;font-size:clamp(1.0625rem,1.45*var(--vw),1.25rem);line-height:1.4;font-weight:460;text-wrap:pretty}
   .home .acts{display:flex;flex-wrap:wrap;align-items:center;gap:6px 22px}
   .home .also{min-height:44px;padding:0;border:0;background:none;color:inherit;font:inherit;font-weight:500;display:inline-flex;align-items:center;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px;cursor:pointer}
   .home .also:hover{text-decoration-thickness:1.5px}
-  @container(max-width:900px){.home-top{grid-template-columns:1fr}.home .aim{max-width:44ch}}
   @media(max-width:560px){.home .go{width:100%}.home .acts{justify-content:center}}
   .steps{list-style:none;margin:0;padding:0 var(--gut) 34px;display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:0 24px}
   .steps a{display:block;height:100%;padding:0 0 6px;text-decoration:none;line-height:1.3}
@@ -93,15 +99,13 @@
 <main>
 <section class="field home">
   <div class="woods">
-    <div class="view"><div class="far"></div><div class="mid"><i></i><button type="button" id="shed"></button></div><div class="near"></div></div>
+    <div class="view"><div class="far"></div><div class="mid"><i></i><canvas class="film" aria-hidden="true"></canvas><button type="button" id="shed"></button><button type="button" id="sled" aria-label="Watch them arrive again" title="Watch them arrive again" hidden></button></div><div class="near"></div></div>
     <canvas class="snow" aria-hidden="true"></canvas>
   </div>
   <div class="home-top">
     <h1 id="headline">The Woodshed</h1>
-    <div>
-      <p class="aim" id="aim"></p>
-      <div class="acts" id="acts"></div>
-    </div>
+    <p class="aim" id="aim"></p>
+    <div class="acts" id="acts"></div>
   </div>
   <ol class="steps" id="steps" aria-label="Today’s steps"></ol>
 </section>
