@@ -17,6 +17,10 @@ test('a line gives the string, where the finger lands, the finger and what to pr
   assert.deepEqual(plain(p.attacks[3].notes), [{ s: 3, f: 5, finger: '2', lead: true, text: 'h5' }])
 })
 
+test('a slide off the note needs no fret to land on', () => {
+  assert.deepEqual(plain(parse('1 G12\\:1').attacks[0].notes), [{ s: 3, f: 12, finger: '1', lead: false, text: '12\\' }])
+})
+
 test('low E and high e are different strings', () => {
   assert.deepEqual(plain(parse('1 E0 e0').attacks[0].notes.map((n) => n.s)), [0, 5])
 })

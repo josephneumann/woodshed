@@ -8,14 +8,14 @@
    One attack to a line, at its second in the video:
      436.42 A9/11:3          string (E A D G B e), fret, then the finger after a colon (1 to 4, or T)
      439.50 D11:3 G9:1       notes struck together
-     441.90 Gh6:3            h hammer, p pull, / and \ slide; b bend and ~ vibrato go after the fret
+     441.90 Gh6:3            h hammer, p pull, / and \ slide; after the fret, b bend, ~ vibrato, \ slide off
      438.50 x                a muted strum; Ax mutes one string
    Two more lines belong to the attack below them:
      [C#m]                   the chord from here
      > Bar both strings.     a short cue from here */
 const WoodshedPhrase = (function () {
   const STRINGS = 'EADGBe';
-  const NOTE = /^([EADGBe])([hp\/\\]?)(x|\d{1,2})(?:([hp\/\\])(\d{1,2})|([b~]))?(?::([1-4T]))?$/;
+  const NOTE = /^([EADGBe])([hp\/\\]?)(x|\d{1,2})(?:([hp\/\\])(\d{1,2})|([b~\\]))?(?::([1-4T]))?$/;
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
   function note(word) {
