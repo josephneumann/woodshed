@@ -273,9 +273,9 @@ const Stats=(function(){
     export(){ return JSON.stringify({generated:new Date().toISOString(),source:'tools/stats.js',
       streakDays:this.streakDays(),days:viewDays()},null,2); },
 
-    /* ---- ceremony stamps (assets/stamps/*.png — BRAND.md Style B linocuts) ----
+    /* ---- ceremony stamps ----
        Earned marks computed from the practice record; pages render only earned ones.
-       Pressed, not drawn: these mark real events, never participation. */
+       They mark real events, never participation. */
     stamps(){ const days=viewDays();
       const activeDays=Object.keys(days).filter(k=>Object.keys(days[k]||{}).length>0);
       let answered=0, tempos=0, transcribed=false;
@@ -284,12 +284,12 @@ const Stats=(function(){
         if(t==='transcribe')transcribed=true; } });
       const streak=this.streakDays();
       return [
-        {id:'shed',     img:'small/stamp-shed.png',     label:'First day in the shed', earned:activeDays.length>=1},
-        {id:'metronome',img:'small/stamp-metronome.png',label:'First clean tempo gate',earned:tempos>=1},
-        {id:'string',   img:'small/stamp-string.png',   label:'First transcribed take',earned:transcribed},
-        {id:'flame',    img:'small/stamp-flame.png',    label:'7-day streak',          earned:streak>=7},
-        {id:'picks',    img:'small/stamp-picks.png',    label:'100 questions answered',earned:answered>=100},
-        {id:'laurel',   img:'small/stamp-laurel.png',   label:'30 days at the bench',  earned:activeDays.length>=30},
+        {id:'shed',     label:'First day in the shed', earned:activeDays.length>=1},
+        {id:'metronome',label:'First clean tempo gate',earned:tempos>=1},
+        {id:'string',   label:'First transcribed take',earned:transcribed},
+        {id:'flame',    label:'7-day streak',          earned:streak>=7},
+        {id:'picks',    label:'100 questions answered',earned:answered>=100},
+        {id:'laurel',   label:'30 days at the bench',  earned:activeDays.length>=30},
       ]; },
 
     /* ---- review queue: sleep-aware confirmations (pillar 3) ----

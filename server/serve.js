@@ -138,8 +138,7 @@ function sendFile(res, absPath, { cache } = {}) {
 }
 
 // Try dist first, then repo-root, for /assets/* (hashed bundles live in dist; literal
-// runtime assets like /assets/plates/*.png, /assets/stamps/*.png, /assets/woodshed-mark.svg
-// live in the repo assets/ and are NOT copied into dist by the build).
+// runtime assets like /assets/guitars/*.png and /assets/gear/*.png live in the repo assets/ and are NOT copied into dist by the build).
 function serveAsset(res, urlPath) {
   let abs = resolveStatic(join(DIST, 'assets'), urlPath.replace(/^\/assets/, ''))
   if (!abs) abs = resolveStatic(join(ROOT, 'assets'), urlPath.replace(/^\/assets/, ''))
