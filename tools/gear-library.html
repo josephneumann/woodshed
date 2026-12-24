@@ -11,7 +11,6 @@
 <script src="header.js" defer></script>
 <style>
   /* the guitars themselves, standing in the mist */
-  .pic .ink{filter:url(#ink-small)}
   #saver:empty{display:none}
   .now{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:16px 40px;padding:clamp(16px,2.6*var(--vw),36px) var(--gut) 0}
   .now h2{margin:0;max-width:20ch;font-weight:var(--w-display);font-size:clamp(2rem,4.2*var(--vw),3.75rem);line-height:1.03;letter-spacing:-.03em}
@@ -51,6 +50,7 @@
   .form>.row{margin-top:4px}
   #plate{width:min(660px,calc(100*var(--vw) - 32px));padding:0;overflow:hidden;cursor:zoom-out}
   #plate img{display:block;width:100%;max-height:calc(100dvh - 32px);object-fit:contain}
+  .dark #plate img{filter:invert(1) hue-rotate(180deg) saturate(.3)}   /* by night, light ink on dark paper; the amber stays amber */
 </style>
 </head>
 <body>
@@ -190,6 +190,9 @@ function setCurrent(id){currentGuitarId=id;render();scheduleSave();}
 
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
 const brandModel=r=>[r.brand,r.model].filter(Boolean).join(' ');
+// the full name, where it says more than the name already does
+const fullName=r=>brandModel(r).toLowerCase()===(r.name||'').toLowerCase()?'':brandModel(r);
+const cap=t=>t&&t[0].toUpperCase()+t.slice(1);
 
 // the settings that matter to the tone, as a sentence
 function keySpecs(r){
@@ -232,16 +235,16 @@ const BLANK='<svg viewBox="40 -30 120 160" aria-hidden="true"><path d="M95 48V-2
 function viewed(){ const gs=gear.filter(r=>r.kind==='guitar'); return gs.find(r=>r.id===viewId)||gs.find(r=>r.id===currentGuitarId)||gs[0]; }
 function renderLineup(){
   const gs=gear.filter(r=>r.kind==='guitar'), g=viewed();
-  $('lineup').innerHTML=gs.map(r=>`<button class="g" data-id="${esc(r.id)}" aria-pressed="${r===g}"><img class="ink" src="../assets/guitars/${esc(r.id)}.png" alt=""><span>${r.id===currentGuitarId?'<i class="lamp-dot"></i>':''}${esc(r.name||'Unnamed')}${r.id===currentGuitarId?'<span class="sr">, in your hands</span>':''}</span></button>`).join('');
+  $('lineup').innerHTML=gs.map(r=>`<button class="g" data-id="${esc(r.id)}" aria-pressed="${r===g}"><img class="ink" src="../assets/guitars/${esc(r.id)}-line.webp" alt=""><span>${r.id===currentGuitarId?'<i class="lamp-dot"></i>':''}${esc(r.name||'Unnamed')}${r.id===currentGuitarId?'<span class="sr">, in your hands</span>':''}</span></button>`).join('');
   $('lineup').querySelectorAll('img').forEach(im=>im.onerror=()=>{ im.outerHTML=BLANK; });
   if(!g){
     $('now').innerHTML='<div><h2>No guitars yet</h2><p>Add the one you play most and the Instructor will fit its advice to it.</p></div><button class="go" data-act="add">Add a guitar</button>';
     $('about').innerHTML=''; $('about').hidden=true; return;
   }
   const cur=g.id===currentGuitarId, s=g.specs||{};
-  $('now').innerHTML=`<div><h2>${esc(g.name||'Unnamed')}</h2><p>${cur?'<i class="lamp-dot"></i>In your hands now. ':''}${esc(brandModel(g))}</p></div>
+  $('now').innerHTML=`<div><h2>${esc(g.name||'Unnamed')}</h2><p>${cur?'<i class="lamp-dot"></i>In your hands now. ':''}${esc(fullName(g))}</p></div>
     <div class="row">${cur?'':'<button class="go" data-act="cur">Play this one</button>'}<button class="btn" data-act="plate">See the portrait</button></div>`;
-  const rows=[['Type',s.type],['Tuning',s.tuning],['Strings',s.strings],['Pickups',s.pickups],['Scale length',s.scaleLength],['Action',s.action],['Tags',(g.tags||[]).join(', ')]].filter(r=>r[1]);
+  const rows=[['Type',cap(s.type)],['Tuning',s.tuning],['Strings',s.strings],['Pickups',cap(s.pickups)],['Scale length',s.scaleLength],['Action',s.action],['Tags',(g.tags||[]).join(', ')]].filter(r=>r[1]);
   $('about').hidden=false;
   $('about').innerHTML=`<div><h2>About this guitar</h2><div class="note">${g.blurb?`<p><b>${esc(g.blurb)}</b></p>`:''}<p>${g.notes?esc(g.notes):g.blurb?'':'Nothing written yet. Edit it to say how it sounds and what you use it for: the Instructor reads this.'}</p></div></div>
     <div><h2>How it is set up</h2>${rows.length?`<dl class="specs">${rows.map(([k,v])=>`<dt>${k}</dt><dd>${esc(v)}</dd>`).join('')}</dl>`:'<p class="note">No tuning or strings noted yet.</p>'}<div class="row" style="margin-top:24px"><button class="btn" data-act="edit">Edit</button></div></div>`;
@@ -268,11 +271,11 @@ function render(){
   $('rows').innerHTML=list.map(r=>{
     const cur=r.id===currentGuitarId;
     return `<li class="item" data-id="${esc(r.id)}">
-      <button class="pic" data-act="plate" aria-label="See the portrait of ${esc(r.name||r.kind)}"><img class="ink" src="../assets/${r.kind==='guitar'?'guitars':'gear'}/${esc(r.id)}-thumb.png" alt="" loading="lazy"></button>
-      <div class="main"><h3>${cur?'<i class="lamp-dot"></i>':''}<button class="edit" data-act="edit" title="Edit">${esc(r.name||'Unnamed')}</button></h3><p>${esc(brandModel(r))}</p>
+      <button class="pic" data-act="plate" aria-label="See the portrait of ${esc(r.name||r.kind)}"><img class="ink" src="../assets/${r.kind==='guitar'?'guitars':'gear'}/${esc(r.id)}-line.webp" alt="" loading="lazy"></button>
+      <div class="main"><h3>${cur?'<i class="lamp-dot"></i>':''}<button class="edit" data-act="edit" title="Edit">${esc(r.name||'Unnamed')}</button></h3>${fullName(r)?`<p>${esc(fullName(r))}</p>`:''}
         ${r.blurb?`<p>${esc(r.blurb)}</p>`:r.notes?`<p>${esc(r.notes.slice(0,110))}${r.notes.length>110?'…':''}</p>`:''}
         ${r.notes&&(r.blurb||r.notes.length>110)?`<button class="link" data-act="notes" aria-expanded="false">Read the notes</button><p class="full" hidden>${esc(r.notes)}</p>`:''}</div>
-      <div class="set">${keySpecs(r).map((t,i)=>`<div${i?' class="muted"':''}>${esc(t==='eq'?'EQ':t[0].toUpperCase()+t.slice(1))}</div>`).join('')}${(r.tags||[]).filter(t=>t.toLowerCase()!==String((r.specs||{}).type||'').toLowerCase()).map(t=>`<span class="tag">${esc(t)}</span>`).join('')}</div>
+      <div class="set">${keySpecs(r).map((t,i)=>`<div${i?' class="muted"':''}>${esc(t==='eq'?'EQ':cap(t))}</div>`).join('')}${(r.tags||[]).filter(t=>t.toLowerCase()!==String((r.specs||{}).type||'').toLowerCase()).map(t=>`<span class="tag">${esc(t)}</span>`).join('')}</div>
       <div class="acts">${r.kind==='guitar'&&!cur?`<button class="btn sm" data-act="cur">Play this one</button>`:''}</div></li>`;
   }).join('');
   // nothing engraved for this one: keep the column, drop the broken picture
@@ -284,12 +287,12 @@ $('rows').onclick=e=>{
   act(b.dataset.act,gear.find(r=>r.id===b.closest('[data-id]').dataset.id));
 };
 
-// the full engraving, on its own paper; the night plate falls back to the day one
+// the full engraving, on its own paper
 function openPlate(r){
-  const src=`../assets/${r.kind==='guitar'?'guitars':'gear'}/${r.id}`, dark=document.documentElement.classList.contains('dark'), im=$('plateImg');
+  const im=$('plateImg');
   im.alt=(r.name||r.kind)+', engraved portrait';
-  im.onerror=()=>{ if(im.src.endsWith('-dark.png'))im.src=src+'.png'; else { $('plate').close(); toast('There is no portrait of this one yet.'); } };
-  im.src=src+(dark?'-dark':'')+'.png'; $('plate').showModal();
+  im.onerror=()=>{ $('plate').close(); toast('There is no portrait of this one yet.'); };
+  im.src=`../assets/${r.kind==='guitar'?'guitars':'gear'}/${r.id}.webp`; $('plate').showModal();
 }
 $('plate').onclick=()=>$('plate').close();
 

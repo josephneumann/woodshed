@@ -414,10 +414,11 @@ async function doSave() {
 // ---------- GUITAR bay ----------
 function pickupOptions(g) {
   const pk = ((g && g.specs && g.specs.pickups) || '').toLowerCase();
-  const nPk = (pk.match(/[hs]/g) || []).length;
-  // HH / SS → Neck / (Both) / Bridge; SSS or 3 → Neck / Middle / Bridge.
-  if (nPk >= 3) return ['Neck', 'Middle', 'Bridge'];
-  if (nPk === 2) return pk.includes('hh') ? ['Neck', 'Both', 'Bridge'] : ['Neck', 'Both', 'Bridge'];
+  // how many: written as a layout (HH, SSS, HSS) or in words (Two humbuckers)
+  const layout = pk.match(/\b[hs]{1,3}\b/), words = pk.match(/\b(one|two|three)\b/);
+  const nPk = layout ? layout[0].length : words ? ['one', 'two', 'three'].indexOf(words[0]) + 1 : pk && pk !== 'none' ? 1 : 0;
+  if (nPk === 3) return ['Neck', 'Middle', 'Bridge'];
+  if (nPk === 2) return ['Neck', 'Both', 'Bridge'];
   if (nPk === 1) return ['Neck'];
   return []; // acoustic / none
 }
@@ -452,11 +453,11 @@ function renderGuitarBay() {
     const key = nm.toLowerCase();
     kb.appendChild(makeKnob({ name: nm, value: board[key], onChange: v => { board[key] = v; } }));
   });
-  // the engraving, lifted off its paper by #ink
+  // the engraving, drawn in the page's ink by #ink
   const pic = $('guitarPic');
   if ((pic.dataset.id || '') === board.guitarId) return;
   pic.dataset.id = board.guitarId;
-  pic.innerHTML = g ? `<img class="ink" src="../assets/guitars/${esc(g.id)}.png" alt="">` : '';
+  pic.innerHTML = g ? `<img class="ink" src="../assets/guitars/${esc(g.id)}-line.webp" alt="">` : '';
   if (g) pic.firstChild.onerror = () => { pic.innerHTML = ''; };
 }
 $('guitarSelect').addEventListener('change', e => {
