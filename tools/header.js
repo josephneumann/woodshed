@@ -71,7 +71,8 @@
   }
   function current(file){ return file===page?' aria-current="page"':''; }
 
-  var PICK='<svg viewBox="0 0 46 52" aria-hidden="true"><path fill-rule="evenodd" d="M23 51C17 51 3.500 34 1.500 22-.5 9 8 1 23 1s23.500 8 21.500 21C42.500 34 29 51 23 51ZM16 14v6h6v-6ZM24 14v6h6v-6ZM16 22v6h6v-6ZM24 22v6h6v-6Z"/></svg>';
+  // the mark: a lit lantern (BRAND.md)
+  var MARK='<svg viewBox="10 2 28 43" aria-hidden="true"><path fill="var(--bg)" fill-opacity=".75" d="M15.6 18.5c-2 3.6-3 7.2-3 10.7 0 3.7 1.3 7 3.9 10.1h15c2.6-3.1 3.9-6.4 3.9-10.1 0-3.5-1-7.1-3-10.7Z"/><path fill="none" stroke="currentColor" stroke-width="2.3" d="M17.3 14v-2.9a6.7 6.7 0 0 1 13.4 0V14M15.6 18.5c-2 3.6-3 7.2-3 10.7 0 3.7 1.3 7 3.9 10.1M32.4 18.5c2 3.6 3 7.2 3 10.7 0 3.7-1.3 7-3.9 10.1"/><path fill="currentColor" d="M17.3 12.8h13.4c.6 0 1.1.3 1.4.8.9 1.5 1.9 2.9 3.2 4.2.6.6.2 1.7-.7 1.7H13.4c-.9 0-1.3-1.1-.7-1.7 1.3-1.3 2.3-2.7 3.2-4.2.3-.5.8-.8 1.4-.8Z"/><rect x="12.2" y="37.4" width="23.6" height="6.8" rx="2" fill="currentColor"/><path class="flame" d="M25 21.3c.2 3 4 5.2 4 9.1a5 5 0 0 1-10 0c0-2.1 1-3.6 2.4-5 1.4-1.3 2.8-2.4 3.6-4.1Z"/></svg>';
   var IC={
     sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.900 4.900l1.400 1.400M17.700 17.700l1.400 1.400M2 12h2M20 12h2M4.900 19.100l1.400-1.400M17.700 6.300l1.400-1.400"/>',
     moon:'<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>',
@@ -89,7 +90,7 @@
 
   function headTags(){
     function add(rel,href,type){ if(document.querySelector('link[rel="'+rel+'"]'))return; var l=document.createElement('link'); l.rel=rel; l.href=href; if(type)l.type=type; document.head.appendChild(l); }
-    add('icon','../assets/pick-mark.svg','image/svg+xml');
+    add('icon','/woodshed-mark.svg','image/svg+xml');
     add('manifest','/manifest.webmanifest');
     if('serviceWorker' in navigator && (location.protocol==='https:'||/^(localhost|127\.0\.0\.1)$/.test(location.hostname))){
       // Vite serves live edits, so a caching worker would show stale pages: production only.
@@ -128,7 +129,7 @@
     // the Instructor opens beside the page; on its own page there is nothing to open
     var chat=svg('chat')+'<span>Instructor</span>';
     header=document.createElement('header'); header.className='site-header';
-    header.innerHTML='<a class="hdr-home" href="index.html" aria-label="The Woodshed, home">'+PICK+'<span>The Woodshed</span></a>'
+    header.innerHTML='<a class="hdr-home" href="index.html" aria-label="The Woodshed, home">'+MARK+'<span>The Woodshed</span></a>'
       +'<nav class="hdr-nav" aria-label="Main">'+link('session.html')+link('dashboard.html')+menus+'</nav>'
       +'<button type="button" class="hdr-btn hdr-now" data-wall aria-haspopup="dialog" aria-label="'+nameOf(page)+'. All pages"><span>'+nameOf(page)+'</span>'+svg('down')+'</button>'
       +'<span class="hdr-gap"></span>'

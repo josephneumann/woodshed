@@ -58,8 +58,9 @@ emphasis at 560. Nothing heavier than 600. Sentence case everywhere. Numbers are
 
 ## The mark
 
-A plectrum with one lit window, `assets/pick-mark.svg`. The header draws it in ink with the
-window cut out.
+A lit lantern. The header draws it in ink with an amber flame (`MARK` in `tools/header.js`).
+`public/woodshed-mark.svg` is the browser tab copy, drawn heavier so it holds at 16px;
+`public/icon-*.png` and `assets/woodshed.ico` are the same mark on its night square.
 
 ## Voice
 

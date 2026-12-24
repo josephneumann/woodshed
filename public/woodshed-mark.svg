@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="2.3 2 43.4 43.4">
+  <!-- The Woodshed mark: a lit lantern. This is the browser tab copy, drawn heavier so it holds at 16px. -->
+  <style>.ink{fill:#1f2b2a}.line{fill:none;stroke:#1f2b2a;stroke-linecap:round}.lamp{fill:#c07a22}@media(prefers-color-scheme:dark){.ink{fill:#eceee9}.line{stroke:#eceee9}.lamp{fill:#f0c784}}</style>
+  <path class="line" stroke-width="3.1" d="M17.3 14v-2.9a6.7 6.7 0 0 1 13.4 0V14M15.6 18.5c-2 3.6-3 7.2-3 10.7 0 3.7 1.3 7 3.9 10.1M32.4 18.5c2 3.6 3 7.2 3 10.7 0 3.7-1.3 7-3.9 10.1"/><path class="ink" d="M17.3 12.8h13.4c.6 0 1.1.3 1.4.8.9 1.5 1.9 2.9 3.2 4.2.6.6.2 1.7-.7 1.7H13.4c-.9 0-1.3-1.1-.7-1.7 1.3-1.3 2.3-2.7 3.2-4.2.3-.5.8-.8 1.4-.8Z"/><rect x="12.2" y="37.4" width="23.6" height="6.8" rx="2" class="ink"/><path class="lamp" d="M25 21.3c.2 3 4 5.2 4 9.1a5 5 0 0 1-10 0c0-2.1 1-3.6 2.4-5 1.4-1.3 2.8-2.4 3.6-4.1Z"/>
+</svg>

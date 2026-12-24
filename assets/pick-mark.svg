@@ -1,6 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <!-- The Woodshed mark: a plectrum after dark with one window lit.
-       The favicon; public/icon-*.png are the same mark on its night square. -->
-  <path d="M32 62C24.500 62 7.500 40.500 5 25.500 2.500 9.500 13 2 32 2s29.500 7.500 27 23.500C56.500 40.500 39.500 62 32 62Z" fill="#1d2829" stroke="#7f8a85" stroke-width="2.500"/>
-  <path d="M21.500 15h9.300v9.300h-9.300ZM33.200 15h9.300v9.300h-9.300ZM21.500 26.700h9.300V36h-9.300ZM33.200 26.700h9.300V36h-9.300Z" fill="#f4cd8e"/>
-</svg>

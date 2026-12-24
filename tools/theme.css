@@ -145,7 +145,8 @@ svg.li{display:inline-block;width:1.15em;height:1.15em;min-width:0;max-width:non
 .site-header.over{background:color-mix(in srgb,var(--bg) 86%,transparent);backdrop-filter:blur(14px)}
 .site-header svg{display:block;width:20px;height:20px;min-width:0;max-width:none;flex:none;stroke:currentColor;stroke-width:1.7;fill:none;stroke-linecap:round;stroke-linejoin:round}
 .hdr-home{display:flex;align-items:center;gap:10px;height:44px;padding:0 10px 0 6px;border-radius:var(--r);text-decoration:none;font-weight:500;font-size:1.0625rem;letter-spacing:-.015em;white-space:nowrap}
-.hdr-home svg{width:26px;height:30px;stroke:none;fill:currentColor}
+.hdr-home svg{width:21px;height:32px;stroke:none}
+.hdr-home .flame{fill:color-mix(in srgb,var(--lamp) 60%,var(--accent))}
 .hdr-nav{display:flex;align-items:center;gap:1px;margin-left:10px}
 .hdr-btn{flex:none;display:inline-flex;align-items:center;justify-content:center;gap:8px;height:44px;min-width:44px;padding:0 10px;border:0;border-radius:var(--r);
   background:none;color:inherit;font:inherit;font-size:.9375rem;font-weight:480;text-decoration:none;white-space:nowrap;cursor:pointer}
