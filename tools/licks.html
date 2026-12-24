@@ -46,8 +46,8 @@
   #list .tag:hover{text-decoration:underline;text-underline-offset:3px}
   #list .acts{min-width:144px;justify-content:flex-end}
   @media(max-width:560px){
-    .open{display:block}.turn{margin-top:8px;flex-wrap:nowrap;gap:4px;justify-content:space-between}.turn #edit{margin-left:-11px}.turn span{min-width:0}
-    .turn .btn{padding-inline:11px}.phrase{min-height:240px;margin-top:8px}
+    .open{display:block}.turn{margin-top:8px;flex-wrap:nowrap;gap:4px;justify-content:space-between}.turn #edit{margin-left:-11px}.turn span{min-width:0;white-space:nowrap}
+    .turn .btn{padding-inline:clamp(6px,2.6vw,11px)}#list .tag{min-height:36px;padding-inline:14px}.phrase{min-height:240px;margin-top:8px}
     #dock .answers{flex:1 1 100%}
     #list .fp{order:3;flex:1 1 100%}
     #list .acts{min-width:0}

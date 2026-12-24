@@ -396,7 +396,7 @@
      The frame
      ============================================================ */
   let panel=null, scrim=null, from=null;
-  const shown=()=>!!panel&&panel.classList.contains('open');
+  const shown=()=>!!panel&&panel.classList.contains('coach-open');
   function build(root){
     ui={root:root}; root.classList.add('coach');
     const head=make('div','coach-top'), more=make('button','coach-ic coach-more',svg('more'),{'aria-label':'More',title:'More'});
@@ -428,13 +428,13 @@
     const talk=make('div','coach-talk'); talk.append(head,ui.sees,ui.log,ui.jump,form);
     if(FULL)root.append(ui.past,talk); else { talk.insertBefore(ui.past,ui.log); root.append(talk); }
     ui.form=form; view('chat'); drawPlace(); drawSend(); size();
-    root.addEventListener('keydown',e=>{ if(e.key!=='Escape'||root.querySelector('.coach-menu'))return; e.preventDefault(); e.stopPropagation(); if(live)stop(); else if(ui.root.classList.contains('past'))view('chat'); else close(); });
+    root.addEventListener('keydown',e=>{ if(e.key!=='Escape'||root.querySelector('.coach-menu'))return; e.preventDefault(); e.stopPropagation(); if(live)stop(); else if(ui.root.classList.contains('coach-listing'))view('chat'); else close(); });
     addEventListener('resize',latest);
   }
   function ask(){ const text=ui.box.value.trim(); if(live||(!text&&!photo&&!take))return; ui.box.value=''; ui.size(); keep('coachDraft',''); send({text:text}); }
   function anew(){ if(live)return; view('chat'); fresh(); ui.box.focus(); }
   function view(which){
-    const past=which==='past'; ui.root.classList.toggle('past',past); ui.back.hidden=!past;
+    const past=which==='past'; ui.root.classList.toggle('coach-listing',past); ui.back.hidden=!past;
     ui.name.textContent=past?'Past chats':FULL?title:'Instructor';
     if(past){ const b=ui.past.querySelector('button'); if(b)b.focus(); }
   }
@@ -449,14 +449,14 @@
   function frame(){
     const on=shown(), over=on&&!WIDE.matches, b=document.querySelector('.hdr-coach'); if(b)b.setAttribute('aria-expanded',String(on));
     document.documentElement.classList.toggle('with-coach',on);
-    scrim.classList.toggle('open',over);
+    scrim.classList.toggle('coach-open',over);
     [...document.body.children].forEach(n=>{ if(n!==panel&&n!==scrim&&!/^(SCRIPT|STYLE|DIALOG)$/.test(n.tagName))n.inert=over; });
     if(over){ panel.setAttribute('role','dialog'); panel.setAttribute('aria-modal','true'); } else { panel.removeAttribute('role'); panel.removeAttribute('aria-modal'); }
     dispatchEvent(new Event('resize'));   // necks and charts measure themselves again
   }
   function open(extra){
     extra=extra||{};
-    if(!FULL){ buildPanel(); if(!shown()){ from=document.activeElement; panel.classList.add('open'); keep('coachOpen','1'); frame(); } }
+    if(!FULL){ buildPanel(); if(!shown()){ from=document.activeElement; panel.classList.add('coach-open'); keep('coachOpen','1'); frame(); } }
     mark(live?'replying':''); drawPlace();
     const {ask:question,prefill,take:t,...rest}=extra; Object.assign(along,rest);
     if(t||window.__coachTake)take=t||window.__coachTake;
@@ -470,7 +470,7 @@
   }
   function close(){
     if(FULL||!shown())return;
-    panel.classList.remove('open'); keep('coachOpen',''); frame(); mark(live?'replying':'');
+    panel.classList.remove('coach-open'); keep('coachOpen',''); frame(); mark(live?'replying':'');
     if(from&&from.isConnected)from.focus({preventScroll:true}); from=null;
   }
   // always on top, over other apps, where the browser can do that; a small window where it can't
@@ -491,7 +491,7 @@
 
   function boot(){
     if(FULL){ build(FULL); begin(); }
-    else if(recall('coachOpen')&&WIDE.matches){ buildPanel(); panel.classList.add('open','still'); frame(); begin(); requestAnimationFrame(()=>panel.classList.remove('still')); }
+    else if(recall('coachOpen')&&WIDE.matches){ buildPanel(); panel.classList.add('coach-open','still'); frame(); begin(); requestAnimationFrame(()=>panel.classList.remove('still')); }
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot); else boot();
 })();

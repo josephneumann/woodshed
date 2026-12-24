@@ -230,7 +230,7 @@
 
   // ---- the one question before something is deleted: WoodshedAsk(question,note,yes) → promise of true or false ----
   window.WoodshedAsk=function(question,note,yes){
-    var d=document.createElement('dialog'); d.className='ask'; d.setAttribute('aria-label',question);
+    var d=document.createElement('dialog'); d.className='sure'; d.setAttribute('aria-label',question);
     d.innerHTML='<h2></h2><p class="note"></p><form method="dialog" class="row"><button class="btn" value="">Keep it</button><button class="btn danger" value="yes"></button></form>';
     d.querySelector('h2').textContent=question; d.querySelector('p').textContent=note; d.querySelector('.danger').textContent=yes;
     document.body.appendChild(d); d.showModal();

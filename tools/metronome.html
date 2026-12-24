@@ -39,7 +39,7 @@
   .subrow:has(.subcell:only-child){display:none}
   .ramp{display:flex;align-items:center;gap:10px;min-height:46px;flex-wrap:wrap;font-weight:480}
   .ramp input[type=number]{width:62px}
-  @media(max-width:760px){.reps{width:100%}.reps button{flex:1;min-width:0}.reps kbd{display:none}.gate p{flex-basis:100%;order:-1}.tempo{grid-template-columns:1fr}.bpm{justify-content:space-between}.bpm-side{justify-self:stretch;min-width:0}.bpm-side .go{min-height:60px}.session-timer:empty{display:none}}
+  @media(max-width:760px){.ramp{gap:7px}.ramp input[type=number]{width:48px}.reps{width:100%}.reps button{flex:1;min-width:0}.reps kbd{display:none}.gate p{flex-basis:100%;order:-1}.tempo{grid-template-columns:1fr}.bpm{justify-content:space-between}.bpm-side{justify-self:stretch;min-width:0}.bpm-side .go{min-height:60px}.session-timer:empty{display:none}}
 
   #confirmBannerArea{padding:0 var(--gut)}
   .confirm-banner{margin-top:14px}
@@ -143,7 +143,7 @@
       <div class="stat"><b id="grooveCount">0</b><span>Notes heard</span></div>
     </div>
     <div class="gbeats" id="grooveBeats"></div>
-    <div class="note" style="margin-top:22px"><p>Each note you play is timed against the nearest click. Single notes and muted chops read best. Bars in <b style="color:var(--early)">this colour are early</b>, <b style="color:var(--late)">these are late</b>, and <b style="color:var(--good)">these are within 25 ms</b>.</p>
+    <div class="note" style="margin-top:22px"><p>Each note you play is timed against the nearest click. Single notes and muted chops read best. Bars in <b style="color:var(--early)">this color are early</b>, <b style="color:var(--late)">these are late</b>, and <b style="color:var(--good)">these are within 25 ms</b>.</p>
     <p>Speakers and microphones add a delay. Set it once by playing a muted chop on eight clicks. <span id="grooveLat"></span></p></div>
   </section>
   </div>

@@ -21,11 +21,13 @@
   .said .go{white-space:normal}
   .words{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:30px}
   .words .chip{padding-right:4px;background:color-mix(in srgb,var(--bg) 55%,transparent)}
-  .words .chip button{display:grid;place-items:center;width:32px;height:32px;padding:0;border:0;border-radius:50%;background:none;color:inherit;cursor:pointer;opacity:.7}
+  .words .chip button{display:grid;place-items:center;width:36px;height:36px;padding:0;border:0;border-radius:50%;background:none;color:inherit;cursor:pointer;opacity:.7}
   .words .chip button:hover{opacity:1;background:color-mix(in srgb,var(--ink) 14%,transparent)}
   .words .chip svg{width:14px;height:14px}
   .words input{flex:0 1 210px;height:40px;border-radius:99px;padding:0 16px;font-size:.9375rem;background:color-mix(in srgb,var(--bg) 55%,transparent)}
-  .axes{margin-top:auto;padding:48px var(--gut) 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:26px clamp(28px,4*var(--vw),64px)}
+  .axes{margin-top:auto;padding:48px var(--gut) 0;display:grid;grid-template-columns:repeat(4,1fr);gap:26px clamp(28px,4*var(--vw),64px)}
+  @container(max-width:1080px){.axes{grid-template-columns:1fr 1fr}}
+  @media(max-width:560px){.axes{grid-template-columns:1fr}}
   .axis h2{display:flex;justify-content:space-between;margin:0;font-size:1.0625rem}
   .axis h2 span{font-weight:460;color:var(--muted)}
   .fader{position:relative;height:44px;cursor:pointer;user-select:none;touch-action:pan-y;outline:0}

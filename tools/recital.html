@@ -30,9 +30,9 @@
 
   .back{width:min(760px,100% - 2*var(--gut));margin:0 auto;padding-inline:0;padding-top:0}
   .sheet section{break-inside:avoid;padding-bottom:clamp(36px,4*var(--vw),56px)}
-  .plain{list-style:none;margin:0;padding:0}
-  .plain li{padding:7px 0;font-size:1.0625rem}
-  .plain b{font-weight:560}
+  .lines{list-style:none;margin:0;padding:0}
+  .lines li{padding:7px 0;font-size:1.0625rem}
+  .lines b{font-weight:560}
   .back p{margin:0 0 14px;color:var(--muted)}
   .back th,.back td{padding:9px 0 9px 16px}
   .back th:first-child,.back td:first-child{padding-left:0}
@@ -73,7 +73,7 @@
     <section hidden><h2>Fastest clean tempos</h2><div id="tempos"></div></section>
     <section hidden><h2>The last 30 days</h2><div id="practice"></div></section>
     <section hidden><h2>Recorded takes</h2><div id="takes"></div></section>
-    <section id="stamps" hidden><h2>Milestones</h2><ul class="plain" id="stampRow"></ul></section>
+    <section id="stamps" hidden><h2>Milestones</h2><ul class="lines" id="stampRow"></ul></section>
   </div>
 </div>
 </main>
@@ -93,7 +93,7 @@ function renderStamps(){
 
 // a part with nothing in it stays off the page
 function put(id,html){ $(id).innerHTML=html; $(id).parentNode.hidden=!html; }
-const list=rows=>rows.length?'<ul class="plain">'+rows.join('')+'</ul>':'';
+const list=rows=>rows.length?'<ul class="lines">'+rows.join('')+'</ul>':'';
 const TOOLS={'ear-trainer':'Ear trainer','fretboard-trainer':'Fretboard','triad-trainer':'Triads','scale-trainer':'Scales','metronome':'Metronome','technique-drills':'Drills','target-tone':'Target tones','circle-of-fifths':'Circle of fifths','bend-lab':'Bends','licks':'Licks','transcribe':'Transcribe','tone':'Tone studio','identity':'My sound'};
 function renderImprovements(){
   const c=Stats.compare(28);
@@ -155,7 +155,7 @@ fetch('../student/repertoire.json').then(r=>r.ok?r.json():Promise.reject()).then
       const SRC={mic:'Recorded',file:'From a file',selfcheck:'Self-check'};
       put('takes',
         `<p>${takes.length} take${takes.length===1?'':'s'} kept, newest first.</p>`+
-        '<ul class="plain">'+takes.slice(-4).reverse().map(t=>{
+        '<ul class="lines">'+takes.slice(-4).reverse().map(t=>{
           const d=t.ts?new Date(t.ts).toLocaleDateString(undefined,{month:'long',day:'numeric'})+', ':'';
           return lead(d+esc((SRC[t.source]||t.source||'take').replace(' — ',', ')),`${t.noteCount||0} notes${t.durationSec?` in ${Math.round(t.durationSec)}s`:''}`);
         }).join('')+'</ul>');
