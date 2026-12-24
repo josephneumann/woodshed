@@ -1,47 +1,74 @@
-/* Shared navigation: the header on every page and the full-screen wall of tools.
+/* Shared navigation: the header, the full-screen wall of tools and the "where next"
+   links that end a tool page.
    Classic script; load with `defer` after theme.css. Also wires lighting, the
    instrument-voice and microphone settings, mute, the installable-app plumbing and
    opt-in collapsible sections, and injects mic.js + coach.js.
    The inline script in each <head> applies the saved lighting before first paint. */
 (function(){
-  // ---- the catalogue: every page, grouped by what you are working on ----
+  // ---- the catalogue ----
+  // Four places you go to for the practice itself, then every tool, grouped by what you
+  // are working on.
+  var PLACES=[['index.html','Home'],['session.html','Session'],['dashboard.html','Progress'],['coach.html','Instructor']];
   // [id, file, name, what it does, stats key (null = records nothing)]
   var AREAS=[
     {id:'time',name:'Tune and time',tools:[
       ['tuner','tuner.html','Tuner','Tune by ear or by eye, any tuning','tuner'],
       ['metronome','metronome.html','Metronome','Click, speed gate and timing check','metronome']]},
-    {id:'neck',name:'The neck',tools:[
+    {id:'neck',name:'Neck',tools:[
       ['fretboard','fretboard-trainer.html','Fretboard','Name and find every note','fretboard-trainer'],
-      ['scales','scale-trainer.html','Scales','Shapes, positions and how they connect','scale-trainer'],
-      ['triads','triad-trainer.html','Triads','Three-note chords on every string set','triad-trainer'],
-      ['chord-lab','chord-lab.html','Chord lab','Fret or strum a chord and get its name','chord-lab'],
-      ['circle','circle-of-fifths.html','Circle of fifths','Keys, chords and progressions','circle-of-fifths']]},
+      ['scales','scale-trainer.html','Scales','Shapes by heart, and how they join','scale-trainer'],
+      ['triads','triad-trainer.html','Triads','Three-note chords up the neck','triad-trainer'],
+      ['chord-lab','chord-lab.html','Chord lab','Get the name of any chord you play','chord-lab'],
+      ['circle','circle-of-fifths.html','Circle of fifths','Keys, their chords and progressions','circle-of-fifths']]},
     {id:'ear',name:'Ear',tools:[
-      ['ear','ear-trainer.html','Ear trainer','Intervals, chords and degrees by ear','ear-trainer'],
-      ['intervals','intervals-reference.html','Intervals','All twelve, with songs you know',null],
+      ['ear','ear-trainer.html','Ear trainer','Name what you hear','ear-trainer'],
+      ['intervals','intervals-reference.html','Interval chart','All twelve, each with a song',null],
       ['transcribe','transcribe.html','Transcribe','Turn a recording into notes and tab','transcribe']]},
-    {id:'hands',name:'Hands and phrasing',tools:[
-      ['drills','technique-drills.html','Drills','Technique exercises with instructions','technique-drills'],
+    {id:'hands',name:'Hands',tools:[
+      ['drills','technique-drills.html','Drills','Exercises for both hands','technique-drills'],
       ['bends','bend-lab.html','Bends','See whether a bend lands in tune','bend-lab'],
-      ['target-tones','target-tone-trainer.html','Target tones','Land on the notes of each chord','target-tone'],
-      ['licks','licks.html','Licks','Phrases you are learning','licks']]},
-    {id:'songs',name:'Songs and sound',tools:[
-      ['repertoire','repertoire.html','Repertoire','Songs you are learning',null],
-      ['tone-studio','tone-studio.html','Tone studio','Build a sound from your own gear','tone'],
-      ['gear','gear-library.html','Gear','Guitars, amps and pedals',null],
-      ['my-sound','identity.html','My sound','The tone you are chasing','identity'],
-      ['resources','resource-library.html','Resources','Courses, tabs and backing tracks',null]]},
-    {id:'progress',name:'Progress',tools:[
-      ['progress','dashboard.html','Progress','What improved, and by how much',null],
-      ['recital','recital.html','Recital','A page of your best work to share',null]]}
+      ['target-tones','target-tone-trainer.html','Target tones','Solo over changes, chord by chord','target-tone'],
+      ['licks','licks.html','Licks','Phrases you keep and drill','licks']]},
+    {id:'songs',name:'Songs',tools:[
+      ['repertoire','repertoire.html','Repertoire','Songs you are learning, in sections',null],
+      ['recital','recital.html','Recital','The songs that are ready, to share',null],
+      ['resources','resource-library.html','Resources','Lessons, tabs and backing tracks',null]]},
+    {id:'sound',name:'Sound',tools:[
+      ['tone-studio','tone-studio.html','Tone studio','Build a tone on your own rig','tone'],
+      ['gear','gear-library.html','Gear','Your guitars, amps and pedals',null],
+      ['my-sound','identity.html','My sound','The tone you are after, in words','identity']]}
   ];
-  var TODAY=[['','index.html','Home'],['','session.html','Session'],['','coach.html','Instructor']];
+  // what a player would want after each tool: [tool id, why]
+  var NEXT={
+    fretboard:[['scales','Put the notes into shapes'],['triads','Find the same notes as chords']],
+    scales:[['licks','Turn a shape into phrases'],['target-tones','Use a shape over a chord change'],['metronome','Bring a clean shape up to speed']],
+    triads:[['chord-lab','Name a chord you found by accident'],['target-tones','Aim for the same notes in a solo']],
+    'chord-lab':[['circle','See which keys the chord belongs to'],['triads','Break it into small shapes']],
+    circle:[['target-tones','Solo over a chord change'],['triads','Play the chords in small shapes']],
+    ear:[['intervals','Find a song for the one you keep missing'],['transcribe','Check your ear against a recording']],
+    intervals:[['fretboard','Find the notes on the neck'],['transcribe','Pick them out of a real recording']],
+    transcribe:[['licks','Drill the phrases you keep'],['repertoire','Work through the whole song']],
+    drills:[['metronome','Go faster only when it is clean'],['bends','Check your bends for pitch']],
+    bends:[['licks','Put the bend into a phrase'],['drills','More work for the same fingers']],
+    'target-tones':[['circle','Write a progression of your own'],['transcribe','Record a solo and see where you landed']],
+    licks:[['transcribe','Lift a new phrase from a recording'],['target-tones','Fit a phrase to a chord change']],
+    repertoire:[['transcribe','Work out a part from the recording'],['tone-studio','Dial in the sound for it'],['recital','See what is ready to play for someone']],
+    recital:[['repertoire','Get the next song ready']],
+    resources:[['repertoire','Put a song from here on your list']],
+    'tone-studio':[['my-sound','Say what you are aiming for'],['gear','Add an amp or a pedal']],
+    gear:[['tone-studio','Hook it up and find a tone']],
+    'my-sound':[['tone-studio','Build that tone from your own gear'],['repertoire','Learn a song by one of these players']]
+  };
   var page=location.pathname.split('/').pop()||'index.html';
   var root=document.documentElement;
-  var area=null,here=null;
-  AREAS.forEach(function(a){ a.tools.forEach(function(t){ if(t[1]===page){ area=a; here=t; } }); });
-
-  window.WoodshedNav={areas:AREAS,page:page};
+  var area=null,here=null,byId={};
+  AREAS.forEach(function(a){ a.tools.forEach(function(t){ byId[t[0]]=t; if(t[1]===page){ area=a; here=t; } }); });
+  function nameOf(file){
+    var hit=PLACES.filter(function(p){ return p[0]===file; })[0]; if(hit)return hit[1];
+    for(var id in byId)if(byId[id][1]===file)return byId[id][2];
+    return '';
+  }
+  function current(file){ return file===page?' aria-current="page"':''; }
 
   var PICK='<svg viewBox="0 0 46 52" aria-hidden="true"><path fill-rule="evenodd" d="M23 51C17 51 3.500 34 1.500 22-.5 9 8 1 23 1s23.500 8 21.500 21C42.500 34 29 51 23 51ZM16 14v6h6v-6ZM24 14v6h6v-6ZM16 22v6h6v-6ZM24 22v6h6v-6Z"/></svg>';
   var IC={
@@ -51,7 +78,9 @@
     set:'<path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.600"/><circle cx="8" cy="17" r="2.600"/>',
     on:'<path d="M11 5 6 9H2v6h4l5 4V5Z"/><path d="M15.500 8.500a5 5 0 0 1 0 7M18.400 5.600a9 9 0 0 1 0 12.800"/>',
     off:'<path d="M11 5 6 9H2v6h4l5 4V5Z"/><path d="m22 9-6 6M16 9l6 6"/>',
-    wall:'<rect x="3" y="3" width="7.500" height="7.500"/><rect x="13.500" y="3" width="7.500" height="7.500"/><rect x="3" y="13.500" width="7.500" height="7.500"/><rect x="13.500" y="13.500" width="7.500" height="7.500"/>',
+    find:'<circle cx="10.500" cy="10.500" r="6.500"/><path d="m15.500 15.500 5 5"/>',
+    down:'<path d="m7 10 5 5 5-5"/>',
+    chat:'<path d="M20 4H4v13h4v4l5-4h7V4Z"/><path d="M8 9h8M8 12.500h5"/>',
     x:'<path d="M5 5l14 14M19 5 5 19"/>'
   };
   function svg(n){ return '<svg viewBox="0 0 24 24" aria-hidden="true">'+IC[n]+'</svg>'; }
@@ -84,18 +113,27 @@
   var header=null,pop=null;
   function build(){
     if(document.querySelector('.site-header'))return;
-    var tabs=area?area.tools.map(function(t){ return '<a href="'+t[1]+'"'+(t===here?' aria-current="page"':'')+'>'+t[2]+'</a>'; })
-      :TODAY.slice(0,page==='index.html'?2:3).map(function(t){ return '<a href="'+t[1]+'"'+(t[1]===page?' aria-current="page"':'')+'>'+t[2]+'</a>'; });
-    var name=here?here[2]:(TODAY.filter(function(t){return t[1]===page;})[0]||TODAY[0])[2];
+    function link(file,cls){ return '<a class="hdr-btn'+(cls||'')+'" href="'+file+'"'+current(file)+'>'+nameOf(file)+'</a>'; }
+    // tuner and metronome are needed from everywhere, so they stand on their own
+    var menus=AREAS.filter(function(a){ return a.id!=='time'; }).map(function(a){
+      return '<button type="button" class="hdr-btn hdr-area" popovertarget="menu-'+a.id+'"'+(a===area?' data-here':'')+'>'+a.name+(a===area?' <b>'+here[2]+'</b>':'')+svg('down')+'</button>'
+        +'<div class="hdr-menu" id="menu-'+a.id+'" popover>'+a.tools.map(function(t){ return '<a href="'+t[1]+'"'+current(t[1])+'><b>'+t[2]+'</b><span>'+t[3]+'</span></a>'; }).join('')+'</div>';
+    }).join('');
+    // the chat opens over a tool; on the session page it is already there, so go to the full page
+    var chat=svg('chat')+'<span>Instructor</span>';
     header=document.createElement('header'); header.className='site-header';
     header.innerHTML='<a class="hdr-home" href="index.html" aria-label="The Woodshed, home">'+PICK+'<span>The Woodshed</span></a>'
-      +'<nav class="hdr-tabs" aria-label="'+(area?area.name:'Today')+'">'+tabs.join('')+'</nav>'
-      +'<button type="button" class="hdr-btn hdr-now" data-wall>'+svg('wall')+name+'</button>'
+      +'<nav class="hdr-nav" aria-label="Main">'+link('session.html')+link('dashboard.html')+menus+'</nav>'
+      +'<button type="button" class="hdr-btn hdr-now" data-wall aria-haspopup="dialog" aria-label="'+nameOf(page)+'. All pages"><span>'+nameOf(page)+'</span>'+svg('down')+'</button>'
       +'<span class="hdr-gap"></span>'
-      +'<div class="hdr-actions"><button type="button" class="hdr-btn hdr-wall hdr-wall-lg" data-wall>'+svg('wall')+'All tools <kbd>/</kbd></button>'
-      +(area&&area.id==='time'?'':'<a class="hdr-btn hdr-quick" href="tuner.html">Tuner</a><a class="hdr-btn hdr-quick" href="metronome.html">Metronome</a>')
+      +'<div class="hdr-actions">'+link('tuner.html',' hdr-quick')+link('metronome.html',' hdr-quick')
+      +'<button type="button" class="hdr-btn hdr-find" data-wall aria-haspopup="dialog" aria-label="Find a tool" aria-keyshortcuts="/" title="Find a tool, or press /">'+svg('find')+'<kbd>/</kbd></button>'
       +'<button type="button" class="hdr-btn icon hdr-set" popovertarget="setpop" aria-label="Lighting and sound settings" title="Lighting and sound">'+svg('set')+'</button></div>'
-      +(page==='coach.html'||page==='session.html'?'':'<button type="button" class="hdr-btn hdr-coach" aria-label="Open the Instructor">'+PICK+'<span>Instructor</span></button>');
+      +(page==='coach.html'||page==='session.html'?'<a class="hdr-btn hdr-coach" href="coach.html" aria-label="The Instructor"'+current('coach.html')+'>'+chat+'</a>'
+        :'<button type="button" class="hdr-btn hdr-coach" aria-label="Ask the Instructor">'+chat+'</button>');
+    // a menu hangs under its own button
+    header.querySelectorAll('.hdr-menu').forEach(function(m){ m.addEventListener('beforetoggle',function(e){
+      if(e.newState==='open')m.style.left=header.querySelector('[popovertarget="'+m.id+'"]').getBoundingClientRect().left+'px'; }); });
     pop=document.createElement('div'); pop.id='setpop'; pop.className='setpop'; pop.setAttribute('popover','');
     pop.innerHTML='<h2>Lighting</h2><div class="lamp" role="group" aria-label="Lighting">'
       +[['day','Day'],['night','Night'],['stage','Stage']].map(function(l){ return '<button type="button" data-lamp="'+l[0]+'"><i></i>'+l[1]+'</button>'; }).join('')+'</div>'
@@ -108,7 +146,7 @@
     addEventListener('scroll',over,{passive:true}); over();
     pop.querySelectorAll('.lamp button').forEach(function(b){ b.addEventListener('click',function(){ setLighting(b.dataset.lamp); }); });
     header.querySelectorAll('[data-wall]').forEach(function(b){ b.addEventListener('click',openWall); });
-    var coach=header.querySelector('.hdr-coach');
+    var coach=header.querySelector('button.hdr-coach');
     if(coach)coach.addEventListener('click',function(){ if(window.WoodshedCoach)WoodshedCoach.open(); });
     syncLamp(); adopt();
   }
@@ -129,39 +167,47 @@
     if(window.WoodshedSleeves)return cb();
     var s=document.createElement('script'); s.src='sleeves.js'; s.onload=cb; document.head.appendChild(s);
   }
-  function sleeve(a,t,extra){
-    return '<a class="sleeve" data-area="'+a.id+'" href="'+t[1]+'" title="'+t[3]+'">'+WoodshedSleeves.art(t[0])+'<b>'+t[2]+'</b>'+(extra||'')+'</a>';
+  // every tool under its area, with what it is for. mark(tool) may add a word at the end of a row.
+  function index(areas,mark){
+    return areas.map(function(a){ return '<section><h3>'+a.name+'</h3><ul>'+a.tools.map(function(t){
+      return '<li><a data-area="'+a.id+'" href="'+t[1]+'"'+current(t[1])+'><i class="sleeve">'+WoodshedSleeves.art(t[0])+'</i><span><b>'+t[2]+'</b>'+t[3]+'</span>'+(mark?mark(t):'')+'</a></li>'; }).join('')+'</ul></section>'; }).join('');
   }
-  window.WoodshedNav.sleeve=sleeve; window.WoodshedNav.loadSleeves=loadSleeves;
+  window.WoodshedNav={areas:AREAS,nameOf:nameOf,index:index};
   function openWall(){
     loadSleeves(function(){
       if(!wall){
-        wall=document.createElement('dialog'); wall.className='wall'; wall.setAttribute('aria-label','All tools');
-        wall.innerHTML='<div class="wall-top"><input type="search" placeholder="Find a tool" aria-label="Find a tool" autocomplete="off" spellcheck="false"><button type="button" class="wall-x" aria-label="Close">'+svg('x')+'</button></div><div class="wall-body"></div>';
+        wall=document.createElement('dialog'); wall.className='wall'; wall.setAttribute('aria-label','All pages');
+        wall.innerHTML='<div class="wall-top"><input type="search" placeholder="Find a tool" aria-label="Find a tool" autocomplete="off" spellcheck="false"><button type="button" class="wall-x" aria-label="Close">'+svg('x')+'</button></div><div class="wall-body" tabindex="-1" autofocus></div>';
         document.body.appendChild(wall);
         var q=wall.querySelector('input');
         q.addEventListener('input',function(){ fill(q.value); });
         q.addEventListener('keydown',function(e){ if(e.key==='Enter'){ var a=wall.querySelector('.wall-body a'); if(a&&q.value.trim())location.href=a.href; } });
         wall.querySelector('.wall-x').addEventListener('click',function(){ wall.close(); });
       }
-      wall.querySelector('input').value=''; fill(''); wall.showModal(); wall.querySelector('input').focus();
+      wall.querySelector('input').value=''; fill(''); wall.showModal(); wall.scrollTop=0;
+      // on a touch screen the keyboard would cover the list, so wait until the box is tapped
+      if(matchMedia('(hover:hover)').matches)wall.querySelector('input').focus({preventScroll:true});
     });
   }
   function fill(text){
     var q=text.trim().toLowerCase();
     function hit(s){ return !q||s.toLowerCase().indexOf(q)>=0; }
-    var lead=TODAY.filter(function(t){ return hit(t[2]); }).map(function(t){ return '<a data-area="today" href="'+t[1]+'">'+t[2]+'</a>'; }).join('');
-    var body=AREAS.map(function(a){
-      var ts=a.tools.filter(function(t){ return hit(t[2]+' '+t[3]+' '+a.name); });
-      return ts.length?'<section class="wall-area"><h2>'+a.name+'</h2><div>'+ts.map(function(t){ return sleeve(a,t); }).join('')+'</div></section>':'';
-    }).join('');
-    wall.querySelector('.wall-body').innerHTML=(lead?'<nav class="wall-lead" aria-label="Today">'+lead+'</nav>':'')+(body||(lead?'':'<p class="wall-none">No tool matches that. Try “chords”, “time” or “song”.</p>'));
+    var lead=PLACES.filter(function(p){ return hit(p[1]); }).map(function(p){ return '<a href="'+p[0]+'"'+current(p[0])+'>'+p[1]+'</a>'; }).join('');
+    var body=index(AREAS.map(function(a){ return {id:a.id,name:a.name,tools:a.tools.filter(function(t){ return hit(t[2]+' '+t[3]+' '+a.name); })}; }).filter(function(a){ return a.tools.length; }));
+    wall.querySelector('.wall-body').innerHTML=(lead?'<nav class="wall-lead" aria-label="Main pages">'+lead+'</nav>':'')+(body?'<nav class="tool-index" aria-label="Tools">'+body+'</nav>':lead?'':'<p class="wall-none">No tool matches that. Try “chords”, “time” or “song”.</p>');
   }
   document.addEventListener('keydown',function(e){
     if(e.key!=='/'||e.metaKey||e.ctrlKey||e.altKey||(wall&&wall.open))return;
     if(e.target.closest&&e.target.closest('input,textarea,select,[contenteditable]'))return;
     e.preventDefault(); openWall();
   });
+
+  // ---- where next: the last thing on a tool page ----
+  function onward(){
+    var next=here&&NEXT[here[0]],main=document.querySelector('main'); if(!next||!main)return;
+    main.insertAdjacentHTML('beforeend','<nav class="onward" aria-labelledby="onward-h"><h2 id="onward-h">Where next</h2><div>'+next.map(function(n){ var t=byId[n[0]];
+      return '<a href="'+t[1]+'"><b>'+t[2]+'</b><span>'+n[1]+'</span></a>'; }).join('')+'</div></nav>');
+  }
 
   // ---- shared scripts every page gets ----
   function inject(){
@@ -190,6 +236,6 @@
   }
   window.WoodshedCollapse={wire:wireCollapse};
 
-  function init(){ headTags(); build(); inject(); wireCollapse(); document.addEventListener('DOMContentLoaded',function(){ adopt(); wireCollapse(); }); }
+  function init(){ headTags(); build(); onward(); inject(); wireCollapse(); document.addEventListener('DOMContentLoaded',function(){ adopt(); wireCollapse(); }); }
   if(document.body) init(); else document.addEventListener('DOMContentLoaded',init);
 })();

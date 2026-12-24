@@ -14,6 +14,7 @@ enough to want to return to.
 3. **One dock** for settings, within reach under the instrument. It is the only framed object.
 4. **The rest below** in `.page`: scores, history, how to use it. Lists are `.rows`, not cards.
 5. Library pages use a short field with title, search and filters, then rows.
+6. **Where next** closes a tool page. `tools/header.js` adds it, along with the header.
 
 Shared parts live in `tools/ui.css` (its header comment shows the skeleton) and the
 fretboard in `tools/neck.js`. A page's own `<style>` is only for its instrument. If two pages

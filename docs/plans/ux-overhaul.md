@@ -10,7 +10,9 @@
 ## What changed
 
 - **One look**, described in [BRAND.md](../../BRAND.md), and one page anatomy, in [DESIGN-GOAL.md](../../DESIGN-GOAL.md).
-- **One header everywhere:** home, the tools of the current area as tabs, All tools, tuner, metronome, mute, settings, Instructor. `/` opens All tools; type to filter, Enter to open.
+- **One header everywhere**, the same on every page: home, Session, Progress, then Neck, Ear, Hands, Songs and Sound, each a menu of its tools with a line on what they do. The current area also names the page you are on. On the right: tuner, metronome, find, mute, settings, Instructor. Under 1200px the menus fold into one button that names the page and lists everything. `/` opens the same list; type to filter, Enter to open.
+- **One catalogue** (`AREAS` in `tools/header.js`) names and groups the tools for the header, the list, the home page and the session player. Menus open in place because opening a practice page counts as a visit in Stats.
+- **Where next** ends each tool page with the one to three tools a player would want after it (`NEXT` in `tools/header.js`).
 - **Day, Night and Stage**, instrument voice and microphone sit in one settings panel.
 - **One neck** (`tools/neck.js`) draws every fretboard, with the same note colours on every page.
 - **Home** is today's session over the shed: minutes, aim, Start, the steps.

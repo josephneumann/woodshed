@@ -47,6 +47,15 @@
 .collapse::after{content:"";display:inline-block;width:.42em;height:.42em;margin-left:.5em;border:solid currentColor;border-width:0 .13em .13em 0;transform:rotate(45deg) translate(-.1em,-.1em);transition:transform .15s}
 .collapse[aria-expanded=false]::after{transform:rotate(-45deg)}
 
+/* where next (header.js): the last thing on a tool page */
+.onward{padding:0 var(--gut) 88px;max-width:calc(1440px + var(--gut)*2)}
+.onward h2{font-size:1.0625rem;margin:0 0 14px}
+.onward div{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:0 24px}
+.onward a{display:block;padding:13px 0;border-top:1px solid var(--field-line);line-height:1.35;text-decoration:none}
+.onward b{display:block;font-weight:560;font-size:1.0625rem}
+.onward span{color:var(--muted)}
+.onward a:hover b{text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px}
+
 /* ---- the dock: the one framed object on a page, a pane of clear glass over the mist ---- */
 .dock{margin:clamp(16px,2.4vw,32px) var(--gut) 0;padding:18px 20px;border-radius:var(--r-dock);background:color-mix(in srgb,var(--panel) 82%,transparent);color:var(--ink);
   box-shadow:0 0 0 1px color-mix(in srgb,var(--ink) 14%,transparent);
@@ -209,4 +218,4 @@ dialog:not(.wall)::backdrop{background:rgb(0 0 0/.6)}
   .seg button{flex:1 1 auto;padding:0 9px}
   .neck svg{max-height:none}
 }
-@media print{.site-header{display:none}}
+@media print{.site-header,.onward{display:none}}

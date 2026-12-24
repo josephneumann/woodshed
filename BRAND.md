@@ -20,10 +20,10 @@ The same woods stand behind every page. `<html data-area="…">` picks which par
 
 | Area | Scene | Pages |
 |---|---|---|
-| `today`, `songs` | the shed | home, session, Instructor, songs, gear, tone, sound, resources |
+| `today`, `songs`, `sound` | the shed | home, session, Instructor, repertoire, recital, resources, tone studio, gear, my sound |
 | `neck`, `hands` | pines | fretboard, scales, triads, chords, circle, drills, bends, targets, licks |
 | `time` | trunks close up | metronome, tuner |
-| `ear`, `progress` | ridges | ear, intervals, transcribe, progress, recital |
+| `ear`, `progress` | ridges | ear trainer, interval chart, transcribe, progress |
 
 The pictures are drawn in code by `scripts/draw-scenes.html` (open it from the dev server and
 click a picture to save it) and stored as `public/scenes/<place>-<night|day>.webp`. To change

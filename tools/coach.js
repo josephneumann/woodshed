@@ -681,9 +681,7 @@
     // Open-tool link — plain navigation to the step's page (unless it's a chat-only
     // step), named after the tool so it reads as the step's destination
     if (step.tool && step.tool !== 'chat' && here !== step.tool) {
-      var toolName = String(step.tool).replace(/\.html$/, '').split('-').map(function (w) {
-        return w.charAt(0).toUpperCase() + w.slice(1);
-      }).join(' ');
+      var toolName = window.WoodshedNav.nameOf(step.tool) || 'the tool';
       var open = document.createElement('a'); open.className = 'wsc-ps-open'; open.href = step.tool;
       open.innerHTML = 'Open ' + escapeHtml(toolName) + ' ' + psIcon('<path d="M7 7h10v10"/><path d="M7 17 17 7"/>');
       open.title = 'Go to ' + toolName + ' for this step';

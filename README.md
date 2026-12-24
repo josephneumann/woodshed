@@ -6,7 +6,7 @@
 
 **A local‑first practice shed for guitarists — with a teacher living inside it.**
 
-*Nineteen hand‑built practice tools on a virtual pedalboard, wired to an AI Instructor
+*Twenty hand‑built practice tools, wired to an AI Instructor
 that plans your week, runs your sessions, listens to your playing, and keeps
 every promise in plain files on your own machine.*
 
@@ -47,20 +47,20 @@ Three design laws hold the whole thing together:
 
 ## The tour
 
-### 🎛 The pedalboard
+### 🗂 The tools
 
-The home page lays all nineteen tools out as a **multi‑row pedalboard** — each family
-on its own rail with a strip of masking tape naming it, patch cables sagging between
-pedals, and an input jack you can actually plug in (click it — the signal surges down
-the chain in amber). Each pedal's LED lights when you've practiced with that tool
-today; the Progress amp at the end of the chain glows with your minutes.
+The home page opens on today's session: minutes, aim, steps. Below it come what is due for a
+re-test, the last two weeks, and every tool. The header has the same groups on every page, and
+`/` finds a tool by name.
 
-| Rail | Pedals |
+| Group | Tools |
 |---|---|
-| **Tune & ear** | Tuner (mic, ±5 cents) · Ear Trainer · Interval Reference · Transcribe |
-| **Know the neck** | Scale Trainer · Triad & CAGED · Circle of Fifths · Fretboard Trainer · Chord Lab |
-| **Hands, time & voice** | Technique & Drills · Bend & Vibrato Lab · Metronome · Target‑Tone Trainer · Lick Library |
-| **Bench & library** | Resource Library · Gear Library · Repertoire · Tone Studio · My Sound |
+| **Always at hand** | Tuner, Metronome |
+| **Neck** | Fretboard, Scales, Triads, Chord lab, Circle of fifths |
+| **Ear** | Ear trainer, Interval chart, Transcribe |
+| **Hands** | Drills, Bends, Target tones, Licks |
+| **Songs** | Repertoire, Recital, Resources |
+| **Sound** | Tone studio, Gear, My sound |
 
 ### 🎓 The Instructor
 
@@ -122,7 +122,7 @@ npm install        # seeds a blank student/ workspace automatically
 npm run dev        # → http://localhost:5173
 ```
 
-That's it for the tools — all nineteen work with no keys and no account.
+That's it for the tools — all twenty work with no keys and no account.
 
 **To wake the Instructor**, give it a brain:
 
@@ -197,7 +197,7 @@ public app; `sync-data` acts on your private data.
 ## Under the hood
 
 ```
-tools/*.html          19 tools — hand-rolled single-file pages, no framework
+tools/*.html          20 tools — hand-rolled single-file pages, no framework
 tools/{theory,audio,stats,pitch,mic,coach,header}.js
                       the shared layer: theory engine, Web-Audio synth (Karplus-
                       Strong pluck), unified practice stats, pitch detection,

@@ -1,6 +1,6 @@
-/* Sleeve art: one flat record cover per tool, drawn from what the tool does.
-   Classic script. Loaded by header.js when the tool wall opens, and directly by
-   the home page. Colours come from the finish the sleeve sits in:
+/* Sleeve art: one flat record cover per tool, drawn from what the tool does. The tool
+   index shows the lower three quarters. Classic script. Loaded by header.js when the
+   tool wall opens, and directly by the home page. Colours come from theme.css:
      .f ink  .s spark  .t tint   (fills)      .fl .sl .tl  (strokes)
    Provides: WoodshedSleeves.art(id) → svg string on a 200×200 grid. */
 (function(){
@@ -45,7 +45,6 @@
     gear:function(){ return '<g transform="rotate(38 100 130)"><path class="f" d="M100 92c20 0 34 14 32 32-1 9-7 13-7 21 0 10 13 15 13 34 0 24-18 38-38 38s-38-14-38-38c0-19 13-24 13-34 0-8-6-12-7-21-2-18 12-32 32-32Z"/>'+bar(94,-20,12,150,'f')+bar(84,150,32,7,'t')+bar(84,176,32,7,'s')+bar(96.500,-20,1.200,205,'t')+bar(102,-20,1.200,205,'t')+'</g>'; },
     'my-sound':function(){ var h=[18,34,58,30,72,96,64,110,80,48,88,56,28,44,16]; return h.map(function(v,i){ return bar(14+i*11.800,140-v/2,7,v,i===7?'s':'f',3.500); }).join(''); },
     resources:function(){ return bar(24,92,24,108,'f')+bar(52,78,16,122,'t')+bar(72,104,30,96,'f')+bar(106,86,18,114,'s')+'<g transform="rotate(14 150 200)">'+bar(138,84,24,116,'f')+'</g>'; },
-    progress:function(){ return [34,52,44,70,86,112].map(function(v,i){ return bar(16+i*29,200-v,23,v,i===5?'s':'f'); }).join(''); },
     recital:function(){ return '<path class="t" d="M112 60h20l62 140H34Z"/><ellipse cx="114" cy="186" rx="66" ry="17" class="f"/>'+dot(114,150,20,'s')+bar(111,168,6,20,'s'); }
   };
   window.WoodshedSleeves={ art:function(id){ return '<svg viewBox="0 0 200 200" preserveAspectRatio="xMidYMax slice" aria-hidden="true">'+(ART[id]?ART[id]():'')+'</svg>'; }, strings:strings };

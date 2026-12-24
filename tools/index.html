@@ -55,12 +55,7 @@
   .guitar p{margin:8px 0 14px;color:var(--muted)}
   .guitar select{width:100%}
 
-  .wallhead{padding:0 var(--gut);margin:0 0 18px;display:flex;justify-content:space-between;align-items:baseline;gap:16px}
-  .wallhead p{margin:0;color:var(--muted)}
-  .mosaic{display:grid;grid-template-columns:repeat(7,1fr)}
-  @media(max-width:1100px){.mosaic{grid-template-columns:repeat(4,1fr)}.mosaic .sleeve:first-child{grid-area:span 2/span 2}}
-  @media(max-width:700px){.mosaic{grid-template-columns:repeat(3,1fr)}.mosaic .sleeve:first-child{grid-area:auto}}
-  .foot{padding:36px var(--gut) 56px;display:flex;flex-wrap:wrap;gap:8px 28px}
+  .foot{padding:0 var(--gut) 56px;display:flex;flex-wrap:wrap;gap:8px 28px}
   .foot span{color:var(--muted)}
 </style>
 </head>
@@ -78,8 +73,8 @@
   <ol class="steps" id="steps" aria-label="Today’s steps"></ol>
 </section>
 
-<div class="page" style="max-width:none;padding-bottom:clamp(40px,5vw,72px)">
-  <div class="cols">
+<div class="page">
+  <section class="cols">
     <section class="due">
       <h2>Test again today</h2>
       <ul class="rows" id="due"></ul>
@@ -103,11 +98,12 @@
         </div>
       </div>
     </section>
-  </div>
+  </section>
+  <section>
+    <h2>Every tool</h2>
+    <nav class="tool-index" id="tools" aria-label="Every tool"></nav>
+  </section>
 </div>
-
-<div class="wallhead"><h2 style="margin:0">Every tool</h2><p id="playedNote"></p></div>
-<nav class="mosaic" id="mosaic" aria-label="Every tool"></nav>
 
 <footer class="foot">
   <span>Files the Instructor keeps:</span>
@@ -153,7 +149,7 @@ fetch('../student/current-plan.json').then(r=>r.ok?r.json():Promise.reject()).th
 // coming back from the session page with steps ticked off
 addEventListener('pageshow',e=>{ if(e.persisted){ headline(); steps(); } });
 
-/* ---- re-tests, the last two weeks, tool wall ---- */
+/* ---- re-tests, the last two weeks, every tool ---- */
 const TOOL={}; // stats key → {name, href}
 function renderStats(){
   const nav=window.WoodshedNav; if(!nav)return;
@@ -171,9 +167,8 @@ function renderStats(){
     const v=(e.delta>0?'+':'−')+Math.abs(e.delta)+(e.kind==='accuracy'?' points':e.kind==='cleanTempo'?' bpm':'');
     return `<li><span>${esc(e.label.replace(' — ',', '))}</span><b>${v}</b></li>`; }).join('');
 
-  const today=(Stats.recentDays(1)[0]||{}).data||{}; let n=0;
-  $('mosaic').innerHTML=nav.areas.map(a=>a.tools.map(t=>{ const on=t[4]&&today[t[4]]; if(on)n++; return nav.sleeve(a,t,on?'<em>Today</em>':''); }).join('')).join('');
-  $('playedNote').textContent=n?n+(n===1?' tool':' tools')+' used today':'';
+  const today=(Stats.recentDays(1)[0]||{}).data||{};
+  $('tools').innerHTML=nav.index(nav.areas,t=>t[4]&&today[t[4]]?'<em>Today</em>':'');
 }
 document.addEventListener('DOMContentLoaded',renderStats);
 Stats.onSync(renderStats);
