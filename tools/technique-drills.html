@@ -52,9 +52,9 @@
   .rows .done{text-decoration:line-through;color:var(--muted)}
   @media(max-width:980px){
     .stand{grid-template-columns:minmax(0,1fr);gap:44px}
-    .open{order:-1}.more{display:inline-flex}
+    .open{order:-1}.more{display:inline-flex;margin-bottom:16px}
     .pile{position:static;height:auto;min-height:0}
-    #drills{overflow:visible}
+    #drills{flex:none;max-height:60svh;overscroll-behavior:auto}
   }
   @media(max-width:560px){.why{font-size:1.0625rem}.how{font-size:1.1875rem}.marks .btn{flex:1 1 auto}}
 </style>
@@ -79,7 +79,7 @@
 
 <div class="page">
   <section id="sessionPanel">
-    <h2>Today's session<span id="sessTime"></span></h2>
+    <h2>Today's drills<span id="sessTime"></span></h2>
     <ul class="rows" id="sessList"></ul>
     <div class="row" id="sessActs" style="margin-top:22px">
       <button class="btn" id="markAllDone">Mark all done</button>
@@ -330,7 +330,7 @@ let openId=null;
 function render(){
   const rot=rotation(), mas=mastered(), list=visible();
   $('cat').value=catFilter; $('lvl').value=lvlFilter; $('rotOnly').checked=rotOnly;
-  if(!openId){ // open on the next drill of today's session, or the top of the pile
+  if(!openId){ // open on the next of today's drills, or the top of the pile
     const next=session().find(id=>!todayDone().has(id)&&DRILLS.some(d=>d.id===id));
     show(next||(list[0]||DRILLS[0]).id);
   }
@@ -345,7 +345,8 @@ function show(id){
   if(player){player.stop();player=null;}
   openId=id; const d=DRILLS.find(x=>x.id===id), ex=EX[id];
   const [lead,...points]=d.how.split('\n'), items=points.filter(p=>p.startsWith('•')), rest=points.filter(p=>!p.startsWith('•'));
-  $('open').innerHTML=`<h2>${d.name}</h2>
+  $('open').innerHTML=`<a class="btn more" href="#pile">Choose another drill</a>
+    <h2>${d.name}</h2>
     <p class="why">${d.targets}</p>
     <p class="facts">${LEVEL[d.lvl]} ${DOMNAME[d.dom].toLowerCase()}, about ${d.min} minutes${d.tempo?`. Start at ${d.tempo} bpm`:''}. ${d.src==='Classic'?'A classic':'From '+d.src}.</p>
     ${ex?`<div class="neck short"><svg id="board" role="img" aria-label="The drill on the neck, with finger numbers"></svg></div>
@@ -360,10 +361,9 @@ function show(id){
 }
 function marks(){
   const inSess=session().includes(openId), rot=rotation().has(openId), done=mastered().has(openId);
-  $('marks').innerHTML=`<button class="btn" data-act="add" aria-pressed="${inSess}">${inSess?TICK+' In today\'s session':'Add to today\'s session'}</button>
+  $('marks').innerHTML=`<button class="btn" data-act="add" aria-pressed="${inSess}">${inSess?TICK+' In today\'s drills':'Add to today\'s drills'}</button>
     <button class="btn" data-act="rot" aria-pressed="${rot}">${STAR} ${rot?'In your rotation':'Keep in rotation'}</button>
-    <button class="btn" data-act="master" aria-pressed="${done}">${TICK} ${done?'Mastered':'Mark as mastered'}</button>
-    <a class="btn plain more" href="#pile">Choose another drill</a>`;
+    <button class="btn" data-act="master" aria-pressed="${done}">${TICK} ${done?'Mastered':'Mark as mastered'}</button>`;
 }
 $('open').addEventListener('click',e=>{
   const b=e.target.closest('[data-act]'); if(!b)return;
@@ -397,7 +397,7 @@ function renderSession(){
     row.querySelector('.x').onclick=()=>{save('techSession',session().filter(x=>x!==id));marks();render();};
     list.appendChild(row);
   });
-  if(!s.length)list.innerHTML='<li><p style="margin:0">Nothing here yet. Open a drill and add it to today\'s session, and tick it off when it is done.</p></li>';
+  if(!s.length)list.innerHTML='<li><p style="margin:0">Nothing here yet. Open a drill and add it to today\'s drills, and tick it off when it is done.</p></li>';
   $('sessTime').textContent=total?`, ${total} minutes`:'';
   $('sessActs').hidden=!s.length;
   const n=last7Count();

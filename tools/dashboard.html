@@ -150,17 +150,17 @@ addEventListener('resize',drawMonth);
 /* ---- 30-day per-tool table ---- */
 function buildToolTable(){
   const tools=[
-    ['ear-trainer','Ear Trainer'],
-    ['fretboard-trainer','Fretboard Trainer'],
-    ['triad-trainer','Triad Trainer'],
-    ['scale-trainer','Scale Trainer'],
+    ['ear-trainer','Ear trainer'],
+    ['fretboard-trainer','Fretboard'],
+    ['triad-trainer','Triads'],
+    ['scale-trainer','Scales'],
     ['metronome','Metronome'],
-    ['technique-drills','Technique Drills'],
-    ['target-tone','Target Tone'],
-    ['circle-of-fifths','Circle of Fifths'],
+    ['technique-drills','Drills'],
+    ['target-tone','Target tones'],
+    ['circle-of-fifths','Circle of fifths'],
     ['transcribe','Transcribe'],
-    ['tone','Tone Studio'],
-    ['identity','My Sound']
+    ['tone','Tone studio'],
+    ['identity','My sound']
   ];
   const rows=[];
   tools.forEach(([id,label])=>{
@@ -325,15 +325,15 @@ function render(d){
   const cb=d.currentBlock||{};
   $('block').innerHTML=`<h2>Working on</h2>${cb.phase?`<p class="aim">${esc(cb.phase)}</p><p style="margin:0">${[cb.target&&'Target: '+cb.target,cb.weeks].filter(Boolean).map(esc).join('<br>')}</p>`:'<p class="note">No goal set yet. The Instructor sets one after your first session.</p>'}`;
   $('content').innerHTML=`
-  <section><h2>Skills out of 10</h2>${skills?`${skills}<p class="meta">${history.length>1?'The hollow dot is your first rating, '+dayLabel(history[0].date,{day:'numeric',month:'long'})+'.':''} The Instructor rates these from what you record.</p>`:'<p class="note">No ratings yet. Record a take for the Instructor and it will set your starting point.</p>'}</section>
   ${buildWeakSpots()}
+  <section><h2>Skills out of 10</h2>${skills?`${skills}<p class="meta">${history.length>1?'The hollow dot is your first rating, '+dayLabel(history[0].date,{day:'numeric',month:'long'})+'.':''} The Instructor rates these from what you record.</p>`:'<p class="note">No ratings yet. Record a take for the Instructor and it will set your starting point.</p>'}</section>
   ${buildToolTable()}
   <section class="cols">
     <div><h2>Courses</h2>${(d.sourceProgress||[]).map(s=>`<div class="course"><div class="between"><span>${esc(s.label)}${s.detail?', '+esc(s.detail):''}</span><b>${s.pct}%</b></div><div class="meterbar"><i style="width:${Math.max(0,Math.min(100,s.pct))}%"></i></div></div>`).join('')||'<p class="note">No course added yet.</p>'}</div>
-    <div><h2>Songs</h2>${(d.repertoire||[]).length?'<ul class="rows">'+d.repertoire.map(r=>`<li><div class="main"><h3>${esc(r.piece)}</h3><p>${esc(r.stage)}</p></div></li>`).join('')+'</ul>':'<p class="note">No songs yet. <a href="repertoire.html">Add one</a>.</p>'}</div>
+    <div><h2>Songs</h2>${(d.repertoire||[]).length?'<ul class="rows">'+d.repertoire.map(r=>`<li><div class="main"><h3>${esc(r.piece)}</h3><p>${esc(r.stage)}</p></div></li>`).join('')+'</ul>':'<p class="note">No songs yet. <a href="repertoire.html">Add one</a>.</p>'}<p style="margin:16px 0 0"><a href="recital.html">See what is ready to share</a></p></div>
     <div><h2>Clean tempos</h2>${buildTempos(d.tempos,allStatTempos)}</div>
   </section>
-  <section id="sessions-panel"><div class="between"><h2>Sessions</h2><a class="btn" href="recital.html">Make a recital page</a></div>
+  <section id="sessions-panel"><h2>Sessions</h2>
   ${buildSessionsPanel(d)}</section>`;
   $('meta').textContent='Updated '+(d.updated?dayLabel(d.updated):'at an unknown date');
   wireSessionsPanel();
