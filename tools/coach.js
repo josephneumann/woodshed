@@ -35,6 +35,7 @@
   var IC_SEND = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>';
   var IC_NEW = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>';
   var IC_POP = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg>';
+  var IC_FLOAT = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="3" width="12" height="12" rx="2"/><rect x="11" y="11" width="10" height="10" rx="2"/></svg>';
   var IC_TOOL = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4l-6 6 2.7 2.7 6-6a4 4 0 0 0 5.4-5.4l-2.4 2.4-2.7-2.7Z"/></svg>';
   var IC_MIC = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/></svg>';
   var IC_STOP = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>';
@@ -49,226 +50,139 @@
   var IC_CAMERA = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3Z"/><circle cx="12" cy="13" r="3"/></svg>';
   var IC_CHEV = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>';
 
-  // ---- the Woodshed pick mark (shared silhouette; chip-size + avatar-size) ----
-  // One plectrum path (fat shoulders, point down) rendered at two scales. The chip
-  // (46×52) already inlines its own; this powers the coach-message avatar and can
-  // render any size on the same silhouette.
-  var PICK_PATH = 'M23 50 C18 50 4 34 2 22 C0 10 8 2 23 2 C38 2 46 10 44 22 C42 34 28 50 23 50Z';
-  function pickSvg(w, h, fill, stroke, textFill, fontSize, strokeW) {
-    return '<svg viewBox="0 0 46 52" width="' + w + '" height="' + h + '" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" style="display:block;overflow:visible">'
-      + '<path d="' + PICK_PATH + '" fill="' + fill + '" stroke="' + stroke + '" stroke-width="' + (strokeW || 1.5) + '" stroke-linejoin="round"/>'
-      + '<text x="23" y="27" text-anchor="middle" dominant-baseline="middle" font-family="var(--font-display),Georgia,serif" font-size="' + (fontSize || 18) + '" font-weight="600" fill="' + textFill + '">W</text>'
-      + '</svg>';
-  }
-
   // ---- styles (theme tokens; scoped under .wsc-*) ----
   function injectStyles() {
     if (document.getElementById('wsc-style')) return;
     var s = document.createElement('style'); s.id = 'wsc-style';
-    s.textContent =
-      // immunity shield: tool pages may set global svg sizing (fretboards use
-      // svg{width:100%;min-width:NNNpx}) — neutralize min/max inside every
-      // injected chat surface so those rules can't blow up the icons
-      '.wsc-chip svg,.wsc-drawer svg,.wsc-full svg{min-width:0;max-width:none;min-height:0;max-height:none}'
-      /* guitar-pick chip — plectrum silhouette, point down */
-      + '.wsc-chip{position:fixed;right:20px;bottom:20px;width:46px;height:52px;border-radius:0;'
-      + 'background:none;border:none;cursor:pointer;'
-      + 'display:inline-flex;align-items:center;justify-content:center;z-index:9998;'
-      + 'padding:0;transition:transform .15s ease,filter .15s ease;'
-      + 'filter:drop-shadow(0 3px 7px hsl(26 30% 8%/.32))}'
-      + '.wsc-chip:hover{transform:translateY(-1px) rotate(-4deg);filter:drop-shadow(0 5px 9px hsl(26 30% 8%/.38))}'
-      + '.wsc-chip svg{width:46px;height:52px;display:block;overflow:visible}'
-      + '.wsc-scrim{position:fixed;inset:0;background:hsl(26 30% 6%/.42);z-index:9998;opacity:0;pointer-events:none;transition:opacity .2s ease}'
-      + '.wsc-scrim.open{opacity:1;pointer-events:auto}'
-      + '.wsc-drawer{position:fixed;top:0;right:0;height:100%;width:min(420px,100vw);background:var(--panel);'
-      + 'border-left:1px solid var(--line);box-shadow:var(--shadow-md);z-index:9999;display:flex;flex-direction:column;'
-      + 'transform:translateX(100%);transition:transform .24s cubic-bezier(.4,0,.2,1)}'
-      + '.wsc-drawer.open{transform:translateX(0)}'
-      // shared surface (drawer + full page share .wsc-panel guts)
-      + '.wsc-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:16px 18px 12px;border-bottom:1px solid var(--line);flex:none}'
-      // drawer header is a two-row stack: title row, then a quiet action strip
-      + '.wsc-head.drawer{flex-direction:column;align-items:stretch;gap:8px;padding:14px 16px 10px}'
-      + '.wsc-head-row{display:flex;align-items:center;gap:10px;min-width:0}'
-      + '.wsc-kicker{font-family:var(--font-ui);font-size:.62rem;font-weight:650;letter-spacing:.15em;text-transform:uppercase;color:hsl(var(--brand-strong));margin:0 0 3px}'
-      + '.wsc-title{font-family:var(--font-display);font-weight:580;font-size:1.2rem;line-height:1.1;margin:0;max-width:230px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:default;text-transform:none}'
-      + '.wsc-head.drawer .wsc-title{flex:1 1 auto;max-width:none}'
-      // quiet action strip (row 2, drawer): 30px controls
-      + '.wsc-strip{display:flex;align-items:center;gap:6px}'
-      + '.wsc-strip .wsc-spacer{flex:1 1 auto}'
-      + '.wsc-newbtn{display:inline-flex;align-items:center;gap:5px;height:30px;padding:0 10px;border-radius:8px;border:1px solid var(--line);background:var(--panel2);color:var(--ink);cursor:pointer;font-family:var(--font-ui);font-size:.78rem;font-weight:600;transition:.15s;white-space:nowrap}'
-      + '.wsc-newbtn:hover{border-color:var(--accent);color:var(--accent)}'
-      + '.wsc-newbtn svg{width:14px;height:14px;display:block;flex:none}'
-      + '.wsc-sbtn30{width:30px;height:30px;border-radius:8px;border:1px solid var(--line);background:var(--panel2);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;padding:0;transition:.15s}'
-      + '.wsc-sbtn30:hover{border-color:var(--accent);color:var(--accent)}'
-      + '.wsc-sbtn30 svg{width:15px;height:15px;display:block}'
-      // model pill (drawer) + popover menu
-      + '.wsc-mpill{position:relative;display:inline-flex;align-items:center;gap:4px;height:30px;padding:0 8px 0 11px;border-radius:8px;border:1px solid var(--line);background:var(--panel2);color:var(--ink);cursor:pointer;font-family:var(--font-ui);font-size:.78rem;transition:.15s;white-space:nowrap}'
-      + '.wsc-mpill:hover{border-color:var(--accent);color:var(--accent)}'
-      + '.wsc-mpill svg{width:13px;height:13px;display:block;flex:none;opacity:.8}'
-      + '.wsc-mwrap{position:relative;display:inline-flex}'
-      + '.wsc-mpop{position:absolute;top:calc(100% + 5px);right:0;z-index:20;min-width:240px;background:var(--panel);border:1px solid var(--line);border-radius:10px;box-shadow:var(--shadow-md);padding:5px;display:none;flex-direction:column;gap:1px}'
-      + '.wsc-mpop.open{display:flex}'
-      + '.wsc-mopt{display:flex;flex-direction:column;gap:1px;text-align:left;border:1px solid transparent;background:none;color:var(--ink);border-radius:7px;padding:7px 9px;cursor:pointer;font-family:var(--font-ui);transition:.12s}'
-      + '.wsc-mopt:hover{background:var(--panel2)}'
-      + '.wsc-mopt.sel{border-color:hsl(var(--brand)/.5);background:hsl(var(--brand)/.07)}'
-      + '.wsc-mopt-name{font-size:.84rem;font-weight:600;display:flex;align-items:center;gap:6px}'
-      + '.wsc-mopt-name svg{width:13px;height:13px;color:var(--accent)}'
-      + '.wsc-mopt-desc{font-size:.72rem;color:var(--muted);line-height:1.3}'
-      + '.wsc-title.editable{cursor:text}'
-      + '.wsc-title-in{font-family:var(--font-display);font-weight:580;font-size:1.2rem;line-height:1.1;margin:0;background:var(--panel2);border:1px solid var(--accent);border-radius:6px;color:var(--ink);padding:1px 6px;max-width:230px}'
-      + '.wsc-title-in:focus{outline:none}'
-      + '.wsc-acts{display:flex;gap:6px;align-items:center}'
-      + '.wsc-knob{display:inline-flex;flex-direction:column;align-items:center;gap:1px;background:none;border:none;cursor:pointer;padding:2px 4px;border-radius:8px;transition:.15s}'
-      + '.wsc-knob:hover{background:var(--panel2)}'
-      + '.wsc-knob svg{display:block;min-width:0;max-width:none;width:26px;height:26px}'
-      + '.wsc-knob-label{font-size:8.5px;letter-spacing:.04em;color:var(--muted);white-space:nowrap;line-height:1}'
-      + '.wsc-ibtn{width:32px;height:32px;border-radius:8px;border:1px solid var(--line);background:var(--panel2);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;padding:0;transition:.15s}'
-      + '.wsc-ibtn:hover{border-color:var(--accent);color:var(--accent)}'
-      + '.wsc-ibtn svg{width:15px;height:15px;display:block}'
-      // body wrapper holds chat-view + sessions-view stacked; only one visible
-      + '.wsc-body{flex:1 1 auto;position:relative;overflow:hidden;display:flex;min-height:0}'
-      + '.wsc-view{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;min-height:0}'
-      + '.wsc-view[hidden]{display:none}'
-      + '.wsc-log{flex:1 1 auto;overflow-y:auto;padding:16px 18px;display:flex;flex-direction:column;gap:12px;position:relative}'
-      + '.wsc-row{display:flex;flex-direction:column;gap:12px}'
-      // message-enter animation — applied only on append, not on history render
-      + '@keyframes wsc-enter{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}'
-      + '.wsc-enter{animation:wsc-enter .2s ease-out both}'
-      // a coach turn gets a monogram medallion outside the bubble
-      + '.wsc-turn{display:flex;gap:9px;align-items:flex-start;max-width:100%}'
-      + '.wsc-turn.user{justify-content:flex-end}'
-      + '.wsc-mono{flex:none;width:18px;height:20px;display:flex;align-items:center;justify-content:center;line-height:1;margin-top:2px;filter:drop-shadow(0 1px 2px hsl(26 30% 8%/.28))}'
-      + '.wsc-mono svg{width:18px;height:20px;display:block}'
-      + '.wsc-bwrap{position:relative;max-width:88%;min-width:0}'
-      // break-word (not anywhere): 'anywhere' collapses min-content width, so short
-      // one-word replies shrank to a sliver and broke mid-word ("PO/NG")
-      + '.wsc-msg{padding:10px 13px;border-radius:12px;font-size:.9rem;line-height:1.55;white-space:pre-wrap;overflow-wrap:break-word;min-width:2.5em}'
-      + '.wsc-turn.user .wsc-msg{background:hsl(var(--brand)/.14);border:1px solid hsl(var(--brand)/.4);border-bottom-right-radius:4px}'
-      + '.wsc-turn.coach .wsc-msg{background:var(--panel2);border:1px solid var(--line);border-bottom-left-radius:4px;white-space:normal}'
-      + '.wsc-copy{position:absolute;top:2px;right:2px;width:24px;height:24px;border-radius:6px;border:1px solid var(--line);background:var(--panel);color:var(--muted);cursor:pointer;display:none;align-items:center;justify-content:center;padding:0;transition:.15s}'
-      + '.wsc-turn.coach:hover .wsc-copy{display:inline-flex}'
-      + '.wsc-copy:hover{border-color:var(--accent);color:var(--accent)}'
-      + '.wsc-copy svg{width:13px;height:13px;display:block}'
-      + '.wsc-copy.ok{color:var(--good);border-color:var(--good);display:inline-flex}'
-      // day separator
-      + '.wsc-day{align-self:center;font-size:.68rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);display:flex;align-items:center;gap:8px;width:100%;justify-content:center;margin:2px 0}'
-      + '.wsc-day::before,.wsc-day::after{content:"";height:1px;background:var(--line);flex:1 1 auto;max-width:80px}'
-      // markdown blocks inside a coach bubble
-      + '.wsc-msg .wsc-pre{background:hsl(26 30% 6%/.28);border:1px solid var(--line);border-radius:8px;padding:9px 11px;margin:6px 0;overflow-x:auto;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.82rem;line-height:1.45;white-space:pre}'
-      + '.wsc-msg ul,.wsc-msg ol{margin:6px 0;padding-left:20px}'
-      + '.wsc-msg li{margin:2px 0}'
-      + '.wsc-msg .wsc-h{display:block;font-weight:650;margin:8px 0 3px;font-family:var(--font-display)}'
-      + '.wsc-msg .wsc-quote{border-left:3px solid hsl(var(--brand)/.5);padding:2px 0 2px 10px;margin:5px 0;color:var(--muted)}'
-      + '.wsc-msg .wsc-table{border-collapse:collapse;margin:8px 0;font-size:.84rem;width:100%;display:block;overflow-x:auto}'
-      + '.wsc-msg .wsc-table th,.wsc-msg .wsc-table td{border:1px solid var(--line);padding:5px 9px;text-align:left;vertical-align:top}'
-      + '.wsc-msg .wsc-table th{background:hsl(var(--brand)/.1);font-weight:650;white-space:nowrap}'
-      + '.wsc-msg .wsc-table tr:nth-child(even) td{background:hsl(var(--muted-foreground)/.05)}'
-      + '.wsc-msg code{background:hsl(26 30% 6%/.24);border-radius:4px;padding:.5px 4px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.85em}'
-      + '.wsc-tool{align-self:flex-start;font-size:.74rem;color:var(--muted);display:inline-flex;align-items:center;gap:6px;padding:2px 2px;transition:opacity .3s ease}'
-      + '.wsc-tool svg{width:13px;height:13px;opacity:.8;flex:none}'
-      + '.wsc-tool.spent{opacity:.6}'
-      + '.wsc-empty{color:var(--muted);font-size:.88rem;line-height:1.6;margin:auto 0;text-align:center;padding:0 12px}'
-      + '.wsc-err{align-self:stretch;color:var(--bad);font-size:.82rem;border:1px solid hsl(var(--destructive)/.4);background:hsl(var(--destructive)/.08);border-radius:8px;padding:8px 11px}'
-      + '.wsc-stopped{align-self:center;color:var(--muted);font-size:.76rem;font-style:italic;padding:2px}'
-      // thinking indicator (three dots)
-      + '.wsc-think{align-self:flex-start;display:inline-flex;gap:4px;padding:12px 14px;background:var(--panel2);border:1px solid var(--line);border-radius:12px;border-bottom-left-radius:4px}'
-      + '.wsc-think span{width:6px;height:6px;border-radius:50%;background:var(--muted);animation:wsc-think 1.2s ease-in-out infinite}'
-      + '.wsc-think span:nth-child(2){animation-delay:.18s}.wsc-think span:nth-child(3){animation-delay:.36s}'
-      + '@keyframes wsc-think{0%,80%,100%{opacity:.3;transform:translateY(0)}40%{opacity:1;transform:translateY(-3px)}}'
-      // jump-to-latest pill
-      + '.wsc-jump{position:absolute;left:50%;transform:translateX(-50%);bottom:12px;z-index:5;border:1px solid var(--accent);background:var(--panel);color:var(--accent);border-radius:999px;padding:5px 12px;font-family:var(--font-ui);font-size:.78rem;cursor:pointer;display:none;align-items:center;gap:5px;box-shadow:var(--shadow-md);transition:.15s}'
-      + '.wsc-jump.show{display:inline-flex}'
-      + '.wsc-jump:hover{filter:brightness(1.04)}'
-      + '.wsc-jump svg{width:13px;height:13px;display:block}'
-      + '.wsc-foot{border-top:1px solid var(--line);padding:12px 14px calc(12px + env(safe-area-inset-bottom));display:flex;gap:8px;align-items:flex-end;flex:none}'
-      + '.wsc-foot-knob{flex:none;display:inline-flex;align-items:center}'
-      + '.wsc-ta{flex:1 1 auto;resize:none;background:var(--panel2);color:var(--ink);border:1px solid var(--line);border-radius:10px;'
-      + 'padding:10px 12px;font-family:var(--font-ui);font-size:.9rem;line-height:1.4;max-height:140px;min-height:42px}'
-      + '.wsc-ta:focus{outline:none;border-color:var(--accent)}'
-      + '.wsc-send{flex:none;width:42px;height:42px;border-radius:10px;border:none;background:var(--accent);color:#1a1407;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;padding:0;transition:.15s}'
-      + '.wsc-send:hover{filter:brightness(1.05)}'
-      + '.wsc-send:disabled{opacity:.5;cursor:default}'
-      + '.wsc-send svg{width:18px;height:18px;display:block}'
-      + '.wsc-send.stop{background:var(--panel2);border:1px solid var(--accent);color:var(--accent)}'
-      // mic button (left of the textarea) + recording state
-      + '.wsc-mic{flex:none;height:42px;min-width:42px;padding:0 10px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;transition:.15s;font-family:var(--font-ui);font-size:.82rem;font-variant-numeric:tabular-nums}'
-      + '.wsc-mic:hover{border-color:var(--accent);color:var(--accent)}'
-      + '.wsc-mic:disabled{opacity:.5;cursor:default}'
-      + '.wsc-mic svg{width:18px;height:18px;display:block;flex:none}'
-      + '.wsc-mic.rec{border-color:var(--accent);color:var(--accent);animation:wsc-pulse 1.3s ease-in-out infinite}'
-      + '@keyframes wsc-pulse{0%,100%{box-shadow:0 0 0 0 hsl(var(--brand)/.5)}50%{box-shadow:0 0 0 5px hsl(var(--brand)/0)}}'
-      // camera button (footer, right of mic)
-      + '.wsc-cam{flex:none;width:42px;height:42px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;transition:.15s}'
-      + '.wsc-cam:hover{border-color:var(--accent);color:var(--accent)}'
-      + '.wsc-cam:disabled{opacity:.5;cursor:default}'
-      + '.wsc-cam.armed{border-color:var(--accent);color:var(--accent)}'
-      + '.wsc-cam svg{width:18px;height:18px;display:block}'
-      // pending-image thumbnail chip (sits above the footer)
-      + '.wsc-thumbrow{border-top:1px solid var(--line);padding:8px 14px 0;display:flex;flex:none}'
-      + '.wsc-thumb{position:relative;display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--panel2);border-radius:10px;padding:5px 8px 5px 5px}'
-      + '.wsc-thumb img{width:40px;height:40px;object-fit:cover;border-radius:7px;display:block}'
-      + '.wsc-thumb-meta{font-size:.72rem;color:var(--muted);line-height:1.3;max-width:150px}'
-      + '.wsc-thumb-x{width:22px;height:22px;border-radius:6px;border:1px solid var(--line);background:var(--panel);color:var(--muted);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;padding:0;transition:.15s}'
-      + '.wsc-thumb-x:hover{border-color:var(--bad);color:var(--bad)}'
-      + '.wsc-thumb-x svg{width:12px;height:12px;display:block}'
-      // image bubble in a sent user turn
-      + '.wsc-msgimg{max-width:200px;max-height:200px;border-radius:9px;display:block;margin:0 0 6px}'
-      // quick-action chips under the empty prompt
-      + '.wsc-chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:14px}'
-      + '.wsc-qchip{border:1px solid var(--line);background:var(--panel2);color:var(--ink);border-radius:999px;padding:7px 13px;font-family:var(--font-ui);font-size:.82rem;cursor:pointer;transition:.15s}'
-      + '.wsc-qchip:hover{border-color:var(--accent);color:var(--accent)}'
-      // ---- sessions list (shared: drawer view + full sidebar) ----
-      + '.wsc-slist{flex:1 1 auto;overflow-y:auto;padding:12px 12px 16px;display:flex;flex-direction:column;gap:2px}'
-      + '.wsc-newrow{display:flex;align-items:center;gap:8px;width:100%;text-align:left;border:1px solid var(--accent);background:hsl(var(--brand)/.1);color:hsl(var(--brand-strong));border-radius:10px;padding:10px 12px;cursor:pointer;font-family:var(--font-ui);font-size:.88rem;font-weight:600;transition:.15s;margin-bottom:8px}'
-      + '.wsc-newrow:hover{background:hsl(var(--brand)/.16)}'
-      + '.wsc-newrow svg{width:16px;height:16px;flex:none}'
-      + '.wsc-group{font-size:.62rem;font-weight:650;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);padding:10px 6px 4px}'
-      + '.wsc-srow{position:relative;display:flex;align-items:center;gap:8px;width:100%;text-align:left;border:1px solid transparent;background:none;color:var(--ink);border-radius:9px;padding:9px 10px;cursor:pointer;font-family:var(--font-ui);transition:.12s}'
-      + '.wsc-srow:hover{background:var(--panel2)}'
-      + '.wsc-srow.active{border-color:hsl(var(--brand)/.5);background:hsl(var(--brand)/.07)}'
-      + '.wsc-srow.active::before{content:"";position:absolute;left:0;top:8px;bottom:8px;width:2.5px;border-radius:2px;background:var(--accent)}'
-      + '.wsc-smeta{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:2px}'
-      + '.wsc-stitle{font-size:.86rem;line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}'
-      + '.wsc-ssub{font-size:.7rem;color:var(--muted);display:flex;gap:6px}'
-      + '.wsc-srename{flex:1 1 auto;min-width:0;background:var(--panel);border:1px solid var(--accent);border-radius:6px;color:var(--ink);font-family:var(--font-ui);font-size:.86rem;padding:4px 7px}'
-      + '.wsc-srename:focus{outline:none}'
-      + '.wsc-srow-acts{display:none;gap:2px;flex:none}'
-      + '.wsc-srow:hover .wsc-srow-acts,.wsc-srow:focus-within .wsc-srow-acts{display:inline-flex}'
-      + '.wsc-sbtn{width:26px;height:26px;border-radius:6px;border:none;background:none;color:var(--muted);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;padding:0;transition:.12s}'
-      + '.wsc-sbtn:hover{background:var(--panel);color:var(--accent)}'
-      + '.wsc-sbtn.del:hover{color:var(--bad)}'
-      + '.wsc-sbtn svg{width:14px;height:14px;display:block}'
-      + '.wsc-sbtn.confirm{width:auto;padding:0 8px;font-size:.72rem;color:var(--bad);font-family:var(--font-ui)}'
-      + '.wsc-sempty{color:var(--muted);font-size:.82rem;text-align:center;padding:20px 12px;line-height:1.5}'
-      // full-page variant with sidebar
-      // fills its container (coach.html + session.html both give a bounded flex/grid
-      // height), so the chat runs the full height of the window instead of a fixed cap
-      + '.wsc-full{display:flex;flex-direction:row;height:100%;min-height:420px;background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden;position:relative}'
-      + '.wsc-side{flex:none;width:260px;border-right:1px solid var(--line);display:flex;flex-direction:column;background:var(--panel);min-height:0;overflow:hidden}'
-      + '.wsc-side-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:14px 14px 8px;flex:none}'
-      + '.wsc-side-head .wsc-kicker{margin:0}'
-      + '.wsc-collapse{flex:none;width:26px;height:26px;border-radius:7px;border:1px solid var(--line);background:var(--panel);color:var(--muted);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;padding:0;transition:.15s}'
-      + '.wsc-collapse:hover{border-color:hsl(var(--brand)/.6);color:var(--ink)}'
-      + '.wsc-collapse svg{width:15px;height:15px;stroke:currentColor;stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round}'
-      + '.wsc-main{flex:1 1 auto;display:flex;flex-direction:column;min-width:0;min-height:0}'
-      + '.wsc-full .wsc-drawer-only{display:none}'
-      + '.wsc-hamb{display:none}'
-      // wide screens: the sidebar collapses to nothing, hamburger reappears to reopen
-      + '@media(min-width:721px){'
-      + '.wsc-side{transition:width .2s ease}'
-      + '.wsc-full.side-collapsed .wsc-side{width:0;min-width:0;flex-basis:0;border-right:0}'
-      + '.wsc-full.side-collapsed .wsc-hamb{display:inline-flex}'
-      + '}'
-      // narrow: the sidebar is an off-canvas overlay toggled by the hamburger.
-      // The OPEN state is the base rule; the HIDE rule carries the extra specificity
-      // (:not(.side-open)) so "open" is never contested — robust cascade either way.
-      + '@media(max-width:720px){'
-      + '.wsc-side{position:absolute;top:0;bottom:0;left:0;z-index:6;width:260px;transition:left .2s ease;box-shadow:var(--shadow-md)}'
-      + '.wsc-full:not(.side-open) .wsc-side{left:-268px;box-shadow:none}'
-      + '.wsc-collapse{display:none}'
-      + '.wsc-hamb{display:inline-flex}'
-      + '}'
-      + '@media(max-width:480px){.wsc-chip{right:14px;bottom:14px}}';
+    s.textContent = `
+/* pages may size their own svgs globally; icons in the chat opt out */
+.wsc-drawer svg,.wsc-full svg{display:block;width:18px;height:18px;min-width:0;max-width:none;min-height:0;max-height:none;flex:none}
+.wsc-scrim{position:fixed;inset:0;background:rgb(0 0 0/.5);z-index:9998;opacity:0;pointer-events:none;transition:opacity .2s}
+.wsc-scrim.open{opacity:1;pointer-events:auto}
+.wsc-drawer{position:fixed;top:0;right:0;height:100%;width:min(480px,100vw);z-index:9999;display:flex;flex-direction:column;background:var(--bg);color:var(--ink);font-family:var(--font-ui);
+  transform:translateX(100%);visibility:hidden;transition:transform .24s cubic-bezier(.3,0,.1,1),visibility 0s .24s}
+.wsc-drawer.open{transform:none;visibility:visible;transition:transform .24s cubic-bezier(.3,0,.1,1)}
+
+/* head: painted, title over a row of actions */
+.wsc-head{flex:none;display:flex;flex-direction:column;gap:12px;padding:16px 20px;background:var(--field);color:var(--field-ink)}
+.wsc-head-row,.wsc-strip{display:flex;align-items:center;gap:8px;min-width:0}
+.wsc-title{flex:1 1 auto;min-width:0;margin:0;font-family:var(--font-display);font-weight:400;font-stretch:normal;font-size:1.5rem;line-height:1.15;letter-spacing:-.02em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wsc-title.editable{cursor:text}
+.wsc-title-in{flex:1 1 auto;min-width:0;height:44px;padding:0 10px;border:2px solid currentColor;border-radius:var(--r);background:none;color:inherit;font-family:var(--font-display);font-size:1.25rem}
+.wsc-spacer{flex:1 1 auto}
+.wsc-ibtn,.wsc-newbtn,.wsc-mpill,.wsc-mic,.wsc-cam,.wsc-thumb-x{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-width:44px;height:44px;padding:0;border:1.5px solid var(--field-line);border-radius:var(--r);background:none;color:inherit;font:inherit;font-size:.9375rem;font-weight:550;text-decoration:none;white-space:nowrap;cursor:pointer}
+.wsc-ibtn:hover,.wsc-newbtn:hover,.wsc-mpill:hover,.wsc-mic:hover,.wsc-cam:hover,.wsc-thumb-x:hover{border-color:currentColor}
+.wsc-newbtn{padding:0 14px 0 11px}
+.wsc-mpill{padding:0 11px 0 14px}
+.wsc-mpill svg{width:14px;height:14px}
+.wsc-mwrap{position:relative;display:inline-flex}
+.wsc-mpop{position:absolute;top:calc(100% + 8px);right:0;z-index:20;width:270px;padding:8px;border-radius:14px;background:var(--panel);color:var(--ink);box-shadow:0 0 0 2px var(--ink);display:none;flex-direction:column}
+.wsc-mpop.open{display:flex}
+.wsc-mopt{display:block;padding:10px 12px;border:0;border-radius:var(--r);background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.wsc-mopt:hover{background:var(--panel2)}
+.wsc-mopt.sel{background:var(--ink);color:var(--bg)}
+.wsc-mopt-name{display:block;font-weight:650}
+.wsc-mopt-desc{display:block;font-size:.875rem}
+
+/* the conversation: the Instructor speaks in plain text, you speak in a block */
+.wsc-body{flex:1 1 auto;position:relative;overflow:hidden;display:flex;min-height:0}
+.wsc-view{flex:1 1 auto;min-width:0;min-height:0;display:flex;flex-direction:column}
+.wsc-view[hidden]{display:none}
+.wsc-log{flex:1 1 auto;overflow-y:auto;padding:24px 20px;display:flex;flex-direction:column;gap:20px;position:relative}
+@keyframes wsc-enter{from{opacity:0}to{opacity:1}}
+.wsc-enter{animation:wsc-enter .2s ease-out both}
+.wsc-turn{display:flex;max-width:100%}
+.wsc-turn.user{justify-content:flex-end}
+.wsc-bwrap{position:relative;max-width:100%;min-width:0}
+.wsc-turn.user .wsc-bwrap{max-width:86%}
+/* break-word, not anywhere: 'anywhere' shrinks one-word replies to a sliver */
+.wsc-msg{font-size:1.0625rem;line-height:1.55;white-space:pre-wrap;overflow-wrap:break-word;min-width:2.5em}
+.wsc-turn.user .wsc-msg{padding:11px 16px;border-radius:18px 18px 4px 18px;background:var(--ink);color:var(--bg);line-height:1.45}
+.wsc-turn.coach .wsc-msg{white-space:normal}
+.wsc-copy{position:absolute;top:-6px;right:-4px;width:36px;height:36px;display:grid;place-items:center;border:0;border-radius:var(--r);background:var(--panel2);color:var(--ink);cursor:pointer;opacity:0}
+.wsc-turn.coach:hover .wsc-copy,.wsc-copy:focus-visible,.wsc-copy.ok{opacity:1}
+.wsc-day{align-self:center;font-size:.875rem;font-weight:550;color:var(--muted)}
+.wsc-msg .wsc-pre{background:var(--panel2);border-radius:var(--r);padding:12px 14px;margin:10px 0;overflow-x:auto;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.875rem;line-height:1.45;white-space:pre}
+.wsc-msg ul,.wsc-msg ol{margin:8px 0;padding-left:22px}
+.wsc-msg li{margin:4px 0}
+.wsc-msg .wsc-h{display:block;font-weight:650;font-size:1.1875rem;margin:14px 0 4px}
+.wsc-msg .wsc-quote{padding-left:16px;margin:8px 0;border-left:3px solid var(--line)}
+.wsc-msg .wsc-table{display:block;overflow-x:auto;border-collapse:collapse;margin:10px 0;font-size:.9375rem}
+.wsc-msg .wsc-table th,.wsc-msg .wsc-table td{border:0;border-bottom:1px solid var(--line);padding:7px 14px 7px 0;text-align:left;vertical-align:top}
+.wsc-msg .wsc-table th{border-bottom:2px solid var(--ink);color:inherit}
+.wsc-msg code{background:var(--panel2);border-radius:4px;padding:1px 5px;font-size:.88em}
+.wsc-msgimg{max-width:220px;max-height:220px;border-radius:var(--r);display:block;margin:4px 0 8px}
+.wsc-tool{align-self:flex-start;display:inline-flex;align-items:center;gap:8px;font-size:.9375rem;color:var(--muted)}
+.wsc-tool svg{width:16px;height:16px}
+.wsc-stopped{align-self:center;color:var(--muted);font-size:.9375rem}
+.wsc-err{padding:12px 16px;border-radius:var(--r);background:var(--bad);color:var(--bg);font-size:.9688rem;line-height:1.4}
+.wsc-empty{margin:auto 0;font-size:1.1875rem;line-height:1.45;font-weight:500}
+.wsc-chips{display:grid;gap:0;margin-top:24px;border-top:2px solid var(--ink)}
+.wsc-qchip{min-height:54px;padding:8px 0;border:0;border-bottom:1px solid var(--line);background:none;color:inherit;font:inherit;font-size:1.0625rem;font-weight:600;text-align:left;cursor:pointer}
+.wsc-qchip:hover{text-decoration:underline;text-underline-offset:3px}
+.wsc-think{align-self:flex-start;display:inline-flex;gap:6px;padding:8px 0}
+.wsc-think span{width:9px;height:9px;border-radius:50%;background:var(--ink);animation:wsc-think 1.2s ease-in-out infinite}
+.wsc-think span:nth-child(2){animation-delay:.18s}.wsc-think span:nth-child(3){animation-delay:.36s}
+@keyframes wsc-think{0%,80%,100%{opacity:.25}40%{opacity:1}}
+.wsc-jump{position:sticky;align-self:center;bottom:0;order:9;z-index:5;display:none;align-items:center;gap:7px;height:40px;padding:0 16px;border:0;border-radius:99px;background:var(--ink);color:var(--bg);font:inherit;font-size:.9375rem;font-weight:600;cursor:pointer}
+.wsc-jump.show{display:inline-flex}
+
+/* composer */
+.wsc-foot{flex:none;display:flex;gap:8px;align-items:flex-end;padding:12px 16px calc(16px + env(safe-area-inset-bottom))}
+.wsc-foot .wsc-mic,.wsc-foot .wsc-cam{border-color:var(--line);height:52px;min-width:48px}
+.wsc-mic{font-variant-numeric:tabular-nums}
+.wsc-ta{flex:1 1 auto;min-width:0;resize:none;min-height:52px;max-height:160px;padding:13px 15px;border:1.5px solid var(--ink);border-radius:var(--r);background:var(--panel);color:var(--ink);font-family:var(--font-ui);font-size:1.0625rem;line-height:1.4}
+.wsc-send{flex:none;width:52px;height:52px;display:grid;place-items:center;padding:0;border:0;border-radius:50%;background:var(--field);color:var(--field-ink);cursor:pointer}
+.stage .wsc-send{background:var(--field-ink);color:#000}
+.wsc-send:disabled,.wsc-mic:disabled,.wsc-cam:disabled{opacity:.45;cursor:default}
+.wsc-send.stop{background:var(--ink);color:var(--bg)}
+.wsc-foot .wsc-mic.rec{padding:0 14px;border-color:var(--bad);background:var(--bad);color:var(--bg)}
+.wsc-foot .wsc-cam.armed{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.wsc-thumbrow{flex:none;display:flex;padding:8px 16px 0}
+.wsc-thumb{display:flex;align-items:center;gap:12px;font-size:.9375rem}
+.wsc-thumb img{width:52px;height:52px;object-fit:cover;border-radius:var(--r)}
+.wsc-thumb-x{border-color:var(--line)}
+
+/* past conversations */
+.wsc-slist{flex:1 1 auto;overflow-y:auto;padding:14px 12px 20px;display:flex;flex-direction:column}
+.wsc-newrow{display:flex;align-items:center;gap:10px;min-height:50px;padding:0 14px;margin-bottom:8px;border:1.5px solid currentColor;border-radius:var(--r);background:none;color:inherit;font:inherit;font-weight:650;cursor:pointer}
+.wsc-newrow:hover{background:color-mix(in srgb,currentColor 10%,transparent)}
+.wsc-group{padding:16px 14px 4px;font-size:.875rem;font-weight:550}
+.wsc-srow{position:relative;display:flex;align-items:center;gap:8px;min-height:54px;padding:8px 14px;border:0;border-radius:var(--r);background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.wsc-srow:hover{background:color-mix(in srgb,currentColor 9%,transparent)}
+.wsc-srow.active{background:var(--ink);color:var(--bg)}
+.wsc-side .wsc-srow.active{background:var(--field-ink);color:var(--field)}
+.wsc-smeta{flex:1 1 auto;min-width:0}
+.wsc-stitle{font-weight:600;line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wsc-ssub{display:flex;gap:10px;font-size:.875rem}
+.wsc-srename{flex:1 1 auto;min-width:0;height:40px;padding:0 10px;border:2px solid var(--ink);border-radius:var(--r);background:var(--panel);color:var(--ink);font:inherit}
+.wsc-srow-acts{display:none;flex:none}
+.wsc-srow:hover .wsc-srow-acts,.wsc-srow:focus-within .wsc-srow-acts,.wsc-srow.active .wsc-srow-acts{display:inline-flex}
+.wsc-sbtn{min-width:36px;height:36px;display:inline-grid;place-items:center;padding:0;border:0;border-radius:var(--r);background:none;color:inherit;font:inherit;cursor:pointer}
+.wsc-sbtn:hover{background:color-mix(in srgb,currentColor 16%,transparent)}
+.wsc-sbtn svg{width:16px;height:16px}
+.wsc-sbtn.confirm{padding:0 12px;background:var(--bad);color:var(--bg);font-size:.875rem;font-weight:650}
+.wsc-sempty{padding:16px 14px;line-height:1.45}
+
+/* full page: list | conversation. The page gives #coachFullPage its height. */
+.wsc-full{container-type:inline-size;display:flex;width:100%;height:100%;min-height:0;overflow:hidden;position:relative;background:var(--bg);color:var(--ink)}
+.wsc-side{flex:none;width:300px;display:flex;flex-direction:column;min-height:0;overflow:hidden;background:var(--field-2);color:var(--field-ink)}
+.wsc-side-head{flex:none;display:flex;align-items:center;justify-content:space-between;padding:16px 16px 0 26px}
+.wsc-side-head h2{margin:0;font-size:1.1875rem;white-space:nowrap}
+.wsc-main{flex:1 1 auto;display:flex;flex-direction:column;min-width:0;min-height:0}
+.wsc-hamb{display:none}
+@container(min-width:861px){
+  .wsc-full.side-collapsed .wsc-side{display:none}
+  .wsc-full.side-collapsed .wsc-hamb{display:inline-flex}
+}
+@container(max-width:560px){.wsc-newbtn span{display:none}.wsc-newbtn{padding:0}}
+@media(max-width:460px){.wsc-newbtn span{display:none}.wsc-newbtn{padding:0}}
+@container(max-width:860px){
+  .wsc-side{position:absolute;inset:0 auto 0 0;z-index:6;width:min(320px,88%);transform:translateX(-101%);visibility:hidden;transition:transform .2s,visibility 0s .2s}
+  .wsc-full.side-open .wsc-side{transform:none;visibility:visible;transition:transform .2s}
+  .wsc-hamb{display:inline-flex}
+}
+`;
     document.head.appendChild(s);
   }
 
@@ -449,12 +363,6 @@
     maybeDaySep(ui, ts);
     var turn = el('wsc-turn ' + (role === 'user' ? 'user' : 'coach'));
     if (animate) turn.classList.add('wsc-enter');
-    if (role === 'coach') {
-      var mono = document.createElement('div'); mono.className = 'wsc-mono'; mono.setAttribute('aria-hidden', 'true');
-      // mini pick avatar — panel fill, amber stroke, serif W (shared silhouette)
-      mono.innerHTML = pickSvg(18, 20, 'var(--panel)', 'hsl(var(--brand))', 'hsl(var(--brand))', 15, 1.5);
-      turn.appendChild(mono);
-    }
     var bwrap = el('wsc-bwrap');
     var m = document.createElement('div'); m.className = 'wsc-msg';
     if (role === 'coach') { m.innerHTML = md(text); }
@@ -1064,7 +972,7 @@
   }
 
   // =====================================================================
-  //  MODEL KNOB (amp-style) — unchanged
+  //  MODEL CHOICE
   // =====================================================================
   var COACH_MODELS = [
     ['claude-sonnet-4-6', 'Sonnet 4.6', 'The everyday coach — quick and sharp'],
@@ -1078,49 +986,15 @@
     var i = COACH_MODELS.findIndex(function (m) { return m[0] === saved })
     return i >= 0 ? i : 0
   }
-  function makeKnob(onChange) {
-    var wrap = document.createElement('button')
-    wrap.type = 'button'; wrap.className = 'wsc-knob'
-    var idx = getModelIdx()
-    function draw() {
-      idx = getModelIdx()
-      var m = COACH_MODELS[idx]
-      var angle = -135 + (270 / (COACH_MODELS.length - 1)) * idx
-      var ticks = COACH_MODELS.map(function (_, i) {
-        var a = (-135 + (270 / (COACH_MODELS.length - 1)) * i) * Math.PI / 180
-        var x1 = 15 + Math.sin(a) * 12.5, y1 = 15 - Math.cos(a) * 12.5
-        var x2 = 15 + Math.sin(a) * 14.5, y2 = 15 - Math.cos(a) * 14.5
-        return '<line x1="' + x1.toFixed(1) + '" y1="' + y1.toFixed(1) + '" x2="' + x2.toFixed(1) + '" y2="' + y2.toFixed(1) + '" stroke="' + (i === idx ? 'hsl(var(--brand))' : 'var(--muted)') + '" stroke-width="1.6" stroke-linecap="round" opacity="' + (i === idx ? '1' : '.55') + '"/>'
-      }).join('')
-      wrap.innerHTML =
-        '<svg viewBox="0 0 30 30" width="26" height="26" aria-hidden="true">' + ticks +
-        '<circle cx="15" cy="15" r="10.5" fill="var(--panel2)" stroke="hsl(38 35% 42%)" stroke-width="1.4"/>' +
-        '<line x1="15" y1="15" x2="' + (15 + Math.sin(angle * Math.PI / 180) * 8).toFixed(1) + '" y2="' + (15 - Math.cos(angle * Math.PI / 180) * 8).toFixed(1) + '" stroke="hsl(var(--brand))" stroke-width="2.4" stroke-linecap="round"/>' +
-        '</svg><span class="wsc-knob-label">' + m[1] + '</span>'
-      wrap.title = 'Coach model: ' + m[1] + ' — ' + m[2] + ' (click to switch)'
-      wrap.setAttribute('aria-label', wrap.title)
-    }
-    wrap.addEventListener('click', function () {
-      idx = (getModelIdx() + 1) % COACH_MODELS.length
-      try { localStorage.setItem('coachModel', COACH_MODELS[idx][0]) } catch (e) {}
-      draw()
-      modelPills.forEach(function (p) { p.redraw(); })
-      if (onChange) onChange()
-    })
-    draw()
-    wrap._redraw = draw
-    return wrap
-  }
   function currentModel() { return COACH_MODELS[getModelIdx()][0] }
 
-  // model selection as a readable pill + compact popover (drawer header).
+  // model selection as a button + popover in the chat header.
   // Every mounted pill re-renders its label when the choice changes.
   var modelPills = [];   // {label, redraw}
   function setModel(idx) {
     if (idx < 0 || idx >= COACH_MODELS.length) return;
     try { localStorage.setItem('coachModel', COACH_MODELS[idx][0]); } catch (e) {}
     modelPills.forEach(function (p) { p.redraw(); });
-    mountedUIs.forEach(function (u) { if (u.knobRedraw) u.knobRedraw(); });
   }
   function makeModelPill() {
     var wrap = document.createElement('div'); wrap.className = 'wsc-mwrap';
@@ -1130,20 +1004,19 @@
     function redraw() {
       var m = COACH_MODELS[getModelIdx()];
       label.textContent = m[1];
-      pill.title = 'Coach model: ' + m[1] + ' — ' + m[2] + ' (click to switch)';
-      pill.setAttribute('aria-label', pill.title);
+      pill.title = m[2];
+      pill.setAttribute('aria-label', 'Model: ' + m[1] + '. Change it');
       // repaint option rows' selection state
       Array.prototype.forEach.call(pop.children, function (opt, i) {
         opt.classList.toggle('sel', i === getModelIdx());
-        var tick = opt.querySelector('.wsc-mopt-tick');
-        if (tick) tick.innerHTML = (i === getModelIdx()) ? IC_CHECK : '';
+        opt.setAttribute('aria-checked', String(i === getModelIdx()));
       });
     }
     pill.innerHTML = ''; pill.appendChild(label);
     var chev = document.createElement('span'); chev.innerHTML = IC_CHEV; pill.appendChild(chev);
     COACH_MODELS.forEach(function (m, i) {
-      var opt = document.createElement('button'); opt.type = 'button'; opt.className = 'wsc-mopt'; opt.setAttribute('role', 'menuitem');
-      opt.innerHTML = '<span class="wsc-mopt-name"><span class="wsc-mopt-tick"></span>' + escapeHtml(m[1]) + '</span>'
+      var opt = document.createElement('button'); opt.type = 'button'; opt.className = 'wsc-mopt'; opt.setAttribute('role', 'menuitemradio');
+      opt.innerHTML = '<span class="wsc-mopt-name">' + escapeHtml(m[1]) + '</span>'
         + '<span class="wsc-mopt-desc">' + escapeHtml(m[2]) + '</span>';
       opt.addEventListener('click', function (e) { e.stopPropagation(); setModel(i); closePop(); });
       pop.appendChild(opt);
@@ -1215,12 +1088,12 @@
     while (node.firstChild) node.removeChild(node.firstChild);
     // New session primary row
     var nb = document.createElement('button'); nb.type = 'button'; nb.className = 'wsc-newrow';
-    nb.innerHTML = IC_NEW + '<span>New session</span>'; nb.setAttribute('aria-label', 'New session');
+    nb.innerHTML = IC_NEW + '<span>New chat</span>';
     nb.addEventListener('click', function () { newSession(ui); });
     node.appendChild(nb);
 
     if (!sessionList.length) {
-      node.appendChild(textNode('wsc-sempty', 'No conversations yet. Start one and it lands here.'));
+      node.appendChild(textNode('wsc-sempty', 'No conversations yet.'));
       return;
     }
     var groups = {}; BUCKET_ORDER.forEach(function (b) { groups[b] = []; });
@@ -1242,7 +1115,7 @@
     var title = textNode('wsc-stitle', s.title || 'Untitled');
     title.title = s.title || '';
     var sub = el('wsc-ssub');
-    sub.innerHTML = '<span>' + escapeHtml(relTime(s.updated)) + '</span>' + (s.count ? '<span>· ' + s.count + '</span>' : '');
+    sub.innerHTML = '<span>' + escapeHtml(relTime(s.updated)) + '</span>' + (s.count ? '<span>' + s.count + (s.count === 1 ? ' message' : ' messages') + '</span>' : '');
     meta.appendChild(title); meta.appendChild(sub);
 
     var acts = el('wsc-srow-acts');
@@ -1409,7 +1282,7 @@
     if (ui.cam) ui.cam.classList.add('armed');
     var chip = el('wsc-thumb');
     var im = document.createElement('img'); im.src = pendingImage.dataUrl; im.alt = 'Attached photo';
-    var meta = textNode('wsc-thumb-meta', 'Photo attached — sends with your next message');
+    var meta = textNode('wsc-thumb-meta', 'Sends with your next message');
     var x = document.createElement('button'); x.type = 'button'; x.className = 'wsc-thumb-x'; x.innerHTML = IC_X; x.title = 'Remove photo'; x.setAttribute('aria-label', 'Remove photo');
     x.addEventListener('click', function () { clearPendingImage(); });
     chip.appendChild(im); chip.appendChild(meta); chip.appendChild(x);
@@ -1433,61 +1306,33 @@
     var ui = { mount: mount, isFull: isFull, nearBottom: true, toolLines: [], lastDay: null, think: null };
 
     // --- header ---
-    var head, title;
+    // One row on the full page, two in the drawer. Every action is a real button.
+    function action(tag, cls, icon, label, fn) {
+      var b = document.createElement(tag); if (tag === 'button') b.type = 'button';
+      b.className = cls; b.innerHTML = icon; b.title = label; b.setAttribute('aria-label', label);
+      if (fn) b.addEventListener('click', fn);
+      return b;
+    }
+    var head = el('wsc-head'), row1 = el('wsc-head-row');
+    var title = document.createElement('h2'); title.className = 'wsc-title'; title.textContent = 'The Instructor';
+    ui.titleEl = title;
+    var newBtn = action('button', 'wsc-newbtn', IC_NEW + '<span>New chat</span>', 'Start a new conversation', function () { newSession(ui); });
     if (isFull) {
-      // full-page header keeps its established single-row layout (kicker + title + acts)
-      head = el('wsc-head');
-      var htxt = document.createElement('div');
-      var kicker = document.createElement('p'); kicker.className = 'wsc-kicker'; kicker.textContent = 'The Woodshed · Coach';
-      title = document.createElement('h2'); title.className = 'wsc-title'; title.textContent = 'The Instructor';
-      htxt.appendChild(kicker); htxt.appendChild(title);
-      ui.titleEl = title;
-      title.classList.add('editable'); title.title = 'Click to rename';
-      title.addEventListener('click', function () { inlineRenameHeader(ui); });
-      head.appendChild(htxt);
-
-      var acts = el('wsc-acts');
-      var hamb = document.createElement('button'); hamb.type = 'button'; hamb.className = 'wsc-ibtn wsc-hamb'; hamb.innerHTML = IC_MENU; hamb.title = 'Sessions'; hamb.setAttribute('aria-label', 'Toggle sessions');
-      hamb.addEventListener('click', function () { toggleSidebar(); });
-      acts.appendChild(hamb);
-      var newBtn = el('wsc-ibtn'); newBtn.innerHTML = IC_NEW; newBtn.title = 'New session'; newBtn.setAttribute('aria-label', 'New session');
-      newBtn.addEventListener('click', function () { newSession(ui); });
-      acts.appendChild(newBtn);
-      head.appendChild(acts);
-    } else {
-      // DRAWER header — two-row stack.
-      // Row 1: session title (sentence case, ellipsis) + close ✕ at far right.
-      head = el('wsc-head drawer');
-      var row1 = el('wsc-head-row');
-      title = document.createElement('h2'); title.className = 'wsc-title'; title.textContent = 'The Instructor';
-      ui.titleEl = title;
-      row1.appendChild(title);
-      var closeBtn = el('wsc-sbtn30'); closeBtn.innerHTML = IC_X; closeBtn.title = 'Close'; closeBtn.setAttribute('aria-label', 'Close coach');
-      closeBtn.addEventListener('click', closeDrawer);
-      row1.appendChild(closeBtn);
+      title.classList.add('editable'); title.addEventListener('click', function () { inlineRenameHeader(ui); });
+      row1.appendChild(action('button', 'wsc-ibtn wsc-hamb', IC_MENU, 'Show past conversations', toggleSidebar));
+      row1.appendChild(title); row1.appendChild(makeModelPill()); row1.appendChild(newBtn);
       head.appendChild(row1);
-
-      // Row 2: quiet action strip — labeled +New, history toggle, model pill, pop-out.
+    } else {
+      row1.appendChild(title); row1.appendChild(action('button', 'wsc-ibtn', IC_X, 'Close', closeDrawer));
       var strip = el('wsc-strip');
-      var newBtnL = document.createElement('button'); newBtnL.type = 'button'; newBtnL.className = 'wsc-newbtn';
-      newBtnL.innerHTML = IC_NEW + '<span>New session</span>'; newBtnL.title = 'New session'; newBtnL.setAttribute('aria-label', 'New session');
-      newBtnL.addEventListener('click', function () { newSession(ui); });
-      strip.appendChild(newBtnL);
-      var histBtn = el('wsc-sbtn30'); histBtn.innerHTML = IC_HISTORY; histBtn.title = 'Sessions'; histBtn.setAttribute('aria-label', 'Show sessions');
-      histBtn.addEventListener('click', function () { showSessionsView(ui); });
-      strip.appendChild(histBtn);
-      strip.appendChild(el('wsc-spacer'));
+      strip.appendChild(newBtn);
+      strip.appendChild(action('button', 'wsc-ibtn', IC_HISTORY, 'Show past conversations', function () { showSessionsView(ui); }));
       strip.appendChild(makeModelPill());
-      // float: a true always-on-top companion window (Document PiP; popup fallback)
-      // so the Instructor can sit over the tools while you work.
-      var floatBtn = document.createElement('button'); floatBtn.type = 'button'; floatBtn.className = 'wsc-sbtn30';
-      floatBtn.innerHTML = '<svg viewBox="0 0 24 24" style="width:15px;height:15px;stroke:currentColor;stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round"><rect x="3" y="3" width="12" height="12" rx="2"/><rect x="11" y="11" width="10" height="10" rx="2"/></svg>';
-      floatBtn.title = 'Float the Instructor over your other windows'; floatBtn.setAttribute('aria-label', floatBtn.title);
-      floatBtn.addEventListener('click', function () { floatCoach(); });
-      strip.appendChild(floatBtn);
-      var popBtn = document.createElement('a'); popBtn.className = 'wsc-sbtn30'; popBtn.innerHTML = IC_POP; popBtn.href = 'coach.html'; popBtn.title = 'Pop out to full page'; popBtn.setAttribute('aria-label', 'Open full coach page');
+      strip.appendChild(el('wsc-spacer'));
+      strip.appendChild(action('button', 'wsc-ibtn', IC_FLOAT, 'Float the Instructor over your other windows', floatCoach));
+      var popBtn = action('a', 'wsc-ibtn', IC_POP, 'Open as a full page'); popBtn.href = 'coach.html';
       strip.appendChild(popBtn);
-      head.appendChild(strip);
+      head.appendChild(row1); head.appendChild(strip);
     }
 
     // --- body: chat view (+ sessions view for the drawer) ---
@@ -1517,11 +1362,8 @@
     var mic = document.createElement('button'); mic.className = 'wsc-mic'; mic.type = 'button'; mic.innerHTML = IC_MIC; mic.title = 'Record a take'; mic.setAttribute('aria-label', 'Record a take');
     var cam = document.createElement('button'); cam.className = 'wsc-cam'; cam.type = 'button'; cam.innerHTML = IC_CAMERA; cam.title = 'Attach a photo'; cam.setAttribute('aria-label', 'Attach a photo');
     var fileIn = document.createElement('input'); fileIn.type = 'file'; fileIn.accept = 'image/*'; fileIn.setAttribute('capture', 'environment'); fileIn.style.display = 'none';
-    var ta = document.createElement('textarea'); ta.className = 'wsc-ta'; ta.rows = 1; ta.placeholder = 'Message the Instructor…'; ta.setAttribute('aria-label', 'Message the Instructor');
+    var ta = document.createElement('textarea'); ta.className = 'wsc-ta'; ta.rows = 1; ta.placeholder = 'Message'; ta.setAttribute('aria-label', 'Message the Instructor');
     var send = document.createElement('button'); send.className = 'wsc-send'; send.type = 'button'; send.innerHTML = IC_SEND; send.title = 'Send'; send.setAttribute('aria-label', 'Send message'); send.disabled = true;
-    // full-page: dock the model knob in the footer, immediately left of the mic button
-    if (isFull) { var footKnob = el('wsc-foot-knob'); var kb = makeKnob(); footKnob.appendChild(kb); foot.appendChild(footKnob); ui.knobRedraw = kb._redraw; }
-    // order: [full-page: knob] · mic · camera · textarea · send
     foot.appendChild(mic); foot.appendChild(cam); foot.appendChild(fileIn); foot.appendChild(ta); foot.appendChild(send);
     chatView.appendChild(foot);
     ui.ta = ta; ui.send = send; ui.mic = mic; ui.cam = cam; ui.fileIn = fileIn;
@@ -1531,11 +1373,10 @@
     // sessions view (drawer only — full page has the sidebar instead)
     if (!isFull) {
       var sessView = el('wsc-view'); sessView.hidden = true;
-      var sHead = el('wsc-head');
-      var backBtn = el('wsc-ibtn'); backBtn.innerHTML = IC_BACK; backBtn.title = 'Back to chat'; backBtn.setAttribute('aria-label', 'Back to chat');
-      backBtn.addEventListener('click', function () { showChatView(ui); });
-      var sTitle = document.createElement('div'); sTitle.innerHTML = '<p class="wsc-kicker">The Woodshed · Coach</p><h2 class="wsc-title">Sessions</h2>';
-      sHead.appendChild(backBtn); sHead.appendChild(sTitle);
+      var sHead = el('wsc-head'), sRow = el('wsc-head-row');
+      var sTitle = document.createElement('h2'); sTitle.className = 'wsc-title'; sTitle.textContent = 'Past conversations';
+      sRow.appendChild(action('button', 'wsc-ibtn', IC_BACK, 'Back to the chat', function () { showChatView(ui); })); sRow.appendChild(sTitle);
+      sHead.appendChild(sRow);
       var slist = el('wsc-slist');
       sessView.appendChild(sHead); sessView.appendChild(slist);
       body.appendChild(sessView);
@@ -1712,7 +1553,7 @@
       streaming = false; abortCtrl = null; activeUI = null;
       hideThinking(ui);
       flushCoachRender();
-      var s = textNode('wsc-stopped', '— stopped —'); ui.log.appendChild(s); maybeScroll(ui);
+      var s = textNode('wsc-stopped', 'Stopped'); ui.log.appendChild(s); maybeScroll(ui);
       spendToolLines(ui);
       mountedUIs.forEach(function (u) { setSendReady(u); updateSendState(u); });
     }
@@ -1772,8 +1613,8 @@
     var blob = new Blob(recChunks, { type: type });
     recorder = null; recChunks = [];
     setMicIdle(ui); ui.mic.disabled = true;
-    if (!blob.size) { addErr(ui, 'That take was empty — nothing was captured.'); ui.mic.disabled = false; return; }
-    var statusLine = addStatus(ui, 'analyzing take…');
+    if (!blob.size) { addErr(ui, 'That take was empty. Check the microphone in settings and try again.'); ui.mic.disabled = false; return; }
+    var statusLine = addStatus(ui, 'Listening back to your take');
     analyzeAndUpload(ui, blob, statusLine);
   }
   function analyzeAndUpload(ui, blob, statusLine) {
@@ -1784,7 +1625,7 @@
       analysis = res;
     }).catch(function (e) {
       analysis = null;
-      if (statusLine) statusLine.querySelector('span').textContent = 'analysis failed — saving the raw take…';
+      if (statusLine) statusLine.querySelector('span').textContent = 'Could not pick out the notes, saving the audio';
     }).then(function () {
       return uploadTake(blob);
     }).then(function (up) {
@@ -1793,7 +1634,7 @@
       var path = (up && up.ok) ? up.path : '';
       if (analysis) {
         window.__coachTake = { report: analysis.report, recording: path, noteCount: analysis.noteCount, durationSec: analysis.durationSec };
-        addStatus(ui, 'take analyzed · ' + analysis.noteCount + ' notes · ' + analysis.durationSec.toFixed(1) + 's' + (path ? ' · saved' : ''));
+        addStatus(ui, 'Take heard: ' + analysis.noteCount + ' notes in ' + analysis.durationSec.toFixed(1) + ' seconds' + (path ? ', saved' : ''));
       } else {
         window.__coachTake = { report: 'RECORDING ANALYSIS — automatic note detection failed on this take. ' + (path ? 'The raw audio was saved at ' + path + '.' : 'The raw audio was not saved.') + ' Ask the student what they played and how it felt.', recording: path, noteCount: 0, durationSec: 0 };
         addErr(ui, path ? 'Couldn’t analyze the notes, but the take was saved. Tell the Instructor what you played.' : 'Couldn’t analyze the notes or save the audio. Try again with a shorter take.');
@@ -1854,7 +1695,7 @@
     if (drawer) return;
     scrim = el('wsc-scrim');
     scrim.addEventListener('click', closeDrawer);
-    drawer = el('wsc-drawer');
+    drawer = el('wsc-drawer'); drawer.dataset.area = 'today';   // the Instructor is always Fiesta red
     drawer.setAttribute('role', 'dialog'); drawer.setAttribute('aria-label', 'The Instructor');
     document.body.appendChild(scrim); document.body.appendChild(drawer);
     drawerUI = makeUI(drawer, false);
@@ -1911,14 +1752,11 @@
   // off-canvas overlay. The hamburger and the sidebar chevron both call this.
   function toggleSidebar() {
     if (!FULL) return;
-    if (window.matchMedia && window.matchMedia('(min-width:721px)').matches) {
+    if (FULL.clientWidth > 860) {
       var collapsed = FULL.classList.toggle('side-collapsed');
       try { localStorage.setItem('coachSideCollapsed', collapsed ? '1' : '0'); } catch (e) {}
     } else {
-      var open = FULL.classList.toggle('side-open');
-      // inline belt: guarantees the slide regardless of stylesheet cascade quirks
-      var side = FULL.querySelector('.wsc-side');
-      if (side) side.style.left = open ? '0px' : '';
+      FULL.classList.toggle('side-open');
     }
   }
 
@@ -1990,12 +1828,10 @@
     FULL.classList.add('wsc-full');
     var side = el('wsc-side');
     var sideHead = el('wsc-side-head');
-    var sk = document.createElement('div'); sk.innerHTML = '<p class="wsc-kicker">Sessions</p>';
-    sideHead.appendChild(sk);
-    var collapse = document.createElement('button'); collapse.type = 'button'; collapse.className = 'wsc-collapse';
-    collapse.innerHTML = '<svg viewBox="0 0 24 24"><path d="m14 6-6 6 6 6"/></svg>';
-    collapse.title = 'Collapse sessions'; collapse.setAttribute('aria-label', 'Collapse sessions panel');
-    collapse.addEventListener('click', function () { toggleSidebar(); });
+    sideHead.innerHTML = '<h2>Conversations</h2>';
+    var collapse = document.createElement('button'); collapse.type = 'button'; collapse.className = 'wsc-ibtn';
+    collapse.innerHTML = IC_BACK; collapse.title = 'Hide past conversations'; collapse.setAttribute('aria-label', collapse.title);
+    collapse.addEventListener('click', toggleSidebar);
     sideHead.appendChild(collapse);
     var slist = el('wsc-slist');
     side.appendChild(sideHead); side.appendChild(slist);
@@ -2017,14 +1853,7 @@
     renderPracticeStrip();
     flushSessionQueue();   // deliver any session records stranded offline
     if (FULL) { buildFullPage(); return; }
-    var chip = document.createElement('button');
-    chip.className = 'wsc-chip'; chip.type = 'button';
-    // guitar pick: classic rounded-triangle plectrum, point DOWN, ~46×52px
-    // fat rounded shoulders, gentle taper; 'W' monogram — shares the avatar silhouette
-    chip.innerHTML = pickSvg(46, 52, 'var(--panel)', 'hsl(var(--brand))', 'hsl(var(--brand))', 18, 1.5);
-    chip.title = 'Ask the Instructor'; chip.setAttribute('aria-label', 'Open the Instructor coach');
-    chip.addEventListener('click', openDrawer);
-    document.body.appendChild(chip);
+    // elsewhere the drawer opens from the Instructor button in the header (header.js)
   }
   if (document.body) boot(); else document.addEventListener('DOMContentLoaded', boot);
 })();

@@ -1,341 +1,248 @@
 /* ============================================================
-   The Woodshed — single source of truth for theme + shared UI.
-   Linked by the home page AND every tool. shadcn "Zinc" tokens
-   (light in :root, dark in .dark). Tool stylesheets use the
-   short aliases (--bg, --panel, --ink, --accent, ...) which
-   derive from the tokens, so they adapt to dark automatically.
-   Tool-specific colors (fretboard dots: --root, --accent2, etc.)
-   stay in each tool's own :root.
+   The Woodshed: Custom Color.
+   theme.css = paint (tokens), type, the header and the tool wall.
+   ui.css    = every shared component a page is built from.
+   Link both, in that order. See BRAND.md for the reasoning.
+
+   Each practice area has one finish. <html data-area="neck"> paints
+   the page; data-area on any element re-paints just that element
+   (that is how the sleeve wall shows every finish at once).
    ============================================================ */
 
-/* Self-hosted variable fonts (public/fonts/, served from the site root).
-   Inter = UI workhorse · Fraunces = display serif for the wordmark + heroes
-   ("analog warmth meets modern discipline"). System stacks as fallback. */
-@font-face{font-family:'Inter Variable';src:url('/fonts/inter-latin-opsz-normal.woff2') format('woff2-variations');font-weight:100 900;font-style:normal;font-display:swap}
-@font-face{font-family:'Fraunces Variable';src:url('/fonts/fraunces-latin-opsz-normal.woff2') format('woff2-variations');font-weight:100 900;font-style:normal;font-display:swap}
+@font-face{font-family:'Special Gothic';src:url('/fonts/special-gothic-latin-standard-normal.woff2') format('woff2');font-weight:400 700;font-stretch:75% 125%;font-display:swap}
+@font-face{font-family:'Special Gothic Expanded One';src:url('/fonts/special-gothic-expanded-one-latin-400-normal.woff2') format('woff2');font-weight:400;font-display:swap}
+
+/* Registered so canvas code can read a resolved colour with getPropertyValue(). */
+@property --field{syntax:'<color>';inherits:true;initial-value:#fff}
+@property --field-ink{syntax:'<color>';inherits:true;initial-value:#000}
+@property --field-2{syntax:'<color>';inherits:true;initial-value:#fff}
+@property --field-line{syntax:'<color>';inherits:true;initial-value:#000}
+@property --spark{syntax:'<color>';inherits:true;initial-value:#000}
+@property --spark-ink{syntax:'<color>';inherits:true;initial-value:#fff}
+@property --bg{syntax:'<color>';inherits:true;initial-value:#fff}
+@property --panel{syntax:'<color>';inherits:true;initial-value:#fff}
+@property --panel2{syntax:'<color>';inherits:true;initial-value:#fff}
+@property --ink{syntax:'<color>';inherits:true;initial-value:#000}
+@property --muted{syntax:'<color>';inherits:true;initial-value:#555}
+@property --line{syntax:'<color>';inherits:true;initial-value:#ccc}
+@property --accent{syntax:'<color>';inherits:true;initial-value:#000}
+@property --good{syntax:'<color>';inherits:true;initial-value:#080}
+@property --bad{syntax:'<color>';inherits:true;initial-value:#800}
 
 :root{
-  --font-ui:'Inter Variable',ui-sans-serif,system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
-  --font-display:'Fraunces Variable',Georgia,'Times New Roman',serif;
-  /* warm-paper neutrals (light) — espresso-and-cream, not blue-zinc:
-     the whole app should feel like it lives in the hero photograph */
-  --background:40 30% 98.4%;
-  --foreground:26 14% 9%;
-  --card:40 36% 99.4%;
-  --card-foreground:26 14% 9%;
-  --secondary:38 22% 93.5%;
-  --secondary-foreground:26 12% 14%;
-  --muted-foreground:28 8% 42%;
-  --border:36 14% 87%;
-  --input:36 14% 85%;
-  --ring:38 92% 50%;
-  --primary:26 14% 12%;
-  --primary-foreground:40 30% 98%;
-  --brand:38 92% 50%;
-  --brand-foreground:30 30% 12%;
-  --brand-strong:27 88% 38%;
-  --success:142 71% 45%;
-  --destructive:0 72% 51%;
-  --destructive-foreground:0 0% 98%;
-  --radius:0.65rem;
-  --shadow-sm:0 1px 2px 0 hsl(26 30% 8% / .05);
-  --shadow-md:0 4px 12px -2px hsl(26 30% 8% / .09), 0 2px 4px -2px hsl(26 30% 8% / .05);
-  /* short aliases used by the tool stylesheets (derive from tokens → auto dark) */
-  --bg:hsl(var(--background));
-  --panel:hsl(var(--card));
-  --panel2:hsl(var(--secondary));
-  --ink:hsl(var(--foreground));
-  --muted:hsl(var(--muted-foreground));
-  --line:hsl(var(--border));
-  --accent:hsl(var(--brand));
-  --good:#5ec07a;
-  --bad:#e0655e;
+  color-scheme:light;
+  --font-ui:'Special Gothic','Helvetica Neue',Arial,'Apple Symbols','Segoe UI Symbol',sans-serif;
+  --font-display:'Special Gothic Expanded One','Special Gothic','Arial Black','Apple Symbols','Segoe UI Symbol',sans-serif;
+  --hdr:64px;                 /* header height, used to size the field */
+  --gut:clamp(16px,3.4vw,56px); /* page side margin */
+  --r:10px;                   /* controls */
+  --r-dock:22px;              /* the dock plate */
+  /* triplet kept for the scale trainer, which still writes hsl(var(--brand)) */
+  --brand:7 66% 44%;
+
+  /* the neck: maple by day */
+  --wood:#efcf95; --wood-edge:#d9b16c; --fret:#9c7c48; --string:#5d4a2c; --inlay:#2c1d0d; --wood-ink:#4b3512;
+  /* note colours, fixed across every page */
+  --n-root:#c92a17; --n-root-ink:#fff;
+  --n-third:#1d56c9; --n-third-ink:#fff;
+  --n-fifth:#14594c; --n-fifth-ink:#fff;
+  --n-seventh:#6a35a8; --n-seventh-ink:#fff;
+  --n-tone:#fffaf0; --n-tone-ink:#2c1d0d;
 }
 .dark{
-  /* espresso charcoal — warm dark, tube-amp glow, matches the hero imagery */
-  --background:26 12% 5.2%;
-  --foreground:40 24% 96%;
-  --card:26 11% 8.2%;
-  --card-foreground:40 24% 96%;
-  --secondary:27 9% 14.5%;
-  --secondary-foreground:40 20% 96%;
-  --muted-foreground:32 9% 64%;
-  --border:27 9% 15.5%;
-  --input:27 9% 18%;
-  --ring:38 92% 50%;
-  --primary:40 24% 96%;
-  --primary-foreground:26 12% 9%;
-  --brand:38 92% 52%;
-  --brand-strong:40 96% 64%;
-  --shadow-sm:0 1px 2px 0 hsl(20 40% 1% / .5);
-  --shadow-md:0 6px 16px -4px hsl(20 40% 1% / .55), 0 2px 6px -2px hsl(20 40% 1% / .45);
+  color-scheme:dark;
+  --brand:12 100% 71%;
+  /* ebony by night */
+  --wood:#1a1413; --wood-edge:#0d0a09; --fret:#75706b; --string:#cfc7ba; --inlay:#e9e3d6; --wood-ink:#b9b0a4;
+  --n-root:#ff7355; --n-root-ink:#2a0906;
+  --n-third:#ffc53d; --n-third-ink:#2a1a02;
+  --n-fifth:#74d8ae; --n-fifth-ink:#06302a;
+  --n-seventh:#c6b4f0; --n-seventh-ink:#231246;
+  --n-tone:#ece5d9; --n-tone-ink:#1a1413;
 }
 
-/* shared card styling (matches the home page) */
-.panel,.card{border-radius:10px!important;box-shadow:var(--shadow-sm)}
+/* ---- the paint chart ---- */
+:root,[data-area=today]{
+  --paint-day:#f2543d;--paint-day-ink:#2a0906;--spark-day:#fff3e2;--spark-day-ink:#2a0906;
+  --paint-night:#a92317;--paint-night-ink:#ffefe3;--spark-night:#ffd15c;--spark-night-ink:#2a0906}
+[data-area=time]{
+  --paint-day:#57c4c8;--paint-day-ink:#04282e;--spark-day:#c92a17;--spark-day-ink:#fff;
+  --paint-night:#07474f;--paint-night-ink:#d3f5f2;--spark-night:#ff7a59;--spark-night-ink:#2a0906}
+[data-area=ear]{
+  --paint-day:#86b6ee;--paint-day-ink:#0a1f44;--spark-day:#c92a17;--spark-day-ink:#fff;
+  --paint-night:#133a78;--paint-night-ink:#dce9ff;--spark-night:#ffc53d;--spark-night-ink:#0a1f44}
+[data-area=neck]{
+  --paint-day:#93d6b8;--paint-day-ink:#06302a;--spark-day:#c92a17;--spark-day-ink:#fff;
+  --paint-night:#0e4234;--paint-night-ink:#d5f5e5;--spark-night:#ff8a6b;--spark-night-ink:#2a0906}
+[data-area=hands]{
+  --paint-day:#c6b4f0;--paint-day-ink:#231246;--spark-day:#c92a17;--spark-day-ink:#fff;
+  --paint-night:#3b2672;--paint-night-ink:#ebe2ff;--spark-night:#ffd84a;--spark-night-ink:#231246}
+[data-area=songs]{
+  --paint-day:#f7b7ac;--paint-day-ink:#4a0b1f;--spark-day:#14594c;--spark-day-ink:#fff;
+  --paint-night:#6a1534;--paint-night-ink:#ffe1dc;--spark-night:#8fe0c0;--spark-night-ink:#06302a}
+[data-area=progress]{
+  --paint-day:#dce0da;--paint-day-ink:#151c24;--spark-day:#1d56c9;--spark-day-ink:#fff;
+  --paint-night:#2a333d;--paint-night-ink:#e9eef0;--spark-night:#8fbbff;--spark-night-ink:#0a1f44}
 
-/* page titles everywhere pick up the display serif (tools' inline h1 rules
-   set size/weight but not family, so this cascades cleanly) */
-h1{font-family:var(--font-display);letter-spacing:.005em}
-
-/* ---- signature: the fret line ----
-   Our divider — a hairline "string" with amber side-marker dots (frets 3·5·7).
-   Use once or twice per page between major sections; never stacked. */
-.fretline{height:7px;border:0;margin:26px 0;padding:0;background:
-  radial-gradient(circle 2.2px at 16% 50%, hsl(var(--brand)/.6) 97%, transparent),
-  radial-gradient(circle 2.2px at 50% 50%, hsl(var(--brand)/.6) 97%, transparent),
-  radial-gradient(circle 2.2px at 84% 50%, hsl(var(--brand)/.6) 97%, transparent),
-  linear-gradient(90deg,transparent,hsl(var(--border)) 8%,hsl(var(--border)) 92%,transparent) center/100% 1px no-repeat}
-
-/* ---- signature: the masthead ----
-   Every tool page opens the same way: kicker · Fraunces title · one-line sub. */
-.masthead{margin:2px 0 6px}
-.masthead .kicker{font-family:var(--font-ui);font-size:.68rem;font-weight:650;letter-spacing:.15em;text-transform:uppercase;color:hsl(var(--brand-strong));display:flex;align-items:center;gap:8px;margin-bottom:7px}
-.masthead .kicker::after{content:"";flex:0 0 34px;height:1px;background:hsl(var(--brand)/.4)}
-.masthead h1{font-size:1.9rem;font-weight:580;margin:0 0 5px;line-height:1.15}
-.masthead .sub{color:var(--muted);font-size:.92rem;line-height:1.55;max-width:660px;margin:0}
-/* the masthead motif: a borderless spot illustration that MELTS into the page.
-   Light: sepia line art on pure white, multiplied onto the cream (white vanishes).
-   Dark: header.js swaps in the -dark file (ivory on pure black) and it screens
-   onto the espresso (black vanishes). A radial mask feathers the square edge away
-   so it reads as drawn ON the page, not pinned to it. */
-/* compact: the art carries big internal margins, so the element stays small and
-   pulls up into the masthead's own whitespace instead of adding any */
-.masthead-plate{float:right;width:clamp(88px,11vw,126px);height:auto;margin:-22px -14px -8px 8px;
-  mix-blend-mode:multiply;opacity:.9;filter:brightness(1.05);
-  -webkit-mask-image:radial-gradient(ellipse 60% 60% at 50% 50%,#000 55%,transparent 90%);
-  mask-image:radial-gradient(ellipse 60% 60% at 50% 50%,#000 55%,transparent 90%)}
-.dark .masthead-plate{mix-blend-mode:screen;opacity:.95;filter:none}
-@media(max-width:640px){.masthead-plate{display:none}}
-.fretline{clear:both}
-
-/* ---- numerals: amp-faceplate discipline ----
-   Big display numbers (BPM dial, stat panels) wear the serif; small inline
-   stats stay Inter with lining tabular figures so columns never jiggle. */
-.display-num{font-family:var(--font-display);font-weight:560;font-variant-numeric:lining-nums}
-.tab-num{font-variant-numeric:tabular-nums}
-
-/* ---- global finish: selection, focus, scrollbars, motion ---- */
-::selection{background:hsl(var(--brand)/.28)}
-:focus-visible{outline:2px solid hsl(var(--ring));outline-offset:2px}
-/* native form controls wear the brand amber, not the browser default blue */
-input[type=checkbox],input[type=radio],input[type=range],progress{accent-color:hsl(var(--brand))}
-button,a,input,select{transition:border-color .15s ease,background-color .15s ease,color .15s ease,box-shadow .15s ease}
-@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
-.dark{color-scheme:dark}
-
-/* ---- STAGE MODE (header lamp toggle; always rides on dark) ----
-   For practicing at night at music-stand distance: deeper blacks, artwork dimmed
-   to embers, type bumped ~12% (rem-based sizes scale), motion stilled. */
-.stage{font-size:112.5%}
-.stage.dark body{background:hsl(26 15% 3.5%)}
-.stage .masthead-plate,.stage .hero-banner,.stage .gthumb,.stage .gportrait{filter:brightness(.45) saturate(.8)}
-.stage .masthead-plate:hover,.stage .hero-banner:hover{filter:brightness(.85) saturate(.95);transition:filter .3s ease}
-.stage *{animation-duration:.01ms!important}
-.stage .site-header .name small{color:hsl(38 60% 45%)}
-*{scrollbar-width:thin;scrollbar-color:hsl(var(--border)) transparent}
-::-webkit-scrollbar{width:10px;height:10px}
-::-webkit-scrollbar-thumb{background:hsl(var(--border));border-radius:5px}
-::-webkit-scrollbar-thumb:hover{background:hsl(var(--muted-foreground)/.5)}
-::-webkit-scrollbar-track{background:transparent}
-
-/* brand mark (home logo + tool header chip): the pick — see BRAND.md */
-.logo{width:32px;height:32px;border-radius:8px;background:#1c1a16 url("../assets/pick-mark.svg") center/72% no-repeat;border:1px solid hsl(var(--border));flex-shrink:0}
-
-/* shared site header (injected by header.js — identical on home + every tool) */
-.site-header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}
-.site-header .hdr-left{display:flex;align-items:center;gap:14px}
-/* back: a quiet ghost chevron with real breathing room — no box crowding the brand */
-.hdr-back{width:30px;height:30px;border-radius:8px;border:none;background:none;color:var(--muted);display:inline-flex;align-items:center;justify-content:center;text-decoration:none;flex:none;transition:.15s;margin-left:-6px}
-.hdr-back:hover{background:var(--panel2);color:hsl(var(--brand-strong))}
-.hdr-back svg{transition:transform .15s ease}
-.hdr-back:hover svg{transform:translateX(-2px)}
-.site-header .brand{display:flex;align-items:center;gap:11px;text-decoration:none;color:var(--ink)}
-.site-header .brand .name{font-family:var(--font-display);font-weight:600;letter-spacing:.005em;font-size:1.06rem;line-height:1.14}
-.site-header .brand .name small{display:block;font-size:.66rem;font-weight:500;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
-.site-header .hdr-actions{display:flex;align-items:center;gap:10px}
-.hdr-toggle{width:36px;height:36px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;transition:.15s;flex:none;padding:0}
-/* collapsed panel (header.js data-collapse panel mode): only the header stays */
-.panel.sec-collapsed>*:not([data-collapse]){display:none!important}
-.panel.sec-collapsed{padding-bottom:14px}
-
-/* the global mic-input picker (injected by mic.js on pages that listen) */
-.hdr-mic{height:36px;max-width:190px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font-size:13px;padding:0 8px;cursor:pointer}
-.hdr-mic:hover{border-color:hsl(var(--brand)/.5)}
-
-/* phones: the actions cluster (mic + voice picker + mute + lamp + theme) outgrows the
-   row — compact the controls and let the header wrap rather than push the page wide */
-@media(max-width:520px){
-  .site-header{flex-wrap:wrap;row-gap:8px}
-  .site-header .hdr-actions{gap:6px}
-  .hdr-toggle{width:32px;height:32px}
-  #voicePick{max-width:92px;font-size:12px}
-  .hdr-mic{max-width:120px;font-size:12px}
+/* ---- mixed from the paint ---- */
+:root,[data-area]{
+  --field:light-dark(var(--paint-day),var(--paint-night));
+  --field-ink:light-dark(var(--paint-day-ink),var(--paint-night-ink));
+  --field-2:color-mix(in srgb,var(--field-ink) 13%,var(--field));
+  --field-line:color-mix(in srgb,var(--field-ink) 26%,var(--field));
+  --spark:light-dark(var(--spark-day),var(--spark-night));
+  --spark-ink:light-dark(var(--spark-day-ink),var(--spark-night-ink));
+  /* page neutrals: the same paint, thinned with white or black */
+  --bg:light-dark(color-mix(in srgb,var(--paint-day) 13%,#fff),color-mix(in srgb,var(--paint-night) 34%,#050505));
+  --panel:light-dark(color-mix(in srgb,var(--paint-day) 4%,#fff),color-mix(in srgb,var(--paint-night) 52%,#070707));
+  --panel2:light-dark(color-mix(in srgb,var(--paint-day) 30%,#fff),color-mix(in srgb,var(--paint-night) 78%,#0a0a0a));
+  --ink:var(--field-ink);
+  --muted:color-mix(in srgb,var(--field-ink) 74%,var(--bg));
+  --line:color-mix(in srgb,var(--field-ink) 20%,var(--bg));
+  --accent:light-dark(color-mix(in srgb,var(--spark-day) 100%,#000 0%),var(--spark-night));
+  --good:light-dark(#14663f,#74d8ae);
+  --bad:light-dark(#b3200f,#ff8f7a);
 }
-.hdr-toggle:hover{border-color:var(--accent)}
+/* the red area's spark is ivory by day, which cannot be text on a pale page */
+:root:not([data-area]),[data-area=today]{--accent:light-dark(#b3200f,#ffd15c)}
 
-/* keep small UI icons immune to each tool's global fretboard svg{min-width;width:100%} rule */
-.hdr-toggle svg,.hdr-back svg{min-width:0;max-width:none;flex:none;display:block;width:16px;height:16px;stroke:currentColor;stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round}
-
-/* Mobile header: prevent brand name from wrapping to 3 lines */
-@media(max-width:480px){
-  .site-header .brand .name{font-size:.82rem}
-  .site-header .brand .name small{display:none}
+/* ---- stage lighting: the room goes black and the finish becomes the ink ---- */
+.stage,.stage [data-area]{
+  --field:#000;
+  --field-ink:color-mix(in srgb,var(--paint-day) 82%,#fff);
+  --field-2:color-mix(in srgb,var(--paint-day) 13%,#000);
+  --field-line:color-mix(in srgb,var(--paint-day) 40%,#000);
+  --bg:#000;--panel:#0b0b0b;--panel2:color-mix(in srgb,var(--paint-day) 15%,#000);
+  --line:color-mix(in srgb,var(--paint-day) 30%,#000);
 }
+.stage{font-size:112.5%;--wood:#000;--wood-edge:#000;--fret:#4a4743;--string:#8d867c;--inlay:#5d574e}
 
 /* ============================================================
-   ---- pedal component ----
-   A shared, physical stompbox rendered from a fixed markup contract
-   (see SHARED PEDAL COMPONENT CONTRACT). Consumers write the markup;
-   theme.css owns every pixel of the finish so pedals look identical
-   in the hub board AND in Tone Studio (which renders bigger via --pedal-w).
-
-   MARKUP:
-     <div class="wsd-pedal fam-drive" role="…">
-       <div class="wsd-pedal-knobs"> …1-3 <svg class="wsd-knob-mini"/> </div>
-       <span class="wsd-pedal-led"></span>
-       <div class="wsd-pedal-face"> icon or content </div>
-       <div class="wsd-pedal-label">Name</div>
-       <span class="wsd-pedal-switch"></span>
-     </div>
-
-   REALISM CUES (sanctioned texture deviation — pedals are physical objects):
-     · enamel body = subtle vertical tint gradient over the panel base + inset
-       top highlight
-     · four corner screws (two layered radial-gradient dots)
-     · footswitch = concentric metal button near the bottom (the #1 'real' cue)
-     · LED = small glossy dome in the family color
-     · label = cream plate, dark ink, Fraunces, slightly inset
-   Every size scales off --pedal-w (default 120px). Family tints below set
-   --pedal-tint (enamel) and --pedal-led (jewel + switch accent).
+   Base
    ============================================================ */
-.wsd-pedal{
-  --pedal-w:120px;
-  --pedal-tint:#3a3f45;      /* default → graphite */
-  --pedal-led:#9aa7b5;
-  position:relative;
-  flex:none;
-  width:var(--pedal-w);
-  min-height:calc(var(--pedal-w) * 1.34);
-  display:flex;flex-direction:column;align-items:center;
-  padding:calc(var(--pedal-w) * .10) calc(var(--pedal-w) * .085) calc(var(--pedal-w) * .30);
-  border-radius:calc(var(--pedal-w) * .085);
-  text-decoration:none;color:var(--ink);
-  /* enamel: vertical tint gradient over the panel base + top inset highlight;
-     four corner screws layered as radial dots on top of the enamel fill */
-  background:
-    radial-gradient(circle at 12% 11%, rgba(0,0,0,.42) 34%, transparent 38%),
-    radial-gradient(circle at 88% 11%, rgba(0,0,0,.42) 34%, transparent 38%),
-    radial-gradient(circle at 12% 89%, rgba(0,0,0,.42) 34%, transparent 38%),
-    radial-gradient(circle at 88% 89%, rgba(0,0,0,.42) 34%, transparent 38%),
-    radial-gradient(circle at 12% 11%, rgba(255,255,255,.14) 20%, transparent 30%),
-    radial-gradient(circle at 88% 11%, rgba(255,255,255,.14) 20%, transparent 30%),
-    radial-gradient(circle at 12% 89%, rgba(255,255,255,.14) 20%, transparent 30%),
-    radial-gradient(circle at 88% 89%, rgba(255,255,255,.14) 20%, transparent 30%),
-    linear-gradient(180deg,
-      color-mix(in srgb,var(--pedal-tint) 78%,#fff 6%) 0%,
-      color-mix(in srgb,var(--pedal-tint) 92%,var(--panel) 30%) 46%,
-      color-mix(in srgb,var(--pedal-tint) 88%,#000 14%) 100%),
-    var(--panel);
-  background-size:9px 9px,9px 9px,9px 9px,9px 9px, 9px 9px,9px 9px,9px 9px,9px 9px, 100% 100%,100% 100%;
-  background-position:8px 8px,calc(100% - 8px) 8px,8px calc(100% - 8px),calc(100% - 8px) calc(100% - 8px), 8px 8px,calc(100% - 8px) 8px,8px calc(100% - 8px),calc(100% - 8px) calc(100% - 8px), 0 0,0 0;
-  background-repeat:no-repeat;
-  border:1px solid rgba(0,0,0,.5);
-  box-shadow:
-    inset 0 1px 0 rgba(255,255,255,.08),
-    inset 0 -10px 22px -12px rgba(0,0,0,.6),
-    var(--shadow-md);
-  transition:transform .18s ease-out,box-shadow .18s ease-out,border-color .18s ease-out;
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;scroll-padding-top:calc(var(--hdr) + 16px)}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font-ui);font-size:1rem;line-height:1.5;
+  font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased;overflow-x:clip}
+h1,h2,h3,h4,p{text-wrap:pretty}
+h1{font-family:var(--font-display);font-weight:400;font-size:clamp(2.1rem,5.2vw,4.75rem);line-height:.94;letter-spacing:-.02em;margin:0}
+h2{font-weight:650;font-stretch:112%;font-size:1.5rem;line-height:1.15;letter-spacing:-.01em;margin:0 0 16px}
+h3{font-weight:650;font-size:1.0625rem;line-height:1.3;margin:0 0 6px}
+a{color:inherit;text-decoration-thickness:1px;text-underline-offset:3px}
+a:hover{text-decoration-thickness:2px}
+img,svg{max-width:100%}
+button{font:inherit}
+hr{border:0;border-top:1px solid var(--line);margin:32px 0}
+code,kbd,.mono{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.9em}
+kbd{font-family:var(--font-ui);font-weight:600;padding:1px 7px;border-radius:5px;border:1px solid currentColor}
+[hidden]{display:none!important}
+::selection{background:var(--spark);color:var(--spark-ink)}
+:focus-visible{outline:3px solid currentColor;outline-offset:3px;border-radius:4px}
+*{scrollbar-width:thin;scrollbar-color:color-mix(in srgb,currentColor 35%,transparent) transparent}
+svg.li{display:inline-block;width:1.15em;height:1.15em;min-width:0;max-width:none;flex:none;vertical-align:-.2em;stroke:currentColor;stroke-width:2.1;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+
+/* ============================================================
+   Title block and the string divider
+   ============================================================ */
+.masthead{padding:clamp(16px,2.6vw,36px) var(--gut) clamp(12px,1.6vw,20px)}
+.masthead .sub{margin:12px 0 0;max-width:62ch;font-size:1.0625rem;line-height:1.45}
+.masthead .kicker,.masthead-plate{display:none}
+/* three strings, light to heavy */
+.fretline{border:0;height:13px;margin:32px 0;color:var(--line);
+  background:linear-gradient(currentColor,currentColor) 0 0/100% 1px no-repeat,linear-gradient(currentColor,currentColor) 0 5px/100% 2px no-repeat,linear-gradient(currentColor,currentColor) 0 10px/100% 3px no-repeat}
+
+/* ============================================================
+   Header (built by header.js on every page)
+   ============================================================ */
+.site-header{flex:none;position:sticky;top:0;z-index:60;height:var(--hdr);display:flex;align-items:center;gap:6px;
+  padding:0 calc(var(--gut) - 8px);background:var(--field);color:var(--field-ink);font-size:.9375rem}
+.site-header svg{display:block;width:20px;height:20px;min-width:0;max-width:none;flex:none;stroke:currentColor;stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.hdr-home{display:flex;align-items:center;gap:10px;height:44px;padding:0 10px 0 6px;border-radius:var(--r);text-decoration:none;font-family:var(--font-display);font-size:1rem;letter-spacing:-.01em;white-space:nowrap}
+.hdr-home svg{width:26px;height:30px;stroke:none;fill:currentColor}
+.hdr-tabs{display:flex;align-items:center;gap:2px;min-width:0;margin-left:10px}
+.hdr-tabs a,.hdr-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:44px;min-width:44px;padding:0 13px;border:0;border-radius:var(--r);
+  background:none;color:inherit;font:inherit;font-size:.9375rem;font-weight:550;text-decoration:none;white-space:nowrap;cursor:pointer}
+.hdr-tabs a:hover,.hdr-btn:hover,.hdr-home:hover{background:var(--field-2)}
+.hdr-tabs a[aria-current]{background:var(--field-ink);color:var(--field)}
+.hdr-gap{flex:1 1 auto}
+.hdr-actions{display:flex;align-items:center;gap:2px}
+.hdr-btn.icon{padding:0}
+.hdr-btn[aria-pressed=true]{background:var(--field-2)}
+.hdr-wall kbd{font-size:.75rem;opacity:.75}
+.hdr-coach{background:var(--field-ink);color:var(--field);margin-left:6px;padding:0 16px 0 12px}
+.hdr-coach:hover{background:color-mix(in srgb,var(--field-ink) 86%,var(--field))}
+.hdr-coach svg{width:18px;height:21px;stroke:none;fill:currentColor}
+.hdr-now{display:none}
+@media(max-width:1180px){.hdr-quick{display:none!important}}
+@media(max-width:1020px){
+  .hdr-tabs{display:none}
+  .hdr-home span{display:none}
+  .hdr-now{display:inline-flex}
+  .hdr-wall-lg{display:none!important}
 }
-/* knob row (1-3 mini pots) */
-.wsd-pedal-knobs{display:flex;gap:calc(var(--pedal-w) * .12);margin-bottom:calc(var(--pedal-w) * .03)}
-.wsd-knob-mini{width:calc(var(--pedal-w) * .14);height:calc(var(--pedal-w) * .14);flex:none;color:rgba(255,255,255,.72);filter:drop-shadow(0 1px 1px rgba(0,0,0,.5))}
-.wsd-knob-mini circle,.wsd-knob-mini path,.wsd-knob-mini line{stroke:currentColor;stroke-width:2;fill:none;stroke-linecap:round}
-/* LED — small glossy dome in the family color */
-.wsd-pedal-led{
-  width:calc(var(--pedal-w) * .075);height:calc(var(--pedal-w) * .075);
-  border-radius:50%;margin:calc(var(--pedal-w) * .04) 0 calc(var(--pedal-w) * .035);
-  background:radial-gradient(circle at 35% 30%, #fff 0 8%, var(--pedal-led) 60%, color-mix(in srgb,var(--pedal-led) 55%,#000) 100%);
-  box-shadow:0 0 6px 0 var(--pedal-led),inset 0 0 2px rgba(0,0,0,.35);
-  transition:box-shadow .18s ease-out;
-}
-/* face — icon or free content, centered */
-.wsd-pedal-face{flex:1;display:flex;align-items:center;justify-content:center;color:rgba(255,255,255,.94);text-shadow:0 1px 2px rgba(0,0,0,.45);min-height:calc(var(--pedal-w) * .22)}
-.wsd-pedal-face svg{width:calc(var(--pedal-w) * .24);height:calc(var(--pedal-w) * .24);min-width:0;max-width:none;flex:none}
-/* label — cream enamel plate, dark ink, Fraunces, slightly inset */
-.wsd-pedal-label{
-  align-self:stretch;margin:calc(var(--pedal-w) * .05) calc(var(--pedal-w) * -.02) 0;
-  background:linear-gradient(180deg,#f3ead6,#efe6d2);color:#2b2016;
-  font-family:var(--font-display);font-size:calc(var(--pedal-w) * .10);line-height:1.15;font-weight:560;
-  text-align:center;border-radius:calc(var(--pedal-w) * .04);
-  padding:calc(var(--pedal-w) * .05) calc(var(--pedal-w) * .04);
-  border:1px solid rgba(0,0,0,.28);
-  box-shadow:inset 0 1px 2px rgba(0,0,0,.28),inset 0 -1px 0 rgba(255,255,255,.5);
-}
-/* footswitch — concentric metal button near the bottom (the #1 'real pedal' cue) */
-.wsd-pedal-switch{
-  position:absolute;left:50%;bottom:calc(var(--pedal-w) * .075);transform:translateX(-50%);
-  width:calc(var(--pedal-w) * .19);height:calc(var(--pedal-w) * .19);border-radius:50%;
-  background:
-    radial-gradient(circle at 50% 38%, #e8ebee 0 26%, #b7bdc4 42%, #7d838a 62%, #4a4e54 100%);
-  box-shadow:
-    0 0 0 calc(var(--pedal-w) * .022) #2c2f33,
-    0 0 0 calc(var(--pedal-w) * .032) rgba(255,255,255,.08),
-    inset 0 1px 1px rgba(255,255,255,.7),
-    inset 0 -2px 3px rgba(0,0,0,.55),
-    0 2px 3px rgba(0,0,0,.5);
-}
-/* hover: -2px lift + LED brightens (180ms ease-out, per motion spec) */
-.wsd-pedal:hover{transform:translateY(-2px);border-color:rgba(0,0,0,.6);box-shadow:inset 0 1px 0 rgba(255,255,255,.1),inset 0 -10px 22px -12px rgba(0,0,0,.6),var(--shadow-md)}
-.wsd-pedal:hover .wsd-pedal-led{box-shadow:0 0 12px 1px var(--pedal-led),inset 0 0 2px rgba(0,0,0,.35)}
-/* light mode: same tints, body gradient over --card, stronger border */
-:root:not(.dark) .wsd-pedal{
-  background:
-    radial-gradient(circle at 12% 11%, rgba(0,0,0,.32) 34%, transparent 38%),
-    radial-gradient(circle at 88% 11%, rgba(0,0,0,.32) 34%, transparent 38%),
-    radial-gradient(circle at 12% 89%, rgba(0,0,0,.32) 34%, transparent 38%),
-    radial-gradient(circle at 88% 89%, rgba(0,0,0,.32) 34%, transparent 38%),
-    radial-gradient(circle at 12% 11%, rgba(255,255,255,.22) 20%, transparent 30%),
-    radial-gradient(circle at 88% 11%, rgba(255,255,255,.22) 20%, transparent 30%),
-    radial-gradient(circle at 12% 89%, rgba(255,255,255,.22) 20%, transparent 30%),
-    radial-gradient(circle at 88% 89%, rgba(255,255,255,.22) 20%, transparent 30%),
-    linear-gradient(180deg,
-      color-mix(in srgb,var(--pedal-tint) 70%,#fff 10%) 0%,
-      color-mix(in srgb,var(--pedal-tint) 82%,var(--panel) 40%) 46%,
-      color-mix(in srgb,var(--pedal-tint) 84%,#000 8%) 100%),
-    var(--panel);
-  background-size:9px 9px,9px 9px,9px 9px,9px 9px, 9px 9px,9px 9px,9px 9px,9px 9px, 100% 100%,100% 100%;
-  background-position:8px 8px,calc(100% - 8px) 8px,8px calc(100% - 8px),calc(100% - 8px) calc(100% - 8px), 8px 8px,calc(100% - 8px) 8px,8px calc(100% - 8px),calc(100% - 8px) calc(100% - 8px), 0 0,0 0;
-  background-repeat:no-repeat;
-  border-color:rgba(0,0,0,.32);
+@media(max-width:560px){
+  :root{--hdr:58px}
+  .hdr-coach span{display:none}
+  .hdr-coach{padding:0;width:44px}
+  .hdr-now{font-weight:650;padding:0 8px}
 }
 
-/* family enamel tints — each sets --pedal-tint (body) and --pedal-led (jewel).
-   Desaturated, woodshed-compatible. Nine effect families + six hub domains. */
-.wsd-pedal.fam-tuner {--pedal-tint:#3a3f45;--pedal-led:#9aa7b5}
-.wsd-pedal.fam-comp  {--pedal-tint:#35473a;--pedal-led:#54b06e}
-.wsd-pedal.fam-drive {--pedal-tint:#4d3a1e;--pedal-led:#f0a11e}
-.wsd-pedal.fam-fuzz  {--pedal-tint:#4a2c26;--pedal-led:#e0655e}
-.wsd-pedal.fam-mod   {--pedal-tint:#3c3347;--pedal-led:#b48ead}
-.wsd-pedal.fam-delay {--pedal-tint:#2f3b4a;--pedal-led:#7e95b3}
-.wsd-pedal.fam-reverb{--pedal-tint:#2a4344;--pedal-led:#4fb3a5}
-.wsd-pedal.fam-eq    {--pedal-tint:#47412f;--pedal-led:#d8c27a}
-.wsd-pedal.fam-gate  {--pedal-tint:#33322f;--pedal-led:#8a8578}
-/* hub domains */
-.wsd-pedal.fam-ear   {--pedal-tint:#2a4344;--pedal-led:#34b88a}
-.wsd-pedal.fam-fret  {--pedal-tint:#2f3b4a;--pedal-led:#7e95b3}
-.wsd-pedal.fam-tech  {--pedal-tint:#4d3a1e;--pedal-led:#f0a11e}
-.wsd-pedal.fam-time  {--pedal-tint:#4a2c26;--pedal-led:#e0655e}
-.wsd-pedal.fam-improv{--pedal-tint:#3c3347;--pedal-led:#b48ead}
-.wsd-pedal.fam-ref   {--pedal-tint:#3a3f45;--pedal-led:#9aa7b5}
+/* settings: lighting, voice, microphone */
+.setpop{position:fixed;inset:calc(var(--hdr) + 4px) var(--gut) auto auto;margin:0;width:min(340px,calc(100vw - 32px));padding:20px;border:0;border-radius:var(--r-dock);
+  background:var(--panel);color:var(--ink);box-shadow:0 0 0 2px var(--ink),0 18px 50px rgb(0 0 0/.35)}
+.setpop h2{font-size:1.0625rem;margin:0 0 14px}
+.setpop .set-row{display:grid;gap:6px;margin-top:16px}
+.setpop .set-row>span{font-size:.875rem;font-weight:550;color:var(--muted)}
+.setpop select{width:100%;height:46px;padding:0 12px;border-radius:var(--r);border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font:inherit}
+.lamp{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.lamp button{display:grid;justify-items:center;gap:8px;padding:12px 4px 10px;border:1.5px solid var(--line);border-radius:var(--r);background:none;color:inherit;font-size:.9375rem;font-weight:550;cursor:pointer}
+.lamp i{width:34px;height:34px;border-radius:50%;border:1.5px solid var(--ink)}
+.lamp [data-lamp=day] i{background:#fff}
+.lamp [data-lamp=night] i{background:linear-gradient(90deg,#fff 50%,#16110f 50%)}
+.lamp [data-lamp=stage] i{background:radial-gradient(circle,var(--paint-day) 0 5px,#000 6px)}
+.lamp button[aria-pressed=true]{border-color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--ink)}
 
-/* ---- grain: a faint film for marquee surfaces ----
-   Inline feTurbulence SVG data-uri painted at ~2.5% opacity through a ::after
-   overlay (pointer-events:none) so it never intercepts clicks. */
-.grain{position:relative}
-.grain::after{
-  content:"";position:absolute;inset:0;pointer-events:none;z-index:1;border-radius:inherit;
-  opacity:.025;mix-blend-mode:overlay;
-  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-  background-size:140px 140px;
-}
+/* ============================================================
+   Sleeves: one record cover per tool (art in sleeves.js)
+   ============================================================ */
+.sleeve{position:relative;display:block;aspect-ratio:1;overflow:hidden;background:var(--field);color:var(--field-ink);text-decoration:none;container-type:inline-size}
+.sleeve>svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.sleeve .f{fill:var(--field-ink)}.sleeve .s{fill:var(--spark)}.sleeve .t{fill:var(--field-2)}
+.sleeve .fl{stroke:var(--field-ink);fill:none}.sleeve .sl{stroke:var(--spark);fill:none}.sleeve .tl{stroke:var(--field-2);fill:none}
+.sleeve b{position:absolute;left:7cqw;right:5cqw;top:6.5cqw;font-family:var(--font-display);font-weight:400;font-size:12.2cqw;line-height:.95;letter-spacing:-.02em}
+.sleeve.low b{top:auto;bottom:7cqw}
+.sleeve em{position:absolute;right:6cqw;bottom:6cqw;font-style:normal;font-size:max(12px,6cqw);font-weight:600;padding:.25em .7em;border-radius:99px;background:var(--field-ink);color:var(--field)}
+.sleeve::after{content:"";position:absolute;inset:0;box-shadow:inset 0 0 0 0 var(--field-ink);transition:box-shadow .12s}
+.sleeve:hover::after{box-shadow:inset 0 0 0 5px var(--field-ink)}
+.sleeve:focus-visible{outline:0}
+.sleeve:focus-visible::after{box-shadow:inset 0 0 0 6px var(--field-ink),inset 0 0 0 10px var(--field)}
+.stage .sleeve{box-shadow:inset 0 0 0 1px var(--field-line)}
+
+/* the wall: all tools, full screen */
+.wall{width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;background:var(--bg);color:var(--ink);overflow-y:auto}
+.wall::backdrop{background:var(--bg)}
+.wall-top{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:12px;padding:14px var(--gut);background:var(--bg)}
+.wall-top input[type=search]{flex:1;min-width:0;height:56px;padding:0 4px;border:0;border-bottom:3px solid var(--ink);border-radius:0;background:none;color:inherit;font-family:var(--font-display);font-size:clamp(1.25rem,3vw,2rem);letter-spacing:-.02em}
+.wall-top input::placeholder{color:var(--muted);opacity:1}
+.wall-top input[type=search]:focus{outline:0}
+.wall-x{width:52px;height:52px;border:0;border-radius:50%;background:var(--ink);color:var(--bg);cursor:pointer;display:grid;place-items:center;flex:none}
+.wall-x svg{width:22px;height:22px;stroke:currentColor;stroke-width:2.6;fill:none;stroke-linecap:round}
+.wall-body{padding:12px var(--gut) 48px}
+.wall-lead{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 26px}
+.wall-lead a{display:inline-flex;align-items:center;height:52px;padding:0 22px;background:var(--field);color:var(--field-ink);border-radius:var(--r);font-weight:650;font-size:1.0625rem;text-decoration:none}
+.stage .wall-lead a{box-shadow:inset 0 0 0 1px var(--field-line)}
+.wall-lead a:hover{text-decoration:underline}
+.wall-area{display:grid;grid-template-columns:minmax(120px,190px) 1fr;gap:20px;margin-bottom:28px;align-items:start}
+.wall-area h2{margin:2px 0 0}
+.wall-area div{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:0;max-width:1120px}
+.wall-none{font-size:1.125rem;color:var(--muted)}
+@media(max-width:760px){.wall-area{grid-template-columns:minmax(0,1fr);gap:10px}.wall-area div{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+/* The scale trainer still carries its own page styles (max-width column, flex body).
+   header.js marks it .unported; delete this block once it moves over. */
+.unported body{flex-wrap:wrap}
+.unported .site-header{flex:0 0 calc(100% + 48px);margin:-24px -24px 20px}
+.unported .masthead{padding:0}
+.unported .wrap{max-width:1180px!important}

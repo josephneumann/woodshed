@@ -6,7 +6,7 @@
    which on a typical Windows rig is the webcam mic — while the guitar sits on the
    audio interface. Every listening tool (tuner, bend lab, chord lab, metronome
    groove, transcribe, coach recorder) now opens its stream through here, honoring
-   one persisted device choice, surfaced as a picker in the site header.
+   one persisted device choice, surfaced in the header's settings panel.
 
    API:
      WoodshedMic.getStream(extra?)  -> Promise<MediaStream> — guitar-appropriate
@@ -16,7 +16,7 @@
         resolves. Also refreshes the picker labels (permission unlocks them).
      WoodshedMic.getDeviceId() / setDeviceId(id)   — persisted (localStorage 'micDeviceId')
      WoodshedMic.listInputs()  -> Promise<[{deviceId,label}]>
-     WoodshedMic.showPicker()  — inject the header picker now (pages with mic
+     WoodshedMic.showPicker()  — show the settings picker now (pages with mic
         features call this on boot; it also auto-appears on first getStream). */
 (function () {
   var KEY = 'micDeviceId';
@@ -74,20 +74,15 @@
     }).catch(function () { return []; });
   }
 
-  // ---- header picker (mic glyph + select), styled like the voice picker ----
+  // ---- picker: a select in the header's settings panel ----
   var sel = null;
   function ensurePicker() {
-    if (sel || !document.body) return;
-    var host = document.querySelector('.site-header .hdr-actions');
+    if (sel) return;
+    var slot = document.querySelector('.setpop [data-slot=mic]');
+    if (!slot) return;
     sel = document.createElement('select');
     sel.id = 'micPick';
-    sel.title = 'Microphone input — applies to every tool on the site';
-    sel.setAttribute('aria-label', sel.title);
-    if (host) { sel.className = 'hdr-mic'; host.insertBefore(sel, host.firstChild); }
-    else {   // pages without the injected header (none today; belt & braces)
-      sel.style.cssText = 'position:fixed;top:16px;right:210px;height:36px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font-size:13px;padding:0 8px;z-index:50;cursor:pointer';
-      document.body.appendChild(sel);
-    }
+    slot.appendChild(sel); slot.hidden = false;
     sel.addEventListener('change', function () { setDeviceId(sel.value); });
     // devices come and go (USB interfaces!) — keep the list honest
     if (navigator.mediaDevices && navigator.mediaDevices.addEventListener) {

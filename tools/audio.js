@@ -3,7 +3,7 @@
    own inline <script>. Provides globals: ac(), tone(), setVoice(), getVoice().
    If the page has a checkbox id="audio", tone() treats it as a mute toggle.
 
-   Three voices (picker auto-injected top-right, choice persisted in localStorage):
+   Three voices (picker lives in the header's settings panel, choice persisted in localStorage):
    - pluck : Karplus-Strong plucked string (noise burst through a lossy delay line)
    - piano : additive partials, sharp attack + exponential decay (percussive)
    - synth : filtered sawtooth with an ADSR-ish envelope
@@ -89,14 +89,13 @@ function tone(midi,start,dur,vol,dest){
   return v;
 }
 
-// ---- auto-inject a compact voice picker (top-right, left of the theme toggle) ----
+// ---- voice picker: created here, shown by header.js in the settings panel ----
 (function(){
   function add(){
     if(document.getElementById('voicePick')) return;
     const sel=document.createElement('select');
-    sel.id='voicePick'; sel.title='Instrument voice';
-    sel.style.cssText='position:fixed;top:16px;right:60px;height:36px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font-size:13px;padding:0 8px;z-index:50;cursor:pointer';
-    [['pluck','Plucked'],['piano','Piano'],['synth','Synth']].forEach(([v,label])=>{
+    sel.id='voicePick'; sel.hidden=true;
+    [['pluck','Plucked string'],['piano','Piano'],['synth','Synth']].forEach(([v,label])=>{
       const o=document.createElement('option'); o.value=v; o.textContent=label; if(v===__voice)o.selected=true; sel.appendChild(o);
     });
     sel.addEventListener('change',function(){ setVoice(sel.value); try{ tone(64,0,0.7,0.3); }catch(e){} }); // preview the voice

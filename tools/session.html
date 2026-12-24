@@ -1,176 +1,135 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-area="today">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Session · The Woodshed</title>
+<title>Session, The Woodshed</title>
 <link rel="stylesheet" href="theme.css">
+<link rel="stylesheet" href="ui.css">
 <script>(function(){try{var t=localStorage.getItem('theme');if(t==='dark'||(!t&&matchMedia('(prefers-color-scheme:dark)').matches))document.documentElement.classList.add('dark');}catch(e){}})();</script>
 <script src="stats.js"></script>
 <script src="header.js" defer></script>
 <script src="coach.js" defer data-coach></script>
 <style>
-*{box-sizing:border-box}
-html,body{height:100%}
-body{margin:0;font-family:var(--font-ui);background:var(--bg);color:var(--ink);display:flex;flex-direction:column;padding:14px 20px 16px}
-/* a running guided session floats a fixed strip at the viewport bottom; reserve a
-   lane so it clears the docked chat composer (coach.js toggles body.wsc-ps-live) */
-body.wsc-ps-live{padding-bottom:calc(150px + env(safe-area-inset-bottom))}
-.wrap{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;width:100%;max-width:1360px;margin:0 auto}
-/* compact masthead — this page is a workspace, not a brochure */
-.sess-mast{display:flex;align-items:baseline;gap:14px;margin:2px 0 10px;flex-wrap:wrap}
-.sess-mast h1{font-size:1.35rem;font-weight:580;margin:0}
-.sess-mast .kicker{font-size:.66rem;font-weight:650;letter-spacing:.14em;text-transform:uppercase;color:hsl(var(--brand-strong));margin:0}
-.sess-mast .sub{color:var(--muted);font-size:.8rem;margin:0}
-/* layout toolbar — split / plan-only, and float the chat out */
-.sess-tools{margin-left:auto;display:flex;gap:6px;align-self:center}
-.sess-tools button{font-size:.72rem;padding:5px 11px;border-radius:8px;border:1px solid var(--line);background:none;color:var(--muted);cursor:pointer;font-family:inherit;display:inline-flex;align-items:center;gap:6px;transition:.15s}
-.sess-tools button:hover{border-color:hsl(var(--brand)/.6);color:var(--ink)}
-.sess-tools button.on{border-color:hsl(var(--brand));color:hsl(var(--brand-strong));background:hsl(var(--brand)/.08)}
-.sess-tools svg{width:13px;height:13px;stroke:currentColor;stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round}
-/* the two benches: plan checklist | drag handle | the Instructor.
-   --plan-w is the plan's share, dragged via the divider and persisted. */
-.benches{flex:1 1 auto;min-height:0;display:grid;grid-template-columns:minmax(300px,var(--plan-w,45%)) 10px minmax(320px,1fr);gap:0 4px}
-/* plan-only: the plan claims the whole width, chat hidden (or floated out) */
-.benches.plan-full{grid-template-columns:1fr}
-.benches.plan-full #coachFullPage,.benches.plan-full .split-bar{display:none}
-/* the divider: a quiet rail that firms up on hover/drag, with a grip dimple */
-.split-bar{cursor:col-resize;border-radius:5px;position:relative;align-self:stretch;touch-action:none}
-.split-bar::before{content:"";position:absolute;top:0;bottom:0;left:50%;width:2px;margin-left:-1px;border-radius:2px;background:var(--line);transition:background .15s,width .15s,margin-left .15s}
-.split-bar::after{content:"";position:absolute;top:50%;left:50%;width:4px;height:34px;margin:-17px 0 0 -2px;border-radius:3px;background:hsl(var(--muted-foreground)/.5);transition:background .15s}
-.split-bar:hover::before,.split-bar.dragging::before{background:hsl(var(--brand)/.55);width:3px;margin-left:-1.5px}
-.split-bar:hover::after,.split-bar.dragging::after{background:hsl(var(--brand))}
-body.splitting{user-select:none;cursor:col-resize}
-@media(max-width:900px){
-  .benches{grid-template-columns:1fr;grid-template-rows:auto minmax(420px,1fr);gap:14px}
-  .split-bar{display:none}
-  body{padding:12px 12px 12px}
-}
-.plan-pane{min-height:0;overflow-y:auto;background:hsl(var(--card));border:1px solid var(--line);border-radius:14px;padding:18px 18px 14px;box-shadow:var(--shadow-sm)}
-#coachFullPage{min-height:0;display:flex;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--panel);box-shadow:var(--shadow-sm)}
-#coachFullPage .wsc-log{width:100%;padding:18px}
-#coachFullPage .wsc-foot{width:100%;padding:12px 14px}
+  /* a workspace: the plan on painted ground, the conversation beside it, both scroll inside */
+  html,body{height:100%}
+  body{display:flex;flex-direction:column;overflow:hidden}
+  main{flex:1 1 auto;min-height:0}
+  /* a running guided session floats its player over the bottom; keep a lane for it
+     (coach.js sets body.wsc-ps-live) */
+  body.wsc-ps-live main{padding-bottom:calc(150px + env(safe-area-inset-bottom))}
+  body.wsc-ps-live{background:var(--field)}
+  .benches{height:100%;display:grid;grid-template-columns:minmax(360px,var(--plan-w,50%)) minmax(380px,1fr);grid-template-rows:minmax(0,1fr);position:relative}
+  .benches.plan-full{grid-template-columns:1fr}
+  .benches.plan-full #coachFullPage,.benches.plan-full .split-bar{display:none}
+  .benches.plan-full .plan-in{max-width:1120px}
+  .plan-pane{min-width:0;overflow-y:auto;background:var(--field);color:var(--field-ink)}
+  .plan-in{padding:clamp(12px,2vw,28px) clamp(20px,3vw,48px) 64px var(--gut);--bg:var(--field);--line:var(--field-line);--muted:var(--field-ink);--panel2:var(--field-2)}
+  .plan-top{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap}
+  .plan-top h1{font-size:clamp(2.6rem,5vw,4.75rem)}
+  .lay{display:flex;gap:2px;margin-right:-11px}
+  #coachFullPage{min-width:0}
+  /* on this page the plan is the painted half, so the chat keeps a plain head */
+  #coachFullPage .wsc-head{background:var(--bg);color:var(--ink);--field-line:var(--line);padding-top:22px}
+  /* drag to share the width */
+  .split-bar{position:absolute;z-index:7;top:0;bottom:0;left:var(--plan-w,50%);width:18px;margin-left:-9px;cursor:col-resize;touch-action:none}
+  .split-bar::after{content:"";position:absolute;left:6px;top:50%;width:6px;height:72px;margin-top:-36px;border-radius:3px;background:var(--ink)}
+  .split-bar:hover::after,.split-bar.dragging::after{height:120px;margin-top:-60px}
+  body.splitting{user-select:none;cursor:col-resize}
+  @media(max-width:900px){
+    body{overflow:auto;display:block}
+    .benches{display:block;height:auto}
+    .split-bar,#layoutSplit,#layoutPlan{display:none}
+    .plan-pane{overflow:visible}
+    .plan-in{padding-inline:var(--gut)}
+    #coachFullPage{height:calc(100svh - var(--hdr))}
+  }
 
-/* ---- the plan, styled like it matters ---- */
-.plan-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:4px}
-.plan-head .phase{font-family:var(--font-display);font-weight:580;font-size:1.05rem;line-height:1.3}
-.plan-count{font-size:.74rem;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
-.plan-target{font-size:.76rem;color:var(--muted);line-height:1.5;margin:6px 0 12px}
-.plan-target b{color:var(--ink);font-weight:600}
-.pbar{height:5px;border-radius:3px;background:hsl(var(--secondary));overflow:hidden;margin-bottom:14px;position:relative}
-.pbar>div{height:100%;width:0;border-radius:3px;background:linear-gradient(90deg,hsl(38 70% 45%),hsl(var(--brand)));transition:width .35s ease}
-/* all steps done: the bar glows warm for one pass — evidence the block is closed, not confetti */
-.pbar.full>div{background:linear-gradient(90deg,hsl(var(--brand)),hsl(var(--brand-strong)),hsl(var(--brand)))}
-.pbar.full::after{content:"";position:absolute;inset:0;border-radius:3px;background:linear-gradient(90deg,transparent,hsl(46 96% 82%/.85),transparent);transform:translateX(-100%);animation:pbarShimmer 1.1s ease-out 1;pointer-events:none}
-@keyframes pbarShimmer{to{transform:translateX(100%)}}
-/* the phase gains a quiet closing mark once everything is checked */
-.phase .done-mark{font-family:var(--font-ui);font-style:italic;font-size:.72rem;font-weight:500;color:hsl(var(--brand-strong));margin-left:9px;letter-spacing:.01em}
-.step{display:flex;gap:12px;padding:13px 4px;border-top:1px solid var(--line)}
-.step:first-of-type{border-top:none}
-.step .tick{flex:none;width:26px;height:26px;border-radius:50%;border:2px solid hsl(var(--border));background:none;cursor:pointer;display:flex;align-items:center;justify-content:center;color:transparent;transition:.18s;margin-top:1px;padding:0}
-.step .tick svg{width:14px;height:14px;stroke:currentColor;stroke-width:3;fill:none;stroke-linecap:round;stroke-linejoin:round}
-.step .tick:hover{border-color:hsl(var(--brand)/.7)}
-.step.done .tick{background:hsl(var(--brand));border-color:hsl(var(--brand));color:#1a1407}
-/* checking a step off: the tick springs in once (reduced-motion falls back to no motion) */
-.step .tick.just{animation:tickPop .34s cubic-bezier(.34,1.56,.64,1) 1}
-@keyframes tickPop{0%{transform:scale(.6)}60%{transform:scale(1.12)}100%{transform:scale(1)}}
-.step.done .s-name{color:var(--muted);text-decoration:line-through;text-decoration-color:hsl(var(--brand)/.55);text-decoration-thickness:1.5px}
-.step .s-main{flex:1;min-width:0}
-.s-name{font-weight:600;font-size:.9rem;line-height:1.35}
-.s-meta{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:4px;font-size:.7rem;color:var(--muted)}
-.s-dom{font-size:.6rem;font-weight:700;letter-spacing:.08em;padding:1px 7px;border-radius:12px;border:1px solid hsl(var(--brand)/.4);color:hsl(var(--brand-strong))}
-.s-how{font-size:.76rem;color:var(--muted);line-height:1.55;margin-top:6px}
-.s-success{font-size:.72rem;color:var(--muted);margin-top:5px;padding-left:10px;border-left:2px solid hsl(var(--brand)/.4);line-height:1.5}
-.s-success b{color:hsl(var(--brand-strong));font-weight:650}
-.s-open{flex:none;align-self:flex-start;font-size:.72rem;padding:5px 11px;border-radius:8px;border:1px solid var(--line);color:var(--muted);text-decoration:none;white-space:nowrap;transition:.15s}
-.s-open:hover{border-color:hsl(var(--brand)/.6);color:var(--ink)}
-.plan-foot{margin-top:12px;padding-top:12px;border-top:1px dashed var(--line);display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-.pf-btn{font-size:.76rem;padding:6px 13px;border-radius:8px;border:1px solid var(--line);background:none;color:var(--ink);cursor:pointer;font-family:inherit;transition:.15s}
-.pf-btn:hover{border-color:hsl(var(--brand)/.6)}
-.pf-note{font-size:.72rem;color:var(--muted)}
-.logged-line{font-size:.78rem;color:var(--good)}
-.plan-empty{color:var(--muted);font-size:.85rem;line-height:1.6;padding:8px 0}
-/* --- the week layer: today grounded against the week --- */
-.week-block{margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}
-.wk-head{font-size:.64rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:10px}
-.wk-strip{display:flex;gap:5px;margin-bottom:12px}
-.wk-day{flex:1;text-align:center;border:1px solid var(--line);border-radius:8px;padding:6px 2px;font-size:.66rem;color:var(--muted);background:none;font-family:inherit;cursor:pointer;transition:border-color .12s,background .12s}
-.wk-day:hover{border-color:hsl(var(--brand)/.45)}
-.wk-day .dn{font-weight:650;letter-spacing:.04em}
-.wk-day .dd{font-size:.78rem;margin-top:1px;font-variant-numeric:tabular-nums}
-.wk-day.on{border-color:hsl(var(--brand)/.55);color:hsl(var(--brand-strong));background:hsl(var(--brand)/.07)}
-.wk-day.now{outline:1.5px solid hsl(var(--brand)/.6);outline-offset:1px}
-.wk-day.sel{background:hsl(var(--brand)/.16);border-color:hsl(var(--brand))}
-/* the day panel: what actually happened that day, session by session */
-.day-panel{margin:0 0 12px}
-.dp-head{font-size:.68rem;font-weight:650;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:2px 0 8px}
-.dp-empty{font-size:.76rem;color:var(--muted);padding:2px 0 4px}
-.sess-card{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:8px;background:hsl(var(--card))}
-.sess-card.derived{border-style:dashed;opacity:.85}
-.sc-head{display:flex;align-items:baseline;gap:10px;font-size:.78rem;flex-wrap:wrap}
-.sc-head b{font-variant-numeric:tabular-nums}
-.sc-head span{color:var(--muted);font-size:.72rem}
-.sc-src{border:1px solid var(--line);border-radius:9px;padding:0 7px;font-size:.6rem!important;letter-spacing:.06em;text-transform:uppercase}
-.sc-grade{color:hsl(var(--brand-strong))!important;font-weight:650}
-.sc-steps{list-style:none;margin:7px 0 0;padding:0;font-size:.74rem;line-height:1.7}
-.sc-steps .ok{color:var(--ink)}
-.sc-steps .no{color:var(--muted);text-decoration:line-through;text-decoration-color:hsl(var(--muted-foreground)/.4)}
-.sc-steps i{color:var(--muted);font-style:normal;font-size:.66rem}
-.sc-chips{display:flex;gap:5px;flex-wrap:wrap;margin-top:7px}
-.sc-chip{font-size:.64rem;border:1px solid hsl(var(--brand)/.4);color:hsl(var(--brand-strong));border-radius:9px;padding:1px 8px;font-variant-numeric:tabular-nums}
-.sc-note{margin-top:7px;font-size:.74rem;color:var(--muted);border-left:2px solid hsl(var(--brand)/.45);padding-left:8px}
-.sc-debrief,.sc-claim{margin-top:8px;font-size:.7rem;border:1px solid var(--line);background:none;color:hsl(var(--brand-strong));border-radius:7px;padding:3px 10px;cursor:pointer;font-family:inherit;transition:.15s}
-.sc-debrief:hover,.sc-claim:hover{border-color:hsl(var(--brand))}
-/* live-session pulse at the top of the plan pane */
-.live-head{font-size:.72rem;color:hsl(var(--brand-strong));font-weight:600;margin-bottom:8px}
-.live-head::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:hsl(var(--brand));margin-right:7px;animation:livePulse 1.6s ease-in-out infinite;vertical-align:1px}
-@keyframes livePulse{0%,100%{opacity:1}50%{opacity:.35}}
-.wk-sessions button.s-row{display:flex;justify-content:space-between;gap:8px;width:100%;background:none;border:0;padding:1px 0;font:inherit;color:inherit;cursor:pointer;font-size:.72rem}
-.wk-sessions button.s-row:hover span{color:hsl(var(--brand-strong))}
-.wk-focus{font-size:.78rem;color:var(--muted);line-height:1.6;margin-bottom:10px}
-.wk-focus b{color:var(--ink)}
-.wk-focus a{color:hsl(var(--brand-strong));text-decoration:none}
-.wk-focus a:hover{text-decoration:underline}
-.wk-sessions{font-size:.72rem;color:var(--muted);line-height:1.7}
-.wk-sessions .s-row{display:flex;justify-content:space-between;gap:8px}
-.wk-sessions .s-row b{color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}
-/* when a guided session is live, plan rows are clickable to jump the strip */
-.plan-pane.session-live .step{cursor:pointer;border-radius:10px;margin:0 -6px;padding-left:10px;padding-right:10px;transition:background .12s ease}
-.plan-pane.session-live .step:hover{background:hsl(var(--brand)/.05)}
-.step.now-playing{background:hsl(var(--brand)/.06);border-radius:10px;margin:0 -8px;padding-left:12px;padding-right:12px}
-.step .now-tag{font-size:.58rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:hsl(var(--brand-foreground));background:hsl(var(--brand));border-radius:10px;padding:1px 7px;margin-left:8px;vertical-align:2px}
-svg.li{display:inline-block;width:1em;height:1em;min-width:0;max-width:none;stroke:currentColor;stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round;vertical-align:-0.12em;flex:none}
-.site-header{flex:none;margin-bottom:10px}
+  .live-head{display:flex;align-items:center;gap:10px;margin:18px 0 0;font-weight:650;font-size:1.0625rem}
+  .live-head::before{content:"";width:12px;height:12px;border-radius:50%;background:var(--spark)}
+  .plan-target{margin:16px 0 0;max-width:44ch;font-size:1.1875rem;line-height:1.35;font-weight:500}
+  .pbar{display:flex;gap:4px;margin:24px 0 0}
+  .pbar i{flex:var(--m) 1 0;height:12px;background:var(--field-2)}
+  .pbar i:first-child{border-radius:99px 0 0 99px}.pbar i:last-child{border-radius:0 99px 99px 0}
+  .pbar i.on{background:var(--field-ink)}
+  .plan-count{margin:8px 0 0;font-weight:550}
+
+  .step{display:grid;grid-template-columns:52px 1fr auto;gap:4px 18px;align-items:start;padding:20px 0;border-bottom:1px solid var(--field-line)}
+  .plan-in #startGuidedBtn{margin-top:20px}
+  .steps-list{margin-top:26px;border-top:2px solid var(--field-ink)}
+  .step .tick{width:52px;height:52px;padding:0;border:2.500px solid currentColor;border-radius:50%;background:none;color:inherit;cursor:pointer;display:grid;place-items:center;font-family:var(--font-display);font-size:1.125rem;letter-spacing:-.03em}
+  .step .tick svg{width:24px;height:24px;stroke:currentColor;stroke-width:3.500;fill:none;stroke-linecap:round;stroke-linejoin:round}
+  .step .tick:hover{background:var(--field-2)}
+  .step.done .tick{background:var(--field-ink);color:var(--field)}
+  .step .tick.just{animation:tick .3s cubic-bezier(.3,1.6,.6,1)}
+  @keyframes tick{from{transform:scale(.6)}}
+  .s-name{margin:2px 0 0;font-size:1.3125rem;font-weight:650;line-height:1.2}
+  .step.done .s-name{text-decoration:line-through;text-decoration-thickness:2px}
+  .s-meta{font-size:.9688rem;font-weight:550;margin-top:4px}
+  .s-how{margin:10px 0 0;line-height:1.5;max-width:60ch}
+  .s-success{margin:8px 0 0;line-height:1.5;max-width:60ch}
+  .step.done .s-how,.step.done .s-success{display:none}
+  .plan-pane.session-live .step{cursor:pointer}
+  .plan-pane.session-live .step:hover .s-name{text-decoration:underline;text-underline-offset:4px}
+  .step.now-playing{background:var(--field-2);margin-inline:-18px;padding-inline:18px;border-radius:var(--r)}
+  .now-tag{display:inline-block;margin-left:10px;padding:2px 10px;border-radius:99px;background:var(--spark);color:var(--spark-ink);font-size:.8125rem;vertical-align:3px}
+  @media(max-width:560px){.step{grid-template-columns:52px 1fr}.step .s-open{grid-column:2;justify-self:start;margin-top:12px}}
+  .plan-foot{margin-top:24px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+  .logged-line{font-weight:650;font-size:1.0625rem;flex-basis:100%}
+  .plan-empty{padding:24px 0;font-size:1.1875rem;max-width:40ch}
+
+  .week-block{margin-top:64px}
+  .wk-strip{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+  .wk-day{height:76px;padding:0;border:0;border-radius:var(--r);background:none;color:inherit;font:inherit;font-weight:550;cursor:pointer}
+  .wk-day:hover{background:var(--field-2)}
+  .wk-day .dd{font-family:var(--font-display);font-size:1.375rem;line-height:1.2}
+  .wk-day .dn{font-size:.875rem}
+  .wk-day .dn::after{content:"";display:block;width:8px;height:8px;margin:5px auto 0;border-radius:50%}
+  .wk-day.on .dn::after{background:currentColor}
+  .wk-day.now{box-shadow:inset 0 0 0 2px var(--field-ink)}
+  .wk-day.sel{background:var(--field-ink);color:var(--field)}
+  .day-panel{margin:24px 0}
+  .sess-card{padding:16px 0;border-top:1px solid var(--field-line)}
+  .sc-head{display:flex;align-items:baseline;gap:6px 14px;flex-wrap:wrap}
+  .sc-head b{font-size:1.1875rem}
+  .sc-steps{margin:10px 0 0;padding:0;list-style:none;line-height:1.7}
+  .sc-steps li{display:flex;gap:10px;align-items:baseline}
+  .sc-steps .no{opacity:.85;text-decoration:line-through}
+  .sc-chips{margin-top:8px}
+  .sc-note{margin:8px 0 0;font-weight:550}
+  .sess-card .btn{margin-top:12px}
+  .wk-focus{margin:0 0 28px;line-height:1.55;font-size:1.0625rem}
+  .wk-sessions button{display:flex;justify-content:space-between;gap:12px;width:100%;min-height:50px;align-items:center;padding:0;border:0;border-bottom:1px solid var(--field-line);background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
+  .wk-sessions button:hover{text-decoration:underline;text-underline-offset:3px}
 </style>
 </head>
 <body>
-<div class="wrap">
-  <div class="sess-mast">
-    <p class="kicker">The Woodshed · Session</p>
-    <h1>Today at the bench</h1>
-    <p class="sub">The plan on the left, the Instructor on the right — check things off as you go.</p>
-    <div class="sess-tools">
-      <button id="layoutSplit" class="on" title="Plan and Instructor side by side"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M12 4v16"/></svg>Split</button>
-      <button id="layoutPlan" title="Plan takes the full width"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>Plan only</button>
-      <button id="layoutFloat" title="Pop the Instructor into a floating window on top"><svg viewBox="0 0 24 24"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg>Float chat</button>
-    </div>
-  </div>
-  <div class="benches">
-    <aside class="plan-pane" aria-label="Today's plan and this week">
-      <div id="liveHead" class="live-head" hidden></div>
-      <div id="plan"><div class="plan-empty">Loading the plan…</div></div>
-      <div class="week-block" id="weekBlock" hidden>
-        <div class="wk-head">This week</div>
-        <div class="wk-strip" id="wkStrip"></div>
-        <div class="day-panel" id="dayPanel"></div>
-        <div class="wk-focus" id="wkFocus"></div>
-        <div class="wk-sessions" id="wkSessions"></div>
+<main>
+<div class="benches">
+  <section class="plan-pane" aria-label="Today’s plan and this week"><div class="plan-in">
+    <div class="plan-top">
+      <h1>Today</h1>
+      <div class="lay" role="group" aria-label="Layout">
+        <button class="btn plain icon" id="layoutSplit" aria-label="Plan and Instructor side by side" title="Side by side"><svg class="li" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M12 4v16"/></svg></button>
+        <button class="btn plain icon" id="layoutPlan" aria-label="Plan only" title="Plan only"><svg class="li" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M8 9h8M8 12h8M8 15h5"/></svg></button>
+        <button class="btn plain icon" id="layoutFloat" aria-label="Float the Instructor in its own window" title="Float the Instructor"><svg class="li" viewBox="0 0 24 24"><rect x="3" y="3" width="12" height="12" rx="2"/><rect x="11" y="11" width="10" height="10" rx="2"/></svg></button>
       </div>
-    </aside>
-    <div class="split-bar" id="splitBar" role="separator" aria-orientation="vertical" aria-label="Resize panels — drag; double-click to reset" title="Drag to resize · double-click resets"></div>
-    <div id="coachFullPage"></div>
-  </div>
+    </div>
+    <div id="liveHead" class="live-head" hidden></div>
+    <div id="plan"><p class="plan-empty">Loading the plan</p></div>
+    <div class="week-block" id="weekBlock" hidden>
+      <h2>This week</h2>
+      <div class="wk-focus" id="wkFocus"></div>
+      <div class="wk-strip" id="wkStrip"></div>
+      <div class="day-panel" id="dayPanel"></div>
+      <h2>Recent sessions</h2>
+      <div class="wk-sessions" id="wkSessions"></div>
+    </div>
+  </div></section>
+  <div id="coachFullPage"></div>
+  <div class="split-bar" id="splitBar" role="separator" aria-orientation="vertical" aria-label="Resize the two sides. Double-click to reset" title="Drag to resize, double-click to reset"></div>
 </div>
+</main>
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
@@ -191,7 +150,8 @@ function isDone(id){return localStorage.getItem(key(id))==='1';}
 function render(justId){
   const host=$('plan');
   if(!plan||!plan.items||!plan.items.length){
-    host.innerHTML='<div class="plan-empty">No active plan. Ask the Instructor to write one — it lands here and on the home page.</div>';
+    host.innerHTML='<p class="plan-empty">No plan yet. Start a session and the Instructor will build one with you.</p><button class="go" id="startGuidedBtn">Start session</button>';
+    $('startGuidedBtn').addEventListener('click',startGuidedNow);
     return;
   }
   const doneCount=plan.items.filter(it=>isDone(it.id)).length;
@@ -199,28 +159,26 @@ function render(justId){
   const today=todayISO();
   const logged=loadSessions().find(s=>s.date===today);
   host.innerHTML=
-    '<div class="plan-head"><div class="phase">'+esc(plan.phase||'Today')+
-      (allDone?'<span class="done-mark">day done.</span>':'')+'</div>'+
-    '<span class="plan-count">'+doneCount+'/'+plan.items.length+' · ~'+(plan.totalMinutes||'')+' min</span></div>'+
-    (plan.target?'<div class="plan-target"><b>Block target:</b> '+esc(plan.target)+'</div>':'')+
-    '<div class="pbar'+(allDone?' full':'')+'"><div style="width:'+(doneCount/plan.items.length*100)+'%"></div></div>'+
-    plan.items.map(it=>
+    (plan.target?'<p class="plan-target">'+esc(plan.target)+'</p>':'')+
+    '<div class="pbar" aria-hidden="true">'+plan.items.map(it=>'<i class="'+(isDone(it.id)?'on':'')+'" style="--m:'+(+it.minutes||5)+'"></i>').join('')+'</div>'+
+    '<p class="plan-count">'+(allDone?'All '+plan.items.length+' steps done':doneCount+' of '+plan.items.length+' done')+(plan.totalMinutes?', '+plan.totalMinutes+' minutes in all':'')+'</p>'+
+    (logged?'':'<button class="go" id="startGuidedBtn">Practice with the Instructor</button>')+
+    '<div class="steps-list">'+plan.items.map((it,i)=>
       '<div class="step'+(isDone(it.id)?' done':'')+'" data-id="'+esc(it.id)+'">'+
-        '<button class="tick" role="checkbox" aria-checked="'+(isDone(it.id)?'true':'false')+'" aria-label="'+esc(it.name)+'">'+TICK+'</button>'+
-        '<div class="s-main">'+
-          '<div class="s-name">'+esc(it.name)+'</div>'+
-          '<div class="s-meta">'+(it.domain?'<span class="s-dom">'+esc(it.domain)+'</span>':'')+(it.minutes?'<span>~'+it.minutes+' min</span>':'')+'</div>'+
-          (it.how?'<div class="s-how">'+esc(it.how)+'</div>':'')+
-          (it.success?'<div class="s-success"><b>Done when:</b> '+esc(it.success)+'</div>':'')+
+        '<button class="tick" role="checkbox" aria-checked="'+(isDone(it.id)?'true':'false')+'" aria-label="'+esc(it.name)+'">'+(isDone(it.id)?TICK:(it.minutes||i+1))+'</button>'+
+        '<div>'+
+          '<h3 class="s-name">'+esc(it.name)+'</h3>'+
+          (it.minutes?'<div class="s-meta">'+it.minutes+' minutes</div>':'')+
+          (it.how?'<p class="s-how">'+esc(it.how)+'</p>':'')+
+          (it.success?'<p class="s-success"><b>Done when</b> '+esc(it.success)+'</p>':'')+
         '</div>'+
-        (it.tool?'<a class="s-open" href="'+esc(it.tool)+'">Open tool</a>':'')+
-      '</div>').join('')+
+        (it.tool?'<a class="btn s-open" href="'+esc(it.tool)+'">Open</a>':'')+
+      '</div>').join('')+'</div>'+
     '<div class="plan-foot" id="planFoot">'+
       (logged
-        ?'<span class="logged-line">✓ Session logged today — '+logged.done+'/'+logged.total+'</span>'+
-         '<button class="pf-btn" id="debriefBtn">Debrief with the Instructor</button>'
-        :'<button class="pf-btn" id="logBtn">Log today\'s session ('+doneCount+'/'+plan.items.length+')</button>'+
-         '<button class="pf-btn" id="startGuidedBtn">Start a guided session</button>')+
+        ?'<span class="logged-line">Logged today: '+logged.done+' of '+logged.total+' steps</span>'+
+         '<button class="btn" id="debriefBtn">Talk it over with the Instructor</button>'
+        :'<button class="btn" id="logBtn">Log what I did</button>')+
     '</div>';
   host.querySelectorAll('.tick').forEach(b=>b.addEventListener('click',e=>{
     e.stopPropagation();
@@ -254,7 +212,7 @@ function render(justId){
     if(lg.disabled)return;
     lg.disabled=true;
     const oldText=lg.textContent;
-    lg.textContent='Logging...';
+    lg.textContent='Logging';
     const doneItems=plan.items.filter(it=>isDone(it.id));
     const ids=doneItems.map(it=>it.id);
     const mins=doneItems.reduce((s,it)=>s+(+it.minutes||0),0);
@@ -294,6 +252,7 @@ let selectedDay=todayISO();   // which day the panel shows
 // ?day=YYYY-MM-DD (dashboard's "Open in session view") preselects that day
 { const qd=new URLSearchParams(location.search).get('day');
   if(qd&&/^\d{4}-\d{2}-\d{2}$/.test(qd))selectedDay=qd; }
+const dayName=iso=>iso===todayISO()?'Today':new Date(iso+'T12:00').toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long'});
 const fmtTime=ts=>{const d=new Date(ts);let h=d.getHours();const m=String(d.getMinutes()).padStart(2,'0'),am=h<12?'am':'pm';h=h%12||12;return h+':'+m+am;};
 function fetchSessions(){
   return fetch('/api/sessions').then(r=>r.ok?r.json():Promise.reject())
@@ -339,19 +298,19 @@ function sessCard(s){
   const chips=Object.entries(s.toolStats||{}).map(([k,v])=>{
     let t=k;
     if(v.correct!=null&&v.count!=null)t+=' '+v.correct+'/'+v.count;
-    else if(v.events!=null)t+=' · '+v.events;
-    return '<span class="sc-chip">'+esc(t)+'</span>';
+    else if(v.events!=null)t+=' '+v.events;
+    return '<span class="tag">'+esc(t)+'</span>';
   }).join('');
-  return '<div class="sess-card'+(s.source==='derived'?' derived':'')+'">'+
-    '<div class="sc-head">'+(s.startedAt?'<b>'+fmtTime(s.startedAt)+'</b>':'')+
-      '<span>'+(s.minutes||0)+' min</span>'+
-      (steps.length?'<span>'+done+'/'+steps.length+' steps</span>':'')+
-      '<span class="sc-src">'+esc(s.source||'')+'</span>'+
-      (s.grade?'<span class="sc-grade">'+esc(s.grade)+'</span>':'')+'</div>'+
-    (steps.length?'<ul class="sc-steps">'+steps.map(x=>'<li class="'+(x.completed?'ok':'no')+'">'+(x.completed?'✓':'✗')+' '+esc(x.title)+(x.minutes?' <i>~'+x.minutes+'m</i>':'')+'</li>').join('')+'</ul>':'')+
-    (chips?'<div class="sc-chips">'+chips+'</div>':'')+
-    (s.note?'<div class="sc-note">'+esc(s.note)+'</div>':'')+
-    (s.coachSessionId?'<button class="sc-debrief" data-cs="'+esc(s.coachSessionId)+'">Open the debrief &rarr;</button>':'')+
+  const SRC={coach:'With the Instructor',guided:'Guided',logged:'Logged by hand',derived:'Added from your stats'};
+  return '<div class="sess-card">'+
+    '<div class="sc-head"><b>'+(s.startedAt?fmtTime(s.startedAt)+', ':'')+(s.minutes||0)+' minutes</b>'+
+      (steps.length?'<span>'+done+' of '+steps.length+' steps</span>':'')+
+      (s.source?'<span>'+esc(SRC[s.source]||s.source)+'</span>':'')+
+      (s.grade?'<span class="tag">'+esc(s.grade)+'</span>':'')+'</div>'+
+    (steps.length?'<ul class="sc-steps">'+steps.map(x=>'<li class="'+(x.completed?'ok':'no')+'">'+esc(x.title)+(x.minutes?' <span>'+x.minutes+' min</span>':'')+'</li>').join('')+'</ul>':'')+
+    (chips?'<div class="sc-chips chips">'+chips+'</div>':'')+
+    (s.note?'<p class="sc-note">'+esc(s.note)+'</p>':'')+
+    (s.coachSessionId?'<button class="btn sm sc-debrief" data-cs="'+esc(s.coachSessionId)+'">Open the debrief</button>':'')+
   '</div>';
 }
 function renderDayPanel(statDays){
@@ -361,12 +320,12 @@ function renderDayPanel(statDays){
   // stats sittings this day that no record covers → claimable "unlogged practice"
   const clusters=deriveClusters(statDays[day]||{})
     .filter(c=>!recs.some(r=>r.startedAt&&r.endedAt&&c.start<r.endedAt&&c.end>r.startedAt));
-  let html='<div class="dp-head">'+esc(day)+(day===todayISO()?' · today':'')+'</div>';
-  if(!recs.length&&!clusters.length)html+='<div class="dp-empty">Nothing recorded this day.</div>';
+  let html='<h3>'+dayName(day)+'</h3>';
+  if(!recs.length&&!clusters.length)html+='<p style="margin:0">'+(day>todayISO()?'Still to come.':'Nothing recorded.')+'</p>';
   html+=recs.map(sessCard).join('');
-  html+=clusters.map((c,i)=>'<div class="sess-card derived"><div class="sc-head"><b>'+fmtTime(c.start)+'</b><span>~'+c.minutes+' min</span><span class="sc-src">unlogged</span></div>'+
-    '<div class="sc-chips">'+c.tools.map(t=>'<span class="sc-chip">'+esc(t)+'</span>').join('')+'</div>'+
-    '<button class="sc-claim" data-i="'+i+'">Claim as a session</button></div>').join('');
+  html+=clusters.map((c,i)=>'<div class="sess-card"><div class="sc-head"><b>'+fmtTime(c.start)+', about '+c.minutes+' minutes</b><span>Not logged</span></div>'+
+    '<div class="sc-chips chips">'+c.tools.map(t=>'<span class="tag">'+esc(t)+'</span>').join('')+'</div>'+
+    '<button class="btn sm sc-claim" data-i="'+i+'">Save as a session</button></div>').join('');
   host.innerHTML=html;
   host.querySelectorAll('.sc-debrief').forEach(b=>b.addEventListener('click',()=>{
     if(!(window.WoodshedCoach&&WoodshedCoach.openSession))return;
@@ -393,17 +352,17 @@ function renderWeek(){
   let statDays={};
   try{ Stats.recentDays(7).forEach(({date,data})=>{ statDays[date]=data; if(Object.keys(data).length)activeDays.add(date); }); }catch(e){}
   const wk=new Date(); wk.setDate(wk.getDate()-wk.getDay()); wk.setHours(0,0,0,0);
-  const labels=['S','M','T','W','T','F','S'], today=todayISO();
+  const labels=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'], today=todayISO();
   let strip='';
   for(let i=0;i<7;i++){ const d=new Date(wk); d.setDate(wk.getDate()+i); const iso=isoOf(d);
-    strip+='<button type="button" class="wk-day'+(activeDays.has(iso)?' on':'')+(iso===today?' now':'')+(iso===selectedDay?' sel':'')+'" data-date="'+iso+'" aria-label="'+iso+(activeDays.has(iso)?' — has practice':'')+'"><div class="dn">'+labels[i]+'</div><div class="dd">'+d.getDate()+'</div></button>'; }
+    strip+='<button type="button" class="wk-day'+(activeDays.has(iso)?' on':'')+(iso===today?' now':'')+(iso===selectedDay?' sel':'')+'" data-date="'+iso+'" aria-label="'+iso+(activeDays.has(iso)?', practiced':'')+'"><div class="dd">'+d.getDate()+'</div><div class="dn">'+labels[i]+'</div></button>'; }
   $('wkStrip').innerHTML=strip;
   $('wkStrip').querySelectorAll('.wk-day').forEach(b=>b.addEventListener('click',()=>{selectedDay=b.dataset.date;renderWeek();}));
   renderDayPanel(statDays);
   // recent sessions (records first; click one → jump its day open)
   const recent=[...sessRecords].sort((a,b)=>(b.startedAt||0)-(a.startedAt||0)).slice(0,8);
   $('wkSessions').innerHTML=recent.length
-    ? recent.map(s=>'<button type="button" class="s-row" data-date="'+esc(s.date)+'"><span>'+esc(s.date)+(s.grade?' · '+esc(s.grade):'')+'</span><b>'+(s.minutes||0)+' min'+((s.steps||[]).length?' · '+s.steps.filter(x=>x.completed).length+'/'+s.steps.length:'')+'</b></button>').join('')
+    ? recent.map(s=>'<button type="button" class="s-row" data-date="'+esc(s.date)+'"><span>'+dayName(s.date)+(s.grade?', '+esc(s.grade.toLowerCase()):'')+'</span><b>'+(s.minutes||0)+' min</b></button>').join('')
     : '<span>No sessions recorded yet.</span>';
   $('wkSessions').querySelectorAll('.s-row').forEach(b=>b.addEventListener('click',()=>{
     selectedDay=b.dataset.date;renderWeek();
@@ -416,7 +375,7 @@ function renderWeek(){
     const focus=(md.match(focusRx)||[])[1];
     const rx=new RegExp("\\[([^\\]]+)\\]\\((?:tools/)?([a-z0-9-]+\\.html)\\)","g");
     const links=[]; let m2; while((m2=rx.exec(md))&&links.length<5)links.push('<a href="'+m2[2]+'">'+esc(m2[1])+'</a>');
-    $('wkFocus').innerHTML=(focus?'<b>Focus:</b> '+esc(focus.trim().split(NL)[0])+' ':'')+(links.length?'<br>Prescribed: '+links.join(' &middot; '):'');
+    $('wkFocus').innerHTML=(focus?esc(focus.trim().split(NL)[0])+' ':'')+(links.length?'<br>Try '+links.join(', '):'');
   }).catch(()=>{ $('wkFocus').innerHTML=''; });
 }
 function sessionLive(){ try{ return !!(window.WoodshedCoach&&WoodshedCoach.sessionRunning&&WoodshedCoach.sessionRunning()); }catch(e){ return false; } }
@@ -447,8 +406,7 @@ function reflectSessionMode(){
       const el=Math.max(0,Math.round((Date.now()-st.startedAt-(st.pausedMs||0)-pausedNow)/60000));
       const planned=(st.steps||[]).reduce((a,s)=>a+(+s.minutes||0),0);
       lh.hidden=false;
-      lh.textContent=(st.paused?'Paused — ':'Live session — ')+el+' min in of ~'+planned+' planned · step '+((st.cur|0)+1)+'/'+(st.steps||[]).length;
-      lh.style.color=st.paused?'var(--muted)':'';
+      lh.textContent=(st.paused?'Paused. ':'')+'Step '+((st.cur|0)+1)+' of '+(st.steps||[]).length+', '+el+' of '+planned+' minutes';
     } else lh.hidden=true;
   }
 }
@@ -470,7 +428,7 @@ function startGuidedNow(){
 
 fetch('../student/current-plan.json').then(r=>r.ok?r.json():Promise.reject())
   .then(p=>{plan=p;render();renderWeek();markNowPlaying();})
-  .catch(()=>{$('plan').innerHTML='<div class="plan-empty">Open this page through the local server to see the plan.</div>';});
+  .catch(()=>{$('plan').innerHTML='<p class="plan-empty">The plan could not be loaded. Open the app through its local server.</p>';});
 // session records: import the old browser-local log once, then load files-as-truth
 migrateLegacy().then(fetchSessions).then(renderWeek);
 
@@ -493,8 +451,8 @@ if(new URLSearchParams(location.search).get('autostart')==='1'){
   const bSplit=$('layoutSplit'), bPlan=$('layoutPlan'), bFloat=$('layoutFloat');
   function setMode(m){
     benches.classList.toggle('plan-full', m==='plan');
-    bSplit.classList.toggle('on', m==='split');
-    bPlan.classList.toggle('on', m==='plan');
+    bSplit.setAttribute('aria-pressed', m==='split');
+    bPlan.setAttribute('aria-pressed', m==='plan');
     try{ localStorage.setItem('sessionLayout', m); }catch(e){}
   }
   bSplit.addEventListener('click',()=>setMode('split'));
