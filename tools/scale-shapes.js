@@ -58,6 +58,23 @@ function scaleBoxes(scaleId,rootPC){
   }).sort((a,b)=>a.min-b.min||a.start-b.start);
 }
 
+/* Every place a box fits on the neck, lowest first: the five boxes plus any that fit
+   again an octave up. Neighbours in this list are neighbouring shapes that overlap. */
+function neckBoxes(scaleId,rootPC,maxFret=15){
+  return scaleBoxes(scaleId,rootPC).flatMap(b=>[0,12].map(up=>({...b,up,min:b.min+up,max:b.max+up,
+    cells:b.cells.map(c=>({...c,f:c.f+up,midi:c.midi+up}))}))).filter(b=>b.max<=maxFret).sort((a,b)=>a.min-b.min||a.start+a.up-b.start-b.up);
+}
+
+/* A root sits where two shapes overlap. For each string (low E first): the box that runs
+   up the neck from the root, and the box that runs down from it. */
+function rootJoins(scaleId,rootPC){
+  const boxes=scaleBoxes(PENT_OF[SCALES[scaleId].family],rootPC);
+  return OPEN_MIDI.map((_,s)=>{
+    const withRoot=i=>boxes.find(b=>b.cells.filter(c=>c.s===s).sort((x,y)=>x.f-y.f)[i].rel===0).number;
+    return {s,up:withRoot(0),down:withRoot(1)};
+  });
+}
+
 /* The seven chords of the key, as pitch classes with their role in the chord.
    size 3 = triads, 4 = seventh chords. */
 const CHORD_TYPES={

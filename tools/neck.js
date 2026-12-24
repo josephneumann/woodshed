@@ -10,6 +10,7 @@
    Options: from, to, names (string letters, default true), nums (fret numbers,
    default true), width, gap (px between strings).
    n.x(f)  centre of fret f (f=0: the open-string column)   n.y(s)  a string's height
+   n.edge(f,-1|1)  left or right edge of a fret's column
    n.dot(s,f,{kind,label,cls,r,attrs})  kind: root third fifth seventh tone good bad
                                         ask ghost; cls adds dim / ring / playing
    Neck.show(svg,n,f)  scroll a narrow screen so fret f is visible
@@ -33,6 +34,8 @@
     for(i=0;i<count;i++)wire.push(wire[i]+span*w[i]/sum);
     function x(f){ return f===0&&open?left+openW/2-4:(wire[f-first]+wire[f-first+1])/2; }
     function y(s){ return top+(5-s)*gap; }
+    // left or right edge of a fret's column
+    function edge(f,side){ return f===0&&open?(side<0?left-6:x0):wire[f-first+(side<0?0:1)]; }
     function n1(v){ return Math.round(v*10)/10; }
 
     function board(){
@@ -62,7 +65,7 @@
       }
       return h;
     }
-    return {viewBox:'0 0 '+W+' '+H,width:W,height:H,gap:gap,from:from,to:to,x:x,y:y,board:board,dot:dot,hits:hits};
+    return {viewBox:'0 0 '+W+' '+H,width:W,height:H,gap:gap,from:from,to:to,x:x,y:y,edge:edge,board:board,dot:dot,hits:hits};
   }
   // On a narrow screen the neck scrolls sideways: bring a fret into view
   function show(svg,neck,f){

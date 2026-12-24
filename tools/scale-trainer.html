@@ -1,219 +1,135 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-area="neck">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Scales, The Woodshed</title>
 <link rel="stylesheet" href="theme.css">
+<link rel="stylesheet" href="ui.css">
 <script>(function(){try{var t=localStorage.getItem('theme');if(t==='dark'||(!t&&matchMedia('(prefers-color-scheme:dark)').matches))document.documentElement.classList.add('dark');}catch(e){}})();</script>
 <script src="header.js" defer></script>
-<script src="theory.js"></script><script src="scale-shapes.js"></script><script src="audio.js"></script><script src="stats.js"></script>
-<title>Scale Pattern Trainer · The Woodshed</title>
+<script src="theory.js"></script>
+<script src="scale-shapes.js"></script>
+<script src="audio.js"></script>
+<script src="stats.js"></script>
+<script src="neck.js"></script>
 <style>
-  :root{--accent2:#7e95b3;--root:#e0655e;--wood:#241a10}
-  *{box-sizing:border-box}
-  body{margin:0;font-family:var(--font-ui);background:var(--bg);color:var(--ink);padding:24px;display:flex;justify-content:center;-webkit-font-smoothing:antialiased}
-  .wrap{width:100%;max-width:960px;min-width:0}
-  .masthead h1{margin:0 0 5px}
-  .panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:16px}
-  h2{font-size:13px;text-transform:uppercase;letter-spacing:.6px;color:var(--muted);margin:0 0 12px}
+  /* the neck, and under it the five shapes as bars laid where they sit on the frets */
+  .modes{padding:6px var(--gut) 0}
+  .ask{display:flex;align-items:flex-end;gap:16px 32px;flex-wrap:wrap;padding:clamp(12px,1.6vw,24px) var(--gut) clamp(12px,1.2vw,18px)}
+  .ask>div:first-child{flex:1 1 420px}
+  .ask h2{margin:0;font-weight:var(--w-display);font-size:clamp(1.75rem,3vw,2.75rem);line-height:1.08;letter-spacing:-.03em}
+  .ask p{margin:10px 0 0;min-height:2.9em;max-width:72ch;font-size:1.0625rem;line-height:1.45}
+  .ask .row{gap:10px}
+  .neck svg{max-height:none}
+  .zone{fill:color-mix(in srgb,var(--ink) 8%,transparent)}
+  .nk-dot.outside circle{stroke:var(--ink);stroke-dasharray:4 4}
+  .nk-dot.given:not(.root) circle{stroke:var(--ink);stroke-dasharray:3 4}
+  .bar{cursor:pointer;outline-offset:0}
+  .bar rect{fill:color-mix(in srgb,var(--ink) 13%,transparent)}
+  .bar text{fill:var(--ink);font:500 15px var(--font-ui);text-anchor:middle;dominant-baseline:central}
+  .bar:hover rect{fill:color-mix(in srgb,var(--ink) 22%,transparent)}
+  .bar.on rect{fill:var(--lamp)}.bar.on text{fill:#2a1f0e;font-weight:580}
+  .reply{padding:14px var(--gut) 0;display:flex;flex-wrap:wrap;gap:12px 28px;align-items:center;justify-content:space-between}
+  .reply .answers{flex:1 1 100%}
+  .field .dock{margin-top:clamp(14px,1.6vw,24px)}
+  .chords{display:flex;gap:8px 14px;flex-wrap:wrap;align-items:center}
+  .chip small{font-size:.8125rem;opacity:.8}
+  .banner{margin:10px var(--gut) 0}
+  @media(max-width:900px){.neck svg{min-width:1080px}}
+  @media(max-width:560px){.ask .row{width:100%}.ask .row .go{flex:1}.ask p{min-height:4.4em}}
 
-  /* controls */
-  .controls{display:flex;gap:12px 18px;flex-wrap:wrap;align-items:center}
-  .controls+.controls{margin-top:14px}
-  .field{display:flex;gap:8px;align-items:center;font-size:13px;color:var(--muted)}
-  select{background:var(--panel2);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:8px 12px;font-size:14px;cursor:pointer}
-  .seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;flex-wrap:wrap}
-  .seg button{background:var(--panel2);color:var(--muted);border:none;padding:8px 12px;cursor:pointer;font:inherit;font-size:13px;border-right:1px solid var(--line)}
-  .seg button:last-child{border-right:none}
-  .seg button:hover{color:var(--ink)}
-  .seg button.sel{background:var(--panel);color:var(--ink);font-weight:600}
-  #home button.sel{background:var(--root);color:#210a08}
-  .big{padding:10px 18px;font-size:15px;font-weight:600;border:none;border-radius:9px;background:var(--accent);color:#1a1407;cursor:pointer}
-  .ghost{background:var(--panel2);color:var(--ink);border:1px solid var(--line);border-radius:9px;padding:10px 16px;font-size:14px;cursor:pointer}
-  .ghost:hover{border-color:var(--accent)}
-  .ghost.on{background:var(--good);color:#06140b;border-color:var(--good)}
-  .chords{display:flex;gap:6px;flex-wrap:wrap}
-  .chord{background:var(--panel2);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:5px 11px;min-width:46px;cursor:pointer;font:inherit;font-size:14px;font-weight:600;line-height:1.25;text-align:center}
-  .chord small{display:block;font-size:11px;font-weight:500;color:var(--muted)}
-  .chord:hover{border-color:var(--accent)}
-  .chord.sel{background:var(--accent);border-color:var(--accent);color:#1a1407}
-  .chord.sel small{color:#1a1407}
-
-  /* fretboard */
-  .stepper{display:flex;align-items:center;gap:10px;margin-bottom:12px}
-  .stepper b{font-size:15px}
-  .stepper span{font-size:13px;color:var(--muted)}
-  .stepper button{width:36px;height:36px;border-radius:9px;border:1px solid var(--line);background:var(--panel2);color:var(--ink);font-size:18px;line-height:1;cursor:pointer}
-  .stepper button:hover{border-color:var(--accent)}
-  .board-wrap{overflow-x:auto}
-  #board{display:block;min-width:820px;width:100%;user-select:none}
-  #board .num{fill:#8a8378;font-size:11px;text-anchor:middle}
-  #board .zone{fill:var(--accent);fill-opacity:.09;stroke:var(--accent);stroke-opacity:.4}
-  #board .dot circle.body{fill:var(--accent2);stroke:#0f1115;stroke-width:2}
-  #board .dot text{fill:#06140b;font-size:11px;font-weight:700;text-anchor:middle;pointer-events:none}
-  #board .dot.root circle.body{fill:var(--root)}
-  #board .dot.root text{fill:#210a08}
-  #board .dot .relring{fill:none;stroke:var(--root);stroke-width:2}
-  #board .dot.quiet{opacity:.5}
-  #board .dot.chordtone circle.body{fill:var(--accent)}
-  #board .dot.chordroot circle.body{stroke:#fff;stroke-width:2.5}
-  #board .dot.root.chordtone circle.body{stroke:var(--root);stroke-width:4}
-  #board .dot.outside circle.body{fill:var(--wood);stroke:var(--accent);stroke-width:1.8;stroke-dasharray:3 3}
-  #board .dot.outside text{fill:var(--accent)}
-  #board .dot.target circle.body{fill:#efe6d2}
-  #board .dot.miss circle.body{fill:var(--wood);stroke:var(--bad)}
-  #board .dot.miss text{fill:#efe6d2}
-  #board .dot.on circle.body{stroke:#fff;stroke-width:3}
-  #board .dot.elsewhere{opacity:.2}
-  #board .hit{fill:transparent;cursor:pointer}
-  .legend{display:flex;gap:8px 18px;flex-wrap:wrap;font-size:12.5px;color:var(--muted);margin-top:10px;align-items:center}
-  .legend span{display:inline-flex;align-items:center;gap:6px}
-  .swatch{width:14px;height:14px;border-radius:50%;display:inline-block;flex:none}
-  .note{font-size:13px;color:var(--muted);margin-top:10px;line-height:1.5}
-  .note b{color:var(--ink)}
-  .toggle{display:flex;gap:8px;align-items:center;font-size:13px;color:var(--muted);cursor:pointer}
-
-  /* drills */
-  #drillRow{margin-top:16px;padding-top:16px;border-top:1px solid var(--line)}
-  #drillQ{font-size:16px;margin-bottom:12px}
-  .choices{display:flex;gap:8px;flex-wrap:wrap}
-  .choice{background:var(--panel2);color:var(--ink);border:1px solid var(--line);border-radius:10px;min-width:46px;padding:9px 13px;font:inherit;font-size:15px;cursor:pointer}
-  .choice:hover{border-color:var(--accent)}
-  .choice.right{border-color:var(--good);box-shadow:inset 0 0 0 1px var(--good)}
-  .choice.wrong{border-color:var(--bad);box-shadow:inset 0 0 0 1px var(--bad)}
-  #drillStats{margin-top:12px;font-size:12.5px;color:var(--muted);line-height:1.7}
-
-  /* boxes + mastery */
-  .patterns{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
-  .pat{background:var(--panel2);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:10px;cursor:pointer;font:inherit;font-size:13px;text-align:left}
-  .pat:hover{border-color:var(--accent)}
-  .pat.active{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
-  .pat svg.mini{display:block;width:100%;height:auto;margin-bottom:8px;background:var(--wood);border-radius:6px}
-  .pat .cap{display:flex;align-items:center;gap:7px}
-  .pat .cap span{color:var(--muted);margin-left:auto}
-  .rosette{flex:none;width:18px;height:18px}
-  .confirm-banner{background:var(--panel2);border:1px solid var(--accent);border-radius:9px;padding:10px 14px;margin-top:12px;font-size:13px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
-  .confirm-banner button{background:hsl(var(--brand));color:#1a1407;border:none;border-radius:7px;padding:6px 14px;font-size:13px;font-weight:600;cursor:pointer}
-  .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:14px}
-  [hidden]{display:none!important}
-  @media(max-width:520px){body{padding:16px}.panel{padding:14px}}
+  .five{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:36px clamp(18px,2.4vw,36px)}
+  .five figure{margin:0;display:flex;flex-direction:column}
+  .five svg{display:block;width:100%;height:auto;margin-bottom:12px;color:var(--ink)}
+  .five h3{margin:0 0 8px}
+  .five dl{margin:0 0 14px;font-size:.9375rem}
+  .five dl div{display:flex;justify-content:space-between;gap:10px;padding:5px 0;border-top:1px solid var(--line)}
+  .five dt{color:var(--muted)}.five dd{margin:0;white-space:nowrap}
+  .five p{margin:0 0 14px;font-size:.9375rem;line-height:1.45;color:var(--muted)}
+  .five .btn{align-self:start;margin-top:auto}
+  .five .now{color:var(--accent)}
+  .five .z1{fill:color-mix(in srgb,var(--ink) 7%,transparent)}
+  .five .z2{fill:color-mix(in srgb,var(--ink) 15%,transparent)}
+  .five .nk-num{font-size:20px}
+  @media(max-width:1000px){.five{grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr))}}
+  .page h2+.note{margin-bottom:26px}
 </style>
 </head>
 <body>
-<div class="wrap">
-  <div class="masthead"><img class="masthead-plate" src="../assets/plates/plate-fretboard.png" alt="">
-    <div class="kicker">The Woodshed · Fretboard</div>
-    <h1>Scale Pattern Trainer</h1>
-    <p class="sub">Learn each scale as five connected boxes, know where both roots live in every one, and see the arpeggios inside them.</p>
+<main>
+<section class="field">
+  <h1 class="sr">Scales</h1>
+  <div class="modes"><div class="seg" id="mode" role="group" aria-label="Mode">
+    <button data-v="explore">Explore</button><button data-v="shape">From memory</button><button data-v="join">Connect</button><button data-v="jump">Jump</button><button data-v="roots">Roots</button><button data-v="drill">Degrees</button>
+  </div></div>
+  <div class="banner" id="due" hidden><div class="main" id="dueText"></div><button class="btn" id="dueGo">Start the check</button></div>
+  <div class="ask">
+    <div><h2 id="title" role="status"></h2><p id="sub" aria-live="polite"></p></div>
+    <div class="row" id="acts"></div>
   </div>
-  <hr class="fretline">
-
-  <div class="panel">
-    <div class="controls">
-      <label class="field">Root <select id="root"></select></label>
-      <label class="field">Scale
-        <select id="scale">
-          <option value="minPent">Minor Pentatonic</option>
-          <option value="majPent">Major Pentatonic</option>
-          <option value="blues">Minor Blues</option>
-          <option value="majBlues">Major Blues</option>
-          <option value="minor">Natural Minor (Aeolian)</option>
-          <option value="major">Major (Ionian)</option>
-        </select>
-      </label>
-      <div class="field">Home <div class="seg" id="home" role="group" aria-label="Relative major or minor view"></div></div>
-      <button class="big" id="play"></button>
-    </div>
-    <div class="controls">
-      <div class="field">Show
-        <div class="seg" id="view" role="group" aria-label="Show">
-          <button data-v="all">Whole neck</button>
-          <button data-v="box">One box</button>
-        </div>
-      </div>
-      <div class="field">Labels
-        <div class="seg" id="labels" role="group" aria-label="Labels">
-          <button data-v="deg">Degrees</button>
-          <button data-v="note">Notes</button>
-          <button data-v="root">Roots only</button>
-          <button data-v="none">None</button>
-        </div>
-      </div>
-      <div class="field">Mode
-        <div class="seg" id="mode" role="group" aria-label="Mode">
-          <button data-v="explore">Explore</button>
-          <button data-v="roots">Find the roots</button>
-          <button data-v="drill">Name the degree</button>
-        </div>
-      </div>
-    </div>
-    <div class="controls" id="arpRow">
-      <div class="field">Arpeggio <div class="chords" id="chords" role="group" aria-label="Arpeggio"></div></div>
-      <div class="seg" id="arpSize" role="group" aria-label="Chord size">
-        <button data-v="3">Triads</button>
-        <button data-v="4">7ths</button>
-      </div>
-    </div>
+  <div class="neck"><svg id="board" role="group" aria-label="Fretboard, high string on top"></svg></div>
+  <div class="reply">
+    <div class="chords" id="chordRow"><span class="ctl-label">Chords inside it</span><div class="chips" id="chords" role="group" aria-label="Chord inside the scale"></div>
+      <div class="seg" id="arpSize" role="group" aria-label="Chord size"><button data-v="3">Triads</button><button data-v="4">7ths</button></div></div>
+    <div class="answers" id="answers"></div>
+    <div class="legend" id="legend"></div>
   </div>
-
-  <div class="panel">
-    <div class="stepper" id="stepper">
-      <button id="prevBox" title="Previous box (left arrow)" aria-label="Previous box">‹</button>
-      <button id="nextBox" title="Next box (right arrow)" aria-label="Next box">›</button>
-      <b id="boxName"></b><span id="boxFrets"></span>
-    </div>
-    <div class="board-wrap"><svg id="board" role="group" aria-label="Fretboard"></svg></div>
-    <div id="exploreInfo">
-      <div class="legend" id="legend"></div>
-      <div class="note" id="relNote"></div>
-      <div class="note" id="arpNote"></div>
-      <div class="controls" style="margin-top:12px">
-        <label class="toggle"><input type="checkbox" id="showRel"> <span id="showRelText"></span></label>
-        <label class="toggle" id="compareLabel"><input type="checkbox" id="compare"> Show the two notes pentatonic leaves out</label>
-      </div>
-      <div class="note" id="cmpNote"></div>
-    </div>
-    <div id="drillRow">
-      <div id="drillQ" aria-live="polite"></div>
-      <div class="choices" id="drillChoices"></div>
-      <div class="row"><button class="big" id="drillNext"></button></div>
-      <div id="drillStats"></div>
-    </div>
+  <div class="dock">
+    <label class="ctl"><span>Key</span><select id="root"></select></label>
+    <label class="ctl"><span>Scale</span><select id="scale">
+      <option value="minPent">Minor pentatonic</option><option value="majPent">Major pentatonic</option>
+      <option value="blues">Minor blues</option><option value="majBlues">Major blues</option>
+      <option value="minor">Natural minor</option><option value="major">Major</option></select></label>
+    <div class="ctl"><span>Home</span><div class="seg" id="home" role="group" aria-label="Relative major or minor"></div></div>
+    <div class="ctl" id="viewCtl"><span>Show</span><div class="seg" id="view" role="group" aria-label="Show"><button data-v="all">Whole neck</button><button data-v="box">One shape</button></div></div>
+    <div class="ctl"><span>Labels</span><div class="seg" id="labels" role="group" aria-label="Labels"><button data-v="deg">Degrees</button><button data-v="note">Notes</button><button data-v="root">Roots</button><button data-v="none">None</button></div></div>
+    <label class="tog"><input type="checkbox" id="showRel"> <span id="showRelText"></span></label>
+    <label class="tog" id="compareCtl"><input type="checkbox" id="compare"> Add the two notes pentatonic leaves out</label>
+    <label class="tog" id="randomCtl"><input type="checkbox" id="random"> A new key every time</label>
   </div>
-
-  <div class="panel">
-    <h2>Boxes &amp; mastery</h2>
-    <div class="patterns" id="patterns"></div>
-    <div id="confirmBanners"></div>
-    <div class="row">
-      <button class="ghost" id="masterBtn"></button>
-      <button class="ghost" id="resetMastery">Reset all mastery</button>
-    </div>
-    <div class="note" id="summary"></div>
-    <div class="note">Box 1 starts on the root on the low E string. Play a box slowly with the metronome until it is clean both ways, say the degrees aloud, then mark it mastered. Own all five in one key, then join them up on the whole neck.</div>
-  </div>
+</section>
+<div class="page">
+  <section>
+    <h2>What you know by heart</h2>
+    <p class="note" id="heartNote"></p>
+    <div class="five" id="heart"></div>
+  </section>
+  <section>
+    <h2>Every root joins two shapes</h2>
+    <p class="note" id="joinNote"></p>
+    <div class="five" id="joins"></div>
+  </section>
+  <section class="cols">
+    <div class="note"><h2>Two homes, one shape</h2><p id="relNote"></p><p>Press <kbd>R</kbd> to swap homes, and the left and right arrows to walk through the shapes.</p></div>
+    <div class="note"><h2>A way to learn it</h2><p>Look at one shape, then play it from memory. When it is clean, connect it to its neighbour. Once two shapes join without a stop, use Jump to land in either of them from a single root.</p><p>Slow and right beats fast: use the <a href="metronome.html">metronome</a> once a shape is clean both ways.</p></div>
+  </section>
+  <button class="btn plain danger" id="resetMastery" style="margin-left:-18px">Clear every mastered mark</button>
 </div>
+</main>
 <script>
 const $=id=>document.getElementById(id);
-// OPEN_SEMI · OPEN_MIDI · STR_NAMES come from theory.js · SCALES, scaleBoxes() etc. from scale-shapes.js
-// tone()/stopTones() from audio.js · Stats from stats.js
-const TOOL='scale-trainer';
-const MAXF=15, NUT=46, FW=50, SG=32, TOP=28; // fretboard geometry for this view (px)
+// OPEN_MIDI from theory.js; SCALES, neckBoxes(), rootJoins() etc. from scale-shapes.js; tone()/stopTones() from audio.js
+const TOOL='scale-trainer', MAXF=15, RAIL=94;
+const STRINGS=['low E','A','D','G','B','high E'];
+const ROUNDS=['shape','join','jump'];
 const pref=(k,fallback)=>Stats.getPref(TOOL,k,fallback);
 const save=(k,v)=>Stats.setPref(TOOL,k,v);
 
 let scale=pref('scale','minPent'), rootPC=pref('root',9);
 let view=pref('view','all'), labels=pref('labels','deg'), mode=pref('mode','explore');
-let showRel=pref('showRel',true), compare=false;
+let showRel=pref('showRel',true), compare=false, randomKeys=pref('randomKeys',false);
 let arp=null, arpSize=pref('arpSize',3);      // arp = index into the key's seven chords, null = off
-let boxes=[], boxStart=pref('boxStart',5);    // the current box is remembered by its low-E fret
+let boxes=[], cur=null;                       // every shape that fits on the neck, and the one in hand
 let playing=null, playTimers=[];              // 's,f' key of the note sounding now
-let target=null, drillStreak=0;               // degree drill: {s,f,rel,answered}
-let hunt=null;                                // roots drill: {goal,left:Set,found:[],total,misses,miss}
+let target=null, streak=0;                    // Degrees: {s,f,rel,answered}
+let hunt=null;                                // Roots: {goal,left:Set,found:[],total,misses,miss,message}
+let round=null;                               // From memory, Connect, Jump: see startRound()
+let climb=1;                                  // Connect: 1 going up the neck, -1 coming down
 
+const neck=Neck.make({from:0,to:MAXF});
 const id=c=>c.s+','+c.f;
-const box=()=>boxes.find(b=>b.start===boxStart);
-const pcAtFret=(s,f)=>(OPEN_SEMI[s]+f)%12;
+const pcOf=c=>c.midi%12;
 const nameOf=pc=>spell(pc,scale,rootPC);
 const relOf=pc=>mod12(pc-rootPC);
 const family=()=>SCALES[scale].family;
@@ -221,52 +137,36 @@ const degName=rel=>SCALES[scale].deg[rel]||SCALES[family()].deg[rel]||'';
 const keyName=(s=scale,r=rootPC)=>spell(r,s,r)+' '+SCALES[s].name;
 const chord=()=>mode==='explore'&&arp!==null?diatonicChords(scale,rootPC,arpSize)[arp]:null;
 const chordName=c=>nameOf(c.root)+c.suffix;
-// the same box with every note of the key in it: arpeggios and dropped notes come from here
-const fullBox=()=>scaleBoxes(family(),rootPC).find(b=>b.start===boxStart);
+const pentatonic=()=>scale===PENT_OF[family()];
+const plural=(n,word)=>`${n} ${word}${n===1?'':'s'}`;
+const misses=n=>n===1?'1 miss':n+' misses';
+// the same shape with every note of the key in it: chords and left-out notes come from here
+const fullBox=()=>neckBoxes(family(),rootPC,MAXF+2).find(b=>b.start===cur.start&&b.up===cur.up);
+const inRound=()=>ROUNDS.includes(mode);
+const oneShape=()=>view==='box'||inRound();
+// which end of the hand the root is under: pentatonic shapes have just two notes a string
+const hand=up=>/Pent|lues/.test(scale)?`under your ${up?'first':'last'} finger`:`at the ${up?'low':'high'} side of your hand`;
 
-function loadBoxes(){
-  boxes=scaleBoxes(scale,rootPC);
-  if(!box()) boxStart=boxes.find(b=>b.number===1).start;
-}
-
-// every fret on the neck, or only those in the current box
-function scaleCells(){
-  if(view==='box') return box().cells;
-  return neck().filter(c=>SCALES[scale].ints.includes(c.rel));
-}
-function neck(){
+function allCells(){
   const out=[];
-  for(let s=0;s<6;s++)for(let f=0;f<=MAXF;f++)out.push({s,f,midi:OPEN_MIDI[s]+f,rel:relOf(pcAtFret(s,f))});
+  for(let s=0;s<6;s++)for(let f=0;f<=MAXF;f++){const midi=OPEN_MIDI[s]+f;out.push({s,f,midi,rel:relOf(midi%12)});}
   return out;
 }
+const scaleCells=()=>oneShape()?cur.cells:allCells().filter(c=>SCALES[scale].ints.includes(c.rel));
 
-/* ---- mastery ---- */
-function masteryKey(b){return `${scale}_${rootPC}_${b.start}`;}
-function reviewKey(b){return `${scale}:${rootPC}:${b.start}`;}
+function loadBoxes(){
+  boxes=neckBoxes(scale,rootPC,MAXF);
+  const start=cur?cur.start:pref('boxStart',5), up=cur?cur.up:0;
+  cur=boxes.find(b=>b.start===start&&b.up===up)||boxes.find(b=>b.start===start)||boxes.find(b=>b.number===1);
+}
+
+/* ---- mastered marks and the next-day check: 8 answers at 75% or better in one sitting ---- */
+const masteryKey=b=>`${scale}_${rootPC}_${b.start}`;
+const reviewKey=b=>`${scale}:${rootPC}:${b.start}`;
 function getMastery(){try{return JSON.parse(localStorage.getItem('scaleMastery')||'{}');}catch(e){return{};}}
 function setMastery(m){localStorage.setItem('scaleMastery',JSON.stringify(m));}
-
-// rosette: outer ring = marked mastered, middle = degree drill evidence, inner = next-day confirmation
-function makeRosette(rings){
-  const titles=['marked mastered','degree drill: 10+ answers at 80% or better in 30 days','next-day confirmation done'];
-  const earned=titles.filter((_,i)=>rings[i]).join(' · ')||'not mastered yet';
-  return `<svg class="rosette" viewBox="0 0 18 18" role="img" aria-label="${earned}"><title>${earned}</title>`+
-    [8,5.5,3].map((r,i)=>`<circle cx="9" cy="9" r="${r}" fill="none" stroke="${rings[i]?'hsl(var(--brand))':'hsl(var(--muted-foreground)/.45)'}" stroke-width="1.5"/>`).join('')+`</svg>`;
-}
-function drillEvidence(){
-  let answered=0, correct=0;
-  Object.entries(Stats.byKey(TOOL,30)).forEach(([k,v])=>{if(k.split(':')[0]===scale){answered+=v.a;correct+=v.c;}});
-  return answered>=10&&correct/answered>=0.8;
-}
-function confirmed(b){return Stats.confirmations(30).some(c=>c.tool===TOOL&&c.key===reviewKey(b));}
-
-/* ---- next-day confirmation: 8 answers at 75% or better in one sitting ---- */
+const confirmed=b=>Stats.confirmations(30).some(c=>c.tool===TOOL&&c.key===reviewKey(b));
 let confirming=null; // {start,answered,correct}
-function startConfirmation(b){
-  boxStart=b.start; view='box';
-  confirming={start:b.start,answered:0,correct:0};
-  setMode('drill');
-}
 function recordConfirmation(ok){
   if(!confirming) return;
   confirming.answered++; if(ok) confirming.correct++;
@@ -274,367 +174,438 @@ function recordConfirmation(ok){
   const b=boxes.find(x=>x.start===confirming.start);
   Stats.review.complete(TOOL,reviewKey(b),confirming.correct/confirming.answered>=0.75);
   confirming=null;
-  renderPatterns();
 }
-function renderConfirmBanners(){
-  const due=Stats.review.due().filter(it=>it.tool===TOOL).map(it=>boxes.find(b=>reviewKey(b)===it.key)).filter(Boolean);
-  $('confirmBanners').innerHTML=due.map(b=>`<div class="confirm-banner"><span>Box ${b.number} is ready for its next-day check.</span><button data-start="${b.start}">Start the check</button></div>`).join('');
-  $('confirmBanners').querySelectorAll('button').forEach(btn=>{btn.onclick=()=>startConfirmation(boxes.find(b=>b.start===+btn.dataset.start));});
+function dueBox(){
+  const keys=Stats.review.due().filter(it=>it.tool===TOOL).map(it=>it.key);
+  return boxes.find(b=>keys.includes(reviewKey(b)));
 }
 
-/* ---- fretboard ---- */
-function svg(tag,attrs,parent){
-  const e=document.createElementNS('http://www.w3.org/2000/svg',tag);
-  for(const k in attrs) e.setAttribute(k,attrs[k]);
-  if(parent) parent.appendChild(e);
-  return e;
-}
-const fretX=f=>f===0?NUT-20:NUT+FW*(f-0.5);
-const stringY=s=>TOP+SG*(5-s);
-
-function drawNeck(board){
-  const right=NUT+FW*MAXF, mid=TOP+SG*2.5;
-  board.setAttribute('viewBox',`0 0 ${right+8} ${TOP+SG*5+34}`);
-  svg('rect',{x:NUT,y:TOP-14,width:FW*MAXF,height:SG*5+28,fill:'var(--wood)',rx:4},board);
-  [3,5,7,9,15].forEach(f=>svg('circle',{cx:fretX(f),cy:mid,r:5,fill:'#4a3c29'},board));
-  [mid-SG,mid+SG].forEach(cy=>svg('circle',{cx:fretX(12),cy,r:5,fill:'#4a3c29'},board));
-  for(let f=0;f<=MAXF;f++){
-    const x=NUT+FW*f;
-    svg('line',{x1:x,x2:x,y1:TOP-14,y2:TOP+SG*5+14,stroke:f?'#5a5043':'#cfd3da','stroke-width':f?2:5},board);
-    if(f) svg('text',{x:fretX(f),y:TOP+SG*5+30,class:'num'},board).textContent=f;
-  }
-  STR_NAMES.forEach((n,s)=>{
-    svg('line',{x1:NUT,x2:right,y1:stringY(s),y2:stringY(s),stroke:'#9aa0aa','stroke-width':2.1-s*0.3},board);
-    svg('text',{x:8,y:stringY(s)+4,class:'num'},board).textContent=n;
-  });
-}
-function drawDot(board,c,{cls='',label='',ring=false}){
-  const g=svg('g',{class:'dot '+cls+(playing===id(c)?' on':'')},board);
-  const x=fretX(c.f), y=stringY(c.s);
-  if(ring) svg('circle',{cx:x,cy:y,r:14.5,class:'relring'},g);
-  svg('circle',{cx:x,cy:y,r:playing===id(c)?13.5:/quiet/.test(cls)?7:11.5,class:'body'},g);
-  if(label) svg('text',{x,y:y+4},g).textContent=label;
-}
-
-function draw(){
-  const board=$('board'); board.innerHTML='';
-  drawNeck(board);
-  if(view==='box'){
-    const b=box(), left=b.min===0?NUT-36:NUT+FW*(b.min-1)+2;
-    svg('rect',{x:left,y:TOP-17,width:NUT+FW*b.max-left-2,height:SG*5+34,rx:12,class:'zone'},board);
-  }
-  if(mode==='roots') drawHunt(board); else drawScale(board);
-  neck().forEach(c=>{
-    svg('rect',{x:c.f===0?NUT-36:NUT+FW*(c.f-1),y:stringY(c.s)-SG/2,width:c.f===0?34:FW,height:SG,class:'hit'},board).onclick=()=>tapFret(c);
-  });
-}
-
-function drawScale(board){
+/* ============ the neck ============ */
+function dots(){
+  if(mode==='roots') return huntDots();
+  if(inRound()) return roundDots();
   const ch=chord(), relRoot=relativeOffset(scale), ints=SCALES[scale].ints, full=SCALES[family()].ints;
   const quiz=mode==='drill'&&target&&!target.answered;
-  const here=view==='box'?new Set([...box().cells,...fullBox().cells].map(id)):null;
-  const pentatonic=scale===PENT_OF[family()];
-  neck().forEach(c=>{
-    const pc=pcAtFret(c.s,c.f), inScale=ints.includes(c.rel);
-    const tone=ch&&ch.tones[pc], dropped=mode==='explore'&&compare&&pentatonic&&full.includes(c.rel);
-    if(!inScale&&!tone&&!dropped) return;
-    const isRoot=c.rel===0, isRel=c.rel===relRoot&&inScale, cls=[];
-    if(isRoot) cls.push('root');
+  const here=oneShape()?new Set([...cur.cells,...fullBox().cells].map(id)):null;
+  return allCells().map(c=>{
+    const inScale=ints.includes(c.rel), role=ch&&ch.tones[pcOf(c)], left=mode==='explore'&&compare&&pentatonic()&&full.includes(c.rel);
+    if(!inScale&&!role&&!left) return '';
+    const away=here&&!here.has(id(c)), asked=quiz&&id(target)===id(c), isRel=c.rel===relRoot&&inScale;
+    let kind=c.rel===0?'root':'tone', cls=[], r=17, label='';
+    if(ch){
+      kind=role?{R:'root','♭3':'third','3':'third','5':'fifth','♭5':'fifth'}[role]||'seventh':'tone';
+      if(!role) r=9;
+      if(c.rel===0) cls.push('ring');
+    }else if(showRel&&isRel&&!quiz) cls.push('ring');
     if(!inScale) cls.push('outside');
-    if(tone){cls.push('chordtone'); if(tone==='R')cls.push('chordroot');}
-    else if(ch) cls.push('quiet');
-    if(quiz&&id(target)===id(c)) cls.push('target','on');
-    const elsewhere=here&&!here.has(id(c));
-    if(elsewhere) cls.push('elsewhere');
-    let label='';
-    if(!quiz&&!elsewhere&&!(ch&&!tone)){
-      if(labels==='note') label=nameOf(pc);
-      else if(labels==='deg') label=ch?tone:degName(c.rel);
-      else if(labels==='root'&&(isRoot||(isRel&&showRel))) label=nameOf(pc);
+    if(away){cls.push('dim');r=Math.min(r,10);}
+    if(asked){kind='ask';cls.push('ring');r=20;}
+    if(!quiz&&!away&&!(ch&&!role)){
+      if(labels==='note') label=nameOf(pcOf(c));
+      else if(labels==='deg') label=ch?role:degName(c.rel);
+      else if(labels==='root'&&(c.rel===0||(isRel&&showRel))) label=nameOf(pcOf(c));
     }
-    drawDot(board,c,{cls:cls.join(' '),label,ring:showRel&&!quiz&&isRel});
+    return dot(c,{kind,cls:cls.join(' '),r,label});
+  }).join('');
+}
+function dot(c,d){return neck.dot(c.s,c.f,{...d,cls:(d.cls||'')+(playing===id(c)?' ring playing':'')});}
+const labelOf=c=>labels==='note'?nameOf(pcOf(c)):labels==='deg'?degName(c.rel):labels==='root'&&c.rel===0?nameOf(pcOf(c)):'';
+
+function rail(){
+  // Jump asks which shape this is, so the bars stay dark until the round is over
+  const secret=mode==='jump'&&!round.over;
+  return boxes.map((b,i)=>{
+    const x=neck.edge(b.min,-1)+3, w=neck.edge(b.max,1)-3-x, y=neck.height+2+(i%2)*44, on=b===cur&&oneShape()&&!secret;
+    return `<g class="bar${on?' on':''}" data-bar="${i}" role="button" tabindex="0" aria-pressed="${on}" aria-label="Shape ${b.number}, frets ${b.min} to ${b.max}"><rect x="${x}" y="${y}" width="${w}" height="38" rx="19"/><text x="${x+w/2}" y="${y+19.5}">${b.number}</text></g>`;
+  }).join('');
+}
+function zone(b,n=neck,cls='zone'){
+  const x=n.edge(b.min,-1), top=n.y(5)-n.gap/2-2;
+  return `<rect class="${cls}" x="${x}" y="${top}" width="${n.edge(b.max,1)-x}" height="${n.gap*6+4}" rx="14"/>`;
+}
+const tappable=()=>mode==='roots'?hunt.goal!=='done':inRound()&&!round.over;
+function draw(){
+  const at=document.activeElement, back=at&&at.closest&&at.closest('#board')&&(at.dataset.bar?`[data-bar="${at.dataset.bar}"]`:`[data-s="${at.dataset.s}"][data-f="${at.dataset.f}"]`);
+  const tab=tappable();
+  $('board').setAttribute('viewBox',`0 0 ${neck.width} ${neck.height+RAIL}`);
+  $('board').innerHTML=(oneShape()&&!(mode==='jump'&&!round.over)?zone(cur):'')+neck.board()+dots()
+    +neck.hits((s,f)=>`data-s="${s}" data-f="${f}"`+(tab?` tabindex="0" role="button" aria-label="${STRINGS[s]} string, fret ${f}"`:''))+rail();
+  if(back){const el=$('board').querySelector(back);if(el)el.focus({preventScroll:true});}
+}
+function boardAction(t){
+  const bar=t.closest('[data-bar]'); if(bar) return pickBar(+bar.dataset.bar);
+  const hit=t.closest('[data-s]'); if(!hit) return;
+  const s=+hit.dataset.s, f=+hit.dataset.f, midi=OPEN_MIDI[s]+f, c={s,f,midi,rel:relOf(midi%12)};
+  if(mode==='drill'&&!target.answered) return;
+  stopPlayback(); tone(midi,0,1,0.3);
+  if(mode==='roots') huntTap(c); else if(inRound()) roundTap(c);
+}
+$('board').onclick=e=>boardAction(e.target);
+$('board').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();e.stopPropagation();boardAction(e.target);}};
+function pickBar(i){
+  cur=boxes[i];
+  if(mode==='explore'||mode==='roots'||mode==='drill') view='box';
+  if(mode==='jump') return setMode('explore');
+  reset();
+}
+
+/* ============ From memory, Connect, Jump ============
+   One round: some notes are given, the rest of the shape is wanted. Tap them, or play the
+   shape on the guitar, look, and say honestly whether you had it.
+   {key, given:[cells], want:Map, found:Set, miss, misses, shown, over, ok, string, up} */
+function startRound(){
+  if(mode==='shape') deal(cur.cells.filter(c=>c.rel===0),{key:`shape:${scale}:${cur.number}`});
+  if(mode==='join'){
+    let i=boxes.indexOf(cur);
+    if(!boxes[i+climb]) climb=-climb;
+    const from=cur, to=boxes[i+climb], here=new Set(from.cells.map(id));
+    cur=to;
+    deal(to.cells.filter(c=>here.has(id(c))),{key:`join:${scale}:${from.number}-${to.number}`,from});
+  }
+  if(mode==='jump') startJump();
+}
+function deal(given,extra){
+  const lit=new Set(given.map(id));
+  round={given,want:new Map(cur.cells.filter(c=>!lit.has(id(c))).map(c=>[id(c),c])),found:new Set(),miss:null,misses:0,shown:false,over:false,ok:null,...extra};
+}
+let jumpAsk=null; // a string chosen from the diagrams, used once
+function startJump(){
+  if(randomKeys){const last=rootPC;do{rootPC=Math.floor(Math.random()*12);}while(rootPC===last);cur=null;loadBoxes();}
+  const seen=Stats.byKey(TOOL,30), all=rootJoins(scale,rootPC).flatMap(j=>[{s:j.s,up:true,number:j.up},{s:j.s,up:false,number:j.down}]);
+  const keyOf=j=>`jump:${scale}:${j.s}-${j.up?'up':'down'}`;
+  let pool=all.filter(j=>!round||round.key!==keyOf(j));
+  if(jumpAsk!==null) pool=all.filter(j=>j.s===jumpAsk);
+  jumpAsk=null;
+  // the ones you have not tried, or get wrong, come up more often
+  const weight=j=>{const v=seen[keyOf(j)];return v?1+3*(1-v.c/v.a):3;};
+  let n=Math.random()*pool.reduce((a,j)=>a+weight(j),0);
+  const j=pool.find(x=>(n-=weight(x))<=0)||pool[0];
+  const places=boxes.filter(b=>b.number===j.number);
+  cur=places[Math.floor(Math.random()*places.length)];
+  deal(cur.cells.filter(c=>c.s===j.s&&c.rel===0).slice(0,1),{key:keyOf(j),string:j.s,up:j.up});
+}
+function roundTap(c){
+  if(round.over||round.shown) return;
+  const k=id(c); round.miss=null;
+  if(round.want.has(k)) round.found.add(k);
+  else if(!round.given.some(g=>id(g)===k)){round.miss=c;round.misses++;}
+  if(round.found.size===round.want.size) endRound(round.misses===0); else {draw();renderAsk();}
+}
+function endRound(ok){
+  round.over=true; round.ok=ok; round.miss=null;
+  streak=ok?streak+1:0;
+  Stats.record(TOOL,{correct:ok,key:round.key,streak});
+  render();
+}
+function roundDots(){
+  const done=round.over||round.shown, out=[];
+  if(mode==='join') round.from.cells.filter(c=>!round.given.some(g=>id(g)===id(c))).forEach(c=>out.push(dot(c,{kind:c.rel===0?'root':'tone',cls:'dim',r:11})));
+  round.given.forEach(c=>out.push(dot(c,{kind:c.rel===0?'root':'tone',cls:'given',label:mode==='jump'?nameOf(pcOf(c)):labelOf(c)})));
+  round.want.forEach((c,k)=>{
+    const got=round.found.has(k);
+    if(got||done) out.push(dot(c,{kind:c.rel===0?'root':got||round.over?'tone':'ghost',label:labelOf(c)}));
   });
+  if(round.miss) out.push(dot(round.miss,{kind:'bad',label:nameOf(pcOf(round.miss))}));
+  return out.join('');
+}
+function roundText(){
+  const n=cur.number, left=round.want.size-round.found.size;
+  const progress=round.found.size?`${round.found.size} of ${round.want.size}. `:'';
+  const miss=round.miss?`${nameOf(pcOf(round.miss))} on the ${STRINGS[round.miss.s]} string is not in this shape. `:'';
+  if(round.over){
+    const how=round.shown?(round.ok?'You had it.':'It comes back round.'):round.ok?'Clean, no misses.':`All there, with ${misses(round.misses)}.`;
+    const title=mode==='shape'?`Shape ${n}`:mode==='join'?`Shape ${round.from.number} into ${n}`:`That is shape ${n}`;
+    const why=mode==='jump'?` A root on the ${STRINGS[round.string]} string, ${hand(round.up)}, is always shape ${n}.`:mode==='join'?` The ${plural(round.given.length,'note')} with dashed edges belong to both.`:'';
+    return [title,how+why];
+  }
+  if(round.shown) return [mode==='jump'?`Shape ${n}`:mode==='join'?`Shape ${round.from.number} into ${n}`:`Shape ${n}`,'The dashed notes are the ones you had not tapped. If you played it on the guitar, did you have it?'];
+  const say=miss+progress;
+  if(mode==='shape') return [`Shape ${n}, from memory`,say||`The roots are lit. Tap the other ${left} notes, or play the shape on your guitar and then look.`];
+  if(mode==='join') return [`From shape ${round.from.number} ${climb>0?'up':'down'} to shape ${n}`,say||`You are in the faint shape. The notes both share are already lit: tap the other ${left} of shape ${n}, or play your way across and then look.`];
+  return [`${nameOf(rootPC)} on the ${STRINGS[round.string]} string`,say||`In ${keyName()}. Put it ${hand(round.up)} and play the shape that runs ${round.up?'up':'down'} the neck from it, or tap its ${left} other notes.`];
 }
 
-function drawHunt(board){
-  hunt.found.forEach(c=>drawDot(board,c,{cls:c.goal==='home'?'root':'',label:nameOf(pcAtFret(c.s,c.f)),ring:c.goal==='relative'}));
-  if(hunt.miss) drawDot(board,hunt.miss,{cls:'miss',label:nameOf(pcAtFret(hunt.miss.s,hunt.miss.f))});
+/* ============ Roots: first home, then the relative key's ============ */
+function startHunt(goal){
+  const rel=goal==='home'?0:relativeOffset(scale), cells=scaleCells().filter(c=>c.rel===rel), kept=goal==='home'?null:hunt;
+  hunt={goal,left:new Set(cells.map(id)),total:cells.length,found:kept?kept.found:[],misses:kept?kept.misses:0,miss:null,message:''};
+}
+function goalName(){
+  const rel=relativeOf(scale,rootPC);
+  return hunt.goal==='home'?`${nameOf(rootPC)}, the ${family()} root`:`${nameOf(rel.root)}, the ${SCALES[rel.scale].family} root`;
+}
+function huntTap(c){
+  if(hunt.goal==='done'||hunt.found.some(x=>id(x)===id(c))) return;
+  const wanted=hunt.goal==='home'?0:relativeOffset(scale), name=nameOf(pcOf(c));
+  hunt.miss=null; hunt.message='';
+  if(hunt.left.delete(id(c))){
+    hunt.found.push({...c,goal:hunt.goal});
+    Stats.record(TOOL,{correct:true,key:'roots:'+hunt.goal});
+    if(!hunt.left.size){ if(hunt.goal==='home') startHunt('relative'); else hunt.goal='done'; }
+  }else if(c.rel===wanted){
+    hunt.message=`That is ${name}, but outside this shape. `;
+  }else{
+    hunt.miss=c; hunt.misses++;
+    const degree=degName(c.rel);
+    hunt.message=`That is ${name}${degree?`, the ${degree}`:', not in this key'}. `;
+    Stats.record(TOOL,{correct:false,key:'roots:'+hunt.goal});
+  }
+  draw(); renderAsk();
+}
+function huntDots(){
+  return hunt.found.map(c=>dot(c,{kind:c.goal==='home'?'root':'tone',cls:c.goal==='home'?'':'ring',label:nameOf(pcOf(c))})).join('')
+    +(hunt.miss?dot(hunt.miss,{kind:'bad',label:nameOf(pcOf(hunt.miss))}):'');
 }
 
-function tapFret(c){
-  if(mode==='drill') return;
-  stopPlayback();
-  tone(c.midi,0,1,0.3);
-  if(mode==='roots') huntTap(c);
+/* ============ Degrees ============ */
+function pickTarget(){
+  const cells=scaleCells().filter(c=>!target||id(c)!==id(target));
+  target={...cells[Math.floor(Math.random()*cells.length)],answered:false};
+}
+function answerDegree(rel){
+  if(target.answered) return;
+  const ok=rel===target.rel;
+  target.answered=true; target.said=rel; streak=ok?streak+1:0;
+  Stats.record(TOOL,{correct:ok,key:scale+':'+degName(target.rel),streak});
+  tone(target.midi,0,1,0.3);
+  recordConfirmation(ok);
+  render();
 }
 
-/* ---- everything around the fretboard ---- */
+/* ============ words and buttons around the neck ============ */
+function tally(test){
+  let a=0,c=0;
+  Object.entries(Stats.byKey(TOOL,30)).forEach(([k,v])=>{if(test(k)){a+=v.a;c+=v.c;}});
+  return {a,c};
+}
+function renderAsk(){
+  let title='', sub='', acts=[];
+  const step=[['‹','Previous shape',()=>stepBox(-1),'icon'],['›','Next shape',()=>stepBox(1),'icon']];
+  if(mode==='explore'){
+    const ch=chord(), rel=relativeOf(scale,rootPC);
+    title=ch?`${chordName(ch)} inside ${keyName()}`:keyName()+(view==='box'?`, shape ${cur.number}`:'');
+    const twin=scaleBoxes(rel.scale,rel.root).find(x=>x.start===cur.start).number;
+    sub=ch?Object.entries(ch.tones).sort((x,y)=>mod12(x[0]-ch.root)-mod12(y[0]-ch.root)).map(([pc,t])=>`${nameOf(+pc)} is ${t==='R'?'the root':'the '+t}`).join(', ')+'. Labels count from the chord.'
+      :compare&&pentatonic()?(family()==='major'?'The dashed notes are the 4 and 7, the two that clash most over a major chord.':'The dashed notes are the 2 and ♭6, the two that add the most tension.')
+      :view==='box'?`${cur.min===0?'Open position':'Frets '+cur.min} to ${cur.min===0?'fret ':''}${cur.max}. The same notes are shape ${twin} of ${keyName(rel.scale,rel.root)}.`
+      :`Five shapes that overlap all the way up the neck. Pick one from the bars below it.`;
+    if(view==='box') acts.push(...step);
+    acts.push([playTimers.length?'Stop':'Hear it','',play,'']);
+    acts.push([view==='box'?'Try it from memory':'Start with one shape','',()=>{if(view==='box')setMode('shape');else{view='box';reset();}},'go']);
+  }
+  if(inRound()){
+    [title,sub]=roundText();
+    const again=()=>{if(mode==='join')cur=round.from;reset();};
+    if(round.over){
+      acts.push([playTimers.length?'Stop':'Hear it','',play,'']);
+      if(mode!=='jump') acts.push(['Again','',again,'']);
+      if(mode==='shape') acts.push(['Next shape','',()=>stepBox(1),''],['Connect it','',()=>setMode('join'),'go']);
+      if(mode==='join') acts.push(['Keep going','',reset,'go']);
+      if(mode==='jump') acts.push(['Next root','',reset,'go']);
+    }else if(round.shown) acts.push(['Not yet','',()=>endRound(false),''],['Had it','',()=>endRound(true),'go']);
+    else{ if(mode==='shape') acts.push(...step); acts.push(['Show me','',()=>{round.shown=true;round.miss=null;render();},'go']); }
+  }
+  if(mode==='roots'){
+    const where=view==='box'?`in shape ${cur.number}`:'on the neck', done=hunt.goal==='done';
+    title=done?'Every root found':`Find every ${goalName()}`;
+    sub=done?`Both homes ${where}, ${hunt.misses?`with ${misses(hunt.misses)}`:'no misses'}.`:`${hunt.message}${hunt.total-hunt.left.size} of ${hunt.total} found ${where}.`;
+    if(view==='box') acts.push(...step);
+    acts.push([done&&view==='box'?'Next shape':'Start over','',()=>done&&view==='box'?stepBox(1):reset(),done?'go':'']);
+  }
+  if(mode==='drill'){
+    const right=degName(target.rel), t=tally(k=>k.startsWith(scale+':'));
+    const weak=Stats.weakKeys(TOOL,{min:3,worst:20}).filter(w=>w.key.startsWith(scale+':')).slice(0,3).map(w=>w.key.split(':')[1]);
+    title=target.answered?`${target.said===target.rel?'Yes, the':'It is the'} ${right}, ${nameOf(pcOf(target))}`:'Which degree is the bright note?';
+    sub=confirming?`Next-day check: ${confirming.answered} of 8 answered, ${confirming.correct} right. You need 6.`
+      :t.a?`${Math.round(100*t.c/t.a)}% right of ${t.a} in the last 30 days.${weak.length?` Weakest: ${weak.join(', ')}.`:''}`:`In ${keyName()}. Count from the root.`;
+    if(view==='box') acts.push(...step);
+    acts.push(['Next note','',()=>{pickTarget();render();},target.answered?'go':'']);
+  }
+  $('title').textContent=title; $('sub').textContent=sub;
+  const had=document.activeElement&&document.activeElement.closest('#acts')?[...$('acts').children].indexOf(document.activeElement):-1;
+  $('acts').replaceChildren(...acts.map(([text,label,fn,kind])=>{
+    const b=document.createElement('button');
+    b.className=kind==='go'?'go':'btn'+(kind?' '+kind:''); b.textContent=text; b.onclick=fn;
+    if(label) b.setAttribute('aria-label',label);
+    return b;
+  }));
+  if(had>=0) ($('acts').children[had]||$('acts').lastElementChild).focus();
+}
+
 function seg(el,value){$(el).querySelectorAll('button').forEach(b=>{const on=b.dataset.v===String(value);b.classList.toggle('sel',on);b.setAttribute('aria-pressed',on);});}
-
 function renderControls(){
-  $('scale').value=scale; $('root').value=rootPC;
-  seg('view',view); seg('labels',labels); seg('mode',mode); seg('arpSize',arpSize);
-  // major always on the left, so switching home moves the highlight and nothing else
+  $('scale').value=scale; $('root').value=rootPC; $('root').disabled=mode==='jump'&&randomKeys;
+  seg('mode',mode); seg('view',view); seg('labels',labels); seg('arpSize',arpSize);
+  // major always on the left, so swapping home moves the highlight and nothing else
   const rel=relativeOf(scale,rootPC), pair=[{scale,root:rootPC},rel].sort(a=>SCALES[a.scale].family==='major'?-1:1);
-  $('home').innerHTML='';
-  pair.forEach(k=>{
+  $('home').replaceChildren(...pair.map(k=>{
     const b=document.createElement('button'), on=k.scale===scale;
     b.textContent=spell(k.root,k.scale,k.root)+' '+SCALES[k.scale].family;
-    b.className=on?'sel':''; b.setAttribute('aria-pressed',on);
-    b.title=on?'This is home now':'Same notes and same box, with this as home (R)';
-    if(!on) b.onclick=switchHome;
-    $('home').appendChild(b);
-  });
-  $('play').textContent=playTimers.length?'■ Stop':'▶ Hear it';
-  $('arpRow').hidden=$('exploreInfo').hidden=mode!=='explore';
-  $('drillRow').hidden=mode==='explore';
+    b.className=on?'sel':''; b.setAttribute('aria-pressed',on); if(!on) b.onclick=switchHome;
+    return b;
+  }));
+  const relName=spell(rel.root,rel.scale,rel.root), ex=mode==='explore';
+  $('viewCtl').hidden=inRound();
+  $('showRel').checked=showRel; $('showRel').closest('label').hidden=!ex; $('showRelText').textContent=`Ring ${relName}, the ${SCALES[rel.scale].family} root`;
+  $('compare').checked=compare; $('compareCtl').hidden=!ex||!pentatonic();
+  $('random').checked=randomKeys; $('randomCtl').hidden=mode!=='jump';
+  $('chordRow').hidden=!ex; $('answers').hidden=mode!=='drill'; $('chordRow').parentNode.hidden=!ex&&mode!=='drill';
 
-  $('chords').innerHTML='';
   const chords=diatonicChords(scale,rootPC,arpSize);
-  [null,...chords.keys()].forEach(i=>{
-    const b=document.createElement('button');
-    b.className='chord'+(arp===i?' sel':''); b.setAttribute('aria-pressed',arp===i);
-    b.innerHTML=i===null?'Off<small>scale</small>':`${chordName(chords[i])}<small>${chords[i].numeral}</small>`;
-    b.onclick=()=>{arp=i;stopPlayback();render();};
-    $('chords').appendChild(b);
-  });
+  $('chords').replaceChildren(...[null,...chords.keys()].map(i=>{
+    const b=document.createElement('button'); b.className='chip'+(arp===i?' sel':''); b.setAttribute('aria-pressed',arp===i);
+    b.innerHTML=i===null?'None':`${chordName(chords[i])} <small>${chords[i].numeral}</small>`;
+    b.onclick=()=>{arp=i;stopPlayback();render();$('chords').children[i===null?0:i+1].focus();};
+    return b;
+  }));
+  if(mode==='drill') $('answers').replaceChildren(...SCALES[scale].ints.map(iv=>{
+    const b=document.createElement('button'); b.textContent=degName(iv); b.disabled=target.answered;
+    if(target.answered) b.className=iv===target.rel?'right':iv===target.said?'wrong':'';
+    b.onclick=()=>answerDegree(iv);
+    return b;
+  }));
+  const ch=chord(), key=(cls,text)=>`<span><i class="${cls}"></i>${text}</span>`;
+  $('legend').hidden=!ex;
+  $('legend').innerHTML=ch?key('root',`Root of ${chordName(ch)}`)+key('third','3')+key('fifth','5')+(arpSize===4?key('seventh','7'):'')+key('ringed',`${nameOf(rootPC)}, home`)
+    :key('root',`${nameOf(rootPC)}, the ${family()} root`)+(showRel?key('ringed',`${relName}, the ${SCALES[rel.scale].family} root`):'');
+
+  const due=dueBox(); $('due').hidden=!due||!!confirming;
+  if(due) $('dueText').textContent=`Shape ${due.number} of ${keyName()} is ready for its next-day check.`;
 }
 
-function renderInfo(){
-  const b=box(), rel=relativeOf(scale,rootPC), relName=spell(rel.root,rel.scale,rel.root), relFamily=SCALES[rel.scale].family;
-  const ch=chord(), pentatonic=scale===PENT_OF[family()];
-  $('stepper').hidden=view!=='box';
-  $('boxName').textContent=`Box ${b.number}`;
-  $('boxFrets').textContent=`${keyName()} · ${b.min===0?'open':'frets '+b.min}–${b.max}`;
-
-  const dot=(style,text)=>`<span><span class="swatch" style="${style}"></span>${text}</span>`;
-  $('legend').innerHTML=[
-    dot(ch&&ch.tones[rootPC]?'background:var(--accent);border:3px solid var(--root)':'background:var(--root)',`${nameOf(rootPC)}, the ${family()} root`),
-    showRel?dot('background:var(--accent2);box-shadow:0 0 0 2px var(--panel),0 0 0 4px var(--root)',`${relName}, the relative ${relFamily} root`):'',
-    dot('background:var(--accent2)','scale tone'),
-    ch?dot('background:var(--accent)',`${chordName(ch)} chord tone`):'',
-    (compare&&pentatonic)||(ch&&Object.keys(ch.tones).some(pc=>!SCALES[scale].ints.includes(relOf(+pc))))?dot('border:2px dashed var(--accent)',`in the key, not in the ${SCALES[scale].name}`):'',
-  ].join('');
-  const twin=scaleBoxes(rel.scale,rel.root).find(x=>x.start===boxStart);
-  $('relNote').innerHTML=`<b>${keyName()}</b> and <b>${keyName(rel.scale,rel.root)}</b> are the same notes. With ${nameOf(rootPC)} as home, ${relName} is the <b>${degName(relativeOffset(scale))}</b>.`+
-    (view==='box'?` Box ${b.number} here is box ${twin.number} in ${relName} ${relFamily}.`:'');
-  $('arpNote').hidden=!ch;
-  if(ch) $('arpNote').innerHTML=`<b>${chordName(ch)}</b> (${ch.numeral}): `+Object.entries(ch.tones).sort((x,y)=>mod12(x[0]-ch.root)-mod12(y[0]-ch.root)).map(([pc,t])=>`${nameOf(+pc)} <b>${t}</b>`).join(' · ')+'. Labels count from the chord root, <b>R</b>.';
-  $('showRel').checked=showRel;
-  $('showRelText').textContent=`Ring the relative ${relFamily} root (${relName})`;
-  $('compareLabel').hidden=!pentatonic;
-  $('compare').checked=compare;
-  $('cmpNote').hidden=!(compare&&pentatonic);
-  $('cmpNote').innerHTML=family()==='major'
-    ?'Major pentatonic is the major scale without the <b>4</b> and <b>7</b>, the two that clash most over a major chord.'
-    :'Minor pentatonic is the natural minor scale without the <b>2</b> and <b>♭6</b>, the two that add the most tension.';
-}
-
+/* ============ the page below ============ */
+const small=(from,to,width)=>Neck.make({from,to,names:false,width,gap:34});
 function miniBox(b){
-  // while hunting for roots the thumbnails must not give them away
-  const hideRoots=mode==='roots', relRoot=relativeOffset(scale), w=22, h=13, first=b.min, cols=Math.max(5,b.max-b.min+1);
-  const x=f=>8+w*(f-first+0.5), y=s=>12+h*(5-s);
-  let out=`<svg class="mini" viewBox="0 0 ${16+w*cols} ${24+h*5}" aria-hidden="true">`;
-  for(let i=0;i<=cols;i++) out+=`<line x1="${8+w*i}" x2="${8+w*i}" y1="12" y2="${12+h*5}" stroke="#5a5043"/>`;
-  for(let s=0;s<6;s++) out+=`<line x1="8" x2="${8+w*cols}" y1="${y(s)}" y2="${y(s)}" stroke="#7d776c" stroke-width=".8"/>`;
-  b.cells.forEach(c=>{
-    if(showRel&&!hideRoots&&c.rel===relRoot) out+=`<circle cx="${x(c.f)}" cy="${y(c.s)}" r="6.2" fill="none" stroke="var(--root)" stroke-width="1.3"/>`;
-    out+=`<circle cx="${x(c.f)}" cy="${y(c.s)}" r="4.3" fill="${c.rel===0&&!hideRoots?'var(--root)':'var(--accent2)'}"/>`;
-  });
-  return out+'</svg>';
+  // while hunting for roots the drawings must not give them away
+  const n=small(b.min,Math.max(b.max,b.min+4),340), hide=mode==='roots';
+  return `<svg viewBox="${n.viewBox}" aria-hidden="true">${n.board()}${b.cells.map(c=>n.dot(c.s,c.f,{kind:c.rel===0&&!hide?'root':'tone',cls:showRel&&!hide&&c.rel===relativeOffset(scale)?'ring':'',r:12})).join('')}</svg>`;
 }
-function renderPatterns(){
-  const m=getMastery(), evidence=drillEvidence(), cur=box();
-  $('patterns').innerHTML='';
-  boxes.forEach(b=>{
-    const el=document.createElement('button');
-    el.className='pat'+(b===cur&&view==='box'?' active':'');
-    el.innerHTML=miniBox(b)+`<div class="cap">${makeRosette([!!m[masteryKey(b)],evidence,confirmed(b)])} Box ${b.number}<span>${b.min}–${b.max}</span></div>`;
-    el.onclick=()=>goToBox(b.start);
-    $('patterns').appendChild(el);
-  });
-  $('summary').innerHTML=`<b>${keyName()}</b>: ${boxes.filter(b=>m[masteryKey(b)]).length} of 5 boxes mastered.`;
-  const done=!!m[masteryKey(cur)];
-  $('masterBtn').classList.toggle('on',done);
-  $('masterBtn').textContent=done?`✓ Box ${cur.number} mastered (click to undo)`:`Mark box ${cur.number} mastered`;
-  renderConfirmBanners();
+function renderPage(){
+  const m=getMastery(), five=boxes.filter(b=>!b.up||!boxes.some(x=>x.number===b.number&&!x.up)).sort((a,b)=>a.number-b.number), joins=rootJoins(scale,rootPC);
+  const score=t=>t.a?`${t.c} of ${t.a}`:'Not tried', solid=t=>t.a>=3&&t.c/t.a>=.8;
+  let known=0;
+  $('heart').replaceChildren(...five.map(b=>{
+    const mem=tally(k=>k===`shape:${scale}:${b.number}`), con=tally(k=>k.startsWith(`join:${scale}:`)&&k.endsWith('-'+b.number));
+    const into=joins.flatMap(j=>[j.up===b.number?`jump:${scale}:${j.s}-up`:'',j.down===b.number?`jump:${scale}:${j.s}-down`:'']), jump=tally(k=>into.includes(k));
+    const heart=[mem,con,jump].every(solid), marked=!!m[masteryKey(b)]; if(heart) known++;
+    const fig=document.createElement('figure');
+    fig.innerHTML=miniBox(b)+`<h3>Shape ${b.number}${heart?', <span class="now">by heart</span>':b===cur&&oneShape()&&!(mode==='jump'&&!round.over)?', <span class="now">now</span>':''}</h3>
+      <dl><div><dt>From memory</dt><dd>${score(mem)}</dd></div><div><dt>From its neighbours</dt><dd>${score(con)}</dd></div><div><dt>From one root</dt><dd>${score(jump)}</dd></div>
+      <div><dt>Mastered</dt><dd>${marked?confirmed(b)?'Yes, held overnight':'Yes':'Not yet'}</dd></div></dl>
+      <div class="row" style="margin-top:auto"><button class="btn sm" data-a="open">Open</button><button class="btn sm plain" data-a="mark" aria-pressed="${marked}">${marked?'Mastered':'Mark mastered'}</button></div>`;
+    fig.querySelector('[data-a=open]').onclick=()=>{cur=b;view='box';setMode('explore');scrollTo({top:0,behavior:'smooth'});};
+    fig.querySelector('[data-a=mark]').onclick=()=>{
+      const all=getMastery(), k=masteryKey(b);
+      if(all[k]) delete all[k];
+      else{all[k]=Date.now();Stats.review.add(TOOL,reviewKey(b),{note:`confirm ${keyName()} box ${b.number}`});}
+      setMastery(all); renderPage();
+    };
+    return fig;
+  }));
+  const deg=tally(k=>k.startsWith(scale+':')), marked=five.filter(b=>m[masteryKey(b)]).length;
+  $('heartNote').textContent=`${SCALES[scale].name[0].toUpperCase()+SCALES[scale].name.slice(1)}, last 30 days. A shape counts as by heart once you get it right 8 times in 10 all three ways, with at least 3 tries each. ${known} of 5 by heart, ${marked} marked mastered in ${nameOf(rootPC)}.`
+    +(deg.a>=10?` You name its degrees right ${Math.round(100*deg.c/deg.a)}% of the time.`:'')+' A shape you mark comes back tomorrow for a short check.';
+
+  $('joinNote').textContent=`Find one root and you already have two shapes. With the root ${hand(true)} the shape runs up the neck; with it ${hand(false)} the shape runs down. These pairs never change, whatever the key.`;
+  const wide=neckBoxes(scale,rootPC,24);
+  $('joins').replaceChildren(...joins.slice(0,5).map(j=>{
+    const i=wide.findIndex((b,k)=>b.number===j.down&&wide[k+1]&&wide[k+1].number===j.up), lo=wide[i], hi=wide[i+1];
+    const n=small(Math.min(lo.min,hi.min),Math.max(lo.max,hi.max),420), r=lo.cells.find(c=>c.s===j.s&&c.rel===0);
+    const seen=new Set(), cells=[...lo.cells,...hi.cells].filter(c=>!seen.has(id(c))&&seen.add(id(c)));
+    const fig=document.createElement('figure');
+    fig.innerHTML=`<svg viewBox="${n.viewBox}" aria-hidden="true">${zone(lo,n,'z1')}${zone(hi,n,'z2')}${n.board()}${cells.map(c=>n.dot(c.s,c.f,id(c)===id(r)?{kind:'root',r:17}:{r:9})).join('')}</svg>
+      <h3>Root on the ${j.s?STRINGS[j.s]+' string':'E strings'}</h3><p>Shape ${j.up} going up from it, shape ${j.down} going down.</p><button class="btn sm">Practice this jump</button>`;
+    fig.querySelector('button').onclick=()=>{jumpAsk=j.s;setMode('jump');scrollTo({top:0,behavior:'smooth'});};
+    return fig;
+  }));
+  const rel=relativeOf(scale,rootPC), a=nameOf(rootPC), c=spell(rel.root,rel.scale,rel.root);
+  $('relNote').textContent=`${keyName()} and ${keyName(rel.scale,rel.root)} are the same notes in the same places. With ${a} as home, ${c} is the ${degName(relativeOffset(scale))}. Learn five shapes and you have both scales; only the note that feels like home moves.`;
 }
+function render(){renderControls();renderAsk();draw();renderPage();}
 
-function render(){renderControls();renderInfo();renderPatterns();draw();}
-
-// after the key, box or view changes: rebuild the boxes and restart whichever drill is on
+// after the key, shape, view or mode changes: rebuild and restart whatever is running
 function reset(){
   stopPlayback(); loadBoxes();
-  save('scale',scale);save('root',rootPC);save('view',view);save('boxStart',boxStart);
-  if(confirming&&(view!=='box'||boxStart!==confirming.start)) confirming=null;
+  if(confirming&&(mode!=='drill'||view!=='box'||cur.start!==confirming.start)) confirming=null;
   if(mode==='drill') pickTarget();
   if(mode==='roots') startHunt('home');
-  render(); scrollToBox();
-  if(mode==='drill') renderDegreeDrill();
-  if(mode==='roots') renderHunt();
+  if(inRound()) startRound(); else round=null;
+  save('scale',scale); save('view',view); save('boxStart',cur.start);
+  if(!(mode==='jump'&&randomKeys)) save('root',rootPC);
+  render();
+  if(mode==='jump') Neck.show($('board'),neck,round.given[0].f); else if(oneShape()) Neck.show($('board'),neck,Math.round((cur.min+cur.max)/2));
 }
-// narrow screens scroll the neck sideways: bring the current box to the middle
-function scrollToBox(){
-  if(view!=='box') return;
-  const wrap=$('board').parentElement, scaleX=$('board').clientWidth/$('board').viewBox.baseVal.width;
-  wrap.scrollLeft=fretX((box().min+box().max)/2)*scaleX-wrap.clientWidth/2;
+function setMode(m){
+  if(mode==='jump'&&m!=='jump'&&randomKeys){rootPC=pref('root',9);cur=null;}   // back to your own key
+  mode=m; save('mode',m); if(m!=='drill') confirming=null;
+  reset();
 }
-function setMode(m){mode=m;save('mode',m);if(m!=='drill')confirming=null;reset();}
-function goToBox(start){boxStart=start;view='box';reset();}
-function stepBox(by){const i=boxes.indexOf(box());goToBox(boxes[(i+by+5)%5].start);}
-
-// same notes, same box, other home; the highlighted chord stays the same chord
+function stepBox(by){cur=boxes[(boxes.indexOf(cur)+by+boxes.length)%boxes.length];reset();}
+function setKey(s,r){
+  // keep the same shape number when moving to another key
+  const n=cur.number; scale=s; rootPC=r; confirming=null;
+  cur=neckBoxes(scale,rootPC,MAXF).find(b=>b.number===n); reset();
+}
+// same notes, same shape, other home; the highlighted chord stays the same chord
 function switchHome(){
   const root=arp===null?null:diatonicChords(scale,rootPC,3)[arp].root;
   const rel=relativeOf(scale,rootPC); scale=rel.scale; rootPC=rel.root; confirming=null;
   if(root!==null) arp=diatonicChords(scale,rootPC,3).findIndex(c=>c.root===root);
+  if(mode==='join'&&round) cur=round.from;
   reset();
 }
 
-/* ---- playback: a box runs root → top → bottom → root, so the ear hears where home is ---- */
+/* ---- playback: a shape runs root, top, bottom, root, so the ear hears where home is ---- */
 function stopPlayback(){
   if(!playTimers.length) return;
   playTimers.forEach(clearTimeout); playTimers=[]; playing=null; stopTones();
 }
 function play(){
-  if(playTimers.length){stopPlayback();render();return;}
+  if(playTimers.length){stopPlayback();draw();renderAsk();return;}
   const ch=chord(), pcs=ch?Object.keys(ch.tones).map(Number):SCALES[scale].ints.map(iv=>mod12(rootPC+iv));
-  const tonic=ch?ch.root:rootPC, pcOf=c=>c.midi%12;
-  const pool=(view==='box'?(ch?fullBox():box()).cells:neck()).filter(c=>pcs.includes(pcOf(c))).sort((a,b)=>a.midi-b.midi||a.f-b.f);
+  const tonic=ch?ch.root:rootPC, one=oneShape();
+  const pool=(one?(ch?fullBox():cur).cells:allCells()).filter(c=>pcs.includes(pcOf(c))).sort((a,b)=>a.midi-b.midi||a.f-b.f);
   const run=pool.filter((c,i)=>!i||c.midi!==pool[i-1].midi);
   const lo=run.findIndex(c=>pcOf(c)===tonic), hi=run.findLastIndex(c=>pcOf(c)===tonic);
-  const seq=view==='box'?[...run.slice(lo),...run.slice(0,-1).reverse(),...run.slice(1,lo+1)]:run.slice(lo,hi+1);
+  const seq=one?[...run.slice(lo),...run.slice(0,-1).reverse(),...run.slice(1,lo+1)]:run.slice(lo,hi+1);
   const dt=0.26;
   seq.forEach((c,i)=>{
     tone(c.midi,0.05+i*dt,dt*0.95,0.3);
     playTimers.push(setTimeout(()=>{playing=id(c);draw();},50+i*dt*1000));
   });
-  playTimers.push(setTimeout(()=>{stopPlayback();render();},50+seq.length*dt*1000));
-  renderControls();
-}
-
-/* ---- drill: name the degree ---- */
-function pickTarget(){
-  const cells=scaleCells().filter(c=>!target||id(c)!==id(target));
-  target={...cells[Math.floor(Math.random()*cells.length)],answered:false};
-}
-function renderDegreeDrill(){
-  $('drillQ').textContent='Which degree is the bright note?';
-  $('drillNext').textContent='New note';
-  $('drillChoices').innerHTML='';
-  SCALES[scale].ints.forEach(iv=>{
-    const b=document.createElement('button'); b.className='choice'; b.textContent=degName(iv); b.dataset.rel=iv;
-    b.onclick=()=>answerDegree(iv);
-    $('drillChoices').appendChild(b);
-  });
-  renderDrillStats();
-}
-function answerDegree(rel){
-  if(target.answered) return;
-  target.answered=true;
-  const ok=rel===target.rel, right=degName(target.rel);
-  drillStreak=ok?drillStreak+1:0;
-  Stats.record(TOOL,{correct:ok,key:scale+':'+right,streak:drillStreak});
-  [...$('drillChoices').children].forEach(b=>{
-    if(+b.dataset.rel===target.rel) b.classList.add('right'); else if(+b.dataset.rel===rel) b.classList.add('wrong');
-  });
-  $('drillQ').innerHTML=`${ok?'✓ Yes, the':'✗ It’s the'} <b>${right}</b> (${nameOf(pcAtFret(target.s,target.f))}).`;
-  playing=id(target); draw(); playing=null;
-  tone(target.midi,0,1,0.3);
-  recordConfirmation(ok);
-  renderDrillStats();
-}
-
-/* ---- drill: find the roots, first home and then the relative key's ---- */
-function startHunt(goal){
-  const rel=goal==='home'?0:relativeOffset(scale), cells=scaleCells().filter(c=>c.rel===rel);
-  const kept=goal==='home'?null:hunt;
-  hunt={goal,left:new Set(cells.map(id)),total:cells.length,found:kept?kept.found:[],misses:kept?kept.misses:0,miss:null,message:''};
-}
-function goalName(){
-  const rel=relativeOf(scale,rootPC);
-  return hunt.goal==='home'?`${nameOf(rootPC)}, the ${family()} root`:`${nameOf(rel.root)}, the relative ${SCALES[rel.scale].family} root`;
-}
-function huntTap(c){
-  if(hunt.goal==='done'||hunt.found.some(x=>id(x)===id(c))) return;
-  const wanted=hunt.goal==='home'?0:relativeOffset(scale);
-  hunt.miss=null; hunt.message='';
-  if(hunt.left.delete(id(c))){
-    hunt.found.push({...c,goal:hunt.goal});
-    Stats.record(TOOL,{correct:true,key:'roots:'+hunt.goal});
-    if(!hunt.left.size){
-      if(hunt.goal==='home') startHunt('relative'); else hunt.goal='done';
-    }
-  }else if(c.rel===wanted){
-    hunt.message=`That is ${nameOf(pcAtFret(c.s,c.f))}, but outside this box.`;
-  }else{
-    hunt.miss=c; hunt.misses++;
-    const degree=degName(c.rel);
-    hunt.message=`That is ${nameOf(pcAtFret(c.s,c.f))}${degree?`, the ${degree}`:', not in this key'}.`;
-    Stats.record(TOOL,{correct:false,key:'roots:'+hunt.goal});
-  }
-  draw(); renderHunt();
-}
-function renderHunt(){
-  const where=view==='box'?`in box ${box().number}`:'on the neck', done=hunt.goal==='done';
-  $('drillQ').innerHTML=done
-    ?`✓ Both roots found ${where}, ${hunt.misses?`with ${hunt.misses} miss${hunt.misses>1?'es':''}`:'no misses'}.`
-    :`Tap every <b>${goalName()}</b>, ${where}. ${hunt.total-hunt.left.size} of ${hunt.total} found. ${hunt.message}`;
-  $('drillChoices').innerHTML='';
-  $('drillNext').textContent=view==='box'?'Next box':'Start over';
-  renderDrillStats();
-}
-
-function renderDrillStats(){
-  if(confirming){
-    $('drillStats').textContent=`Next-day check: ${confirming.answered} of 8 answered, ${confirming.correct} correct. You need 6.`;
-    return;
-  }
-  const mine=k=>k.startsWith('roots:')===(mode==='roots');
-  let answered=0, correct=0;
-  Object.entries(Stats.byKey(TOOL,30)).forEach(([k,v])=>{if(mine(k)){answered+=v.a;correct+=v.c;}});
-  const weak=mode==='drill'?Stats.weakKeys(TOOL,{min:3,worst:20}).filter(w=>mine(w.key)&&w.key.split(':')[0]===scale).slice(0,3):[];
-  $('drillStats').textContent=answered
-    ?`Last 30 days: ${answered} answered, ${Math.round(100*correct/answered)}% correct.`+(weak.length?` Weakest here: ${weak.map(w=>`${w.key.split(':')[1]} (${Math.round(100*w.acc)}%)`).join(', ')}.`:'')
-    :'';
+  playTimers.push(setTimeout(()=>{stopPlayback();draw();renderAsk();},50+seq.length*dt*1000));
+  renderAsk();
 }
 
 /* ---- wiring ---- */
-SHARP_NAMES.forEach((n,i)=>$('root').add(new Option(n===FLAT_NAMES[i]?n:`${n} / ${FLAT_NAMES[i]}`,i)));
-$('scale').onchange=e=>{scale=e.target.value;confirming=null;reset();};
-$('root').onchange=e=>{
-  // keep the same box number when moving to another key
-  const n=box().number; rootPC=+e.target.value; confirming=null;
-  boxStart=scaleBoxes(scale,rootPC).find(b=>b.number===n).start; reset();
-};
+SHARP_NAMES.forEach((n,i)=>$('root').add(new Option(n===FLAT_NAMES[i]?n:`${n} or ${FLAT_NAMES[i]}`,i)));
+$('scale').onchange=e=>setKey(e.target.value,rootPC);
+$('root').onchange=e=>setKey(scale,+e.target.value);
 const wireSeg=(el,fn)=>$(el).querySelectorAll('button').forEach(b=>{b.onclick=()=>fn(b.dataset.v);});
-wireSeg('view',v=>{view=v;reset();});
 wireSeg('mode',setMode);
+wireSeg('view',v=>{view=v;reset();});
 wireSeg('labels',v=>{labels=v;save('labels',v);seg('labels',v);draw();});
 wireSeg('arpSize',v=>{arpSize=+v;save('arpSize',arpSize);stopPlayback();render();});
 $('showRel').onchange=e=>{showRel=e.target.checked;save('showRel',showRel);render();};
 $('compare').onchange=e=>{compare=e.target.checked;render();};
-$('play').onclick=play;
-$('prevBox').onclick=()=>stepBox(-1);
-$('nextBox').onclick=()=>stepBox(1);
-$('drillNext').onclick=()=>{if(mode==='roots'&&view==='box')stepBox(1);else reset();};
-$('masterBtn').onclick=()=>{
-  const m=getMastery(), b=box(), k=masteryKey(b);
-  if(m[k]) delete m[k];
-  else{m[k]=Date.now();Stats.review.add(TOOL,reviewKey(b),{note:`confirm ${keyName()} box ${b.number}`});}
-  setMastery(m); renderPatterns();
+$('random').onchange=e=>{
+  randomKeys=e.target.checked; save('randomKeys',randomKeys);
+  if(!randomKeys){rootPC=pref('root',9);cur=null;}
+  reset();
 };
+$('dueGo').onclick=()=>{cur=dueBox();view='box';confirming={start:cur.start,answered:0,correct:0};mode='drill';save('mode',mode);reset();};
 $('resetMastery').onclick=()=>{
   const n=Object.keys(getMastery()).length;
-  if(confirm(`Erase mastery for every scale and key (${n} marked)? This cannot be undone.`)){setMastery({});renderPatterns();}
+  if(confirm(`Clear the mastered marks for every scale and key (${n} marked)? This cannot be undone.`)){setMastery({});renderPage();}
 };
 document.addEventListener('keydown',e=>{
-  if(e.metaKey||e.ctrlKey||e.altKey||e.target.closest('input,select,textarea,[contenteditable]')) return;
+  if(e.metaKey||e.ctrlKey||e.altKey||e.target.closest('input,select,textarea,dialog,[contenteditable]')) return;
   if(e.key==='r'||e.key==='R') switchHome();
-  else if(view==='box'&&(e.key==='ArrowLeft'||e.key==='ArrowRight')){e.preventDefault();stepBox(e.key==='ArrowRight'?1:-1);}
+  else if((e.key==='ArrowLeft'||e.key==='ArrowRight')&&oneShape()&&(!inRound()||mode==='shape')){e.preventDefault();stepBox(e.key==='ArrowRight'?1:-1);}
 });
 
 reset();
+Stats.onSync(renderPage);
 Stats.activity(TOOL); // count the visit toward practice minutes
 </script>
 </body>

@@ -6,7 +6,7 @@ import vm from 'node:vm';
 // The tools' shared layer is classic scripts, so load them the way a page does.
 const read = (f) => readFileSync(new URL(`../tools/${f}`, import.meta.url), 'utf8');
 const lib = vm.runInNewContext(
-  `${read('theory.js')}\n${read('scale-shapes.js')}\n;({SCALES,scaleBoxes,relativeOf,diatonicChords,spell,mod12})`,
+  `${read('theory.js')}\n${read('scale-shapes.js')}\n;({SCALES,scaleBoxes,neckBoxes,rootJoins,relativeOf,diatonicChords,spell,mod12})`,
 );
 const plain = (v) => JSON.parse(JSON.stringify(v));
 const A = 9;
@@ -78,4 +78,37 @@ test('notes are spelled for the key', () => {
   assert.equal(lib.spell(8, 'minPent', 5), 'A♭'); // relative major of F minor
   assert.equal(lib.spell(6, 'major', G), 'F♯');
   assert.equal(lib.spell(3, 'blues', A), 'E♭'); // the blue note
+});
+
+test('neighbouring shapes on the neck overlap on every string', () => {
+  for (const scale of Object.keys(lib.SCALES)) {
+    for (let root = 0; root < 12; root++) {
+      const list = lib.neckBoxes(scale, root);
+      assert.ok(list.length >= 5);
+      list.slice(1).forEach((b, i) => {
+        const a = list[i];
+        const where = `${scale} root ${root}: box ${a.number} to ${b.number}`;
+        assert.equal(b.number, (a.number % 5) + 1, where);
+        const here = new Set(a.cells.map((c) => `${c.s},${c.f}`));
+        const shared = b.cells.filter((c) => here.has(`${c.s},${c.f}`));
+        assert.equal(new Set(shared.map((c) => c.s)).size, 6, where);
+      });
+    }
+  }
+});
+
+test('each root joins two neighbouring shapes, the same two in every key', () => {
+  const minor = [[1, 5], [4, 3], [2, 1], [5, 4], [3, 2], [1, 5]];
+  for (let root = 0; root < 12; root++) {
+    assert.deepEqual(plain(lib.rootJoins('minPent', root).map((j) => [j.up, j.down])), minor);
+    for (const scale of Object.keys(lib.SCALES)) {
+      for (const { s, up, down } of lib.rootJoins(scale, root)) {
+        assert.equal(up, (down % 5) + 1);
+        for (const n of [up, down]) {
+          const b = lib.neckBoxes(scale, root).find((x) => x.number === n);
+          assert.ok(b.cells.some((c) => c.s === s && c.rel === 0), `${scale} ${root} string ${s} box ${n}`);
+        }
+      }
+    }
+  }
 });

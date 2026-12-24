@@ -37,6 +37,7 @@
 .num-lg{font-weight:var(--w-display);letter-spacing:-.03em;line-height:1}
 .note{max-width:68ch;line-height:1.55;color:var(--muted)}
 .note b,.note strong{color:var(--ink);font-weight:600}
+.note h2{color:var(--ink)}
 .note p{margin:0 0 .8em}
 .note ul,.note ol{margin:0;padding-left:1.2em}
 .note li{margin-bottom:.5em}
@@ -170,6 +171,7 @@ dialog:not(.wall)::backdrop{background:rgb(0 0 0/.6)}
 .nk-hit:hover{fill:color-mix(in srgb,var(--ink) 14%,transparent)}
 .nk-dot circle{fill:var(--n-tone);stroke:var(--bg);stroke-width:2}
 .nk-dot text{fill:var(--n-tone-ink);font:560 14.500px var(--font-ui);text-anchor:middle;dominant-baseline:central;letter-spacing:-.02em;pointer-events:none}
+.nk-dot.tone circle{stroke:color-mix(in srgb,var(--ink) 42%,var(--bg));stroke-width:1.250}
 .nk-dot.root circle{fill:var(--n-root)}.nk-dot.root text{fill:var(--n-root-ink)}
 .nk-dot.third circle{fill:var(--n-third)}.nk-dot.third text{fill:var(--n-third-ink)}
 .nk-dot.fifth circle{fill:var(--n-fifth)}.nk-dot.fifth text{fill:var(--n-fifth-ink)}
@@ -179,13 +181,13 @@ dialog:not(.wall)::backdrop{background:rgb(0 0 0/.6)}
 .nk-dot.ask circle{fill:var(--inlay)}.nk-dot.ask text{fill:var(--bg)}
 .nk-dot.ghost circle{fill:var(--bg);stroke:currentColor;stroke-dasharray:4 4}.nk-dot.ghost text{fill:currentColor}
 .nk-dot.dim{opacity:.32}
-.nk-dot.ring circle{stroke:var(--ink);stroke-width:2.500}
+.nk-dot.ring circle{stroke:var(--ink);stroke-width:2.750}
 .nk-dot.playing{transform-box:fill-box;transform-origin:center;animation:nk-ring .28s ease-out}
 @keyframes nk-ring{from{transform:scale(1.4)}}
 .legend{display:flex;flex-wrap:wrap;gap:8px 20px;font-size:.9375rem;font-weight:550;align-items:center}
 .legend span{display:inline-flex;align-items:center;gap:8px}
 .legend i{width:16px;height:16px;border-radius:50%;background:var(--n-tone);box-shadow:0 0 0 1.500px color-mix(in srgb,currentColor 50%,transparent)}
-.legend i.root{background:var(--n-root)}.legend i.third{background:var(--n-third)}.legend i.fifth{background:var(--n-fifth)}.legend i.seventh{background:var(--n-seventh)}.legend i.ask{background:var(--inlay)}.legend i.good{background:var(--good)}
+.legend i.root{background:var(--n-root)}.legend i.third{background:var(--n-third)}.legend i.fifth{background:var(--n-fifth)}.legend i.seventh{background:var(--n-seventh)}.legend i.ask{background:var(--inlay)}.legend i.good{background:var(--good)}.legend i.ringed{box-shadow:0 0 0 2.500px var(--ink)}
 
 /* small chord boxes */
 .box{display:inline-block;color:inherit}
