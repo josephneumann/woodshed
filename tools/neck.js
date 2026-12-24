@@ -12,6 +12,7 @@
    n.x(f)  centre of fret f (f=0: the open-string column)   n.y(s)  a string's height
    n.dot(s,f,{kind,label,cls,r,attrs})  kind: root third fifth seventh tone good bad
                                         ask ghost; cls adds dim / ring / playing
+   Neck.show(svg,n,f)  scroll a narrow screen so fret f is visible
    n.hits(attrsFn)  one transparent target per position; attrsFn(s,f) → attributes */
 (function(){
   var NAMES=['E','A','D','G','B','e'];
@@ -63,5 +64,10 @@
     }
     return {viewBox:'0 0 '+W+' '+H,width:W,height:H,gap:gap,from:from,to:to,x:x,y:y,board:board,dot:dot,hits:hits};
   }
-  window.Neck={make:make};
+  // On a narrow screen the neck scrolls sideways: bring a fret into view
+  function show(svg,neck,f){
+    var box=svg.parentNode, over=box.scrollWidth-box.clientWidth;
+    if(over>0)box.scrollLeft=neck.x(f)/neck.width*box.scrollWidth-box.clientWidth/2;
+  }
+  window.Neck={make:make,show:show};
 })();
