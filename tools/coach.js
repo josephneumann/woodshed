@@ -589,8 +589,9 @@
   //  chimes softly + auto-advances at each step's end; on finish it clears state,
   //  records a coach activity, and shows a one-line summary toast.
   // =====================================================================
-  var PS_KEY = 'wscPracticeSession';   // { steps:[{tool,title,minutes,note}], cur, stepStartedAt, running }
+  var PS_KEY = 'wscPracticeSession';   // { steps:[{tool,title,minutes,note}], cur, stepStartedAt, running, paused, hidden }
   var psTimer = null, psEl = null;
+  var ON_SESSION_PAGE = /\/session(\.html)?$/.test(location.pathname);
 
   function psLoad() {
     try { var d = JSON.parse(localStorage.getItem(PS_KEY) || 'null'); return (d && Array.isArray(d.steps) && d.steps.length) ? d : null; }
@@ -631,6 +632,7 @@
       + 'color:hsl(38 30% 82%);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;padding:0;'
       + 'transition:.15s;text-decoration:none;line-height:0;font-family:inherit}'
       + '.wsc-ps-tbtn:hover{border-color:hsl(40 90% 55%);color:hsl(40 90% 62%)}'
+      + '.wsc-ps-close{border-color:transparent;background:none;margin:-4px -8px 0 -6px}'
       + '.wsc-ps-tbtn:disabled{opacity:.35;cursor:default}'
       + '.wsc-ps-tbtn:disabled:hover{border-color:hsl(38 35% 30%);color:hsl(38 30% 82%)}'
       + '.wsc-ps-tbtn.confirm{width:auto;padding:0 10px;border-color:hsl(6 70% 55%);color:hsl(6 80% 70%);font-size:.72rem;font-weight:650;line-height:1}'
@@ -706,7 +708,7 @@
     // on the coach full page the composer is docked at the panel bottom — clear
     // the class first so the reserved lane collapses when no session is running
     document.body.classList.remove('wsc-ps-live');
-    if (!state || !state.running) return;
+    if (!state || !state.running || state.hidden) return;
     if (state.cur >= state.steps.length) { finishPracticeSession(state); return; }
     psInjectStyles();
 
@@ -719,23 +721,6 @@
 
     psEl = document.createElement('div'); psEl.className = 'wsc-ps'; psEl.setAttribute('role', 'status'); psEl.setAttribute('aria-live', 'polite');
 
-    // ---- head: step identity (full title + note, no truncation) + the clock ----
-    var head = el('wsc-ps-head');
-    var lead = el('wsc-ps-lead');
-    var eyebrow = textNode('wsc-ps-eyebrow', 'Step ' + (state.cur + 1) + ' of ' + stepCount);
-    var title = textNode('wsc-ps-title', step.title); title.title = step.title;
-    lead.appendChild(eyebrow); lead.appendChild(title);
-    if (step.note) { var note = textNode('wsc-ps-note', step.note); note.title = step.note; lead.appendChild(note); }
-    var time = el('wsc-ps-time');
-    head.appendChild(lead); head.appendChild(time);
-    psEl.appendChild(head);
-
-    // ---- thin progress bar: how far into this step you are ----
-    var bar = el('wsc-ps-bar'); var fill = el('wsc-ps-fill'); bar.appendChild(fill);
-    psEl.appendChild(bar);
-
-    // ---- controls: transport on the left, step nav on the right ----
-    var ctl = el('wsc-ps-ctl');
     // inline-pinned icon size: immune to page CSS (tool pages set global
     // svg{width:100%;min-width:560px} for fretboards) AND to a stale cached
     // stylesheet — the dimensions travel with the markup itself.
@@ -750,6 +735,28 @@
       b.innerHTML = html; b.title = label; b.setAttribute('aria-label', label);
       return b;
     }
+
+    // ---- head: step identity (full title + note, no truncation) + the clock ----
+    var head = el('wsc-ps-head');
+    var lead = el('wsc-ps-lead');
+    var eyebrow = textNode('wsc-ps-eyebrow', 'Step ' + (state.cur + 1) + ' of ' + stepCount);
+    var title = textNode('wsc-ps-title', step.title); title.title = step.title;
+    lead.appendChild(eyebrow); lead.appendChild(title);
+    if (step.note) { var note = textNode('wsc-ps-note', step.note); note.title = step.note; lead.appendChild(note); }
+    var time = el('wsc-ps-time');
+    head.appendChild(lead); head.appendChild(time);
+    var closeBtn = psTbtn(psIcon('<path d="M18 6 6 18M6 6l12 12"/>'), 'Close the player and pause the session');
+    closeBtn.classList.add('wsc-ps-close');
+    closeBtn.addEventListener('click', hidePracticePlayer);
+    head.appendChild(closeBtn);
+    psEl.appendChild(head);
+
+    // ---- thin progress bar: how far into this step you are ----
+    var bar = el('wsc-ps-bar'); var fill = el('wsc-ps-fill'); bar.appendChild(fill);
+    psEl.appendChild(bar);
+
+    // ---- controls: transport on the left, step nav on the right ----
+    var ctl = el('wsc-ps-ctl');
 
     // one click back to the bench: on a tool page, a small home-to-session link
     if (here !== 'session.html') {
@@ -822,7 +829,7 @@
     // eyebrow names what's next) and wait for the student to move on.
     var wasDue = null;   // null = first tick — a page loaded mid-overtime shows due but doesn't re-chime
     function tick() {
-      var st = psLoad(); if (!st || !st.running) { renderPracticeStrip(); return; }
+      var st = psLoad(); if (!st || !st.running || st.hidden) { renderPracticeStrip(); return; }
       // while paused the clock reads as of the pause moment — frozen, dimmed
       var asOf = (st.paused && st.pausedAt) ? st.pausedAt : Date.now();
       var elapsed = Math.max(0, Math.floor((asOf - st.stepStartedAt) / 1000));
@@ -867,6 +874,24 @@
     psSave(state);
     renderPracticeStrip();
   }
+
+  // closing the player puts the session away, paused; nothing is ended or recorded.
+  // Opening the session page, or clicking a step in its plan, brings the player back.
+  function hidePracticePlayer() {
+    var state = psLoad(); if (!state || !state.running) return;
+    if (!state.paused) { state.paused = true; state.pausedAt = Date.now(); }
+    state.hidden = true;
+    psSave(state);
+    renderPracticeStrip();
+    psToast(ON_SESSION_PAGE ? 'Session paused. Click a step in the plan, or reload, to bring it back.'
+      : 'Session paused. Open the Session page to pick it back up.');
+  }
+  function showPracticePlayer() {
+    var state = psLoad(); if (!state || !state.hidden) return;
+    delete state.hidden;
+    psSave(state);
+    renderPracticeStrip();
+  }
   // fold a live pause into the banked total (used before recording/judging duration)
   function settlePause(state) {
     if (state && state.paused && state.pausedAt) {
@@ -891,7 +916,8 @@
   function gotoPracticeStep(idx) {
     var state = psLoad(); if (!state || !state.running) return;
     idx = Math.max(0, Math.min(state.steps.length - 1, idx | 0));
-    if (idx === state.cur) return;
+    if (idx === state.cur) { showPracticePlayer(); return; }
+    delete state.hidden;
     settlePause(state);                                // jumping to a step resumes the clock
     state.cur = idx; state.stepStartedAt = Date.now();
     psSave(state);
@@ -2014,6 +2040,7 @@
   function boot() {
     injectStyles();
     // a guided session persists across pages — re-mount the strip if one is running
+    if (ON_SESSION_PAGE) showPracticePlayer();
     renderPracticeStrip();
     flushSessionQueue();   // deliver any session records stranded offline
     if (FULL) { buildFullPage(); return; }
