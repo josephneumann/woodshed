@@ -14,109 +14,184 @@
 <script src="phrase.js"></script>
 <script src="header.js" defer></script>
 <style>
-  /* the song you are learning stands over the shed, laid out left to right as one line */
-  html{scroll-behavior:smooth}
-  .hero{min-height:min(80svh,820px);justify-content:space-between;gap:48px;padding-bottom:30px;--scene-dim:.8;--scene-at:68% 100%}
+  /* Two views share this page. The list says what you are learning and where you left off;
+     #song=<id>&section=<n> is one song: its sections down the side, the open one to work on. */
+
+  /* ---- the list: the song you left off in stands over the shed ---- */
+  .hero{min-height:min(54svh,500px);justify-content:space-between;gap:36px;padding-bottom:24px;--scene-dim:.8;--scene-at:68% 84%}
   .dark .hero{--scene-dim:.72}
-  @media(max-width:700px){.dark .hero{--scene-dim:.55}}
-  .hero::before{-webkit-mask-image:linear-gradient(#000 80%,transparent);mask-image:linear-gradient(#000 80%,transparent)}
-  .hero .acts .btn{background:color-mix(in srgb,var(--bg) 62%,transparent)}
-  .hero-top{display:grid;grid-template-columns:1fr minmax(0,36ch);gap:24px 48px;align-items:end;padding:clamp(24px,7vh,72px) var(--gut) 0}
-  .hero-title{margin:0;font-weight:var(--w-display);font-size:clamp(2.5rem,5.2*var(--vw),4.75rem);line-height:1;letter-spacing:-.03em;max-width:16ch}
-  .hero .by{margin:14px 0 0;font-size:1.0625rem;max-width:44ch}
-  .hero .by span{display:block}
-  .hero .next-text{margin:0 0 18px;font-size:1.0625rem}
-  .hero .strip{padding:0 var(--gut)}
-  .hero .banner{margin:16px var(--gut) 0}
-  @container(max-width:860px){.hero{min-height:0}.hero-top{grid-template-columns:minmax(0,1fr)}}
-  @media(max-width:560px){.hero .acts .go{width:100%}.hero .acts .btn{flex:1}
-    .hero{gap:calc(40*var(--vw))}.hero::before{bottom:140px}.strip li:has(.addsec){grid-column:1/-1}}
-  .next-text{line-height:1.45}
+  .hero::before{-webkit-mask-image:linear-gradient(#000 82%,transparent);mask-image:linear-gradient(#000 82%,transparent)}
+  .hero-top{display:grid;grid-template-columns:1fr minmax(0,36ch);gap:24px 48px;align-items:end;padding:clamp(24px,7vh,64px) var(--gut) 0}
+  .hero-title{margin:0;font-weight:var(--w-display);font-size:clamp(2.25rem,4.6*var(--vw),4.25rem);line-height:1.02;letter-spacing:-.03em;max-width:16ch}
+  .hero .by{margin:12px 0 0;font-size:1.0625rem;max-width:44ch}
+  .hero .next-text{margin:0 0 18px;font-size:1.0625rem;line-height:1.45}
   .next-text b{font-weight:560;color:var(--ink)}
+  .hero .strip{margin:0 var(--gut)}
+  .hero .banner{margin:16px var(--gut) 0}
   .go,.btn{white-space:normal}
+  @media(max-width:700px){.dark .hero{--scene-dim:.55}}
+  @container(max-width:860px){.hero{min-height:0}.hero-top{grid-template-columns:minmax(0,1fr)}}
+  @media(max-width:560px){.hero{gap:32px}.hero::before{bottom:60px}}
 
   /* the form of the song: each stretch fills as its clean tempo nears the target */
-  .strip{list-style:none;margin:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:16px 24px;padding:0}
+  .strip{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px 24px}
   .strip li{display:flex}
-  .sec{position:relative;flex:1;min-width:0;min-height:72px;padding:16px 0 8px;border:0;background:none;color:inherit;text-align:left;line-height:1.3;cursor:pointer}
-  .sec i{position:absolute;left:0;right:0;top:0;height:3px;border-radius:99px;background:color-mix(in srgb,var(--ink) 26%,transparent);overflow:hidden}
-  .sec i::after{content:"";display:block;height:100%;width:var(--p);border-radius:99px;background:color-mix(in srgb,var(--ink) 78%,var(--bg));transition:width .35s ease-out}
-  .sec.next i{background:color-mix(in srgb,var(--accent) 42%,transparent)}
-  .sec.next i::after{background:var(--accent)}
-  .sec b{display:block;font-weight:560;font-size:1.0625rem;overflow-wrap:anywhere}
-  .sec span{display:block;margin-top:2px;font-size:.9375rem}
-  .sec:hover b,.sec[aria-expanded=true] b{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}
-  .addsec{flex:1;max-width:440px;display:flex;gap:6px;align-items:center;min-width:0}
-  .addsec input{flex:1;width:0}
+  .bar{display:block;height:3px;border-radius:99px;overflow:hidden;background:color-mix(in srgb,var(--ink) 26%,transparent)}
+  .bar::after{content:"";display:block;height:100%;width:var(--p);border-radius:99px;background:color-mix(in srgb,var(--ink) 78%,var(--bg));transition:width .35s ease-out}
+  .next>.bar{background:color-mix(in srgb,var(--accent) 42%,transparent)}
+  .next>.bar::after{background:var(--accent)}
+  .sec{flex:1;min-width:0;color:inherit;line-height:1.3;text-decoration:none}
+  .sec b{display:block;font-weight:560;overflow-wrap:anywhere}
+  .sec span{display:block;margin-top:2px;font-size:.9375rem;color:var(--muted)}
+  .strip .sec{padding:0 0 8px}
+  .strip .sec b{margin-top:12px}
+  .sec:hover b,.song-link:hover h3{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}
+  .strip::-webkit-scrollbar{display:none}
 
-  .page{max-width:none;padding-top:36px}
-  #lead:empty{display:none}
-  .songbar{margin-bottom:28px}
+  .list{max-width:none;padding-top:28px}
+  .songbar{margin-bottom:20px}
   .songbar h2{margin:0}
   .songbar input{width:240px}
-  .group{display:grid;grid-template-columns:minmax(120px,170px) minmax(0,1fr);gap:20px 32px}
-  .group>h2{margin:18px 0 0;font-size:1.0625rem}
-  @container(max-width:860px){.group{grid-template-columns:minmax(0,1fr);gap:10px}.group>h2{margin:28px 0 0}}
-  .rows>.song{display:block}
-  .song-row{display:flex;align-items:center;gap:14px 28px}
-  .song-row .main p{max-width:64ch}
-  .song-row select{width:auto;min-width:142px}
-  .song.lead{padding:26px 0 24px}
-  .song.lead .song-row{align-items:flex-end}
-  .song.lead h3{font-weight:var(--w-display);font-size:clamp(1.5rem,2.3*var(--vw),2rem);line-height:1.1;letter-spacing:-.025em}
-  .song.lead .next-text{flex:1;margin:0;max-width:40ch}
-  .song.lead .strip{margin-top:26px}
-  .song:not(.lead) .strip{margin-top:20px}
-  @container(max-width:860px){.song.lead .song-row,.song-row{flex-wrap:wrap}.song-row .main,.song.lead .next-text{flex:1 1 100%}.song-row .acts{flex:1 1 100%;flex-wrap:wrap}.song-row .acts select{flex:1}}
+  .group{display:grid;grid-template-columns:minmax(120px,170px) minmax(0,1fr);gap:0 32px;margin-bottom:28px}
+  .group>h2{margin:20px 0 0;font-size:1.0625rem}
+  .song{gap:12px}
+  .rows>.song{padding:0}
+  .song-link{flex:1;min-width:0;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:6px 32px;align-items:center;min-height:76px;padding:14px 0;color:inherit;text-decoration:none}
+  .song-link h3{font-size:1.1875rem;font-weight:520;letter-spacing:-.01em}
+  .song-at p{margin:0}
+  .song-at b{font-weight:560;color:var(--ink)}
+  .form-bars{display:flex;gap:4px;margin-bottom:9px}
+  .form-bars .bar{flex:1;max-width:96px}
+  @container(max-width:860px){.group{grid-template-columns:minmax(0,1fr)}.group>h2{margin:0 0 10px}}
+  @container(max-width:640px){.song-link{grid-template-columns:minmax(0,1fr)}.rows>.song{flex-wrap:nowrap}}
 
-  /* one section, opened to work on */
-  .bench{padding:clamp(24px,3*var(--vw),40px) 0 clamp(28px,3*var(--vw),44px);scroll-margin-top:calc(var(--hdr) + 130px)}
-  #lead .bench{padding-top:0}
-  .bench-head{margin-bottom:28px}
-  .bench-head h2{margin:0;font-weight:var(--w-display);font-size:clamp(1.625rem,2.6*var(--vw),2.25rem);letter-spacing:-.025em}
-  .bench-head p{margin:8px 0 0;max-width:60ch}
-  .bench h3,.sheet h3{margin:0 0 14px;font-size:1.0625rem}
-  .clean{display:flex;align-items:flex-end;gap:14px;margin:0;line-height:1.3}
-  .clean b{font-size:clamp(3.5rem,6*var(--vw),5.25rem);line-height:.86}
+  /* a short menu behind three dots: everything you do to a song or a section, not in it */
+  .menu{position:fixed;inset:auto;margin:0;min-width:230px;max-height:calc(100dvh - 24px);overflow-y:auto;padding:8px;border:0;border-radius:var(--r-dock);background:var(--panel);color:var(--ink);box-shadow:0 0 0 1px var(--line),0 18px 50px rgb(0 0 0/.3)}
+  .menu button{display:flex;justify-content:space-between;align-items:center;gap:20px;width:100%;min-height:42px;padding:6px 14px;border:0;border-radius:var(--r);background:none;color:inherit;text-align:left;cursor:pointer}
+  .menu button:hover{background:color-mix(in srgb,var(--ink) 8%,transparent)}
+  .menu button:focus-visible{outline-offset:-2px}
+  .menu button:disabled{opacity:.42;pointer-events:none}
+  .menu hr{margin:7px 14px}
+  .menu .danger{color:var(--bad)}
+  .btn.icon:has(+.menu:popover-open){background:color-mix(in srgb,var(--ink) 11%,transparent)}
+
+  /* ---- one song ---- */
+  .in-song>.onward{display:none}
+  body:has(.in-song) .notice{top:auto;bottom:calc(var(--bar) + 14px)}   /* the top is where you move between songs */
+  .songpage{position:relative;isolation:isolate;margin-top:calc(var(--hdr)*-1);padding:calc(var(--hdr) + 4px) var(--gut) 72px;min-height:calc(100svh - var(--bar));--scene-dim:.34;--scene-at:50% 40%}
+  .dark .songpage{--scene-dim:.4}
+  .songpage::before{-webkit-mask-image:linear-gradient(#000 10%,transparent 72%);mask-image:linear-gradient(#000 10%,transparent 72%)}
+  .songpage .banner{margin-bottom:16px}
+  .songnav{display:flex;gap:2px;margin:0 -12px 20px;overflow-x:auto;scrollbar-width:none}
+  .songnav a{flex:none;display:flex;align-items:center;min-height:44px;max-width:20em;padding:0 12px;border-radius:var(--r);color:var(--muted);text-decoration:none}
+  .songnav a span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .songnav a:hover{color:var(--ink);background:color-mix(in srgb,var(--ink) 8%,transparent)}
+  .songnav a[aria-current]{color:var(--ink);font-weight:560}
+  .songnav a:first-child{margin-right:14px;color:var(--ink)}
+  .songnav a:focus-visible{outline-offset:-2px}
+  .song-in{display:grid;grid-template-columns:224px minmax(0,1fr);gap:0 clamp(32px,3.4*var(--vw),56px);align-items:start}
+  .rail{position:sticky;top:calc(var(--hdr) + 16px);max-height:calc(100svh - var(--hdr) - var(--bar) - 32px);overflow-y:auto;margin:0 -12px;padding:8px 12px 4px;scrollbar-width:none}
+  .rail-title{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+  .rail-title .btn{margin:-7px -12px 0 0}
+  .rail h1{font-size:1.75rem;line-height:1.1;letter-spacing:-.025em;overflow-wrap:anywhere}
+  .rail h1:focus{outline:0}
+  .rail .by{margin:6px 0 0;color:var(--muted)}
+  .rail .start{margin-top:16px}
+  .secs{list-style:none;margin:22px -12px 0;padding:0}
+  .secs .sec{display:block;padding:10px 12px 12px;border-radius:var(--r)}
+  .secs .sec:hover{background:color-mix(in srgb,var(--ink) 6%,transparent)}
+  .secs .sec[aria-current]{background:color-mix(in srgb,var(--ink) 11%,transparent)}
+  .secs .bar{margin-top:9px}
+  .secs .more{margin-top:6px}
+  .secs .more .btn{padding:0 12px}
+  .addsec{display:flex;gap:6px}
+  .secs .addsec{flex:1;padding:0 12px}
+  .addsec input{flex:1;width:0}
+  .rail-links{display:grid;justify-items:start;margin:14px 0 0;padding-top:10px;border-top:1px solid var(--line)}
+  .rail-links a{display:flex;align-items:center;min-height:40px;color:var(--muted);text-decoration:none}
+  .rail-links a:hover{color:var(--ink);text-decoration:underline;text-underline-offset:3px}
+  /* narrow, or the Instructor beside it: the sections run along the top instead */
+  @container(max-width:1100px){
+    .song-in{grid-template-columns:minmax(0,1fr)}
+    .songnav{margin-bottom:12px}
+    .rail{position:static;max-height:none;margin:0 0 24px;padding:0;overflow:visible}
+    .rail-title{justify-content:flex-start;align-items:center}.rail-title .btn{margin:0}
+    .rail .by{margin-top:2px}
+    .secs{display:flex;gap:4px;margin:14px calc(var(--gut)*-1) 0;padding:0 calc(var(--gut) - 12px);overflow-x:auto;scrollbar-width:none;scroll-padding:0 var(--gut)}
+    .secs li{flex:1 0 150px;max-width:260px;display:flex}
+    .secs .sec{display:flex;flex-direction:column}.secs .bar{width:100%;margin-top:auto}.secs span{margin-bottom:9px}
+    .rail-links{display:none}
+    .secs .more{flex:0 0 auto;max-width:none;align-items:center;margin:0}.secs .more:has(form){flex:0 0 300px}
+  }
+
+  /* ---- the open section ---- */
+  .bench-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 24px;margin-bottom:18px}
+  .bench-head h2{margin:0;font-weight:var(--w-display);font-size:clamp(1.5rem,2.3*var(--vw),2rem);line-height:1.15;letter-spacing:-.025em}
+  .bench-head .row{gap:4px;flex-wrap:nowrap}
+  .sec-note{flex:1 1 100%;display:flex;align-items:flex-end;gap:12px}
+  .sec-note p{max-width:86ch;margin:0;color:var(--muted)}
+  .sec-note:not(.all) p{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+  .sec-note button{flex:none;min-height:32px;margin:-4px 0;padding:0 4px;border:0;background:none;color:inherit;text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px;cursor:pointer}
+  .bench h3,.sheet h3{margin:0 0 12px;font-size:1.0625rem}
+  /* the lesson video with its tab under it; loops, speed and tempo within reach beside them */
+  .stage{display:grid;grid-template-columns:minmax(0,1fr) 316px;grid-template-rows:auto 1fr;gap:20px clamp(24px,2.6*var(--vw),40px);align-items:start}
+  .lesson-video iframe{display:block;width:100%;aspect-ratio:16/9;border:0;border-radius:var(--r);background:var(--panel2)}
+  .side{grid-column:2;grid-row:1/span 2;display:grid;gap:24px}
+  .side>.tempo{padding-top:22px;border-top:1px solid var(--line)}
+  .score{grid-column:1;min-width:0}
+  @container(max-width:820px){
+    .stage{grid-template-columns:minmax(0,1fr);grid-template-rows:none}
+    .side{display:contents}
+    .score{order:1}.side>.tempo{order:2}.score:empty{display:none}
+  }
+  .bench>.cols{margin-top:clamp(28px,3*var(--vw),44px);padding-top:26px;border-top:1px solid var(--line)}
+  .bench>.bench-head+.cols{margin-top:0;padding-top:10px;border:0}
+  .stack{display:grid;gap:36px}
+
+  .ctrls .slider{margin:8px 0 14px;font-weight:500}
+  .ctrls .slider input{min-width:0}
+  .slider output{flex:none;min-width:4.2ch}
+  .play{min-width:112px}
+  .loops{display:flex;flex-wrap:wrap;gap:6px}
+  .loops .btn{max-width:100%;overflow-wrap:anywhere}
+  .loops+.row,.ctrls .note+.row{margin-top:10px}
+  .ctrls .row{gap:6px 10px}
+  .ctrls .note{margin:12px 0 0}
+  .loop-edit{display:grid;gap:10px;margin-top:14px;padding:16px;border-radius:var(--r);background:color-mix(in srgb,var(--ink) 6%,transparent)}
+  .loop-edit input{width:100%}
+  .edge{display:flex;align-items:center;gap:8px}
+  .edge>span:first-child{width:3em}
+  .edge output{min-width:4.5em;text-align:center}
+
+  .clean{display:flex;align-items:flex-end;gap:12px;margin:0;line-height:1.3}
+  .clean b{font-size:3.5rem;line-height:.86}
   .clean.hit b{animation:hit .9s ease-out}
   @keyframes hit{0%,40%{color:var(--accent)}}
   /* every clean pass is a rung; the top line is the target */
-  .ladder{position:relative;display:flex;gap:4px;height:136px;margin:18px 0 20px;padding-right:88px;overflow-x:auto}
+  .ladder{position:relative;display:flex;gap:4px;height:104px;margin:14px 0 18px;padding-right:84px;overflow-x:auto}
   .rung{position:relative;flex:1 0 30px}
   .rung span{position:absolute;left:0;right:0;bottom:var(--h);padding-bottom:3px;border-bottom:1.5px solid color-mix(in srgb,var(--ink) 62%,transparent);text-align:center;font-size:.9375rem;line-height:1.2}
   .rung.miss span{border-bottom-style:dashed;color:var(--muted)}
   .rung.latest span{border-color:var(--accent);color:var(--accent);font-weight:560}
   .goal{position:absolute;left:0;right:0;bottom:var(--h);border-bottom:1px solid var(--field-line);text-align:right;font-size:.9375rem;line-height:1.2;padding-bottom:3px;pointer-events:none}
+  .log{display:grid;grid-template-columns:76px 76px minmax(0,1fr);gap:12px 10px;align-items:end;max-width:360px}
+  .log .btn{padding:0 10px}
+  .log .go{grid-column:1/-1}
+
   .track{position:relative;margin:4px 0 2px}
   .track i{position:absolute;top:13px;height:18px;border-radius:4px;background:color-mix(in srgb,var(--accent) 30%,transparent);pointer-events:none}
   .track input{position:relative}
   .player .row+.row{margin-top:10px}
-  .player .play{min-width:112px}
   .loopinfo{margin:12px 0}
-  .player .slider{flex:1 1 100%;font-weight:500}
+  .player .slider{font-weight:500}
   .player .slider span{flex:none;width:4em}
   .player .slider input{min-width:0}
-  /* the lesson video, wide enough to see the fingers */
-  .lesson{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(280px,1fr);gap:24px clamp(24px,3*var(--vw),48px);align-items:start;margin-bottom:clamp(32px,4*var(--vw),56px)}
-  @container(max-width:860px){.lesson{grid-template-columns:minmax(0,1fr)}}
-  .lesson iframe{display:block;width:100%;min-height:200px;aspect-ratio:16/9;border:0;border-radius:var(--r);background:var(--panel2)}
-  .loops{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px}
-  .loops .btn{max-width:100%;overflow-wrap:anywhere}
-  .loop-edit{display:grid;gap:12px;margin:18px 0 0}
-  .edge{display:flex;align-items:center;gap:8px}
-  .edge>span:first-child{width:4em}
-  .edge output{min-width:4.5em;text-align:center}
-  .lesson .note{margin:14px 0 0}
+
   /* the loop's tab and neck, moving with the video */
-  .score{grid-column:1/-1;min-width:0}
-  .score:empty{display:none}
-  @container(max-width:860px){.lesson>:nth-child(2){order:1}}
-  /* with room, the tab sits right under the hands it follows */
-  @container(min-width:1200px){.score{grid-column:1}.lesson>:nth-child(2){grid-column:2;grid-row:1/span 2}.lesson{grid-template-rows:auto 1fr}}
-  .score-now{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 28px;min-height:3.4em;margin:0 0 12px}
-  .score-now b{font-weight:var(--w-display);font-size:clamp(1.75rem,2.6*var(--vw),2.25rem);line-height:1.1;letter-spacing:-.025em}
+  .score-now{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 20px;min-height:3em;margin:0 0 8px}
+  .score-now b{font-weight:var(--w-display);font-size:1.75rem;line-height:1.1;letter-spacing:-.025em}
   .score-now span{color:var(--muted)}
-  .score-now p{flex:1 1 20em;margin:0;font-size:1.1875rem;max-width:44ch}
+  .score-now p{flex:1 1 20em;margin:0;font-size:1.125rem;max-width:44ch}
   .tabline{overflow-x:auto;padding:0 14px}
   .tabline svg{display:block;min-width:100%;max-width:none;overflow:visible}
   .tabline text{fill:var(--ink);stroke:var(--bg);stroke-width:5px;stroke-linejoin:round;paint-order:stroke;font:500 15px var(--font-ui);text-anchor:middle;dominant-baseline:central}
@@ -125,39 +200,39 @@
   .tabline .string{stroke:var(--field-line)}
   .tabline .head{stroke:var(--accent);stroke-width:2}
   .tabline .on text{fill:var(--accent);font-weight:600}
-  .score .neck{margin-top:18px;border-radius:var(--r)}
+  .score .neck{margin-top:14px;border-radius:var(--r)}
   .score .neck svg{min-width:640px}
   .score .nk-dot.now circle{fill:var(--lamp)}
   .score .nk-dot.now text{fill:var(--n-root-ink)}
-  .score .row{margin-top:16px}
+  .score .row{margin-top:14px;gap:8px}
+  .score .note{margin:0}
   .score textarea{width:100%;font-variant-numeric:tabular-nums}
   .take{font-size:1rem}
   .take .main{overflow-wrap:anywhere}
   .rec-on{background:var(--bad);color:var(--bg);border-color:transparent}
   .rec-on:hover{border-color:transparent}
-  .bench .note{margin:0 0 14px}
+  .cols .note{margin:0 0 14px}
   .bench .status{min-height:0;margin:12px 0}
 
-  /* the rest of an open song: charts, why, housekeeping */
-  .sheet{padding:28px 0 12px;border-top:1px solid var(--line)}
-  .sheet .rows{margin-bottom:18px}
-  .sheet .row{margin-top:16px}
-  .sheet p{max-width:62ch}
-  .chart{display:block;max-width:100%;max-height:82vh;margin:4px 0 20px}
+  /* the rest of the song: charts, why, notes */
+  .sheet{margin-top:clamp(28px,3*var(--vw),44px);padding-top:26px;border-top:1px solid var(--line)}
+  .sheet .row{margin-top:14px}
+  .sheet p{max-width:62ch;margin:0 0 .8em}
+  .chart{display:block;max-width:100%;max-height:82vh;margin:4px 0 20px;border-radius:6px}
   .file{position:relative}
   .file input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
   .file:focus-within{outline:2px solid currentColor;outline-offset:3px}
   .file:has(input:disabled){opacity:.42}
+  .split p{max-width:52ch;margin:10px 0 18px}
 
   dialog .row{justify-content:flex-end}
 </style>
 </head>
 <body>
 <main>
-<section class="field hero" id="hero"></section>
-<div class="page">
-  <section id="lead" aria-label="The song you are learning"></section>
-  <section>
+<div id="listView" hidden>
+  <section class="field hero" id="hero"></section>
+  <div class="page list">
     <div class="between songbar">
       <h2 id="countLine">Your songs</h2>
       <div class="row">
@@ -168,8 +243,9 @@
     </div>
     <div id="groups"></div>
     <p class="note" id="noMatch" hidden>No song matches that. Try part of the title or the artist.</p>
-  </section>
+  </div>
 </div>
+<div id="songView" hidden></div>
 </main>
 
 <dialog id="songDlg" aria-labelledby="songDlgTitle">
@@ -207,16 +283,15 @@ const isHttp = u => /^https?:/i.test(u);
 const STATUS_LABEL = {learning:'Learning',queued:'Up next',paused:'Paused',performing:'Performing',retired:'Retired'};
 const SECTION_LABEL = {queued:'Not started',learning:'Learning',done:'Done'};
 // the order the groups stand in on the page
-const GROUPS = [['learning','Also learning'],['queued','Up next'],['performing','Performing'],['paused','Paused'],['retired','Retired']];
+const GROUPS = [['learning','Learning'],['queued','Up next'],['performing','Performing'],['paused','Paused'],['retired','Retired']];
 const NOTE_NAMES = ['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
 function noteName(midi) { return NOTE_NAMES[((midi % 12) + 12) % 12] + (Math.floor(midi / 12) - 1); }
 
 const svg = d => '<svg class="li" viewBox="0 0 24 24" aria-hidden="true">' + d + '</svg>';
 const IC = {
-  up: svg('<path d="M12 19V5"/><path d="M5 12l7-7 7 7"/>'),
-  down: svg('<path d="M12 5v14"/><path d="M5 12l7 7 7-7"/>'),
-  left: svg('<path d="M19 12H5"/><path d="M12 5l-7 7 7 7"/>'),
-  right: svg('<path d="M5 12h14"/><path d="M12 5l7 7-7 7"/>'),
+  dots: svg('<path d="M5 12h.01M12 12h.01M19 12h.01" style="stroke-width:3.200"/>'),
+  plus: svg('<path d="M12 5v14M5 12h14"/>'),
+  check: svg('<path d="M5 12.500l4.500 4.500L19 7.500"/>'),
   play: svg('<path d="M7 4l13 8-13 8Z"/>'),
   pause: svg('<path d="M8 5v14M16 5v14"/>'),
   rec: svg('<circle cx="12" cy="12" r="6"/>'),
@@ -227,14 +302,12 @@ const IC = {
 let data = { version: 1, updated: '', items: [] };
 let apiAvailable = false;
 let saveTimer = null;
-const expandedItems = new Set();
-// the one section open to work on, across the whole page
+// the song that is open, and the section of it you are working on
 let bench = { itemId: null, sec: null };
 
 function uid() { return Math.random().toString(36).slice(2, 10); }
 const findItem = id => data.items.find(i => i.id === id);
 const statusOf = item => STATUS_LABEL[item.status] ? item.status : 'queued';
-const leadItem = () => data.items.find(i => i.status === 'learning');
 
 // ---- API ----
 async function loadFromApi() {
@@ -247,7 +320,7 @@ async function loadFromApi() {
   } catch (e) {
     apiAvailable = false;
   }
-  render();
+  route();
 }
 
 function scheduleSave() {
@@ -323,8 +396,8 @@ function nextSection(item) {
     || secs.find(s => s.status !== 'done') || null;
 }
 function nextHtml(item) {
-  const sec = nextSection(item);
-  if (!sec) return (item.sections || []).length
+  const sec = resumeSection(item);
+  if (!sec || (item.sections || []).every(s => s.status === 'done')) return (item.sections || []).length
     ? 'Every section is done. Play it start to finish.'
     : 'Split it into sections, then work on one at a time.';
   const lc = latestCleanBpm(sec.ladder), target = Number(sec.targetBpm) || 0, goal = target ? ' The target is ' + target + '.' : '';
@@ -341,6 +414,52 @@ function sectionLine(sec) {
   return SECTION_LABEL[sec.status] || SECTION_LABEL.queued;
 }
 const sectionPct = sec => sec.status === 'done' ? 100 : masteryPct(sec.ladder, sec.targetBpm);
+
+// ---- where you are: the list, or one song with one of its sections open ----
+// This browser remembers the last song, the last section of each song and the last loop of each section.
+const PLACE_KEY = 'repertoirePlace';
+let place = {};
+try { place = JSON.parse(localStorage.getItem(PLACE_KEY)) || {}; } catch (e) {}
+const loopKey = () => bench.itemId + '/' + bench.sec.name;
+function remember(what) {
+  place = { ...place, ...what };
+  try { localStorage.setItem(PLACE_KEY, JSON.stringify(place)); } catch (e) {}
+}
+// the section to come back to: the one you left, unless it is done and another is waiting
+function resumeSection(item) {
+  const secs = item.sections || [], left = secs.find(s => s.name === place.sections?.[item.id]);
+  return left && left.status !== 'done' ? left : nextSection(item) || left || secs[0] || null;
+}
+// the song to come back to: the one you left, or else the one touched last
+function leadItem() {
+  const learning = data.items.filter(i => i.status === 'learning');
+  const touched = i => [i.added || '', ...(i.sections || []).flatMap(s => (s.ladder || []).map(e => e.date || ''))].sort().pop();
+  return learning.find(i => i.id === place.song) || learning.reduce((a, b) => !a || touched(b) > touched(a) ? b : a, null);
+}
+const hrefTo = (item, sec) => '#' + new URLSearchParams({ song: item.id, ...(sec ? { section: item.sections.indexOf(sec) + 1 } : {}) });
+const songNow = () => findItem(bench.itemId);
+let listY = 0;   // where the list was scrolled to when a song was opened
+
+function route() {
+  const at = new URLSearchParams(location.hash.slice(1)), item = findItem(at.get('song'));
+  const was = bench.itemId, sec = item && ((item.sections || [])[at.get('section') - 1] || resumeSection(item));
+  if (item && was === item.id && bench.sec === sec) { render(); return; }
+  if (!was && item) listY = scrollY;
+  closeBench();
+  if (item) openBench(item, sec);
+  if (item && was !== item.id) adding = false;
+  render();
+  if (!item) scrollTo({ top: listY, behavior: 'instant' });
+  else if (was !== item.id) scrollTo({ top: 0, behavior: 'instant' });
+  else if ($('bench') && $('bench').getBoundingClientRect().top < 0) $('bench').scrollIntoView();
+  if (item && was !== item.id) $('songView').querySelector('h1').focus({ preventScroll: true });
+}
+// Links to a song make a new step in the browser's history. Moving between its sections does
+// not, so Back always leads out of the song.
+function goTo(item, sec) { history.replaceState(null, '', hrefTo(item, sec)); route(); }
+function openSong(item) { if (songNow() !== item) location.hash = hrefTo(item); }
+history.scrollRestoration = 'manual';
+addEventListener('hashchange', route);
 
 // ---- render ----
 // Draw new HTML into a box around the lesson video. An iframe that leaves the page, even for
@@ -359,44 +478,69 @@ function draw(box, html) {
   }
 }
 function render() {
-  const at = document.activeElement && document.activeElement.closest('[data-action],[data-role],[data-addsec]');
-  if (bench.sec && !(findItem(bench.itemId)?.sections || []).includes(bench.sec)) closeBench();
-  const lead = leadItem();
-  $('hero').innerHTML = '<h1 class="sr">Repertoire</h1>' + (lead ? heroHtml(lead) : emptyHeroHtml());
-  draw($('lead'), lead ? bodyHtml(lead) : '');
-  draw($('groups'), GROUPS.map(([status, name]) => {
-    const items = data.items.filter(i => statusOf(i) === status && i !== lead);
-    if (!items.length) return '';
-    return `<section class="group" data-group><h2>${status === 'learning' && !lead ? 'Learning' : name}</h2><ul class="rows">${items.map(i => songHtml(i, items)).join('')}</ul></section>`;
-  }).join(''));
-  const learning = data.items.filter(i => i.status === 'learning').length;
-  $('countLine').textContent = data.items.length ? plural(data.items.length, 'song') + (learning ? ', ' + learning + ' being learned' : '') : 'Not sure what to play?';
-  $('addBtn').hidden = !data.items.length;
-  $('find').hidden = data.items.length < 9;
-  filterSongs();
+  const active = document.activeElement, menu = active?.closest('.menu')?.id;
+  const at = menu ? { popovertarget: menu } : active?.closest('[data-action],[data-role],[data-addsec]')?.dataset;
+  const drop = $('songView').querySelector('.secs')?.scrollLeft || 0;
+  if (bench.itemId && !songNow()) { closeBench(); history.replaceState(null, '', location.pathname); }
+  const item = songNow();
+  if (item && !(item.sections || []).includes(bench.sec)) {   // it was removed, or this is the first one
+    const sec = resumeSection(item);
+    closeBench(); openBench(item, sec);
+  }
+  if (item) history.replaceState(null, '', hrefTo(item, bench.sec));   // sections move, so keep the address true
+  document.title = (item ? (bench.sec ? bench.sec.name + ', ' : '') + item.title : 'Repertoire') + ', The Woodshed';
+  $('listView').hidden = !!item; $('songView').hidden = !item;
+  $('listView').parentNode.classList.toggle('in-song', !!item);
+  // only one view is in the page at a time: both hold the same song's menu
+  if (item) { $('hero').replaceChildren(); $('groups').replaceChildren(); draw($('songView'), songPageHtml(item)); }
+  else { $('songView').replaceChildren(); drawList(); }
   initBench();
-  if (at) refocus(at.dataset);
+  if (item) {
+    // on a narrow screen both run sideways: keep the current one in sight
+    for (const [sel, from] of [['.songnav', 0], ['.secs', drop]]) {
+      const strip = $('songView').querySelector(sel), cur = strip?.querySelector('[aria-current]');
+      if (!cur) continue;
+      strip.scrollLeft = from;
+      const l = cur.getBoundingClientRect(), box = strip.getBoundingClientRect();
+      if (l.left < box.left || l.right > box.right) strip.scrollLeft += l.left - box.left - 24;
+    }
+    const note = $('songView').querySelector('.sec-note'), p = note?.firstElementChild;
+    if (p) p.nextElementSibling.hidden = p.scrollHeight <= p.clientHeight + 1;
+  }
+  if (at) refocus(at);
+  if (adding && at?.addsec) document.activeElement.scrollIntoView({ block: 'nearest', inline: 'nearest' });
 }
 // a redraw replaces the button that was pressed: put the keyboard back on it
 function refocus(d) {
-  const sel = Object.entries(d).filter(([k]) => k !== 'src').map(([k, v]) => `[data-${k}="${CSS.escape(v)}"]`).join('');
+  const sel = d.popovertarget ? `[popovertarget="${CSS.escape(d.popovertarget)}"]`
+    : Object.entries(d).filter(([k]) => k !== 'src').map(([k, v]) => `[data-${k}="${CSS.escape(v)}"]`).join('');
   const el = document.querySelector(sel);
   if (el && !el.disabled) el.focus({ preventScroll: true });
 }
 
-function heroHtml(item) {
-  const next = nextSection(item), open = expandedItems.has(item.id), secs = item.sections || [];
-  const main = open ? ''
-    : next ? `<button class="go" data-action="practice" data-id="${esc(item.id)}">Practice ${esc(cut(next.name, 28))}</button>`
-    : secs.length ? '' : `<button class="go" data-action="firstSection" data-id="${esc(item.id)}">Add the first section</button>`;
-  return `${apiAvailable ? '' : OFFLINE}<div class="hero-top">
-    <div><h2 class="hero-title">${esc(item.title)}</h2>
-      <p class="by">${item.artist ? `<span>${esc(item.artist)}</span>` : ''}${item.why ? `<span>${esc(item.why)}</span>` : ''}</p></div>
-    <div><p class="next-text">${nextHtml(item)}</p>
-      <div class="row acts">${main}${toggleBtn(item, open, 'Song details')}</div></div>
-  </div>${secs.length || open ? stripHtml(item, open) : ''}`;
-}
 const OFFLINE = '<div class="banner" role="alert"><div class="main">Your songs did not load, so nothing you change here will be saved. Start the app with <code>npm run dev</code> and reload.</div></div>';
+
+// ---- the list ----
+function drawList() {
+  const lead = leadItem();
+  $('hero').innerHTML = '<h1 class="sr">Repertoire</h1>' + (lead ? heroHtml(lead) : emptyHeroHtml());
+  $('groups').innerHTML = GROUPS.map(([status, name]) => {
+    const items = data.items.filter(i => statusOf(i) === status);
+    return items.length ? `<section class="group" data-group><h2>${name}</h2><ul class="rows">${items.map(songHtml).join('')}</ul></section>` : '';
+  }).join('');
+  $('countLine').textContent = data.items.length ? plural(data.items.length, 'song') : 'Not sure what to play?';
+  $('addBtn').hidden = !data.items.length;
+  $('find').hidden = data.items.length < 9;
+  filterSongs();
+}
+function heroHtml(item) {
+  const next = resumeSection(item), secs = item.sections || [];
+  return `${apiAvailable ? '' : OFFLINE}<div class="hero-top">
+    <div><h2 class="hero-title">${esc(item.title)}</h2>${item.artist ? `<p class="by">${esc(item.artist)}</p>` : ''}</div>
+    <div><p class="next-text">${nextHtml(item)}</p>
+      <a class="go" href="${esc(hrefTo(item, next))}">${next ? 'Practice ' + esc(cut(next.name, 28)) : 'Open the song'}</a></div>
+  </div>${secs.length > 1 ? `<ol class="strip" aria-label="Sections of ${esc(item.title)}">${secs.map(sec => `<li>${secHtml(item, sec, sec === next)}</li>`).join('')}</ol>` : ''}`;
+}
 function emptyHeroHtml() {
   const first = data.items.find(i => statusOf(i) === 'queued');
   if (!apiAvailable) return OFFLINE;
@@ -404,55 +548,15 @@ function emptyHeroHtml() {
     <div><p class="next-text">${first ? '<b>' + esc(first.title) + '</b> is first in line.' + (first.why ? ' ' + esc(first.why.replace(/[.\s]+$/, '')) + '.' : '') : 'Pick one song you would love to play for someone. Add it here and work through it a section at a time.'}</p>
     ${first ? `<button class="go" data-action="startSong" data-id="${esc(first.id)}">Start learning it</button>` : '<button class="go" data-action="addSong">Add a song</button>'}</div></div>`;
 }
-const toggleBtn = (item, open, label = 'Open') => `<button class="btn" data-action="toggleSong" data-id="${esc(item.id)}" aria-expanded="${open}">${open ? 'Close' : label}<span class="sr"> ${esc(item.title)}</span></button>`;
-
-function songHtml(item, peers) {
-  const open = expandedItems.has(item.id), id = esc(item.id), secs = item.sections || [], lead = item.status === 'learning', next = nextSection(item);
-  const name = `<div class="main"><h3>${esc(item.title)}</h3><p>${[item.artist, item.why].filter(Boolean).map(esc).join('. ')}${!lead && secs.length ? `${item.artist || item.why ? '. ' : ''}${plural(secs.length, 'section')}, ${secs.filter(s => s.status === 'done').length} done` : ''}</p></div>`;
-  const row = lead
-    ? `${name}<p class="next-text">${nextHtml(item)}</p><div class="acts">${!open && next ? `<button class="btn" data-action="practice" data-id="${id}">Practice ${esc(cut(next.name, 22))}</button>` : ''}${toggleBtn(item, open)}</div>`
-    : `${name}<div class="acts">${peers.length > 1 ? moveBtns(item, peers) : ''}${statusSelect(item)}${toggleBtn(item, open)}</div>`;
-  return `<li class="song${lead ? ' lead' : ''}" data-find="${esc((item.title + ' ' + (item.artist || '')).toLowerCase())}">
-    <div class="song-row">${row}</div>${open || (lead && secs.length) ? stripHtml(item, open) : ''}${bodyHtml(item)}</li>`;
+const barHtml = sec => `<i class="bar" style="--p:${sectionPct(sec)}%"></i>`;
+const secHtml = (item, sec, next) => `<a class="sec${next ? ' next' : ''}" href="${esc(hrefTo(item, sec))}">${barHtml(sec)}<b>${esc(sec.name)}</b><span>${sectionLine(sec)}</span></a>`;
+function songHtml(item) {
+  const secs = item.sections || [], next = resumeSection(item), done = secs.filter(s => s.status === 'done').length;
+  const at = !secs.length ? '<p>No sections yet</p>' : `<div class="form-bars" aria-hidden="true">${secs.map(barHtml).join('')}</div><p>${
+    done === secs.length ? 'Every section is done' : item.status === 'learning' ? `<b>${esc(next.name)}</b>, ${sectionLine(next).toLowerCase()}` : plural(secs.length, 'section') + ', ' + done + ' done'}</p>`;
+  return `<li class="song" data-find="${esc((item.title + ' ' + (item.artist || '')).toLowerCase())}">
+    <a class="song-link" href="${esc(hrefTo(item))}"><div><h3>${esc(item.title)}</h3>${item.artist ? `<p>${esc(item.artist)}</p>` : ''}</div><div class="song-at">${at}</div></a>${songMenu(item)}</li>`;
 }
-function moveBtns(item, peers) {
-  const at = peers.indexOf(item), id = esc(item.id);
-  return `<button class="btn icon plain" data-action="up" data-id="${id}" aria-label="Move ${esc(item.title)} up" title="Move up" ${at === 0 ? 'disabled' : ''}>${IC.up}</button><button class="btn icon plain" data-action="down" data-id="${id}" aria-label="Move ${esc(item.title)} down" title="Move down" ${at === peers.length - 1 ? 'disabled' : ''}>${IC.down}</button>`;
-}
-const statusSelect = item => `<select data-role="status" data-id="${esc(item.id)}" aria-label="Where ${esc(item.title)} stands">${Object.entries(STATUS_LABEL).map(([v, l]) => `<option value="${v}"${v === statusOf(item) ? ' selected' : ''}>${l}</option>`).join('')}</select>`;
-
-function stripHtml(item, open) {
-  const next = item === leadItem() ? nextSection(item) : null;   // one lamp: the next step of the song on the stand
-  return `<ol class="strip" aria-label="Sections of ${esc(item.title)}">${(item.sections || []).map((sec, si) =>
-    `<li><button class="sec${sec === next ? ' next' : ''}" style="--p:${sectionPct(sec)}%" data-action="toggleSection" data-id="${esc(item.id)}" data-si="${si}" aria-expanded="${bench.sec === sec}"><i></i><b>${esc(sec.name)}</b><span>${sectionLine(sec)}</span></button></li>`).join('')}
-    ${open ? `<li><form class="addsec"><input type="text" data-addsec="${esc(item.id)}" placeholder="${(item.sections || []).length ? 'New section' : 'Intro, verse, solo'}" aria-label="Name of a new section" autocomplete="off"><button class="btn">Add</button></form></li>` : ''}</ol>`;
-}
-
-function bodyHtml(item) {
-  if (!expandedItems.has(item.id)) return '';
-  return (bench.itemId === item.id && bench.sec ? benchHtml(item, bench.sec) : '') + sheetHtml(item);
-}
-
-function sheetHtml(item) {
-  const id = esc(item.id), url = (item.url || '').trim(), backing = (item.backingUrl || '').trim();
-  const link = (u, name) => !u ? '' : isHttp(u) ? `<a class="btn" href="${esc(u)}" target="_blank" rel="noopener">${name}</a>` : `<span style="overflow-wrap:anywhere">${esc(u)}</span>`;
-  const links = link(url, 'Open the lesson') + (bench.itemId === item.id && isHttp(backing) ? '' : link(backing, 'Open the backing track'));
-  const peers = data.items.filter(i => statusOf(i) === statusOf(item));
-  return `<div class="sheet cols">
-    <div><h3>Charts and tabs</h3>
-      ${(item.charts || []).map((c, ci) => { const name = c.name || c.path.split('/').pop();
-        return `<div class="between"><b>${esc(name)}</b><span class="row" style="margin:0"><a class="btn sm" href="/${esc(c.path)}" target="_blank" rel="noopener">Open full size</a><button class="btn sm plain" data-action="wbDeleteChart" data-id="${id}" data-ci="${ci}">Remove</button></span></div>
-        ${/\.pdf$/i.test(c.path) ? '<div style="height:16px"></div>' : `<img class="chart" src="/${esc(c.path)}" alt="${esc(name)}" loading="lazy">`}`; }).join('') || '<p class="note">None yet. Attach a photo, a screenshot or a PDF and read it from here.</p>'}
-      <label class="btn file">Attach a chart<input type="file" data-role="chartfile" data-id="${id}" accept="image/png,image/jpeg,image/webp,image/gif,application/pdf"></label>
-    </div>
-    <div><h3>About this song</h3>
-      ${item.why && item !== leadItem() ? `<p>${esc(item.why)}</p>` : ''}${item.notes ? `<p>${esc(item.notes)}</p>` : ''}${item.why || item.notes ? '' : '<p class="note">No notes yet. Edit the song to say why you are learning it.</p>'}
-      ${links ? `<div class="row">${links}</div>` : ''}
-      <div class="row">${item.status === 'learning' ? statusSelect(item) + (peers.length > 1 ? moveBtns(item, peers) : '') : ''}<button class="btn" data-action="edit" data-id="${id}">Edit song</button><button class="btn plain danger" data-action="delete" data-id="${id}">Remove</button></div>
-    </div>
-  </div>`;
-}
-
 function filterSongs() {
   const q = $('find').hidden ? '' : $('find').value.trim().toLowerCase();
   let any = false;
@@ -465,39 +569,98 @@ function filterSongs() {
 }
 $('find').oninput = filterSongs;
 
+// ---- menus ----
+const menuHtml = (id, label, rows) => `<button class="btn icon plain" popovertarget="${id}" aria-label="${esc(label)}" title="Options">${IC.dots}</button><div class="menu" id="${id}" popover>${rows}</div>`;
+function songMenu(item) {
+  const id = esc(item.id), peers = data.items.filter(i => statusOf(i) === statusOf(item)), at = peers.indexOf(item);
+  return menuHtml('song-' + id, 'Options for ' + item.title, Object.entries(STATUS_LABEL).map(([v, l]) =>
+    `<button data-action="status" data-id="${id}" data-to="${v}" aria-pressed="${v === statusOf(item)}">${l}${v === statusOf(item) ? IC.check : ''}</button>`).join('')
+    + `<hr>${peers.length > 1 ? `<button data-action="up" data-id="${id}" ${at === 0 ? 'disabled' : ''}>Move up the list</button><button data-action="down" data-id="${id}" ${at === peers.length - 1 ? 'disabled' : ''}>Move down the list</button>` : ''}
+    <button data-action="edit" data-id="${id}">Edit song</button><button class="danger" data-action="delete" data-id="${id}">Remove song</button>`);
+}
+const sectionMenu = (item, sec, d) => menuHtml('section-menu', 'Options for ' + sec.name,
+  `<button data-action="editSection" ${d}>Edit name and notes</button><button data-action="moveSectionUp" ${d} ${sec === item.sections[0] ? 'disabled' : ''}>Move earlier in the song</button><button data-action="moveSectionDown" ${d} ${sec === item.sections.at(-1) ? 'disabled' : ''}>Move later in the song</button><hr><button class="danger" data-action="deleteSection" ${d}>Remove section</button>`);
+// a menu opens at its button, upwards when there is no room below, and closes once the page scrolls away
+let menuY = 0;
+document.querySelector('main').addEventListener('beforetoggle', e => {
+  if (e.newState !== 'open' || !e.target.matches('.menu')) return;
+  const b = document.querySelector(`[popovertarget="${CSS.escape(e.target.id)}"]`).getBoundingClientRect(), up = innerHeight - b.bottom < 400 && b.top > innerHeight - b.bottom;
+  const wide = document.documentElement.clientWidth;
+  menuY = scrollY;
+  Object.assign(e.target.style, { left: b.right > 250 ? 'auto' : Math.max(12, b.left) + 'px', right: b.right > 250 ? wide - b.right + 'px' : 'auto', top: up ? 'auto' : b.bottom + 4 + 'px', bottom: up ? innerHeight - b.top + 4 + 'px' : 'auto' });
+}, true);
+addEventListener('scroll', () => { if (Math.abs(scrollY - menuY) > 24) document.querySelector('.menu:popover-open')?.hidePopover(); }, { passive: true });
+
+// ---- one song ----
+let adding = false;   // the field for a new section is open
+const addForm = item => `<form class="addsec"><input type="text" data-addsec="${esc(item.id)}" placeholder="${(item.sections || []).length ? 'Name it' : 'Intro, verse, solo'}" aria-label="Name of a new section" autocomplete="off"><button class="btn">Add</button></form>`;
+function songPageHtml(item) {
+  const id = esc(item.id), secs = item.sections || [], tabs = data.items.filter(i => i.status === 'learning' || i === item), charts = (item.charts || []).length;
+  return `<div class="songpage scene">${apiAvailable ? '' : OFFLINE}
+    <nav class="songnav" aria-label="Songs"><a href="#">All songs</a>${tabs.map(i => `<a href="${esc(hrefTo(i))}"${i === item ? ' aria-current="page"' : ''}><span>${esc(i.title)}</span></a>`).join('')}</nav>
+    <div class="song-in">
+      <aside class="rail">
+        <div class="rail-title"><h1 tabindex="-1">${esc(item.title)}</h1>${songMenu(item)}</div>
+        ${item.artist ? `<p class="by">${esc(item.artist)}</p>` : ''}
+        ${item.status === 'learning' ? '' : `<button class="btn sm start" data-action="startSong" data-id="${id}">Start learning it</button>`}
+        ${secs.length ? `<ol class="secs" aria-label="Sections">${secs.map((sec, si) =>
+          `<li><a class="sec" href="${esc(hrefTo(item, sec))}" data-action="openSection" data-id="${id}" data-si="${si}"${sec === bench.sec ? ' aria-current="true"' : ''}><b>${esc(sec.name)}</b><span>${sectionLine(sec)}</span>${barHtml(sec)}</a></li>`).join('')}
+          <li class="more">${adding ? addForm(item) : `<button class="btn sm plain" data-action="addSection" data-id="${id}">${IC.plus}Add a section</button>`}</li></ol>` : ''}
+        <div class="rail-links"><a href="#charts" data-jump="charts">Charts and tabs${charts ? ' (' + charts + ')' : ''}</a><a href="#about" data-jump="about">About this song</a></div>
+      </aside>
+      <div class="work">${bench.sec ? benchHtml(item, bench.sec) : splitHtml(item)}${sheetHtml(item)}</div>
+    </div></div>`;
+}
+function splitHtml(item) {
+  return `<div class="split"><div class="bench-head" style="margin:0"><h2>Split it into sections</h2></div>
+    <p>Work on one part at a time. Each section keeps its own loops, tempo and takes. Start with the part you want to play first.</p>
+    <div class="chips">${['Intro', 'Verse', 'Chorus', 'Solo'].map(n => `<button class="chip" data-action="quickSection" data-id="${esc(item.id)}" data-name="${n}">${n}</button>`).join('')}</div>${addForm(item).replace('class="addsec"', 'class="addsec" style="max-width:420px;margin-top:16px"')}</div>`;
+}
+function sheetHtml(item) {
+  const id = esc(item.id), url = (item.url || '').trim(), backing = (item.backingUrl || '').trim();
+  const link = (u, name) => !u ? '' : isHttp(u) ? `<a class="btn sm" href="${esc(u)}" target="_blank" rel="noopener">${name}</a>` : `<span style="overflow-wrap:anywhere">${esc(u)}</span>`;
+  const links = link(url, lessonOf(item) ? 'Open the lesson on YouTube' : 'Open the lesson') + (bench.sec && isHttp(backing) ? '' : link(backing, 'Open the backing track'));
+  return `<div class="sheet cols">
+    <div id="charts"><h3>Charts and tabs</h3>
+      ${(item.charts || []).map((c, ci) => { const name = c.name || c.path.split('/').pop();
+        return `<div class="between"><b>${esc(name)}</b><span class="row" style="margin:0"><a class="btn sm" href="/${esc(c.path)}" target="_blank" rel="noopener">Open full size</a><button class="btn sm plain" data-action="wbDeleteChart" data-id="${id}" data-ci="${ci}">Remove</button></span></div>
+        ${/\.pdf$/i.test(c.path) ? '<div style="height:16px"></div>' : `<img class="chart" src="/${esc(c.path)}" alt="${esc(name)}" loading="lazy">`}`; }).join('') || '<p class="note">None yet. Attach a photo, a screenshot or a PDF and read it from here.</p>'}
+      <label class="btn sm file">Attach a chart<input type="file" data-role="chartfile" data-id="${id}" accept="image/png,image/jpeg,image/webp,image/gif,application/pdf"></label>
+    </div>
+    <div id="about"><h3>About this song</h3>
+      ${item.why ? `<p>${esc(item.why)}</p>` : ''}${item.notes ? `<p>${esc(item.notes)}</p>` : ''}${item.why || item.notes ? '' : '<p class="note">No notes yet. Say why you are learning it, and what to remember while you play.</p>'}
+      <div class="row">${links}<button class="btn sm" data-action="edit" data-id="${id}">${item.why || item.notes ? 'Edit' : 'Add notes'}</button></div>
+    </div>
+  </div>`;
+}
+
 // ---- the open section ----
 function benchHtml(item, sec) {
-  const id = esc(item.id), si = item.sections.indexOf(sec), d = `data-id="${id}" data-si="${si}"`;
+  const id = esc(item.id), si = item.sections.indexOf(sec), d = `data-id="${id}" data-si="${si}"`, v = lessonOf(item);
+  const tempo = `<div class="tempo"><div data-role="tempo">${tempoHtml(sec)}</div>
+      <div class="log">
+        <label class="ctl"><span>Played at</span><input type="number" data-role="pass" ${d} min="20" max="320" value="${esc(suggestedPass(sec))}"></label>
+        <label class="ctl"><span>Target</span><input type="number" data-role="target" ${d} min="20" max="320" value="${esc(sec.targetBpm || '')}" aria-label="Target bpm"></label>
+        <button class="btn" data-action="click" ${d}${v || item.audio ? '' : ' data-main'}>${clickTimer ? 'Stop the click' : 'Start the click'}</button>
+        <button class="go sm" data-action="wbLogClean" ${d}>Log a clean pass</button>
+      </div></div>`;
   return `<div class="bench" id="bench">
-    <div class="head-row bench-head">
-      <div><h2>${esc(sec.name)}</h2>${sec.notes ? `<p>${esc(sec.notes)}</p>` : ''}</div>
-      <div class="row">
-        <div class="seg" role="group" aria-label="Where this section stands">${Object.entries(SECTION_LABEL).map(([v, l]) => `<button data-action="sectionStatus" ${d} data-to="${v}" aria-pressed="${v === (SECTION_LABEL[sec.status] ? sec.status : 'queued')}">${l}</button>`).join('')}</div>
-        <div class="row" style="gap:2px">
-          <button class="btn icon plain" data-action="moveSectionUp" ${d} aria-label="Move earlier in the song" title="Move earlier" ${si === 0 ? 'disabled' : ''}>${IC.left}</button>
-          <button class="btn icon plain" data-action="moveSectionDown" ${d} aria-label="Move later in the song" title="Move later" ${si === item.sections.length - 1 ? 'disabled' : ''}>${IC.right}</button>
-          <button class="btn plain" data-action="editSection" ${d}>Edit</button>
-          <button class="btn plain danger" data-action="deleteSection" ${d}>Remove</button>
-        </div>
-      </div>
+    <div class="bench-head">
+      <h2>${esc(sec.name)}</h2>
+      <div class="row"><div class="seg" role="group" aria-label="Where this section stands">${Object.entries(SECTION_LABEL).map(([v, l]) => `<button data-action="sectionStatus" ${d} data-to="${v}" aria-pressed="${v === (SECTION_LABEL[sec.status] ? sec.status : 'queued')}">${l}</button>`).join('')}</div>${sectionMenu(item, sec, d)}</div>
+      ${sec.notes ? '<div class="sec-note"><p>' + esc(sec.notes) + '</p><button data-action="allNotes" ' + d + ' hidden>Read all</button></div>' : ''}
     </div>
-    ${lessonHtml(item, d)}
-    <div class="cols">
-      <div>
-        <div data-role="tempo">${tempoHtml(sec)}</div>
-        <div class="row" style="align-items:flex-end">
-          <label class="ctl"><span>Target bpm</span><input type="number" data-role="target" ${d} min="20" max="320" value="${esc(sec.targetBpm || '')}"></label>
-          <label class="ctl"><span>Played at</span><input type="number" data-role="pass" ${d} min="20" max="320" value="${esc(suggestedPass(sec))}"></label>
-          <button class="btn" data-action="click" ${d} data-main>${clickTimer ? 'Stop the click' : 'Start the click'}</button>
-          <button class="go sm" data-action="wbLogClean" ${d}>Log a clean pass</button>
-        </div>
-      </div>
+    ${v ? `<div class="stage">
+      <div class="lesson-video" data-video="${v.id}"><iframe src="${esc(WoodshedYouTube.src(v))}" title="Lesson video for ${esc(item.title)}" referrerpolicy="strict-origin-when-cross-origin" allow="autoplay; encrypted-media; picture-in-picture; fullscreen"></iframe></div>
+      <div class="side"><div class="ctrls" data-role="lesson">${lessonControls(item, sec, d)}</div>${tempo}</div>
+      <div class="score" data-role="score"></div></div>` : ''}
+    <div class="cols">${v ? '' : tempo + '<div class="stack">'}
       <div class="player"><h3>Play along</h3>${playerHtml(item, sec, d)}</div>
       <div><h3>Takes</h3>
         <div class="row"><button class="btn${isRecording(sec) ? ' rec-on' : ''}" data-action="wbRecordTake" ${d}>${isRecording(sec) ? IC.stop + 'Stop recording' : IC.rec + 'Record a take'}</button></div>
         <p class="status ${recNote.cls}" data-role="recstatus" role="status">${esc(recNote.msg)}</p>
         <div data-role="takeslist">${bench.takes || ''}</div>
-      </div>
+      </div>${v ? '' : '</div>'}
     </div>
   </div>`;
 }
@@ -515,8 +678,8 @@ function tempoHtml(sec) {
 function drawTempo(item, sec) {
   const box = document.querySelector('#bench [data-role=tempo]');
   if (box) box.innerHTML = tempoHtml(sec);
-  const cell = document.querySelector('.sec[aria-expanded=true]');
-  if (cell) { cell.style.setProperty('--p', sectionPct(sec) + '%'); cell.querySelector('span').textContent = sectionLine(sec); }
+  const cell = document.querySelector('.secs [aria-current]');
+  if (cell) { cell.querySelector('.bar').style.setProperty('--p', sectionPct(sec) + '%'); cell.querySelector('span').textContent = sectionLine(sec); }
   const l = document.querySelector('#bench .ladder'); if (l) l.scrollLeft = l.scrollWidth;
 }
 
@@ -524,28 +687,22 @@ function drawTempo(item, sec) {
 const lessonOf = item => WoodshedYouTube.parse(item.url);
 // a section keeps the loops of every video it has had; only those of the current one are shown
 const loopsOf = (item, sec) => { const v = lessonOf(item); return v ? (sec.loops || []).filter(l => l.video === v.id) : []; };
-function lessonHtml(item, d) {
-  const v = lessonOf(item);
-  if (!v) return '';
-  return `<div class="lesson"><div class="lesson-video" data-video="${v.id}"><iframe src="${esc(WoodshedYouTube.src(v))}" title="Lesson video for ${esc(item.title)}" referrerpolicy="strict-origin-when-cross-origin" allow="autoplay; encrypted-media; picture-in-picture; fullscreen"></iframe></div>
-    <div><h3>Lesson video</h3><div data-role="lesson">${lessonControls(item, bench.sec, d)}</div></div>
-    <div class="score" data-role="score"></div></div>`;
-}
 function lessonControls(item, sec, d) {
-  if (lesson && lesson.failed) return `<p class="note">${{
+  if (lesson && lesson.failed) return `<p class="note" style="margin-top:0">${{
     blocked: 'This video will not play here. Its owner may not allow it, or it may be private or removed.',
     offline: 'YouTube did not load. Check your connection and reload the page.' }[lesson.failed]}</p>
     <div class="row"><a class="btn" href="${esc(item.url)}" target="_blank" rel="noopener">Open the lesson</a></div>`;
   const loops = loopsOf(item, sec), on = lesson && lesson.loop, off = lesson && lesson.video.ready() ? '' : 'disabled';
-  const rate = lesson ? Math.round(lesson.video.rate() * 100) : 100;
+  const rate = lesson ? Math.round(lesson.video.rate() * 100) : 100, from = lesson ? lesson.from : null;
   const edge = (key, name) => `<div class="edge"><span>${name}</span><button class="btn sm icon" data-action="nudge" ${d} data-edge="${key}" data-by="-0.5" aria-label="${name} half a second earlier">−</button><output>${fmtT(on[key])}</output><button class="btn sm icon" data-action="nudge" ${d} data-edge="${key}" data-by="0.5" aria-label="${name} half a second later">+</button></div>`;
-  return `<div class="row"><button class="btn play" data-action="lessonPlay" ${d} ${off}></button><span data-role="lessontime"></span></div>
-    <label class="slider" style="margin:14px 0"><span>Speed</span><input type="range" data-role="lessonspeed" min="50" max="100" step="5" value="${rate}" ${off}><output data-role="lessonspeedval">${rate}%</output></label>
-    <div class="loops" role="group" aria-label="What to play">${loops.length ? `<button class="btn sm" data-action="pickLoop" ${d} data-li="-1" aria-pressed="${!on}" ${off}>Whole video</button>` : ''}${loops.map((l, li) =>
-      `<button class="btn sm" data-action="pickLoop" ${d} data-li="${li}" aria-pressed="${l === on}" ${off}>${esc(l.name)}</button>`).join('')}</div>
-    <div class="row"><button class="btn sm" data-action="loopFrom" ${d} ${off}>New loop from here</button><button class="btn sm" data-action="loopTo" ${d} ${lesson && lesson.from != null ? '' : 'disabled'}>Loop to here</button></div>
-    ${lesson && lesson.from != null ? `<p class="note">The loop starts at ${fmtT(lesson.from)}. Play on to where it should end.</p>` : loops.length ? '' : '<p class="note">Play to the start of a phrase, then set where the loop begins and ends.</p>'}
-    ${on ? `<div class="loop-edit"><label class="ctl"><span>Loop name</span><input type="text" data-role="loopname" ${d} value="${esc(on.name)}" maxlength="60" autocomplete="off"></label>${edge('start', 'Start')}${edge('end', 'End')}<div><button class="btn sm plain danger" data-action="dropLoop" ${d}>Remove loop</button></div></div>` : ''}`;
+  return `<div class="row"><button class="btn play" data-action="lessonPlay" ${d} data-main ${off}></button><span data-role="lessontime"></span></div>
+    <label class="slider"><span>Speed</span><input type="range" data-role="lessonspeed" min="50" max="100" step="5" value="${rate}" ${off}><output data-role="lessonspeedval">${rate}%</output></label>
+    ${loops.length ? `<div class="loops" role="group" aria-label="What to play">${loops.map((l, li) =>
+      `<button class="btn sm" data-action="pickLoop" ${d} data-li="${li}" aria-pressed="${l === on}" ${off}>${esc(l.name)}</button>`).join('')}<button class="btn sm" data-action="pickLoop" ${d} data-li="-1" aria-pressed="${!on}" ${off}>Whole video</button></div>` : ''}
+    ${from != null ? `<p class="note">The loop starts at ${fmtT(from)}. Play on to where it should end.</p>
+      <div class="row"><button class="btn sm" data-action="loopTo" ${d}>End the loop here</button><button class="btn sm plain" data-action="loopCancel" ${d}>Cancel</button></div>`
+    : `${loops.length ? '' : '<p class="note">To loop a phrase, play to where it starts and press the button.</p>'}<div class="row"><button class="btn sm plain" style="margin-left:-13px" data-action="loopFrom" ${d} ${off}>New loop from here</button>${on ? `<button class="btn sm plain" data-action="adjustLoop" ${d} aria-expanded="${lesson.adjust}">${lesson.adjust ? 'Done' : 'Adjust loop'}</button>` : ''}</div>`}
+    ${on && lesson.adjust ? `<div class="loop-edit"><label class="ctl"><span>Loop name</span><input type="text" data-role="loopname" ${d} value="${esc(on.name)}" maxlength="60" autocomplete="off"></label>${edge('start', 'Start')}${edge('end', 'End')}<div><button class="btn sm plain danger" style="margin-left:-13px" data-action="dropLoop" ${d}>Remove loop</button></div></div>` : ''}`;
 }
 
 function playerHtml(item, sec, d) {
@@ -553,7 +710,7 @@ function playerHtml(item, sec, d) {
   const link = isHttp(backing) ? `<a class="btn" href="${esc(backing)}" target="_blank" rel="noopener">Open the backing track</a>` : '';
   if (!item.audio) return `<p class="note">${link ? 'The backing track opens in its own tab. To loop one passage or slow it down, attach the recording as a file.' : 'Attach a recording to loop this section and slow it down without changing the pitch.'}</p>
     <div class="row">${link}<label class="btn file">Attach audio<input type="file" data-role="audiofile" data-id="${esc(item.id)}" accept="audio/mpeg,audio/wav,audio/webm,audio/ogg,audio/mp4,audio/x-m4a,audio/aac,audio/flac,audio/*"></label></div>`;
-  return `<div class="row"><button class="btn play" data-action="wbPlay" ${d} data-role="play">${IC.play}Play</button><button class="btn" data-action="wbCountin" ${d}>Count me in</button><span data-role="time"></span></div>
+  return `<div class="row"><button class="btn play" data-action="wbPlay" ${d}${lessonOf(item) ? '' : ' data-main'} data-role="play">${IC.play}Play</button><button class="btn" data-action="wbCountin" ${d}>Count me in</button><span data-role="time"></span></div>
     <div class="track"><i data-role="band" hidden></i><input type="range" data-role="seek" min="0" max="100" step="0.1" value="0" aria-label="Position in the track"></div>
     <div class="row"><button class="btn sm" data-action="wbSetA" ${d}>Loop from here</button><button class="btn sm" data-action="wbSetB" ${d}>Loop to here</button><button class="btn sm plain" data-action="wbClearLoop" ${d}>Clear loop</button></div>
     <p class="loopinfo" data-role="loopinfo"></p>
@@ -564,24 +721,29 @@ function playerHtml(item, sec, d) {
 
 // ---- events ----
 document.querySelector('main').addEventListener('click', e => {
+  e.target.closest('.menu button')?.closest('.menu').hidePopover();
+  const jump = e.target.closest('[data-jump]');
+  if (jump) { e.preventDefault(); $(jump.dataset.jump).scrollIntoView({ behavior: 'smooth' }); return; }
   const el = e.target.closest('[data-action]');
   if (!el) return;
   const { action } = el.dataset;
+  if (action === 'openSection') { if (e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); }
   if (action === 'addSong') { openSongForm(null); return; }
   const item = findItem(el.dataset.id);
   if (!item) return;
   const si = el.dataset.si != null ? +el.dataset.si : -1, sec = (item.sections || [])[si];
   if (action === 'up') moveItem(item, -1);
   else if (action === 'down') moveItem(item, 1);
-  else if (action === 'startSong') setStatus(item, 'learning');
-  else if (action === 'toggleSong') toggleSong(item);
-  else if (action === 'practice') { openBench(item, nextSection(item)); }
-  else if (action === 'firstSection') { toggleSong(item); refocus({ addsec: item.id }); document.activeElement.scrollIntoView({ block: 'center' }); }
+  else if (action === 'status') setStatus(item, el.dataset.to);
+  else if (action === 'startSong') { setStatus(item, 'learning'); openSong(item); }
+  else if (action === 'addSection') { adding = true; render(); refocus({ addsec: item.id }); }
+  else if (action === 'quickSection') addSection(item, el.dataset.name);
   else if (action === 'edit') openSongForm(item);
   else if (action === 'delete') deleteItem(item);
   else if (action === 'wbDeleteChart') wbDeleteChart(item, +el.dataset.ci);
   else if (!sec) return;
-  else if (action === 'toggleSection') { if (bench.sec === sec) { closeBench(); render(); } else openBench(item, sec); }
+  else if (action === 'openSection') goTo(item, sec);
+  else if (action === 'allNotes') { el.parentNode.classList.add('all'); el.hidden = true; }
   else if (action === 'sectionStatus') { sec.status = el.dataset.to; render(); scheduleSave(); }
   else if (action === 'moveSectionUp') moveSection(item, si, -1);
   else if (action === 'moveSectionDown') moveSection(item, si, 1);
@@ -590,6 +752,8 @@ document.querySelector('main').addEventListener('click', e => {
   else if (action === 'lessonPlay') lesson.video.toggle();
   else if (action === 'pickLoop') pickLoop(loopsOf(item, sec)[+el.dataset.li] || null);
   else if (action === 'loopFrom') { pickLoop(null); lesson.from = +lesson.video.time().toFixed(2); drawLesson(); refocus({ action: 'loopTo' }); }
+  else if (action === 'loopCancel') { lesson.from = null; drawLesson(); refocus({ action: 'loopFrom' }); }
+  else if (action === 'adjustLoop') { lesson.adjust = !lesson.adjust; drawLesson(); refocus({ action }); }
   else if (action === 'loopTo') endLoop(item, sec);
   else if (action === 'nudge') nudgeLoop(el.dataset);
   else if (action === 'dropLoop') dropLoop(item, sec);
@@ -610,7 +774,6 @@ document.querySelector('main').addEventListener('change', e => {
   const el = e.target, { role } = el.dataset, item = findItem(el.dataset.id);
   if (role === 'seek' && wbCtx) wbCtx.seeking = false;
   if (!item) return;
-  if (role === 'status') setStatus(item, el.value);
   if (role === 'chartfile') attach(item, el, path => { (Array.isArray(item.charts) ? item.charts : item.charts = []).push({ name: el.files[0].name, path }); }, 'Chart attached');
   if (role === 'audiofile') attach(item, el, path => { item.audio = path; }, 'Audio attached');
 });
@@ -627,6 +790,7 @@ document.querySelector('main').addEventListener('input', e => {
   if (role === 'loopname' && el.value.trim()) {
     lesson.loop.name = el.value.trim();
     document.querySelector('#bench .loops [aria-pressed=true]').textContent = lesson.loop.name;
+    rememberLoop();
     scheduleSave();
   }
   if (role === 'tabtext') { setTab(el.value); drawPhrase(); }
@@ -641,10 +805,7 @@ document.querySelector('main').addEventListener('submit', e => {
   e.preventDefault();
   const item = findItem(input.dataset.addsec), name = input.value.trim();
   if (!item || !name) return;
-  if (!Array.isArray(item.sections)) item.sections = [];
-  item.sections.push({ name, status: 'queued' });
-  render(); refocus({ addsec: item.id });
-  scheduleSave();
+  addSection(item, name);
 });
 
 // ---- songs ----
@@ -659,14 +820,11 @@ function moveItem(item, dir) {
   scheduleSave();
 }
 function setStatus(item, status) {
-  item.status = status;
-  render();
-  scheduleSave();
-}
-function toggleSong(item) {
-  if (expandedItems.delete(item.id)) { if (bench.itemId === item.id) closeBench(); }
-  else expandedItems.add(item.id);
-  render();
+  const was = statusOf(item);
+  if (was === status) return;
+  const put = to => { item.status = to; render(); scheduleSave(); };
+  put(status);
+  say(item.title + ' moved to ' + STATUS_LABEL[status].toLowerCase(), () => put(was));
 }
 async function deleteItem(item) {
   if (!await WoodshedAsk('Remove ' + item.title + '?', 'Its sections, tempos and notes go with it.', 'Remove song')) return;
@@ -698,6 +856,14 @@ $('songForm').onsubmit = e => {
 $('addBtn').onclick = () => openSongForm(null);
 
 // ---- sections ----
+// the field stays open for the next one, so a whole song can be typed in one go
+function addSection(item, name) {
+  if (!Array.isArray(item.sections)) item.sections = [];
+  item.sections.push({ name, status: 'queued' });
+  adding = true;
+  render(); refocus({ addsec: item.id });
+  scheduleSave();
+}
 function moveSection(item, si, dir) {
   const to = si + dir;
   if (to < 0 || to >= item.sections.length) return;
@@ -737,28 +903,25 @@ document.querySelectorAll('[data-close]').forEach(b => { b.onclick = () => b.clo
 let wbCtx = null;   // { itemId, sec, audio, seeking }: outlives redraws, so logging a pass never stops the track
 
 function openBench(item, sec) {
-  closeBench();
-  Stats.open('repertoire');   // working on a section is practice; looking through the list is not
+  if (sec) Stats.open('repertoire');   // working on a section is practice; looking through the list is not
   bench = { itemId: item.id, sec };
-  expandedItems.add(item.id);
-  render();
-  $('bench').scrollIntoView({ block: 'start' });
+  remember({ song: item.id, sections: { ...place.sections, ...(sec ? { [item.id]: sec.name } : {}) } });
 }
 function closeBench() {
   if (clickTimer) toggleClick();
   if (wbCtx) { try { wbCtx.audio.pause(); } catch (e) {} }
   wbCtx = null;
-  if (lesson) { lesson.video.pause(); lesson.video.setLoop(null); lesson.loop = null; lesson.from = null; lesson.shown = lesson.editing = false; }
+  if (lesson) { lesson.video.pause(); lesson.video.setLoop(null); lesson.loop = null; lesson.from = null; lesson.shown = lesson.editing = lesson.adjust = false; }
   bench = { itemId: null, sec: null };
   if (!repRec) recNote = { cls: '', msg: '' };
 }
 // after a redraw: join the drawn controls to the audio, and fill in the takes
 function initBench() {
   const item = findItem(bench.itemId), sec = bench.sec;
+  joinLesson();
   if (!item || !sec) return;
   const l = document.querySelector('#bench .ladder'); if (l) l.scrollLeft = l.scrollWidth;
   loadTakes(item, sec);
-  joinLesson();
   if (!item.audio) return;
   if (!wbCtx) {
     const audio = new Audio('/' + item.audio);
@@ -779,22 +942,31 @@ function initBench() {
 const currentSection = () => bench.sec;
 
 // ---- the lesson video: loops and speed ----
-let lesson = null;   // { el, video, loop, from, failed, shown, editing }: lives as long as its iframe does
+let lesson = null;   // { el, video, loop, from, failed, shown, editing, adjust, for }: lives as long as its iframe does
 function joinLesson() {
   const el = document.querySelector('#bench .lesson-video');
-  if (lesson && lesson.el === el) { drawLesson(); drawScore(); return; }
+  if (lesson && lesson.el === el) { cueLoop(); drawLesson(); drawScore(); return; }
   if (lesson) lesson.video.close();
   lesson = null;
   if (!el) return;
-  const mine = lesson = { el, loop: null, from: null, failed: '', shown: false, editing: false };
+  const mine = lesson = { el, loop: null, from: null, failed: '', shown: false, editing: false, adjust: false, for: null };
   let was = null;
   mine.video = WoodshedYouTube.join(el.firstElementChild, {
     use: Stats.use,   // playing along counts as practice
     change() { if (lesson !== mine) return; if (was !== mine.video.ready()) { was = mine.video.ready(); drawLesson(); } else drawLessonTime(); },
     fail(kind) { if (lesson !== mine) return; mine.failed = kind; drawLesson(); },
   });
-  drawLesson();
+  cueLoop(); drawLesson(); drawScore();
 }
+// a section opens on the loop you last played in it, waiting at its start
+function cueLoop() {
+  if (lesson.for === bench.sec) return;
+  lesson.for = bench.sec;
+  const loops = loopsOf(songNow(), bench.sec), last = place.loops?.[loopKey()];
+  lesson.loop = last === '' ? null : loops.find(l => l.name === last) || loops[0] || null;
+  lesson.video.cueLoop(lesson.loop);
+}
+const rememberLoop = () => remember({ loops: { ...place.loops, [loopKey()]: lesson.loop ? lesson.loop.name : '' } });
 function drawLesson() {
   const box = document.querySelector('#bench [data-role=lesson]'), item = findItem(bench.itemId);
   if (!box || !item) return;
@@ -806,11 +978,12 @@ function drawLessonTime() {
   if (!btn) return;
   const on = String(lesson.video.playing());
   if (btn.dataset.src !== on) { btn.dataset.src = on; btn.innerHTML = on === 'true' ? IC.pause + 'Pause' : IC.play + 'Play'; }
-  document.querySelector('#bench [data-role=lessontime]').textContent = lesson.video.ready() ? fmtT(lesson.video.time()) : 'Loading';
+  document.querySelector('#bench [data-role=lessontime]').textContent = lesson.video.ready() ? fmtT(Math.max(lesson.loop ? lesson.loop.start : 0, lesson.video.time())) : 'Loading';
   followPhrase();
 }
 function pickLoop(loop) {
-  lesson.loop = loop; lesson.from = null; lesson.shown = lesson.editing = false;
+  lesson.loop = loop; lesson.from = null; lesson.shown = lesson.editing = lesson.adjust = false;
+  rememberLoop();
   lesson.video.setLoop(loop);
   drawLesson(); drawScore();
   refocus({ action: 'pickLoop', li: loop ? loopsOf(findItem(bench.itemId), bench.sec).indexOf(loop) : -1 });
@@ -821,6 +994,7 @@ function endLoop(item, sec) {
   const loop = { name: 'Loop ' + (loopsOf(item, sec).length + 1), start, end, video: lessonOf(item).id };
   (sec.loops || (sec.loops = [])).push(loop);
   pickLoop(loop);
+  lesson.adjust = true; drawLesson();
   scheduleSave();
 }
 function nudgeLoop({ edge, by }) {
@@ -884,7 +1058,7 @@ function drawPhrase() {
 // move the line, and light what is being played
 function followPhrase() {
   const box = document.querySelector('#bench .tabline');
-  if (!box || !phrase) return;
+  if (!box || !phrase || !lesson.loop) return;
   const { start, end } = lesson.loop, t = Math.min(end, Math.max(start, lesson.video.time())), strip = box.firstElementChild;
   const head = strip.querySelector('.head'), x = (t - start) / (end - start);
   head.setAttribute('x1', x * 100 + '%'); head.setAttribute('x2', x * 100 + '%');
@@ -902,11 +1076,12 @@ function followPhrase() {
   svg.innerHTML = phrase.neck.board() + notes(next, { kind: 'ghost' }) + notes(phrase.attacks[now], { cls: 'now' });
   const f = (phrase.attacks[now] || next)?.notes.find(n => n.f)?.f;
   if (f) Neck.show(svg, phrase.neck, f);
-  const c = WoodshedPhrase.at(phrase.chords, t), put = (role, words) => { document.querySelector(`#bench [data-role=${role}]`).textContent = words; };
+  // before the first note, show what it opens with
+  const c = Math.max(0, WoodshedPhrase.at(phrase.chords, t)), put = (role, words) => { document.querySelector(`#bench [data-role=${role}]`).textContent = words; };
   put('chord', phrase.chords[c]?.name || '');
   const then = phrase.chords[c + 1] || (phrase.chords.length > 1 && phrase.chords[0]);
   put('nextchord', then ? 'then ' + then.name : '');
-  put('cue', phrase.cues[WoodshedPhrase.at(phrase.cues, t)]?.text || '');
+  put('cue', phrase.cues[Math.max(0, WoodshedPhrase.at(phrase.cues, t))]?.text || '');
 }
 // writing a tab: start a line at the second the video is at
 function stampTab() {

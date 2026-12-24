@@ -77,6 +77,8 @@ const WoodshedYouTube = (function () {
       setRate(r) { rate = r; if (ready) player.setPlaybackRate(r); },
       // Play this stretch over and over; null plays the whole video.
       setLoop(l) { loop = l; if (ready && l) seek(l.start); },
+      // Have this stretch ready without moving yet: a jump would set an unstarted video playing.
+      cueLoop(l) { loop = l; },
       toggle() { if (ready) playing() ? player.pauseVideo() : player.playVideo(); },
       pause() { if (ready) player.pauseVideo(); },
       close() { closed = true; clearInterval(timer); if (ready) player.pauseVideo(); },
