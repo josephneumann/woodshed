@@ -172,7 +172,7 @@
   .wsc-full.side-collapsed .wsc-side{display:none}
   .wsc-full.side-collapsed .wsc-hamb{display:inline-flex}
 }
-@container(max-width:560px){.wsc-newbtn span{display:none}.wsc-newbtn{padding:0}.wsc-title{font-size:1.0625rem}}
+@container(max-width:560px){.wsc-newbtn span{display:none}.wsc-newbtn{padding:0}.wsc-title{font-size:1.0625rem}.wsc-mpill{padding:0 9px;gap:5px}}
 @media(max-width:460px){.wsc-newbtn span{display:none}.wsc-newbtn{padding:0}}
 @container(max-width:860px){
   .wsc-side{position:absolute;inset:0 auto 0 0;z-index:6;width:min(320px,88%);transform:translateX(-101%);visibility:hidden;transition:transform .2s,visibility 0s .2s}
@@ -544,7 +544,7 @@
 .wsc-ceremony input{height:42px;padding:0 12px;border:1px solid var(--field-line);border-radius:var(--r);background:var(--bg);color:inherit;font:inherit}
 .wsc-ps-toast{bottom:16px;padding:12px 18px}
 @media(max-width:560px){.wsc-ps-note{display:none}.wsc-ps-time{font-size:1.375rem}
-  .wsc-ps-ctl{gap:6px 5px}.wsc-ps-tbtn{min-width:36px}.wsc-ps-open{order:1;flex:1 1 100%}}
+  .wsc-ps-ctl{gap:6px 4px;padding-inline:12px}.wsc-ps-tbtn{min-width:36px}.wsc-ps-next{padding:0 9px}.wsc-ps-open{order:1;flex:1 1 100%}}
 `;
     document.head.appendChild(s);
   }
