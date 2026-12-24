@@ -145,11 +145,10 @@ it anchors the silhouette):
 - `a PRS McCarty 594 electric guitar, double-cutaway carved figured-maple top, bird inlays, two humbuckers`
 - `a Suhr Classic S electric guitar, Stratocaster-style double-cutaway body, three single-coil pickups`
 - `a Fender American Vintage II Telecaster, single-cutaway slab body, butterscotch, black pickguard`
-- `an Epiphone ES-355 semi-hollow electric guitar, double-cutaway archtop with f-holes, Bigsby optional`
 - `a Martin 000 acoustic guitar, 14-fret auditorium body, herringbone rosette`
 - `a Cordoba nylon-string classical guitar, slotted headstock, fan-braced cedar top`
 - `a Martin DM dreadnought acoustic guitar, square-shouldered body`
-- `a Gibson Southern Jumbo acoustic guitar, round-shouldered slope dreadnought, sunburst`
+- `a 2025 Martin D-18 Modern Deluxe acoustic guitar, square-shouldered dreadnought body, dot inlays, tortoiseshell teardrop pickguard, open-gear tuners`
 
 Generate ~3:4 portrait, PNG, save to **`assets/guitars/<gearId>.png`** (gearId from
 `student/gear.json`, e.g. `assets/guitars/g-mccarty.png`). The Gear Library will show

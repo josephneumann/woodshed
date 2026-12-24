@@ -19,11 +19,10 @@ const ITEMS = {
   'g-prs594':        { dir: 'guitars', desc: 'a PRS McCarty 594 electric guitar, double-cutaway carved figured-maple top, bird inlays on the fretboard, two humbucker pickups, four control knobs' },
   'g-suhr-classics': { dir: 'guitars', desc: 'a vintage 1960s Stratocaster electric guitar, double-cutaway contoured body, three identical narrow single-coil pickups in a pickguard, tremolo bridge, plain headstock with no logo or lettering' },
   'g-tele51':        { dir: 'guitars', desc: 'a 1951 Fender Telecaster electric guitar, single-cutaway slab body, black pickguard, two single-coil pickups, ashtray bridge' },
-  'g-es355':         { dir: 'guitars', desc: 'a Gibson ES-355 semi-hollow electric guitar, double-cutaway archtop body with two f-holes, two humbuckers, split-diamond headstock inlay' },
   'g-000-28ec':      { dir: 'guitars', desc: 'a Martin 000-28 acoustic guitar, 14-fret auditorium body, herringbone top purfling, rosette detail' },
   'g-cordoba-c9':    { dir: 'guitars', desc: 'a Cordoba C9 classical nylon-string guitar, slotted headstock, fan-braced cedar top, mosaic rosette' },
   'g-martin-dm':     { dir: 'guitars', desc: 'a Martin dreadnought acoustic guitar, square-shouldered body, dot inlays, teardrop pickguard' },
-  'g-gibson-sj':     { dir: 'guitars', desc: 'a 1942 Gibson Southern Jumbo acoustic guitar, round-shouldered slope dreadnought body, sunburst top, teardrop pickguard' },
+  'g-martin-d18':    { dir: 'guitars', desc: 'a 2025 Martin D-18 Modern Deluxe acoustic guitar, square-shouldered dreadnought body, dot inlays, tortoiseshell teardrop pickguard, open-gear tuners' },
   // amp + pedals (dir: gear)
   'a-bluesjr':      { dir: 'gear', desc: 'a Fender Blues Junior tweed combo guitar amplifier, lacquered tweed-covered cabinet, dark control panel strip with a row of knobs along the top, large woven speaker grille filling the front, leather strap handle on top' },
   'p-polytune':     { dir: 'gear', desc: 'a compact rectangular guitar tuner effects pedal, large blank display panel on the upper face, one small button each side, single round footswitch near the bottom' },

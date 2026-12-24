@@ -14,11 +14,10 @@ const GUITARS = {
   'g-prs594':      'a PRS McCarty 594 electric guitar, double-cutaway carved figured-maple top, bird inlays on the fretboard, two humbucker pickups, four control knobs',
   'g-suhr-classics': 'a vintage 1960s Stratocaster electric guitar, double-cutaway contoured body, three identical narrow white single-coil pickups in a white pickguard, tremolo bridge, plain headstock with no logo or lettering',
   'g-tele51':      "a 1951 Fender Telecaster electric guitar, single-cutaway slab body, black pickguard, two single-coil pickups, ashtray bridge",
-  'g-es355':       'a Gibson ES-355 semi-hollow electric guitar, double-cutaway archtop body with two f-holes, two humbuckers, split-diamond headstock inlay',
   'g-000-28ec':    'a Martin 000-28 acoustic guitar, 14-fret auditorium body, herringbone top purfling, rosette detail',
   'g-cordoba-c9':  'a Cordoba C9 classical nylon-string guitar, slotted headstock, fan-braced cedar top, mosaic rosette',
   'g-martin-dm':   'a Martin dreadnought acoustic guitar, square-shouldered body, dot inlays, teardrop pickguard',
-  'g-gibson-sj':   'a 1942 Gibson Southern Jumbo acoustic guitar, round-shouldered slope dreadnought body, sunburst top, teardrop pickguard',
+  'g-martin-d18':  'a 2025 Martin D-18 Modern Deluxe acoustic guitar, square-shouldered dreadnought body, dot inlays, tortoiseshell teardrop pickguard, open-gear tuners',
 }
 
 const STYLE = (instrument) =>
