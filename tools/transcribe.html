@@ -1,145 +1,125 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-area="ear">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Transcribe, The Woodshed</title>
 <link rel="stylesheet" href="theme.css">
+<link rel="stylesheet" href="ui.css">
 <script>(function(){try{var t=localStorage.getItem('theme');if(t==='dark'||(!t&&matchMedia('(prefers-color-scheme:dark)').matches))document.documentElement.classList.add('dark');}catch(e){}})();</script>
 <script src="header.js" defer></script>
 <script src="stats.js"></script>
-<title>Transcribe · The Woodshed</title>
+<script src="neck.js"></script>
 <style>
-  *{box-sizing:border-box}
-  body{margin:0;font-family:var(--font-ui);background:var(--bg);color:var(--ink);padding:24px;display:flex;justify-content:center;-webkit-font-smoothing:antialiased}
-  .wrap{width:100%;max-width:860px}
-  .panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:16px}
-  .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
-  button{font-family:inherit}
-  .pbtn{padding:12px 18px;font-size:15px;font-weight:600;border:none;border-radius:10px;background:var(--accent);color:#1a1407;cursor:pointer}
-  .rbtn{padding:11px 14px;font-size:13px;border:1px solid var(--line);border-radius:10px;background:var(--panel2,#1f242e);color:var(--ink);cursor:pointer}
-  .rbtn:hover{border-color:var(--accent)}
-  .rbtn.rec{background:var(--bad,#e0655e);border-color:var(--bad,#e0655e);color:#fff}
-  button:disabled{opacity:.5;cursor:default}
-  .status{font-size:13px;color:var(--muted);margin-top:12px;min-height:18px}
-  .bar{height:6px;background:var(--line);border-radius:4px;overflow:hidden;margin-top:8px}
-  .bar>div{height:100%;width:0;background:var(--accent);transition:width .15s}
-  .meter-row{display:flex;align-items:center;gap:10px;margin-top:12px}
-  .meter-label{font-size:12px;color:var(--muted);min-width:60px}
-  .meter{flex:1;height:11px;background:var(--line);border-radius:6px;overflow:hidden}
-  .meter>div{height:100%;width:0;border-radius:6px;background:var(--good,#5ec07a);transition:width .05s linear}
-  .meter-val{min-width:38px;text-align:right;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
-  #micSelect{flex:1;background:var(--panel2,#1f242e);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:13px;cursor:pointer}
-  canvas{display:block;width:100%;height:220px;background:#120f0a;border:1px solid var(--line);border-radius:10px;margin-top:6px}
-  .present{font-size:13px;margin-top:12px;color:var(--muted)}.present b{color:var(--ink)}
-  .chord-readout{margin-bottom:14px;min-height:30px}
-  .chord-readout .big{font-size:28px;font-weight:700;color:var(--ink)}
-  .chord-readout .alt{color:var(--muted);font-size:14px}
-  .fretwrap{margin-bottom:14px;overflow-x:auto}
-  .fretwrap svg{display:block;width:100%;min-width:520px;max-width:680px}
-  .tabhead{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--muted);margin-bottom:6px}
-  .tab{font-family:'Consolas','Menlo',monospace;font-size:13px;line-height:1.5;background:#120f0a;border:1px solid var(--line);border-radius:8px;padding:12px;overflow-x:auto;white-space:pre;color:#e0b15e;margin:0 0 14px}
-  .tab:empty{display:none}
-  table{width:100%;border-collapse:collapse;font-size:13px;margin-top:10px}
-  th,td{text-align:left;padding:5px 8px;border-bottom:1px solid var(--line)}
-  th{color:var(--muted);font-weight:600;font-size:11px;text-transform:uppercase;letter-spacing:.4px}
-  .adv{display:flex;gap:18px;flex-wrap:wrap;margin-top:14px;font-size:12px;color:var(--muted)}
-  .adv label{display:flex;flex-direction:column;gap:3px}
-  .adv input{width:130px}
-  .hint{font-size:12.5px;color:var(--muted);line-height:1.5;margin-top:10px}
-  code{background:var(--panel2,#1f242e);padding:1px 5px;border-radius:4px}
-  svg.li{display:inline-block;width:1em;height:1em;min-width:0;max-width:none;stroke:currentColor;stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round;vertical-align:-0.12em;flex:none}
-  .take-item{display:flex;align-items:center;gap:12px;padding:11px 4px;border-bottom:1px solid var(--line)}
-  .take-item:last-child{border-bottom:0}
-  .take-when{font-size:13px;color:var(--ink);min-width:150px}
-  .take-when .src{color:var(--muted);font-size:11.5px;text-transform:uppercase;letter-spacing:.4px;display:block;margin-top:2px}
-  .take-stat{font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums}
-  .take-actions{display:flex;gap:7px;margin-left:auto}
-  .take-actions .rbtn{padding:7px 11px;font-size:12px}
-  .take-del{border-color:var(--line)}
-  .take-del:hover{border-color:var(--bad,#e0655e);color:var(--bad,#e0655e)}
-  .takes-empty{font-size:13px;color:var(--muted);padding:6px 4px}
-  /* ---- lick capture ---- */
-  .lickform{margin-top:12px;padding:14px;background:var(--panel2,#1f242e);border:1px solid var(--line);border-radius:10px}
-  .lickform .lf-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
-  .lickform .lf-full{grid-column:1/-1}
-  .lickform label{display:block;font-size:11px;color:var(--muted);margin-bottom:3px;text-transform:uppercase;letter-spacing:.4px}
-  .lickform input{width:100%;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:7px 10px;font-size:13px;font-family:inherit}
-  .lickform input:focus{outline:2px solid var(--accent);outline-offset:1px}
-  .lickform .lf-actions{display:flex;gap:8px;margin-top:12px;align-items:center}
-  .lickform .lf-hint{font-size:11.5px;color:var(--muted);margin-top:8px;line-height:1.4}
-  .lickform .lf-msg{font-size:12.5px;margin-left:auto}
-  .lickform .lf-msg.ok{color:var(--good,#5ec07a)}
-  .lickform .lf-msg.err{color:var(--bad,#e0655e)}
-  @media(max-width:520px){.lickform .lf-grid{grid-template-columns:1fr}}
+  /* the recording is laid across the mist: pitch up, time to the right, and under it the
+     same notes on the neck. Before there is a take the page only asks for one. */
+  .take{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:16px 40px;padding:clamp(16px,3vh,36px) var(--gut) 0}
+  .take .what{flex:1 1 340px;min-width:0}
+  .what p{margin:0}
+  .big{font-weight:var(--w-display);font-size:clamp(2.25rem,4.6vw,4rem);line-height:1.03;letter-spacing:-.035em;text-wrap:balance}
+  .what .alt{margin-top:10px;font-size:1.1875rem;max-width:56ch}
+  .what .status{margin-top:12px;max-width:64ch;color:var(--ink)}
+  .what .status.bad{font-weight:560}
+  .get{display:flex;flex-wrap:wrap;gap:10px}
+  .work{height:4px;margin:14px var(--gut) 0;visibility:hidden}
+  .busy .work{visibility:visible}
+  .work>div{background:var(--lamp);transition:width .15s}
+  #roll{display:block;width:100%;flex:1 1 230px;height:230px;min-height:230px;margin-top:8px}
+  .notes-on-neck{margin-top:8px}
+  .field:not(.has-take) :is(.notes-on-neck,.transport),.field.live :is(.notes-on-neck,.transport,#chordReadout,#file,#checkMic),.recording :is(#inputDock,#stopCheck),.field:not(.live) :is(#liveReadout,#stopCheck){display:none}
+
+  /* nothing recorded yet: the question takes the middle of the room */
+  .field:not(.has-take):not(.live) .take{display:block;margin:auto 0 0}
+  .field:not(.has-take):not(.live) .get{margin-top:30px}
+  .field:not(.has-take):not(.live) .get>*{min-height:58px;padding:0 32px;font-size:1.125rem;border-radius:99px}
+  .field:not(.has-take):not(.live) #roll{flex:0 1 0;min-height:0;height:0;margin:auto 0 0}
+
+  .transport{align-items:center}
+  .transport .go{margin-left:0}
+  #setupSlot .dock{margin:0 0 32px}
+  .transport .slider{flex:0 1 270px}
+  .transport #play{min-width:132px}
+  .mic{flex:0 1 340px}
+  .tab{margin:0;padding-block:4px 14px;font:500 clamp(1.0625rem,1.5vw,1.25rem)/1.55 ui-monospace,Menlo,Consolas,monospace}
+  .every{list-style:none;margin:0;padding:0;columns:250px auto;column-gap:clamp(32px,4vw,64px)}
+  .every li{display:grid;grid-template-columns:4ch 1fr auto;gap:12px;padding:7px 0;border-bottom:1px solid var(--line);break-inside:avoid}
+  .every b{font-weight:560}
+  .every span{color:var(--muted)}
+  .cols .ctl p{margin:0;font-weight:440;color:var(--muted)}
+  .range{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px}
+  @media(max-width:560px){
+    .get{width:100%}.get>*{flex:1 1 auto}
+    .transport #play{flex:1 1 100%}
+    .transport .btn{flex:1 1 auto}
+    #takesList .acts{flex:1 1 100%;flex-wrap:wrap}
+    .transport .slider{flex:1 1 150px;min-width:0;gap:8px}.transport .slider input{min-width:0}
+  }
 </style>
 </head>
 <body>
-<div class="wrap">
-  <div class="masthead"><img class="masthead-plate" src="../assets/plates/plate-ear.png" alt="">
-    <div class="kicker">The Woodshed · Ear</div>
-    <h1>Transcribe</h1>
-    <p class="sub">Drop in a recording (or play live) and hear it turned into notes — polyphonic, chord-aware, runs on your machine via Basic Pitch.</p>
-  </div>
-  <hr class="fretline">
-
-  <div class="panel">
-    <div class="row">
-      <button class="pbtn" id="rec">● Record</button>
-      <button class="rbtn" id="checkMic" title="Open the mic and watch the level — play to test before recording"><svg class="li" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/></svg> Check mic</button>
-      <button class="rbtn" id="file"><svg class="li" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/></svg> Upload audio…</button>
+<main>
+<section class="field" id="room">
+  <h1 class="sr">Transcribe</h1>
+  <div class="take">
+    <div class="what">
+      <div id="chordReadout"></div>
+      <div id="liveReadout" role="status"></div>
+      <div class="status" id="status" role="status"></div>
+    </div>
+    <div class="get">
+      <button class="go" id="rec">Record</button>
+      <button class="btn" id="stopCheck">Stop checking</button>
+      <button class="btn" id="file">Open a recording</button>
       <input type="file" id="fileInput" accept="audio/*" hidden>
-      <span style="flex:1"></span>
-      <button class="rbtn" id="testTone" title="Synthesize an A4 and transcribe it — proves the engine works">Self-check: A4</button>
-      <button class="rbtn" id="testChord" title="Synthesize a C major chord and transcribe it">Self-check: C major</button>
     </div>
-    <div class="meter-row"><span class="meter-label">Input</span><select id="micSelect"><option value="">Default microphone</option></select><button class="rbtn" id="refreshDev" title="Re-scan input devices" style="padding:8px 11px">↻</button></div>
-    <div class="meter-row"><span class="meter-label">Mic level</span><div class="meter"><div id="meterFill"></div></div><span class="meter-val" id="meterVal">—</span></div>
-    <div class="adv">
-      <label>Onset sensitivity <input type="range" id="onset" min="0.05" max="0.9" step="0.05" value="0.5"></label>
-      <label>Note threshold <input type="range" id="frame" min="0.05" max="0.9" step="0.05" value="0.3"></label>
-      <label>Min note length (frames) <input type="range" id="minlen" min="3" max="30" step="1" value="11"></label>
-    </div>
-    <div class="status" id="status">Idle. The model (~900&nbsp;KB) loads on first use.</div>
-    <div class="bar"><div id="prog"></div></div>
   </div>
-
-  <div class="panel">
-    <div class="row" style="margin-bottom:14px">
-      <button class="rbtn" id="play" disabled><svg class="li" viewBox="0 0 24 24" aria-hidden="true"><polygon points="6 3 20 12 6 21 6 3"/></svg> Play</button>
-      <button class="rbtn" id="midi" disabled><svg class="li" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg> MIDI</button>
-      <button class="rbtn" id="saveAudio" disabled><svg class="li" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg> Audio</button>
-
-      <button class="rbtn" id="debrief" disabled title="Open the Instructor drawer with this take's report as context"><svg class="li" viewBox="0 0 24 24" aria-hidden="true"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg> Ask the Instructor</button>
-      <button class="rbtn" id="saveLick" disabled title="Capture a phrase from this take as a lick you can tag and drill"><svg class="li" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg> Save as lick</button>
-      <label style="display:flex;align-items:center;gap:5px;font-size:13px;color:var(--ink);cursor:pointer"><input type="checkbox" id="loopCheck"> Loop</label>
-      <label style="display:flex;align-items:center;gap:6px;font-size:13px;color:var(--ink)">Speed <input type="range" id="speedSlider" min="50" max="150" step="5" value="100" style="width:90px"> <span id="speedVal" style="min-width:34px;font-variant-numeric:tabular-nums">100%</span></label>
-      <span class="hint" style="margin:0;flex:1;min-width:240px">Plays your take and lights notes up in time. The fretboard shows a <b>plausible</b> fingering — audio can't reveal which strings you actually used.</span>
-    </div>
-    <div id="lickFormHost"></div>
-    <div class="chord-readout" id="chordReadout"></div>
-    <div class="fretwrap" id="fretWrap"></div>
-    <div class="tabhead" id="tabhead" style="display:none">Tab <button class="rbtn" id="copyTab" style="padding:5px 11px;font-size:12px">Copy</button> <span class="hint" style="margin:0;flex:1;min-width:200px">A plausible fingering — not necessarily the strings/frets you used.</span></div>
-    <pre class="tab" id="tab"></pre>
-    <canvas id="roll" width="1600" height="440"></canvas>
-    <div class="present" id="present"></div>
+  <div class="meterbar work"><div id="prog"></div></div>
+  <canvas id="roll" role="img" aria-label="The notes of this take, pitch upwards and time to the right"></canvas>
+  <div class="neck notes-on-neck"><svg id="neck" role="img" aria-label="The same notes on the neck"></svg></div>
+  <div class="dock transport">
+    <button class="go sm" id="play" disabled>Play</button>
+    <label class="tog"><input type="checkbox" id="loopCheck">Loop</label>
+    <label class="slider">Speed <input type="range" id="speedSlider" min="50" max="150" step="5" value="100"><output id="speedVal">100%</output></label>
+    <button class="btn push" id="saveLick" disabled>Save as a lick</button>
+    <button class="btn" id="debrief" disabled>Ask the Instructor</button>
+  </div>
+  <div id="inputSlot"><div class="dock" id="inputDock">
+    <label class="ctl mic"><span>Microphone</span><select id="micSelect"><option value="">Default microphone</option></select></label>
+    <button class="btn" id="refreshDev">Look for microphones again</button>
+    <button class="btn" id="checkMic">Check the level</button>
+  </div></div>
+</section>
+<div class="page">
+  <section id="read" hidden>
+    <div class="between"><h2>Tab</h2><div class="row">
+      <button class="btn sm" id="copyTab">Copy the tab</button>
+      <button class="btn sm" id="midi" disabled>Save MIDI</button>
+      <button class="btn sm" id="saveAudio" disabled>Save the recording</button></div></div>
+    <div class="scroll-x"><pre class="tab" id="tab" tabindex="0"></pre></div>
+    <p class="note">One way to finger it. A recording cannot show which strings you used, so move it to wherever it feels best under your hand.</p>
+  </section>
+  <section id="every" hidden>
+    <h2 data-collapse="every-note" data-collapse-target="tableWrap">Every note</h2>
     <div id="tableWrap"></div>
-    <div class="hint">Polyphonic: it detects several notes at once, so it works on chords and full recordings, not just single notes. "Live" here means record → Stop → transcribe. Mic recording needs <code>localhost</code> or HTTPS.</div>
-  </div>
-
-  <div class="panel">
-    <div class="row" style="justify-content:space-between;align-items:center;cursor:pointer" id="takesHead">
-      <div style="display:flex;align-items:center;gap:9px">
-        <svg class="li" id="takesChevron" viewBox="0 0 24 24" aria-hidden="true" style="transition:transform .15s"><polyline points="9 18 15 12 9 6"/></svg>
-        <strong style="font-size:14px">My takes</strong>
-        <span class="tab-num" id="takesCount" style="color:var(--muted);font-size:13px">—</span>
-      </div>
-      <span class="hint" style="margin:0">Every transcription is saved on this machine. Reload one to see its notes; debrief it with the Instructor.</span>
+  </section>
+  <section>
+    <h2>Your takes</h2>
+    <ul class="rows" id="takesList"></ul>
+  </section>
+  <section>
+    <h2>How it listens</h2>
+    <div id="setupSlot"></div>
+    <div class="cols">
+      <label class="ctl"><span>Attack</span><input type="range" id="onset" min="0.05" max="0.9" step="0.05" value="0.5"><p>Lower it if soft notes are missed. Raise it if one note is split into several.</p></label>
+      <label class="ctl"><span>Certainty</span><input type="range" id="frame" min="0.05" max="0.9" step="0.05" value="0.3"><p>Raise it if you see notes you never played.</p></label>
+      <label class="ctl"><span>Shortest note</span><input type="range" id="minlen" min="3" max="30" step="1" value="11"><p>Lower it for fast runs. Raise it to drop string noise.</p></label>
     </div>
-    <div id="takesBody" style="display:none;margin-top:14px">
-      <div id="takesList"></div>
-    </div>
-  </div>
+    <p class="note" style="margin-top:24px">These apply to the next take. To check that everything works without a guitar, let it listen to a sound it makes itself.</p>
+    <div class="row"><button class="btn" id="testTone">Test with one note, A4</button><button class="btn" id="testChord">Test with a C major chord</button></div>
+  </section>
 </div>
+<dialog id="lickDlg" aria-labelledby="lickTitle"></dialog>
+</main>
 
 <script type="module">
 import * as tf from '@tensorflow/tfjs';
@@ -151,13 +131,6 @@ import guitarDb from '@tombatossals/chords-db/lib/guitar.json';
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 
-// SVG icon snippets reused by JS state updates
-const SVG_MIC = '<svg class="li" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/></svg>';
-const SVG_PLAY = '<svg class="li" viewBox="0 0 24 24" aria-hidden="true"><polygon points="6 3 20 12 6 21 6 3"/></svg>';
-const SVG_STOP = '<svg class="li" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="2"/></svg>';
-const SVG_CLIP = '<svg class="li" viewBox="0 0 24 24" aria-hidden="true"><rect width="8" height="4" x="8" y="2" rx="1" ry="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/></svg>';
-const SVG_CHECK = '<svg class="li" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>';
-
 const NAMES = ['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
 const noteName = m => NAMES[((m%12)+12)%12] + (Math.floor(m/12)-1);
 const SR = 22050;
@@ -168,6 +141,7 @@ const playable = midi => midi >= OPEN_MIDI[0] && midi <= OPEN_MIDI[5] + MAX_FRET
 // transcription state (drives playback / export / fretboard)
 let lastNotes = null, lastBuffer = null, lastRootPc = 0, rollMeta = null, rollBase = null, playNoteWindows = [];
 let takeSource = 'file';         // set at each entry point (mic|file|selfcheck) so the archive records how the take was made
+let chordText = '';             // the chord line as the Instructor's report quotes it
 let currentTakeId = null;        // id of the archived take now shown (null = a fresh, unsaved transcription)
 let lastAudioBlob = null, lastAudioName = '';   // the raw recording/file, kept so it can be saved for the student's own archive
 function setAudioBlob(blob, name){ lastAudioBlob = blob || null; lastAudioName = name || ''; const b = $('saveAudio'); if (b) b.disabled = !lastAudioBlob; }
@@ -295,32 +269,42 @@ function generateTab(notes){
 }
 function floatToBuffer(float, sr){ const b = audioCtx().createBuffer(1, float.length, sr); b.copyToChannel(float, 0); return b; }
 
-// the neck showing one plausible position per played note (root highlighted); `active` = Set of note indices currently sounding
-function fretboardSVG(notes, rootPc, active){
-  const MAXF = MAX_FRET, NUT = 40, FW = 46, SG = 22, TOP = 16, W = NUT + FW*MAXF + 10, H = TOP + SG*5 + 30;
-  let s = `<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">`;
-  s += `<rect x="${NUT}" y="${TOP-6}" width="${FW*MAXF}" height="${SG*5+12}" fill="#241a10" rx="4"/>`;
-  [3,5,7,9,12].forEach(f => s += `<circle cx="${NUT+FW*(f-0.5)}" cy="${TOP+SG*2.5}" r="3.5" fill="#3c3020"/>`);
-  for (let f=0; f<=MAXF; f++){ const x = NUT+FW*f;
-    s += `<line x1="${x}" y1="${TOP-6}" x2="${x}" y2="${TOP+SG*5+6}" stroke="${f===0?'#cfd3da':'#5a5043'}" stroke-width="${f===0?4:1.5}"/>`;
-    if (f>0) s += `<text x="${x-FW/2}" y="${TOP+SG*5+22}" fill="#6b7280" font-size="10" text-anchor="middle">${f}</text>`; }
-  for (let st=0; st<6; st++){ const y = TOP+SG*(5-st);
-    s += `<line x1="${NUT}" y1="${y}" x2="${NUT+FW*MAXF}" y2="${y}" stroke="#9aa0aa" stroke-width="${(0.6+st*0.25).toFixed(2)}"/>`;
-    s += `<text x="${NUT-26}" y="${y+4}" fill="#6b7280" font-size="10" text-anchor="middle">${STRN[st]}</text>`; }
+// ---- the neck: one plausible position per played note (root highlighted); `active` = Set of note indices sounding ----
+const neck = window.Neck.make({ from:0, to:MAX_FRET, gap:32 });
+$('neck').setAttribute('viewBox', neck.viewBox);
+function drawFret(active){
   // collapse to unique cells; a cell is active if any note placed there is currently sounding
   const cells = new Map();
-  (notes||[]).forEach((n,i) => { if (!n.pos) return; const key = n.pos.s+','+n.pos.f, pc = ((n.pitchMidi%12)+12)%12, act = !!(active && active.has(i));
-    const cur = cells.get(key); if (cur) cur.active = cur.active || act; else cells.set(key, { s:n.pos.s, f:n.pos.f, pc, active:act }); });
-  for (const c of cells.values()){
-    const x = c.f===0 ? NUT-15 : NUT+FW*(c.f-0.5), y = TOP+SG*(5-c.s), isRoot = c.pc===rootPc, r = c.active?11:9;
-    s += `<circle cx="${x}" cy="${y}" r="${r}" fill="${isRoot?'var(--accent)':'#caa15a'}" stroke="${c.active?'#fff':'#0f1115'}" stroke-width="${c.active?2.5:1.5}"/>`;
-    s += `<text x="${x}" y="${y+3.3}" fill="#1a1407" font-size="9" font-weight="700" text-anchor="middle">${NAMES[c.pc]}</text>`;
+  (lastNotes||[]).forEach((n,i) => { if (!n.pos) return; const key = n.pos.s+','+n.pos.f, act = !!(active && active.has(i));
+    const cur = cells.get(key); if (cur) cur.active = cur.active || act; else cells.set(key, { s:n.pos.s, f:n.pos.f, pc:((n.pitchMidi%12)+12)%12, active:act }); });
+  $('neck').innerHTML = neck.board() + [...cells.values()].sort((a,b) => a.active-b.active).map(c =>
+    neck.dot(c.s, c.f, { kind: c.pc===lastRootPc ? 'root' : c.active ? 'ask' : 'tone', label:NAMES[c.pc], r:15, cls: c.active ? 'ring' : active ? 'dim' : '' })).join('');
+  const box = $('neck').parentNode, at = [...cells.values()].filter(c => c.active || !active).map(c => c.f);
+  if (at.length && box.scrollWidth > box.clientWidth){   // phone: keep the hand in view
+    const f = Math.min(...at), x = neck.x(f)/neck.width*box.scrollWidth - box.scrollLeft;
+    if (x < 30 || x > box.clientWidth-30) window.Neck.show($('neck'), neck, f);
   }
-  return s + `</svg>`;
 }
-function drawFret(active){ $('fretWrap').innerHTML = fretboardSVG(lastNotes, lastRootPc, active); }
+function showTake(has){ $('room').classList.toggle('has-take', has); $('read').hidden = $('every').hidden = !has; sync(); }
+// the room asks for a take, listens, or shows one: put the right buttons in front of the player
+function sync(){
+  const room = $('room'), has = room.classList.contains('has-take');
+  const recording = !!mediaRec && mediaRec.state === 'recording', live = recording || !!monitorStream;
+  room.classList.toggle('live', live); room.classList.toggle('recording', recording);
+  $('rec').className = has && !live ? 'btn' : 'go';
+  $('rec').textContent = recording ? 'Stop and read the notes' : has && !live ? 'Record again' : 'Record';
+  const slot = $(has && !live ? 'setupSlot' : 'inputSlot');
+  if ($('inputDock').parentNode !== slot) slot.append($('inputDock'));
+}
+function listening(title, text){ status(''); $('liveReadout').innerHTML = `<p class="big">${title}</p><p class="alt">${text}</p>`; sync(); }
+function askForTake(){
+  chordText = '';
+  const song = repContext && repContext.title;
+  $('chordReadout').innerHTML = `<p class="big">${song ? 'Play ' + esc(repContext.title) + (repContext.sectionName ? ', ' + esc(repContext.sectionName) : '') : 'Play something, then read it back'}</p>
+    <p class="alt">Record yourself, or open a recording up to two minutes long. You get the notes, the chord and a tab. The recording stays on this computer.</p>`;
+}
 
-const status = t => { $('status').innerHTML = t; };
+const status = (t, bad) => { $('status').innerHTML = t; $('status').classList.toggle('bad', !!bad); };
 const progress = p => { $('prog').style.width = Math.round(p*100)+'%'; };
 
 // ---- take archive (IndexedDB) : every successful transcription is stored on this machine ----
@@ -438,14 +422,13 @@ async function archiveTake(notes){
 let bp = null;
 async function ensureModel(){
   if (bp) return bp;
-  status('Loading TensorFlow.js + model…');
+  status('Getting the listener ready. This takes a moment the first time.');
   await tf.ready();
   try{
     const modelUrl = new URL('/basic-pitch-model/model.json', location.origin).href;
     bp = new BasicPitch(modelUrl);
     await bp.model;             // resolve the GraphModel
-  }catch(err){ bp = null; throw new Error('model failed to load — it must be served at /basic-pitch-model/model.json (launch via the dev server, not file://). '+err.message); }
-  status('Model ready · backend: <b>'+tf.getBackend()+'</b>');
+  }catch(err){ bp = null; throw new Error('the listener did not load. Open the app through its local server, then try again. ('+err.message+')'); }
   return bp;
 }
 
@@ -475,10 +458,10 @@ function synth(midis, secs){
 // ---- transcription ----
 let busy = false;
 async function transcribe(float32){
-  if (busy) return; busy = true;
+  if (busy) return; busy = true; $('room').classList.add('busy');
   try{
     const model = await ensureModel();
-    status('Analyzing… (first run is slower)'); progress(0);
+    status('Working out the notes.'); progress(0);
     // evaluateModel calls back once PER BATCH — accumulate, don't overwrite, or only the last chunk survives (notes land at t=0)
     const F=[], O=[], C=[];
     await model.evaluateModel(float32, (frames,onsets,contours)=>{ for (const r of frames) F.push(r); for (const r of onsets) O.push(r); for (const r of contours) C.push(r); }, p=>progress(p));
@@ -486,19 +469,19 @@ async function transcribe(float32){
     notes = addPitchBendsToNoteEvents(C, notes);
     const timed = noteFramesToTime(notes).filter(n => playable(n.pitchMidi)).sort((a,b)=>a.startTimeSeconds-b.startTimeSeconds);   // drop out-of-range mis-detections (harmonics)
     render(timed);
-    status(`Done — <b>${timed.length}</b> notes · backend: <b>${tf.getBackend()}</b>`);
+    if (timed.length) status(`${timed.length} note${timed.length===1?'':'s'}. The neck and the tab show one way to finger them.`);
     progress(1);
     if (typeof Stats !== 'undefined') Stats.activity('transcribe');
     if (timed.length) archiveTake(timed);
     return timed;
-  }catch(e){ status('<span style="color:var(--bad)">Error: '+e.message+'</span>'); console.error(e); }
-  finally{ busy = false; }
+  }catch(e){ status('That did not work: '+esc(e.message), true); console.error(e); }
+  finally{ busy = false; $('room').classList.remove('busy'); }
 }
 // keep the source audio around so Play can re-play it; then transcribe the 22050 mono version
 const MAX_CLIP_SECONDS = 120;   // Basic Pitch runs on the main thread; a long clip freezes the page
 async function runOnBuffer(buffer){
   lastBuffer = buffer;
-  if (buffer.duration > MAX_CLIP_SECONDS){ status('<span style="color:var(--bad)">That clip is '+Math.round(buffer.duration)+'s — transcription runs on the main thread and would freeze the page. Please use a clip under '+MAX_CLIP_SECONDS+'s.</span>'); return; }
+  if (buffer.duration > MAX_CLIP_SECONDS){ status('That recording is '+Math.round(buffer.duration)+' seconds long. Cut it to under '+MAX_CLIP_SECONDS+' seconds and open it again.', true); return; }
   await transcribe(await resampleTo22050(buffer));
 }
 function runOnFloat(float){ lastBuffer = floatToBuffer(float, SR); transcribe(float); }
@@ -508,19 +491,16 @@ function render(notes){
   stopPlayback();
   lastNotes = notes;
   const pcs = [...new Set(notes.map(n=>((n.pitchMidi%12)+12)%12))].sort((a,b)=>a-b);
+  showTake(!!notes.length);
   if (!notes.length){
-    $('chordReadout').innerHTML = ''; $('fretWrap').innerHTML = ''; $('tableWrap').innerHTML = '';
-    $('tab').textContent = ''; $('tabhead').style.display = 'none';
-    $('present').textContent = 'No notes detected — try lowering the thresholds, or a longer / cleaner recording.';
-    rollMeta = null; $('roll').getContext('2d').clearRect(0,0,$('roll').width,$('roll').height);
-    $('play').disabled = true; $('midi').disabled = true; $('debrief').disabled = true;
-    if ($('saveLick')) $('saveLick').disabled = true;
-    if ($('lickFormHost')) $('lickFormHost').innerHTML = '';
+    askForTake(); $('tableWrap').innerHTML = ''; $('tab').textContent = '';
+    status('No notes in that one. Play closer to the microphone or a little louder, or lower Attack and Certainty further down the page.', true);
+    rollMeta = null; drawRoll(null, null);
+    $('play').disabled = $('midi').disabled = $('debrief').disabled = $('saveLick').disabled = true;
     return;
   }
   $('debrief').disabled = false;
-  if ($('saveLick')){ $('saveLick').disabled = false; }
-  if ($('lickFormHost')) $('lickFormHost').innerHTML = '';   // a fresh render invalidates any open capture form
+  $('saveLick').disabled = false;
   assignPositions(notes);
   // ---- chord identification (Tonal) ----
   const ordered = [], seen = new Set();
@@ -531,62 +511,99 @@ function render(notes){
     const c = Chord.get(cands[0]);
     if (c.tonic){ const ch = Note.chroma(c.tonic); if (ch != null) lastRootPc = ch; }
     const alts = cands.slice(1,3).map(x => Chord.get(x).symbol || x).filter(Boolean);
-    $('chordReadout').innerHTML = `<span class="big">${c.name || cands[0]}</span> &nbsp; <span class="alt">${(c.notes||[]).join(' · ')}${alts.length ? ' &nbsp;·&nbsp; or ' + alts.join(', ') : ''}</span>`;
+    const names = c.notes || [];
+    chordText = `${c.name || cands[0]} ${names.join(' · ')}${alts.length ? ' · or ' + alts.join(', ') : ''}`;
+    $('chordReadout').innerHTML = `<p class="big">${c.name || cands[0]}</p><p class="alt">${names.join(', ')}${alts.length ? '. Could also be ' + alts.join(' or ') : ''}</p>`;
   } else {
-    $('chordReadout').innerHTML = `<span class="big">${pcs.map(p=>NAMES[p]).join(' ')}</span> &nbsp; <span class="alt">no clear chord match</span>`;
+    const names = pcs.map(p=>NAMES[p]).join(' ');
+    chordText = names + ' no clear chord match';
+    $('chordReadout').innerHTML = `<p class="big">${names}</p><p class="alt">${pcs.length === 1 ? 'One note, no chord.' : 'These notes do not make one clear chord.'}</p>`;
   }
-  $('present').innerHTML = 'Notes present: ' + pcs.map(p=>`<b>${NAMES[p]}</b>`).join(' ');
   const noteEnd = Math.max(...notes.map(n=>n.startTimeSeconds+n.durationSeconds), 0);
   const maxT = Math.max(lastBuffer ? lastBuffer.duration : 0, noteEnd, 1);   // span the WHOLE recording, not just the notes
   const midis = notes.map(n=>n.pitchMidi);
   const loM = Math.min(...midis)-2, hiM = Math.max(...midis)+2;
   rollMeta = { loM, hiM, maxT, span: Math.max(1, hiM-loM), maxDur: Math.max(...notes.map(n=>n.durationSeconds || 0), 0) };
-  rollBase = null;
+  rollBase = null; rollPeaks = lastBuffer ? peaksOf(lastBuffer) : null;
   playNoteWindows = notes.map((n,i)=>({ i, start:n.startTimeSeconds, end:n.startTimeSeconds+n.durationSeconds })).sort((a,b)=>a.start-b.start);
   drawFret(null); drawRoll(null, null);
-  const tab = generateTab(notes); $('tab').textContent = tab; $('tabhead').style.display = tab ? 'flex' : 'none';
-  // table (first 40)
-  const rows = notes.slice(0,40).map(n=>`<tr><td class="tab-num">${noteName(n.pitchMidi)}</td><td class="tab-num">${n.startTimeSeconds.toFixed(2)}s</td><td class="tab-num">${n.durationSeconds.toFixed(2)}s</td><td class="tab-num">${Math.round(n.amplitude*100)}%</td></tr>`).join('');
-  $('tableWrap').innerHTML = `<table><thead><tr><th>Note</th><th>Start</th><th>Length</th><th>Confidence</th></tr></thead><tbody>${rows}</tbody></table>` + (notes.length>40?`<div class="hint">…and ${notes.length-40} more.</div>`:'');
+  $('tab').textContent = generateTab(notes);
+  $('tableWrap').innerHTML = `<ul class="every">${notes.slice(0,40).map(n=>`<li><b>${noteName(n.pitchMidi)}</b><span>${n.startTimeSeconds.toFixed(2)}s, for ${n.durationSeconds.toFixed(2)}s</span><span>${Math.round(n.amplitude*100)}% sure</span></li>`).join('')}</ul>` + (notes.length>40?`<p class="note">And ${notes.length-40} more.</p>`:'');
   $('play').disabled = false; $('midi').disabled = false;
 }
-function ensureRollBase(){
-  const cv = $('roll');
-  if (!lastNotes || !lastNotes.length || !rollMeta) return;
+// loudness of the recording, one value per slice, for the faint waveform behind the notes
+function peaksOf(buffer){
+  const d = buffer.getChannelData(0), N = 600, step = Math.max(1, Math.floor(d.length/N)), out = [];
+  for (let i=0;i<d.length;i+=step){ let p = 0; for (let j=i;j<Math.min(d.length,i+step);j+=4) p = Math.max(p, Math.abs(d[j])); out.push(p); }
+  const top = Math.max(...out, 0.01); return out.map(p => p/top);
+}
+let rollPeaks = null;
+const token = name => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+// the canvas in real pixels: { ctx, W, H, x(t), y(midi), h }
+function rollView(){
+  const cv = $('roll'), dpr = devicePixelRatio || 1, W = cv.clientWidth, H = cv.clientHeight;
+  if (cv.width !== Math.round(W*dpr) || cv.height !== Math.round(H*dpr)){ cv.width = Math.round(W*dpr); cv.height = Math.round(H*dpr); rollBase = null; }
+  const v = { cv, dpr, W, H, ctx: cv.getContext('2d') };
+  v.ctx.setTransform(dpr,0,0,dpr,0,0); v.ctx.clearRect(0,0,W,H);
+  if (rollMeta){
+    const { loM, maxT, span } = rollMeta, gut = parseFloat(getComputedStyle(document.querySelector('.take')).paddingLeft), left = Math.max(gut, 40);
+    v.left = left; v.right = W-gut;
+    v.x = t => left + (t/maxT)*(W-gut-left);
+    v.y = m => 12 + (1-(m-loM)/span)*(H-44);
+    v.h = Math.min(30, Math.max(5, (H-44)/span-2));
+  }
+  return v;
+}
+// a note tall enough to carry its name is an outlined bar, a thin one is solid
+function noteBar(ctx, v, n, c, live){
+  const x = v.x(n.startTimeSeconds), w = Math.max(3, v.x(n.startTimeSeconds+n.durationSeconds)-x-1), y = v.y(n.pitchMidi), tall = v.h >= 13;
+  const sure = .5 + Math.min(.45, (n.amplitude||0)*.6);
+  ctx.beginPath(); ctx.roundRect(x, y-v.h/2, w, v.h, Math.min(5, v.h/4, w/2));
+  ctx.globalAlpha = live ? 1 : tall ? .62 : sure; ctx.fillStyle = live ? c.lamp : tall ? c.panel : c.ink; ctx.fill();
+  if (tall && !live){ ctx.globalAlpha = sure; ctx.strokeStyle = c.ink; ctx.lineWidth = 1; ctx.stroke(); }
+  if (tall && w >= 26){
+    ctx.globalAlpha = 1; ctx.fillStyle = live ? c.onLamp : c.ink; ctx.font = `560 ${Math.max(12, Math.min(16, Math.round(v.h*.7)))}px "Instrument Sans",sans-serif`; ctx.textBaseline = 'middle';
+    ctx.fillText(NAMES[((n.pitchMidi%12)+12)%12], x+7, y+.5);
+  }
+}
+const rollColours = () => ({ ink:token('--ink'), panel:token('--panel'), lamp:token('--lamp'), onLamp:token(document.documentElement.classList.contains('dark') ? '--bg' : '--ink') });
+function ensureRollBase(v){
   if (rollBase) return;
-  rollBase = document.createElement('canvas');
-  rollBase.width = cv.width; rollBase.height = cv.height;
-  const ctx = rollBase.getContext('2d');
-  const { loM, hiM, maxT, span } = rollMeta;
-  const x = t => 40 + (t/maxT)*(cv.width-50);
-  const y = m => 10 + (1-(m-loM)/span)*(cv.height-20);
-  ctx.fillStyle = '#6b7280'; ctx.font = '11px system-ui';
-  for (let m=Math.ceil(loM/12)*12; m<=hiM; m+=12){ ctx.strokeStyle = 'rgba(255,255,255,.06)'; ctx.beginPath(); ctx.moveTo(40,y(m)); ctx.lineTo(cv.width,y(m)); ctx.stroke(); ctx.fillText(noteName(m), 4, y(m)+4); }
-  // vertical time markers so the full duration is legible
-  const stepT = maxT > 24 ? 5 : maxT > 10 ? 2 : 1;
-  for (let ts=0; ts<=maxT+0.001; ts+=stepT){ const xx = x(ts); ctx.strokeStyle = 'rgba(255,255,255,.05)'; ctx.beginPath(); ctx.moveTo(xx,4); ctx.lineTo(xx,cv.height-16); ctx.stroke(); ctx.fillText(ts+'s', xx+2, cv.height-4); }
-  lastNotes.forEach((n) => { const h = Math.max(4,(cv.height-20)/span-2);
-    ctx.fillStyle = `hsl(38,70%,${35+Math.min(40,n.amplitude*60)}%)`;
-    ctx.fillRect(x(n.startTimeSeconds), y(n.pitchMidi)-h/2, Math.max(3, x(n.startTimeSeconds+n.durationSeconds)-x(n.startTimeSeconds)), h); });
+  rollBase = document.createElement('canvas'); rollBase.width = v.cv.width; rollBase.height = v.cv.height;
+  const ctx = rollBase.getContext('2d'); ctx.scale(v.dpr, v.dpr);
+  const c = rollColours(), { loM, hiM, maxT } = rollMeta;
+  ctx.strokeStyle = ctx.fillStyle = c.ink; ctx.lineWidth = 1;
+  if (rollPeaks){   // the sound itself, faint, behind the notes
+    ctx.globalAlpha = .13; ctx.beginPath(); const mid = 12+(v.H-44)/2, span = v.x(Math.min(maxT, lastBuffer.duration))-v.left, w = span/rollPeaks.length;
+    rollPeaks.forEach((p,i) => { const h = Math.max(1, p*(v.H-60)/2); ctx.rect(v.left+i*w, mid-h, Math.max(.6, w*.6), h*2); }); ctx.fill();
+  }
+  ctx.font = '500 14px "Instrument Sans",sans-serif'; ctx.textBaseline = 'middle';
+  for (let m=Math.ceil(loM/12)*12; m<=hiM; m+=12){ ctx.globalAlpha = .22; ctx.beginPath(); ctx.moveTo(0,v.y(m)); ctx.lineTo(v.W,v.y(m)); ctx.stroke(); ctx.globalAlpha = .85; ctx.fillText(noteName(m), 10, v.y(m)-10); }
+  // seconds along the bottom so the full length is legible
+  const stepT = [1,2,5,10,20,30].find(s => s/maxT*(v.right-v.left) > 56) || 60;
+  for (let ts=0; ts<=maxT+0.001; ts+=stepT){ const xx = v.x(ts); ctx.globalAlpha = .4; ctx.beginPath(); ctx.moveTo(xx,v.H-28); ctx.lineTo(xx,v.H-22); ctx.stroke(); ctx.globalAlpha = .85; const s = ts+'s'; ctx.fillText(s, Math.min(xx, v.W-ctx.measureText(s).width-6), v.H-10); }
+  lastNotes.forEach(n => noteBar(ctx, v, n, c));
 }
 function drawRoll(playheadT, active){
-  const cv = $('roll'), ctx = cv.getContext('2d'); ctx.clearRect(0,0,cv.width,cv.height);
-  if (!lastNotes || !lastNotes.length || !rollMeta) return;
-  ensureRollBase();
-  if (rollBase) ctx.drawImage(rollBase, 0, 0);
-  const { loM, maxT, span } = rollMeta;
-  const x = t => 40 + (t/maxT)*(cv.width-50);
-  const y = m => 10 + (1-(m-loM)/span)*(cv.height-20);
-  if (active && active.size) {
-    active.forEach(i => {
-      const n = lastNotes[i]; if (!n) return;
-      const h = Math.max(4,(cv.height-20)/span-2);
-      ctx.fillStyle = '#ffffff';
-      ctx.fillRect(x(n.startTimeSeconds), y(n.pitchMidi)-h/2, Math.max(3, x(n.startTimeSeconds+n.durationSeconds)-x(n.startTimeSeconds)), h);
-    });
-  }
-  if (playheadT != null){ ctx.strokeStyle = '#f59f0a'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(x(playheadT),4); ctx.lineTo(x(playheadT),cv.height-4); ctx.stroke(); }
+  const v = rollView(), ctx = v.ctx;
+  if (!lastNotes || !lastNotes.length || !rollMeta || !v.W || !v.H) return;
+  ensureRollBase(v);
+  ctx.drawImage(rollBase, 0, 0, v.W, v.H);
+  if (active && active.size){ const c = rollColours(); active.forEach(i => { if (lastNotes[i]) noteBar(ctx, v, lastNotes[i], c, true); }); ctx.globalAlpha = 1; }
+  if (playheadT != null){ ctx.strokeStyle = token('--accent'); ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(v.x(playheadT),0); ctx.lineTo(v.x(playheadT),v.H-22); ctx.stroke(); }
 }
+// while the microphone is open the same strip shows how loud you are, newest on the right
+let levels = [];
+function drawLevels(){
+  const v = rollView(), ctx = v.ctx, mid = v.H/2, step = 6, ink = token('--ink'), hot = token('--accent'), bad = token('--bad');
+  levels = levels.slice(-Math.ceil(v.W/step));
+  levels.forEach((l,i) => { const h = Math.max(1, l.level*(v.H-30)/2);
+    ctx.fillStyle = l.clip ? bad : l.level > 0.6 ? hot : ink; ctx.fillRect(v.W-(levels.length-i)*step, mid-h, 2, h*2); });
+}
+const redrawRoll = () => { rollBase = null; if (analyser) drawLevels(); else if (!playSrc) drawRoll(null, null); };
+document.addEventListener('lighting', redrawRoll);
+new ResizeObserver(redrawRoll).observe($('roll'));
+document.fonts.ready.then(redrawRoll);
 
 // ---- playback speed + loop helpers ----
 const getRate = () => (+($('speedSlider')?.value||100)) / 100;
@@ -637,7 +654,7 @@ function stopPlayback(){
   playLooping = false;
   if (playSrc){ try{ playSrc.onended = null; playSrc.stop(); }catch(e){} playSrc = null; }
   if (playRAF){ cancelAnimationFrame(playRAF); playRAF = null; }
-  if ($('play')) $('play').innerHTML = SVG_PLAY + ' Play';
+  if ($('play')) $('play').textContent = 'Play';
   if (lastNotes && lastNotes.length && rollMeta){ drawRoll(null, null); drawFret(null); }
 }
 async function startPlayback(){
@@ -674,7 +691,7 @@ async function startPlayback(){
     }
   };
   playSrc.onended = scheduleEnded;
-  $('play').innerHTML = SVG_STOP + ' Stop';
+  $('play').textContent = 'Stop';
   let lastFretKey = '';
   const tick = () => {
     if (!playSrc){ stopPlayback(); return; }
@@ -703,7 +720,7 @@ function downloadMidi(){
 $('play').onclick = () => playSrc ? stopPlayback() : startPlayback();
 initPlaybackControls();
 $('midi').onclick = downloadMidi;
-$('copyTab').onclick = () => { const t = $('tab').textContent; if (t && navigator.clipboard) navigator.clipboard.writeText(t).then(() => { $('copyTab').textContent = 'Copied'; setTimeout(() => $('copyTab').textContent = 'Copy', 1200); }); };
+$('copyTab').onclick = () => { const t = $('tab').textContent; if (t && navigator.clipboard) navigator.clipboard.writeText(t).then(() => { $('copyTab').textContent = 'Copied'; setTimeout(() => $('copyTab').textContent = 'Copy the tab', 1200); }); };
 
 // ---- save the raw take for the student's own archive (the Instructor can't hear audio, but the student can A/B themselves) ----
 function saveAudio(){
@@ -721,7 +738,7 @@ function buildReport(){
   if (!lastNotes || !lastNotes.length) return '';
   const dur = lastBuffer ? lastBuffer.duration : 0;
   const pcs = [...new Set(lastNotes.map(n=>((n.pitchMidi%12)+12)%12))].sort((a,b)=>a-b).map(p=>NAMES[p]);
-  const chord = ($('chordReadout').textContent||'').replace(/\s+/g,' ').trim();
+  const chord = chordText.replace(/\s+/g,' ').trim();
   const tab = $('tab').textContent || '(none)';
   const evs = toEvents(lastNotes.filter(n=>playable(n.pitchMidi)));
   const onsets = evs.map(e=>+e.t.toFixed(3));
@@ -839,45 +856,41 @@ async function saveLickToApi(lick) {
   }
 }
 
-// Build a compact inline capture form into `host`. `ctx` carries the take being
-// captured: { notes (raw), fullDur, source, bpmGuess }. `onClose()` clears the host.
-function renderLickForm(host, ctx) {
-  const fullDur = +(ctx.fullDur || 0).toFixed(2);
+// The capture form, in a dialog. `ctx` carries the take being captured:
+// { notes (raw), fullDur, source, bpmGuess }.
+function openLickForm(ctx) {
+  const host = $('lickDlg'), fullDur = +(ctx.fullDur || 0).toFixed(2);
   const uid = () => Math.random().toString(36).slice(2, 10);
-  host.innerHTML = `
-    <div class="lickform">
-      <div class="lf-grid">
-        <div class="lf-full"><label>Name <span style="color:var(--bad)">*</span></label><input type="text" data-lf="name" placeholder="e.g. Bluesy A minor pull-off" autocomplete="off"></div>
-        <div><label>Key</label><input type="text" data-lf="key" placeholder="A minor"></div>
-        <div><label>Context</label><input type="text" data-lf="context" placeholder="over ii-V / blues turnaround"></div>
-        <div><label>Tags (comma-separated)</label><input type="text" data-lf="tags" placeholder="bend, chromatic"></div>
-        <div><label>Clip range (s)</label>
-          <div style="display:flex;gap:6px;align-items:center">
-            <input type="number" data-lf="start" min="0" step="0.05" value="0" style="flex:1" title="Start of the phrase (seconds)">
-            <span style="color:var(--muted)">–</span>
-            <input type="number" data-lf="end" min="0" step="0.05" value="${fullDur}" style="flex:1" title="End of the phrase (seconds)">
-          </div>
-        </div>
+  host.innerHTML = `<form class="form">
+      <h2 id="lickTitle" style="margin:0">Save this as a lick</h2>
+      <label class="ctl"><span>Name</span><input type="text" data-lf="name" placeholder="Bluesy A minor pull-off" autocomplete="off"></label>
+      <div class="two">
+        <label class="ctl"><span>Key</span><input type="text" data-lf="key" placeholder="A minor" autocomplete="off"></label>
+        <label class="ctl"><span>Where it fits</span><input type="text" data-lf="context" placeholder="Over a blues turnaround" autocomplete="off"></label>
       </div>
-      <div class="lf-actions">
-        <button class="rbtn lf-save">Save lick</button>
-        <button class="rbtn lf-cancel">Cancel</button>
-        <span class="lf-msg" data-lf="msg"></span>
-      </div>
-      <div class="lf-hint">Defaults to the whole take (${fullDur}s). Narrow the range to clip just the phrase — only notes starting inside the range are kept, re-zeroed to start at 0.</div>
-    </div>`;
+      <label class="ctl"><span>Tags, separated by commas</span><input type="text" data-lf="tags" placeholder="bend, chromatic" autocomplete="off"></label>
+      <div class="ctl"><span>Which part, in seconds</span><div class="range">
+        <input type="number" data-lf="start" min="0" step="0.05" value="0" aria-label="Start, in seconds"><span>to</span>
+        <input type="number" data-lf="end" min="0" step="0.05" value="${fullDur}" aria-label="End, in seconds"></div></div>
+      <p class="note" style="margin:0">The whole take is ${fullDur} seconds. Narrow it to keep only the phrase.</p>
+      <div class="row"><button class="go sm lf-save" type="submit">Save the lick</button><button class="btn lf-cancel" type="button">Cancel</button></div>
+      <p class="status" data-lf="msg" role="status" style="margin:0"></p>
+    </form>`;
+  host.showModal();
   const q = sel => host.querySelector(sel);
   const msg = q('[data-lf="msg"]');
   const nameEl = q('[data-lf="name"]');
-  if (nameEl) nameEl.focus();
-  q('.lf-cancel').onclick = () => { host.innerHTML = ''; };
-  q('.lf-save').onclick = async () => {
+  nameEl.focus();
+  const say = (cls, text) => { msg.className = 'status ' + cls; msg.textContent = text; };
+  q('.lf-cancel').onclick = () => host.close();
+  q('form').onsubmit = async (e) => {
+    e.preventDefault();
     const name = q('[data-lf="name"]').value.trim();
-    if (!name) { msg.className = 'lf-msg err'; msg.textContent = 'Name is required.'; nameEl.focus(); return; }
+    if (!name) { say('bad', 'Give it a name first.'); nameEl.focus(); return; }
     const t0 = +q('[data-lf="start"]').value || 0;
     const t1 = q('[data-lf="end"]').value === '' ? (ctx.fullDur || 0) : +q('[data-lf="end"]').value;
     const { notes, durationSec } = sliceLickNotes(ctx.notes, t0, t1);
-    if (!notes.length) { msg.className = 'lf-msg err'; msg.textContent = 'No notes in that range — widen the clip.'; return; }
+    if (!notes.length) { say('bad', 'No notes in that part. Make it longer.'); return; }
     const tags = q('[data-lf="tags"]').value.split(',').map(t => t.trim()).filter(Boolean);
     const lick = {
       id: uid(),
@@ -892,43 +905,26 @@ function renderLickForm(host, ctx) {
     };
     if (ctx.bpmGuess != null) lick.bpmGuess = ctx.bpmGuess;
     const btn = q('.lf-save'); btn.disabled = true;
-    msg.className = 'lf-msg'; msg.textContent = 'Saving…';
+    say('', 'Saving.');
     const res = await saveLickToApi(lick);
     btn.disabled = false;
     if (res.ok) {
-      msg.className = 'lf-msg ok'; msg.textContent = '✓ Saved to Lick Library';
-      showLickToast('Lick saved — ' + notes.length + ' notes. Tag & drill it in the Lick Library.');
-      setTimeout(() => { host.innerHTML = ''; }, 1400);
+      say('good', 'Saved to your phrasebook, ' + notes.length + ' notes.');
+      setTimeout(() => { if (msg.isConnected) host.close(); }, 1400);
     } else if (res.absent) {
-      msg.className = 'lf-msg err'; msg.textContent = 'Lick API not available — run the dev server (npm run dev) to save licks.';
+      say('bad', 'Not saved. Start the app with npm run dev, then save again.');
     } else {
-      msg.className = 'lf-msg err'; msg.textContent = '✗ Save failed — ' + res.error;
+      say('bad', 'Not saved: ' + res.error + '. Try again.');
     }
   };
-}
-
-// tiny transient toast (self-contained; no dependency on the rest of the page)
-function showLickToast(text) {
-  let t = document.getElementById('lickToast');
-  if (!t) {
-    t = document.createElement('div'); t.id = 'lickToast';
-    t.style.cssText = 'position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--panel);border:1px solid var(--accent);color:var(--ink);padding:11px 18px;border-radius:10px;font-size:13px;z-index:80;box-shadow:0 6px 20px rgba(0,0,0,.35);opacity:0;transition:opacity .18s';
-    document.body.appendChild(t);
-  }
-  t.textContent = text;
-  requestAnimationFrame(() => { t.style.opacity = '1'; });
-  clearTimeout(t.__hide);
-  t.__hide = setTimeout(() => { t.style.opacity = '0'; }, 3200);
 }
 
 // result-area button: capture from the LIVE transcription (lastNotes + lastBuffer)
 $('saveLick').onclick = () => {
   if (!lastNotes || !lastNotes.length) return;
-  const host = $('lickFormHost');
-  if (host.querySelector('.lickform')) { host.innerHTML = ''; return; }   // toggle off
   const fullDur = lastBuffer ? lastBuffer.duration
     : Math.max(...lastNotes.map(n => n.startTimeSeconds + n.durationSeconds), 0);
-  renderLickForm(host, {
+  openLickForm({
     notes: lastNotes,
     fullDur,
     source: SRC_LABEL_FOR_LICK[takeSource] || takeSource || 'transcribe',
@@ -940,18 +936,13 @@ const SRC_LABEL_FOR_LICK = { mic: 'Recorded take', file: 'Uploaded take', selfch
 
 // ---- mic level meter ----
 let analyser = null, meterRAF = null, meterBuf = null, meterSrc = null;
-function setMeter(level, clip){
-  const el = $('meterFill');
-  el.style.width = Math.round(level*100) + '%';
-  el.style.background = clip ? 'var(--bad,#e0655e)' : level > 0.6 ? 'var(--accent)' : 'var(--good,#5ec07a)';
-  const v = $('meterVal'); if (v) v.textContent = Math.round(level*100) + '%';
-}
 function attachMeter(stream){
   const a = audioCtx(); if (a.resume) a.resume();
   meterSrc = a.createMediaStreamSource(stream);
   analyser = a.createAnalyser(); analyser.fftSize = 1024;
   meterSrc.connect(analyser);
   meterBuf = new Float32Array(analyser.fftSize);
+  levels = []; $('room').scrollIntoView();
   let maxSeen = 0, frames = 0, warned = false;
   const tick = () => {
     if (!analyser) return;
@@ -960,10 +951,10 @@ function attachMeter(stream){
     for (let i=0;i<meterBuf.length;i++){ const v = meterBuf[i]; sum += v*v; const a2 = Math.abs(v); if (a2 > peak) peak = a2; }
     const level = Math.min(1, Math.sqrt(sum/meterBuf.length)*3.5);
     if (level > maxSeen) maxSeen = level;
-    setMeter(level, peak > 0.98);
+    levels.push({ level, clip: peak > 0.98 }); drawLevels();
     if (!warned && ++frames > 150 && maxSeen < 0.01) {   // ~2.5s and still flat
       warned = true;
-      status('<span style="color:var(--bad)">No signal.</span> The mic opened (audio '+a.state+') but stays at 0% — almost always the wrong input device or a muted one. Windows: <b>Settings → System → Sound → Input</b>, pick the right mic, and confirm its level bar moves when you play.');
+      status('No sound is coming in. It is usually the wrong microphone or a muted one: pick another below, or check the input level in your computer\'s sound settings.', true);
     }
     meterRAF = requestAnimationFrame(tick);
   };
@@ -972,15 +963,14 @@ function attachMeter(stream){
 function detachMeter(){
   if (meterRAF) cancelAnimationFrame(meterRAF); meterRAF = null;
   if (meterSrc) { try{ meterSrc.disconnect(); }catch(e){} meterSrc = null; }
-  analyser = null; setMeter(0, false);
+  analyser = null; redrawRoll();
 }
 
 // ---- check-mic monitor (watch level without recording) ----
 let monitorStream = null;
 function stopMonitor(){
   if (monitorStream) { monitorStream.getTracks().forEach(t=>t.stop()); monitorStream = null; }
-  detachMeter();
-  $('checkMic').classList.remove('rec'); $('checkMic').innerHTML = SVG_MIC + ' Check mic';
+  detachMeter(); sync();
 }
 // raw, unprocessed mono stream from the chosen device — AGC/noise-suppression can gut a guitar signal
 // The device choice is SITE-GLOBAL now (localStorage 'micDeviceId', shared with the
@@ -1003,15 +993,15 @@ async function getMic(){
   catch(e){
     if (curDeviceId && (e.name==='OverconstrainedError' || e.name==='NotFoundError')){
       curDeviceId = ''; saveMic(); $('micSelect').value = '';
-      status('Remembered mic isn\'t available — using default. Pick your device from <b>Input</b>.');
+      status('Your usual microphone is not connected, so this uses the default one.');
       return await navigator.mediaDevices.getUserMedia(micConstraints());
     }
     throw e;
   }
 }
-const micErr = e => status('<span style="color:var(--bad)">Mic error — '+e.name+': '+e.message+'</span>'
-  + (e.name==='NotAllowedError' ? '<br>Permission is blocked. Click the 🔒/🎤 icon by the address bar → allow Microphone, and check Windows → Privacy → Microphone → "Let desktop apps access your microphone".'
-   : (e.name==='NotFoundError'||e.name==='OverconstrainedError') ? '<br>That input is unavailable — pick another from the Input list.' : ''));
+const micErr = e => status(e.name==='NotAllowedError' ? 'The microphone is blocked. Allow it in the browser\'s address bar, then try again. If that does not help, allow the browser in your computer\'s privacy settings.'
+  : (e.name==='NotFoundError'||e.name==='OverconstrainedError') ? 'That microphone is not available. Pick another one from the list.'
+  : 'The microphone did not open: '+esc(e.message), true);
 
 async function populateDevices(){
   try{
@@ -1030,11 +1020,11 @@ async function startMonitor(){
     populateDevices();                                  // device labels are filled in once permission is granted
     const label = monitorStream.getAudioTracks()[0]?.label || '(unnamed device)';
     attachMeter(monitorStream);
-    $('checkMic').classList.add('rec'); $('checkMic').innerHTML = SVG_MIC + ' Stop check';
-    status('Listening on <b>'+label+'</b> — play and watch the level (green = good, red = too hot).');
+    listening('Checking the level', `Play as loud as you will on the take. Tall lines are good, red ones are too loud. Listening on ${esc(label)}.`);
   }catch(e){ monitorStream = null; micErr(e); }
 }
-$('checkMic').onclick = () => { if (monitorStream) { stopMonitor(); status('Mic monitor off.'); } else startMonitor(); };
+$('checkMic').onclick = startMonitor;
+$('stopCheck').onclick = () => { stopMonitor(); status(''); };
 $('refreshDev').onclick = populateDevices;
 $('micSelect').onchange = async () => { curDeviceId = $('micSelect').value; saveMic(); if (monitorStream) { stopMonitor(); await startMonitor(); } };
 navigator.mediaDevices.addEventListener?.('devicechange', populateDevices);
@@ -1056,17 +1046,16 @@ async function startRec(){
     mediaRec.onstop = async () => {
       detachMeter();
       stream.getTracks().forEach(t=>t.stop());
-      $('rec').classList.remove('rec'); $('rec').textContent = '● Record';
-      if (!chunks.length){ status('<span style="color:var(--bad)">Nothing recorded — hold Record a little longer before stopping.</span>'); return; }
+      sync();
+      if (!chunks.length){ status('Nothing was recorded. Let it run a little longer before you stop.', true); return; }
       try{
         const blob = new Blob(chunks, {type: chunks[0]?.type || 'audio/webm'});
         setAudioBlob(blob, 'take.' + ((blob.type||'').includes('ogg')?'ogg':'webm'));
         runOnBuffer(await decode(await blob.arrayBuffer()));
-      }catch(err){ status('<span style="color:var(--bad)">Couldn\'t decode that recording: '+err.message+'</span>'); }
+      }catch(err){ status('That recording could not be read. Try another take. ('+esc(err.message)+')', true); }
     };
     mediaRec.start();
-    $('rec').classList.add('rec'); $('rec').textContent = '■ Stop';
-    status('Recording on <b>'+label+'</b>… play, then press Stop.');
+    listening('Recording', `Play, then stop. Listening on ${esc(label)}.`);
   }catch(e){ micErr(e); }
 }
 $('rec').onclick = () => (mediaRec && mediaRec.state==='recording') ? mediaRec.stop() : startRec();
@@ -1074,61 +1063,43 @@ $('file').onclick = () => $('fileInput').click();
 $('fileInput').onchange = async e => {
   const f=e.target.files[0]; if(!f) return;
   try {
-    takeSource='file'; setAudioBlob(f, f.name); status('Decoding '+esc(f.name)+'…');
+    takeSource='file'; setAudioBlob(f, f.name); status('Opening '+esc(f.name)+'.');
     runOnBuffer(await decode(await f.arrayBuffer()));
   } catch(err) {
-    status('<span style="color:var(--bad)">Couldn\'t decode '+esc(f.name)+': '+esc(err&&err.message?err.message:'unsupported audio')+'</span>');
+    status(esc(f.name)+' could not be read. Try an MP3, WAV or M4A file.', true);
   }
 };
 $('testTone').onclick = () => { takeSource='selfcheck'; setAudioBlob(null); runOnFloat(synth([69], 2)); };            // A4
 $('testChord').onclick = () => { takeSource='selfcheck'; setAudioBlob(null); runOnFloat(synth([60,64,67], 2)); };     // C major
 
 // ---- "My takes" panel: list, reload, debrief, delete ----
-const SRC_LABEL = { mic:'Recorded', file:'Uploaded', selfcheck:'Self-check' };
+const SRC_LABEL = { mic:'Recorded', file:'From a file', selfcheck:'Self-check' };
 const p2 = n => String(n).padStart(2,'0');
-function fmtWhen(ts){ const d = new Date(ts);
-  return `${d.getFullYear()}-${p2(d.getMonth()+1)}-${p2(d.getDate())} · ${p2(d.getHours())}:${p2(d.getMinutes())}`; }
+const fmtWhen = ts => new Date(ts).toLocaleString(undefined, { day:'numeric', month:'long', hour:'numeric', minute:'2-digit' });
 function fmtDur(s){ s = Math.round(s||0); return s>=60 ? `${Math.floor(s/60)}m ${p2(s%60)}s` : `${s}s`; }
-
-let takesOpen = false;
-function setTakesOpen(open){ takesOpen = open;
-  $('takesBody').style.display = open ? 'block' : 'none';
-  $('takesChevron').style.transform = open ? 'rotate(90deg)' : 'none';
-  if (open) refreshTakes();
-}
-$('takesHead').onclick = () => setTakesOpen(!takesOpen);
 
 async function refreshTakes(){
   const takes = await listTakes();
-  $('takesCount').textContent = takes.length ? String(takes.length) : '0';
-  if (!takesOpen) return;
   const list = $('takesList');
-  if (!takes.length){ list.innerHTML = '<div class="takes-empty">No takes yet. Record, upload, or run a self-check and it lands here.</div>'; return; }
+  if (!takes.length){ list.innerHTML = '<li>Nothing here yet. Every take you record or open is kept on this computer, notes only, so you can come back to it.</li>'; return; }
   const shown = takes.slice(0, 50);
   list.innerHTML = shown.map(t => {
-    const bpm = t.meta && t.meta.tempoEstimate ? ` · ~${t.meta.tempoEstimate} BPM` : '';
     const rep = t.meta && t.meta.repertoire;
-    const repLabel = rep ? ` · ${esc(rep.title || 'Repertoire')}${rep.sectionName ? ' / ' + esc(rep.sectionName) : ''}` : '';
-    return `<div class="take-item" data-id="${t.id}">
-      <div class="take-when">${fmtWhen(t.ts)}<span class="src">${SRC_LABEL[t.source]||t.source||'take'}</span></div>
-      <div class="take-stat">${fmtDur(t.durationSec)} · <span class="tab-num">${t.noteCount}</span> notes${bpm}${repLabel}</div>
-      <div class="take-actions">
-        <button class="rbtn take-load" data-id="${t.id}">Reload</button>
-        <button class="rbtn take-brief" data-id="${t.id}">Ask the Instructor</button>
-        <button class="rbtn take-lick" data-id="${t.id}" title="Capture a phrase from this take as a lick">Save as lick</button>
-        <button class="rbtn take-del" data-id="${t.id}" title="Delete this take">Delete</button>
-      </div>
-    </div>
-    <div class="lick-host" data-lickhost="${t.id}"></div>`;
-  }).join('') + (takes.length > 50 ? `<div class="hint">Showing the 50 most recent of ${takes.length}.</div>` : '');
+    const what = rep ? (rep.title || 'Repertoire') + (rep.sectionName ? ', ' + rep.sectionName : '') : SRC_LABEL[t.source] || t.source || 'Take';
+    return `<li${t.id === currentTakeId ? ' aria-current="true"' : ''}><div class="main"><h3>${fmtWhen(t.ts)}</h3>
+      <p>${esc(what)}, ${t.noteCount} note${t.noteCount===1?'':'s'} in ${fmtDur(t.durationSec)}${t.meta && t.meta.tempoEstimate ? `, about ${t.meta.tempoEstimate} bpm` : ''}</p></div>
+      <div class="acts">
+        <button class="btn sm take-load" data-id="${t.id}">Open</button>
+        <button class="btn sm take-lick" data-id="${t.id}">Save as a lick</button>
+        <button class="btn sm take-brief" data-id="${t.id}">Ask the Instructor</button>
+        <button class="btn sm plain danger take-del" data-id="${t.id}">Delete</button>
+      </div></li>`;
+  }).join('') + (takes.length > 50 ? `<li>The 50 newest of ${takes.length}.</li>` : '');
   list.querySelectorAll('.take-load').forEach(b => b.onclick = () => reloadTake(+b.dataset.id));
   list.querySelectorAll('.take-brief').forEach(b => b.onclick = async () => { const t = await getTake(+b.dataset.id); if (t) debrief(t); });
   list.querySelectorAll('.take-lick').forEach(b => b.onclick = async () => {
-    const host = list.querySelector('[data-lickhost="' + b.dataset.id + '"]');
-    if (!host) return;
-    if (host.querySelector('.lickform')) { host.innerHTML = ''; return; }   // toggle off
     const t = await getTake(+b.dataset.id); if (!t) return;
-    renderLickForm(host, {
+    openLickForm({
       notes: t.notes,                                   // packed {midi,start,dur} — sliceLickNotes normalises
       fullDur: t.durationSec || (t.notes && t.notes.length ? Math.max(...t.notes.map(n => (n.start||0)+(n.dur||0))) : 0),
       source: (SRC_LABEL_FOR_LICK[t.source] || t.source || 'take'),
@@ -1137,7 +1108,7 @@ async function refreshTakes(){
   });
   list.querySelectorAll('.take-del').forEach(b => b.onclick = async () => {
     const id = +b.dataset.id;
-    if (!confirm('Delete this stored take? This cannot be undone.')) return;
+    if (!confirm('Delete this take? You cannot get it back.')) return;
     await deleteTake(id);
     if (currentTakeId === id) currentTakeId = null;
     refreshTakes();
@@ -1152,26 +1123,22 @@ async function reloadTake(id){
   currentTakeId = id;
   render(unpackNotes(t.notes));                     // reuse the existing render path
   $('play').disabled = true;                        // no buffer to play back
-  status(`Reloaded take from <b>${fmtWhen(t.ts)}</b> — ${t.noteCount} notes. Reload doesn't include audio, so Play is off; MIDI export and the report still work.`);
-  document.querySelector('.chord-readout')?.scrollIntoView({ block:'center', behavior:'smooth' });
+  status(`Your take from ${fmtWhen(t.ts)}. Only the notes were kept, so there is no sound to play.`);
+  $('room').scrollIntoView({ behavior:'smooth' });
+  refreshTakes();
 }
-refreshTakes();   // fill the count on load
+askForTake();
+refreshTakes();
 
 // linked from Repertoire: open a specific archived take.
 const takeHash = location.hash.match(/^#take=(\d+)$/);
 if (takeHash) {
-  setTakesOpen(true);
   reloadTake(+takeHash[1]);
 }
-// arrived from the practice plan's "Record a take" — land ready to record (scroll + highlight the button; user still taps it for the mic gesture)
+// arrived from the practice plan's "Record a take": land ready to record (the player still taps it for the mic gesture)
 else if (location.hash === '#record'){
-  const r = $('rec');
-  if (r){
-    r.scrollIntoView({ block:'center' });
-    r.focus({ preventScroll:true });
-    r.animate([{ boxShadow:'0 0 0 0 var(--accent)' },{ boxShadow:'0 0 0 6px transparent' }], { duration:1100, iterations:3 });
-    status('Ready when you are — press <b>● Record</b>, play your take, then <b>Stop</b>. After it transcribes, hit <b>Ask the Instructor</b> for one fixable thing.');
-  }
+  $('rec').focus({ preventScroll:true });
+  status('Ready when you are. When the notes appear, ask the Instructor for the one thing to fix.');
 }
 
 // surface the site-wide mic-input picker in the header (mic.js loads async via header.js)
