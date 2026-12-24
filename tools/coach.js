@@ -172,7 +172,7 @@
   .wsc-full.side-collapsed .wsc-side{display:none}
   .wsc-full.side-collapsed .wsc-hamb{display:inline-flex}
 }
-@container(max-width:560px){.wsc-newbtn span{display:none}.wsc-newbtn{padding:0}}
+@container(max-width:560px){.wsc-newbtn span{display:none}.wsc-newbtn{padding:0}.wsc-title{font-size:1.0625rem}}
 @media(max-width:460px){.wsc-newbtn span{display:none}.wsc-newbtn{padding:0}}
 @container(max-width:860px){
   .wsc-side{position:absolute;inset:0 auto 0 0;z-index:6;width:min(320px,88%);transform:translateX(-101%);visibility:hidden;transition:transform .2s,visibility 0s .2s}
@@ -543,7 +543,8 @@
 .wsc-ceremony .wsc-cer-sub{color:var(--muted)}
 .wsc-ceremony input{height:42px;padding:0 12px;border:1px solid var(--field-line);border-radius:var(--r);background:var(--bg);color:inherit;font:inherit}
 .wsc-ps-toast{bottom:16px;padding:12px 18px}
-@media(max-width:560px){.wsc-ps-note{display:none}.wsc-ps-time{font-size:1.375rem}}
+@media(max-width:560px){.wsc-ps-note{display:none}.wsc-ps-time{font-size:1.375rem}
+  .wsc-ps-ctl{gap:6px 5px}.wsc-ps-tbtn{min-width:36px}.wsc-ps-open{order:1;flex:1 1 100%}}
 `;
     document.head.appendChild(s);
   }
@@ -726,12 +727,12 @@
       wasDue = due;
       psEl.classList.toggle('due', due);
       time.textContent = due ? '+' + fmtCountdown(-left) : fmtCountdown(left);
-      time.style.opacity = st.paused ? '.55' : '';
+      time.style.opacity = st.paused ? '.75' : '';
       fill.style.width = (Math.min(1, elapsed / total) * 100).toFixed(2) + '%';
       eyebrow.textContent = st.paused
-        ? 'Step ' + (st.cur + 1) + ' of ' + stepCount + ' · paused'
+        ? 'Step ' + (st.cur + 1) + ' of ' + stepCount + ', paused'
         : due
-          ? (isLast ? 'Time — last step done. Finish up' : 'Step ' + (st.cur + 1) + ' done — next: ' + nextTitle)
+          ? (isLast ? 'Time. That was the last step' : 'Step ' + (st.cur + 1) + ' done. Next: ' + nextTitle)
           : 'Step ' + (st.cur + 1) + ' of ' + stepCount;
     }
     tick();
