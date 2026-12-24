@@ -50,8 +50,7 @@
   .better b{white-space:nowrap}
   .guitar{display:grid;grid-template-columns:minmax(110px,150px) 1fr;gap:20px;align-items:center}
   .guitar figure{margin:0;aspect-ratio:3/4;overflow:hidden;display:grid;place-items:center}
-  .guitar img{width:100%;height:100%;object-fit:cover;mix-blend-mode:multiply;filter:saturate(.25) contrast(1.1)}
-  .dark .guitar img{mix-blend-mode:screen;filter:saturate(.35) contrast(1.15)}
+  .guitar img{width:100%;height:100%;object-fit:contain}
   .guitar b{display:block;font-weight:500;font-size:1.375rem;line-height:1.15;letter-spacing:-.02em}
   .guitar p{margin:8px 0 14px;color:var(--muted)}
   .guitar select{width:100%}
@@ -190,11 +189,10 @@ fetch('../student/gear.json').then(r=>r.ok?r.json():Promise.reject()).then(d=>{
     const g=guitars.find(x=>x.id===id)||guitars[0], s=g.specs||{}; cur=g.id; sel.value=g.id;
     $('gName').textContent=g.name||g.model||'Guitar';
     $('gSpec').textContent=[[g.brand,g.model].filter(Boolean).join(' '),s.tuning,s.strings].filter(Boolean).join(', ');
-    const dark=document.documentElement.classList.contains('dark')?'-dark':'';
-    $('gPic').innerHTML=`<img src="../assets/guitars/${esc(g.id)}${dark}-thumb.png" alt="">`;
+    $('gPic').innerHTML=`<img class="ink" src="../assets/guitars/${esc(g.id)}.png" alt="">`;
     $('gPic').firstChild.onerror=function(){ this.remove(); $('gPic').innerHTML=WoodshedSleeves.art('gear'); };
   }
-  show(cur); document.addEventListener('lighting',()=>show(cur));
+  show(cur);
   sel.onchange=()=>{ const id=sel.value;
     fetch('/api/gear',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({updated:Stats.today(),currentGuitarId:id,gear:d.gear||[]})})
       .then(r=>r.ok?r.json():Promise.reject()).then(()=>{ d.currentGuitarId=id; show(id); })

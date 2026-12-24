@@ -102,6 +102,8 @@
       +'<label class="set-row" data-slot="voice" hidden><span>Instrument voice</span></label>'
       +'<label class="set-row" data-slot="mic" hidden><span>Microphone</span></label>';
     document.body.insertBefore(header,document.body.firstChild); document.body.appendChild(pop);
+    // .ink (ui.css) lifts an engraved portrait off its paper and draws it in the page's ink
+    document.body.insertAdjacentHTML('beforeend','<svg class="sr" aria-hidden="true"><filter id="ink" x="0" y="0" width="1" height="1" color-interpolation-filters="sRGB"><feColorMatrix values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -.7 -1.4 -.25 1.55 0"/><feComponentTransfer result="lines"><feFuncA type="linear" slope="1.25"/></feComponentTransfer><feGaussianBlur stdDeviation="4" result="solid"/><feComposite in="lines" in2="solid" operator="arithmetic" k2="1" k3="-.75" result="drawn"/><feFlood style="flood-color:var(--ink)"/><feComposite operator="in" in2="drawn"/></filter><filter id="ink-small" x="0" y="0" width="1" height="1" color-interpolation-filters="sRGB"><feColorMatrix values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -.9 -1.8 -.3 2.2 0" result="drawn"/><feFlood style="flood-color:var(--ink)"/><feComposite operator="in" in2="drawn"/></filter></svg>');
     var over=function(){ header.classList.toggle('over',scrollY>8); };
     addEventListener('scroll',over,{passive:true}); over();
     pop.querySelectorAll('.lamp button').forEach(function(b){ b.addEventListener('click',function(){ setLighting(b.dataset.lamp); }); });

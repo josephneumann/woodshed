@@ -141,7 +141,7 @@ svg.li{display:inline-block;width:1.15em;height:1.15em;min-width:0;max-width:non
 .hdr-tabs a,.hdr-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:44px;min-width:44px;padding:0 13px;border:0;border-radius:var(--r);
   background:none;color:inherit;font:inherit;font-size:.9375rem;font-weight:480;text-decoration:none;white-space:nowrap;cursor:pointer}
 .hdr-tabs a:hover,.hdr-btn:hover,.hdr-home:hover{background:color-mix(in srgb,var(--ink) 9%,transparent)}
-.hdr-tabs a[aria-current]{background:color-mix(in srgb,var(--ink) 14%,transparent)}
+.hdr-tabs a[aria-current]{background:color-mix(in srgb,var(--ink) 11%,transparent)}
 .hdr-gap{flex:1 1 auto}
 .hdr-actions{display:flex;align-items:center;gap:2px}
 .hdr-btn.icon{padding:0}

@@ -1,258 +1,161 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-area="songs">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gear, The Woodshed</title>
 <link rel="stylesheet" href="theme.css">
+<link rel="stylesheet" href="ui.css">
 <script>(function(){try{var t=localStorage.getItem('theme');if(t==='dark'||(!t&&matchMedia('(prefers-color-scheme:dark)').matches))document.documentElement.classList.add('dark');}catch(e){}})();</script>
 <script src="header.js" defer></script>
-<title>Gear Library · The Woodshed</title>
 <style>
-  :root{--accent2:#7e95b3}
-  *{box-sizing:border-box}
-  body{margin:0;font-family:var(--font-ui);background:var(--bg);color:var(--ink);padding:24px;display:flex;justify-content:center;-webkit-font-smoothing:antialiased}
-  .wrap{width:100%;max-width:1040px}
-  .panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:22px;margin-bottom:16px}
-  .filters{display:flex;gap:14px;flex-wrap:wrap;align-items:center}
-  input[type=search],input[type=text],select,textarea{background:var(--panel2);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:8px 11px;font-size:14px;font-family:inherit}
-  input[type=search]{min-width:220px;flex:1}
-  textarea{font-family:ui-monospace,'SF Mono',Menlo,Consolas,monospace}
-  .chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:14px}
-  .chip{background:var(--panel2);color:var(--muted);border:1px solid var(--line);border-radius:20px;padding:6px 12px;font-size:12.5px;cursor:pointer}
-  .chip.sel{background:var(--panel);color:var(--ink);border:1px solid var(--line);font-weight:600;box-shadow:0 1px 2px hsl(26 30% 8%/.12)}
-  .counts{font-size:12.5px;color:var(--muted);margin-left:auto}
-  .btn{background:var(--accent);color:#1a1407;border:none;border-radius:8px;padding:9px 14px;font-size:13.5px;font-weight:600;cursor:pointer}
-  .btn.ghost{background:var(--panel2);color:var(--ink);border:1px solid var(--line);font-weight:500}
-  .btn.ghost:hover{border-color:var(--accent)}
-  .btn.paste{background:color-mix(in srgb,var(--accent) 20%,var(--panel2));color:var(--ink);border:1px solid var(--accent);font-weight:600}
-  .btn.paste:hover{background:color-mix(in srgb,var(--accent) 30%,var(--panel2))}
-  .actions{display:flex;gap:14px;flex-wrap:wrap;margin-top:14px;align-items:center}
-
-  /* save indicator */
-  .saver{font-size:12px;color:var(--muted);display:inline-flex;align-items:center;gap:6px;min-height:18px}
-  .saver .dot{width:7px;height:7px;border-radius:50%;background:var(--muted);flex:none}
-  .saver.saving .dot{background:var(--accent)}
-  .saver.saved .dot{background:var(--good)}
-  .saver.error .dot{background:var(--bad)}
-  .saver.readonly .dot{background:var(--muted)}
-  .saver.error{color:var(--bad)}
-
-  /* table */
-  .tablewrap{overflow-x:auto}
-  table{width:100%;border-collapse:collapse;font-size:14px}
-  thead th{text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);font-weight:600;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
-  thead th.sortable{cursor:pointer;user-select:none}
-  thead th.sortable:hover{color:var(--ink)}
-  thead th .arrow{opacity:.5;font-size:10px;margin-left:3px}
-  thead th.activesort{color:var(--accent)}
-  tbody td{padding:11px 10px;border-bottom:1px solid var(--line);vertical-align:top}
-  tbody tr:hover{background:var(--panel2)}
-  tbody tr.current{background:color-mix(in srgb,var(--accent) 10%,transparent)}
-  tbody tr.current:hover{background:color-mix(in srgb,var(--accent) 16%,transparent)}
-  .ico{font-size:20px;line-height:1;display:inline-flex;align-items:center}
-  .nm{font-weight:600}
-  .nm .badge-cur{font-size:10px;color:#1a1407;background:var(--accent);border-radius:20px;padding:1px 8px;margin-left:7px;font-weight:700;vertical-align:middle}
-  .bm{color:var(--muted);font-size:12.5px;margin-top:2px}
-  /* full Instructor notes hide behind a quiet "details" toggle under the blurb */
-  .notestoggle{background:none;border:0;padding:0;margin-top:3px;font:inherit;font-size:11.5px;color:hsl(var(--brand-strong));cursor:pointer;text-decoration:underline dotted;text-underline-offset:2px}
-  .notesfull{color:var(--muted);font-size:12.5px;line-height:1.55;margin-top:5px;padding:8px 10px;background:hsl(var(--secondary));border-left:2px solid hsl(var(--brand)/.45);border-radius:0 6px 6px 0;max-width:52ch}
-  .kindcell{text-transform:capitalize}
-  .specs{color:var(--ink);font-size:13px;line-height:1.5}
-  .specs .k{color:var(--muted)}
-  .tags{display:flex;gap:4px;flex-wrap:wrap}
-  .tag{font-size:10.5px;color:var(--accent2);border:1px solid var(--line);border-radius:20px;padding:1px 8px}
-  .rowctl{display:flex;gap:4px;align-items:center;justify-content:flex-end}
-  .iconbtn{background:none;border:1px solid var(--line);border-radius:7px;color:var(--muted);cursor:pointer;font-size:13px;padding:4px 8px;white-space:nowrap}
-  .iconbtn:hover{border-color:var(--accent);color:var(--ink)}
-  .iconbtn.on{color:var(--accent);border-color:var(--accent)}
-  .empty{color:var(--muted);font-size:13px;padding:18px 4px;text-align:center}
-  /* guitar portrait thumbs (assets/guitars/<id>.png, generated — BRAND.md Style C) */
-  .gthumb{width:48px;height:64px;object-fit:cover;border-radius:5px;border:1px solid var(--line);cursor:zoom-in;display:block;background:#f1e7d3;box-shadow:var(--shadow-sm)}
-  .gthumb:hover{border-color:hsl(var(--brand)/.6)}
-  /* dark mode shows the blueprint-plate variants (<id>-dark.png): espresso ground, brass edge */
-  .dark .gthumb{background:hsl(26 20% 7%);border-color:hsl(35 30% 26%);box-shadow:inset 0 0 0 1px hsl(38 40% 40%/.18),var(--shadow-sm)}
-  .dark .gthumb:hover{border-color:hsl(38 60% 45%)}
-  .dark .glight{background:hsl(26 30% 3%/.85)}
-  .glight{position:fixed;inset:0;background:hsl(26 30% 5%/.78);display:flex;align-items:center;justify-content:center;z-index:100;cursor:zoom-out;padding:24px}
-  .glight img{max-height:88vh;max-width:min(88vw,640px);border-radius:12px;box-shadow:0 24px 70px -20px hsl(20 40% 2%/.9)}
-  svg.li{display:inline-block;width:1em;height:1em;min-width:0;max-width:none;stroke:currentColor;stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round;vertical-align:-0.12em;flex:none}
-
-  /* form */
-  .form{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-  .form .full{grid-column:1/-1}
-  .form label{font-size:12px;color:var(--muted);display:block;margin-bottom:3px}
-  .form input,.form select,.form textarea{width:100%}
-  .specfields{display:none;grid-column:1/-1;grid-template-columns:1fr 1fr;gap:10px;border-top:1px dashed var(--line);padding-top:10px;margin-top:2px}
-  .specfields.on{display:grid}
-  .specfields h4{grid-column:1/-1;margin:0;font-size:11px;text-transform:uppercase;letter-spacing:.5px;color:var(--accent)}
-  .hint{font-size:12.5px;color:var(--muted);line-height:1.5;margin-top:8px}
-
-  /* bulk-add panel */
-  .bulk label{font-size:12px;color:var(--muted);display:block;margin-bottom:5px}
-  .bulk textarea{width:100%;font-size:13px;line-height:1.5}
-  .bulk-preview{font-size:12.5px;color:var(--muted);line-height:1.5;margin:10px 0 2px;min-height:18px}
-  .bulk-preview b{color:var(--ink)}
-  .bulk-preview .warn{color:var(--accent)}
-
-  /* toast */
-  #toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(12px);background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:10px 16px;font-size:13px;box-shadow:var(--shadow-md);opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:50}
-  #toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
-
-  @media(max-width:620px){
-    .form,.specfields.on{grid-template-columns:1fr}
-    body{padding:14px}
-  }
+  /* the guitars themselves, standing in the mist */
+  .pic .ink{filter:url(#ink-small)}
+  #saver:empty{display:none}
+  .now{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:16px 40px;padding:clamp(16px,2.6vw,36px) var(--gut) 0}
+  .now h2{margin:0;max-width:20ch;font-weight:var(--w-display);font-size:clamp(2rem,4.2vw,3.75rem);line-height:1.03;letter-spacing:-.03em}
+  .now p{margin:10px 0 0;font-size:1.0625rem;max-width:60ch}
+  .lamp-dot{display:inline-block;width:9px;height:9px;margin-right:9px;border-radius:50%;background:var(--accent)}
+  .lineup{flex:1;display:flex;justify-content:safe center;align-items:flex-end;padding:20px var(--gut) 0;overflow-x:auto;overflow-y:hidden;scrollbar-width:none}
+  .g{position:relative;flex:1 1 0;min-width:168px;max-width:252px;padding:0;border:0;background:none;color:inherit;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:6px;border-radius:var(--r)}
+  .g img,.g svg{width:min(182%,45svh);max-width:none;aspect-ratio:3/4;pointer-events:none;opacity:.45;transition:opacity .2s}
+  .g:hover img,.g:hover svg{opacity:.7}
+  .g[aria-pressed=true] img,.g[aria-pressed=true] svg{opacity:1}
+  .g svg{fill:none;stroke:currentColor;stroke-width:1.2}
+  .g span{min-height:2.6em;padding:0 8px;font-size:.9375rem;line-height:1.3;text-align:center}
+  .g[aria-pressed=true] span{font-weight:560}
+  .g:focus-visible{outline-offset:-3px}
+  .specs{display:grid;grid-template-columns:auto 1fr;gap:10px 28px;margin:0}
+  .specs dt{color:var(--muted)}.specs dd{margin:0}
+  .find{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;margin-bottom:22px}
+  .find input{flex:1 1 260px}
+  .item .pic{flex:none;width:72px;height:96px;padding:0;border:0;background:none;color:inherit;cursor:zoom-in}
+  .item .pic img{display:block;width:100%;height:100%}
+  .item .set{flex:1 1 0;min-width:0}
+  .item .tag{margin:8px 6px 0 0}
+  .item .full{margin-top:10px;max-width:68ch;line-height:1.55;color:var(--ink)}
+  .link{padding:4px 0;border:0;background:none;color:inherit;font:inherit;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px;cursor:pointer}
+  @media(max-width:760px){.item{align-items:flex-start}.item .set{flex-basis:100%;margin-left:92px}.item .acts{margin-left:92px}}
+  @media(max-width:560px){.now .row{width:100%}.now .go{flex:1 1 100%}}
+  .form h3{margin:8px 0 0}
+  .form>.row{margin-top:4px}
+  #plate{width:min(660px,calc(100vw - 32px));padding:0;overflow:hidden;cursor:zoom-out}
+  #plate img{display:block;width:100%;max-height:calc(100dvh - 32px);object-fit:contain}
+  #toast{position:fixed;z-index:70;left:50%;bottom:26px;translate:-50%;max-width:calc(100vw - 32px);padding:12px 20px;border-radius:var(--r);background:var(--ink);color:var(--bg)}
 </style>
 </head>
 <body>
-<div class="wrap">
-  <div class="masthead"><img class="masthead-plate" src="../assets/plates/plate-reference.png" alt="">
-    <div class="kicker">The Woodshed · Gear</div>
-    <h1>Gear Library</h1>
-    <p class="sub">Your guitars, amps &amp; pedals — with tunings and tone settings. Set your <b>current guitar</b> so The Instructor tunes the right instrument.</p>
-  </div>
-  <hr class="fretline">
-
-  <div class="panel">
-    <div class="filters">
-      <input type="search" id="search" placeholder="Search name, brand, model, tuning, settings, tags…">
-      <span class="counts tab-num" id="counts"></span>
+<main>
+<section class="field">
+  <h1 class="sr">Gear</h1>
+  <div class="now" id="now"></div>
+  <div class="lineup" id="lineup" role="group" aria-label="Your guitars"></div>
+</section>
+<div class="page">
+  <div class="banner" id="offline" hidden style="margin-bottom:40px"><div class="main">Your gear is showing from the file, but it cannot be saved right now. Start the app through its local server to keep changes.</div></div>
+  <section class="cols" id="about"></section>
+  <section>
+    <div class="head-row" style="margin-bottom:20px">
+      <h2 style="margin:0">Everything else</h2>
+      <div class="row"><span class="muted status" id="saver" role="status"></span><button class="btn" id="bulkBtn">Paste a list</button><button class="btn" id="addBtn">Add gear</button></div>
     </div>
-    <div class="chips" id="chips"></div>
-    <div class="actions">
-      <button class="btn" id="addBtn">+ Add gear</button>
-      <button class="btn paste" id="bulkBtn"><svg class="li" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1"/><line x1="8" y1="12" x2="16" y2="12"/><line x1="8" y1="16" x2="13" y2="16"/></svg> Paste a list</button>
-      <button class="btn ghost" id="exportBtn"><svg class="li" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg> Export gear.json</button>
-      <button class="btn ghost" id="importBtn"><svg class="li" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/></svg> Import JSON</button>
-      <input type="file" id="importFile" accept="application/json" style="display:none">
-      <span class="saver" id="saver"><span class="dot"></span><span id="saverText">Loading…</span></span>
+    <div class="find">
+      <input type="search" id="search" placeholder="Search all your gear" aria-label="Search by name, brand, tuning, setting or tag">
+      <div class="chips" id="chips"></div>
+      <label class="row muted">Sort by <select id="sort"><option value="kind">kind</option><option value="name">name</option><option value="brand">brand</option></select></label>
+      <button class="btn" id="dirBtn"></button>
     </div>
-  </div>
-
-  <!-- add / edit form -->
-  <div class="panel" id="formPanel" style="display:none">
-    <div class="form">
-      <div><label>Kind</label><select id="f-kind">
-        <option value="guitar">Guitar / bass</option>
-        <option value="amp">Amp</option>
-        <option value="pedal">Pedal</option>
-      </select></div>
-      <div><label>Name / nickname</label><input type="text" id="f-name" placeholder="e.g. Main Strat"></div>
-      <div><label>Brand</label><input type="text" id="f-brand" placeholder="Fender"></div>
-      <div><label>Model</label><input type="text" id="f-model" placeholder="Player Stratocaster"></div>
-
-      <!-- guitar specs -->
-      <div class="specfields" data-kind="guitar">
-        <h4>Guitar specs</h4>
-        <div><label>Type</label><select id="g-type"><option value="electric">electric</option><option value="acoustic">acoustic</option><option value="classical">classical</option><option value="bass">bass</option></select></div>
-        <div><label>Tuning</label><input type="text" id="g-tuning" placeholder="E Standard / Drop D / Eb"></div>
-        <div><label>Strings (gauge)</label><input type="text" id="g-strings" placeholder=".010–.046"></div>
-        <div><label>Pickups</label><input type="text" id="g-pickups" placeholder="SSS / HH / P90"></div>
-        <div><label>Scale length</label><input type="text" id="g-scaleLength" placeholder="25.5&quot;"></div>
-        <div><label>Action</label><input type="text" id="g-action" placeholder="low / medium"></div>
-      </div>
-
-      <!-- amp specs (Blues Jr IV panel: Volume · Fat · Treble · Bass · Middle · Master · Reverb) -->
-      <div class="specfields" data-kind="amp">
-        <h4>Amp specs &amp; go-to setting</h4>
-        <div><label>Type</label><select id="a-type"><option value="tube">tube</option><option value="solid-state">solid-state</option><option value="modeling">modeling</option></select></div>
-        <div><label>Channel</label><input type="text" id="a-channel" placeholder="Clean / Drive"></div>
-        <div><label>Volume</label><input type="text" id="a-volume" placeholder="3"></div>
-        <div><label style="display:flex;align-items:center;gap:6px;margin-top:18px"><input type="checkbox" id="a-fat" style="width:auto"> Fat switch</label></div>
-        <div><label>Treble</label><input type="text" id="a-treble" placeholder="6"></div>
-        <div><label>Bass</label><input type="text" id="a-bass" placeholder="5"></div>
-        <div><label>Middle</label><input type="text" id="a-middle" placeholder="6"></div>
-        <div><label>Master</label><input type="text" id="a-master" placeholder="4"></div>
-        <div><label>Reverb</label><input type="text" id="a-reverb" placeholder="2"></div>
-        <div><label>Wattage</label><input type="text" id="a-wattage" placeholder="25W"></div>
-      </div>
-
-      <!-- pedal specs -->
-      <div class="specfields" data-kind="pedal">
-        <h4>Pedal specs &amp; setting</h4>
-        <div><label>Type</label><select id="p-type"><option value="overdrive">overdrive</option><option value="distortion">distortion</option><option value="fuzz">fuzz</option><option value="boost">boost</option><option value="compressor">compressor</option><option value="eq">eq</option><option value="modulation">modulation</option><option value="delay">delay</option><option value="reverb">reverb</option><option value="wah">wah</option><option value="octave">octave</option><option value="looper">looper</option><option value="gate">gate</option><option value="tuner">tuner</option><option value="other">other</option></select></div>
-        <div><label>Position in chain</label><input type="text" id="p-position" placeholder="front of amp, after tuner"></div>
-        <div class="full"><label>Settings (knob positions)</label><input type="text" id="p-settings" placeholder="Drive 9 o'clock, Tone 12, Level 1 o'clock"></div>
-      </div>
-
-      <div class="full"><label>Tags (comma-separated)</label><input type="text" id="f-tags" placeholder="blues, main, boost"></div>
-      <div class="full"><label>Short description</label><input id="f-blurb" placeholder="one line shown in the table — what it is in a breath"></div>
-      <div class="full"><label>Instructor notes</label><textarea id="f-notes" rows="4" placeholder="the deep background — how it works, its tone, how it's typically used; the Instructor reads this"></textarea></div>
-    </div>
-    <div class="actions">
-      <button class="btn" id="saveBtn">Save</button>
-      <button class="btn ghost" id="cancelBtn">Cancel</button>
-      <span id="editId" style="display:none"></span>
-    </div>
-    <div class="hint">Saved to <code>student/gear.json</code> on this server, so The Instructor sees your gear immediately.</div>
-  </div>
-
-  <!-- bulk-add ("paste a list") panel -->
-  <div class="panel bulk" id="bulkPanel" style="display:none">
-    <label for="bulkText">Paste your pedals / gear — one per line</label>
-    <textarea id="bulkText" rows="8" placeholder="Strymon Timeline&#10;Klon KTR — overdrive&#10;Boss TU-3, tuner&#10;EHX Big Muff (fuzz)&#10;Fender Blues Junior — amp"></textarea>
-    <div class="bulk-preview" id="bulkPreview">Paste some lines to see a preview.</div>
-    <div class="actions">
-      <button class="btn" id="bulkAddBtn">Add all</button>
-      <button class="btn ghost" id="bulkCancelBtn">Cancel</button>
-    </div>
-    <div class="hint">Each line becomes an item. Separators — em-dash, hyphen, comma or (parens) — split the name from a type hint; the type is guessed from keywords when absent. Names already in your library are skipped. Everything is a <b>pedal</b> unless the line names a guitar or amp.</div>
-  </div>
-
-  <div class="panel">
-    <div class="tablewrap">
-      <table>
-        <thead><tr id="head"></tr></thead>
-        <tbody id="rows"></tbody>
-      </table>
-    </div>
-    <div class="empty" id="empty" style="display:none">No gear matches. Adjust the search/filter, or add some.</div>
-  </div>
+    <p class="muted" id="counts" role="status"></p>
+    <ul class="rows" id="rows"></ul>
+    <p class="empty" id="empty" hidden></p>
+  </section>
+  <section>
+    <h2>Keep a copy</h2>
+    <p class="note">The file holds every guitar, amp and pedal, with settings. Importing one adds what is new and updates what matches.</p>
+    <div class="row"><button class="btn" id="exportBtn">Export gear.json</button><button class="btn" id="importBtn">Import a file</button></div>
+    <input type="file" id="importFile" accept="application/json" hidden>
+  </section>
 </div>
-<div id="toast"></div>
+
+<dialog id="formPanel" aria-labelledby="formTitle">
+  <h2 id="formTitle"></h2>
+  <div class="form">
+    <div class="two">
+      <label class="ctl"><span>Kind</span><select id="f-kind"><option value="guitar">Guitar or bass</option><option value="amp">Amp</option><option value="pedal">Pedal</option></select></label>
+      <label class="ctl"><span>Name</span><input type="text" id="f-name" placeholder="Main Strat"></label>
+      <label class="ctl"><span>Brand</span><input type="text" id="f-brand" placeholder="Fender"></label>
+      <label class="ctl"><span>Model</span><input type="text" id="f-model" placeholder="Player Stratocaster"></label>
+    </div>
+    <div class="two specfields" data-kind="guitar">
+      <label class="ctl"><span>Type</span><select id="g-type"><option value="electric">Electric</option><option value="acoustic">Acoustic</option><option value="classical">Classical</option><option value="bass">Bass</option></select></label>
+      <label class="ctl"><span>Tuning</span><input type="text" id="g-tuning" placeholder="E standard, drop D, E♭"></label>
+      <label class="ctl"><span>String gauge</span><input type="text" id="g-strings" placeholder=".010 to .046"></label>
+      <label class="ctl"><span>Pickups</span><input type="text" id="g-pickups" placeholder="SSS, HH, P90"></label>
+      <label class="ctl"><span>Scale length</span><input type="text" id="g-scaleLength" placeholder="25.5&quot;"></label>
+      <label class="ctl"><span>Action</span><input type="text" id="g-action" placeholder="Low, medium"></label>
+    </div>
+    <div class="two specfields" data-kind="amp">
+      <label class="ctl"><span>Type</span><select id="a-type"><option value="tube">Tube</option><option value="solid-state">Solid-state</option><option value="modeling">Modeling</option></select></label>
+      <label class="ctl"><span>Channel</span><input type="text" id="a-channel" placeholder="Clean / Drive"></label>
+      <label class="ctl"><span>Wattage</span><input type="text" id="a-wattage" placeholder="25W"></label>
+      <label class="tog"><input type="checkbox" id="a-fat">Fat switch on</label>
+      <label class="ctl"><span>Volume</span><input type="text" id="a-volume" placeholder="3"></label>
+      <label class="ctl"><span>Treble</span><input type="text" id="a-treble" placeholder="6"></label>
+      <label class="ctl"><span>Bass</span><input type="text" id="a-bass" placeholder="5"></label>
+      <label class="ctl"><span>Middle</span><input type="text" id="a-middle" placeholder="6"></label>
+      <label class="ctl"><span>Master</span><input type="text" id="a-master" placeholder="4"></label>
+      <label class="ctl"><span>Reverb</span><input type="text" id="a-reverb" placeholder="2"></label>
+    </div>
+    <div class="two specfields" data-kind="pedal">
+      <label class="ctl"><span>Type</span><select id="p-type"><option value="overdrive">Overdrive</option><option value="distortion">Distortion</option><option value="fuzz">Fuzz</option><option value="boost">Boost</option><option value="compressor">Compressor</option><option value="eq">EQ</option><option value="modulation">Modulation</option><option value="delay">Delay</option><option value="reverb">Reverb</option><option value="wah">Wah</option><option value="octave">Octave</option><option value="looper">Looper</option><option value="gate">Gate</option><option value="tuner">Tuner</option><option value="other">Other</option></select></label>
+      <label class="ctl"><span>Place in the chain</span><input type="text" id="p-position" placeholder="After the tuner"></label>
+      <div style="grid-column:1/-1"><label class="ctl"><span>Knob settings</span><input type="text" id="p-settings" placeholder="Drive: 4, Tone: 6, Level: 7"></label></div>
+    </div>
+    <label class="ctl"><span>Tags, separated by commas</span><input type="text" id="f-tags" placeholder="blues, main, boost"></label>
+    <label class="ctl"><span>In one line</span><input type="text" id="f-blurb" placeholder="What it is, in a breath"></label>
+    <label class="ctl"><span>Notes for the Instructor</span><textarea id="f-notes" rows="4" placeholder="How it works, how it sounds, what you use it for"></textarea></label>
+    <p class="bad" id="formErr" role="alert" hidden>Give it a name first.</p>
+    <div class="row"><button class="go" id="saveBtn">Save</button><button class="btn" id="cancelBtn">Cancel</button></div>
+  </div>
+</dialog>
+
+<dialog id="bulkPanel" aria-labelledby="bulkTitle">
+  <h2 id="bulkTitle">Paste a list</h2>
+  <div class="form">
+    <label class="ctl"><span>One piece of gear per line</span><textarea id="bulkText" rows="8" placeholder="Strymon Timeline&#10;Klon KTR, overdrive&#10;Boss TU-3, tuner&#10;EHX Big Muff (fuzz)&#10;Fender Blues Junior, amp"></textarea></label>
+    <p class="status" id="bulkPreview" role="status" style="margin:0"></p>
+    <p class="note" style="margin:0">Put the type after a comma or in brackets, or leave it out and it is guessed from the name. A line counts as a pedal unless it names a guitar or an amp. Anything you already have is skipped.</p>
+    <div class="row"><button class="go" id="bulkAddBtn">Add them</button><button class="btn" id="bulkCancelBtn">Cancel</button></div>
+  </div>
+</dialog>
+<dialog id="plate" aria-label="Portrait"><img id="plateImg" alt=""></dialog>
+<div id="toast" role="status" hidden></div>
+</main>
 <script>
 const $=id=>document.getElementById(id);
-const KSVG={
-  guitar:'<svg class="li" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>',
-  amp:'<svg class="li" viewBox="0 0 24 24" aria-hidden="true"><rect width="16" height="20" x="4" y="2" rx="2"/><circle cx="12" cy="14" r="4"/><path d="M12 6h.01"/></svg>',
-  pedal:'<svg class="li" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="2"/></svg>',
-};
-const KINDS=[['all','All'],['guitar','Guitars'],['amp','Amps'],['pedal','Pedals']];
-const COLS=[
-  {key:'icon',label:'',sort:false},
-  {key:'name',label:'Name',sort:true},
-  {key:'kind',label:'Kind',sort:true},
-  {key:'brand',label:'Brand / model',sort:true},
-  {key:'specs',label:'Key specs',sort:false},
-  {key:'tags',label:'Tags',sort:false},
-  {key:'ctl',label:'',sort:false},
-];
+const KINDS=[['all','Amps and pedals'],['guitar','Guitars'],['amp','Amps'],['pedal','Pedals']];
 
 // ---- server-backed state (student/gear.json is canonical) ----
 let gear=[];                 // in-memory gear array
 let currentGuitarId='';      // lives ONLY in the file
-let loaded=false, readOnly=false;
+let viewId='';               // the guitar being looked at, not saved
+let editId='';               // the item in the form, '' when adding
+let readOnly=false;
 let q='', kindFilter='all', sortKey='kind', sortDir=1;
 
 const API_URL='/api/gear';
 
-// ---- save indicator ----
-function setSaver(state,text){
-  const el=$('saver');if(!el)return;
-  el.className='saver'+(state?' '+state:'');
-  $('saverText').textContent=text;
-}
+function setSaver(text,bad){ $('saver').textContent=text; $('saver').classList.toggle('bad',!!bad); }
 function toast(msg){
-  const t=$('toast');if(!t)return;
-  t.textContent=msg;t.classList.add('show');
-  clearTimeout(toast._t);toast._t=setTimeout(()=>t.classList.remove('show'),2600);
+  const t=$('toast');t.textContent=msg;t.hidden=false;
+  clearTimeout(toast._t);toast._t=setTimeout(()=>{t.hidden=true;},2600);
 }
 
 // ---- debounced PUT of the whole file ----
 let saveTimer=null, saveInFlight=false, saveAgain=false;
 function scheduleSave(){
   if(readOnly)return;
-  setSaver('saving','Saving…');
+  setSaver('Saving');
   clearTimeout(saveTimer);
   saveTimer=setTimeout(doSave,800);
 }
@@ -264,10 +167,10 @@ async function doSave(){
   try{
     const r=await fetch(API_URL,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
     if(!r.ok){const d=await r.json().catch(()=>({}));throw new Error(d.error||('HTTP '+r.status));}
-    setSaver('saved','Saved');
+    setSaver('Saved');
   }catch(err){
-    setSaver('error','Save failed — retry');
-    toast('Could not save: '+(err&&err.message?err.message:err));
+    setSaver('Not saved',true);
+    toast('Your change was not saved ('+(err&&err.message?err.message:err)+'). Edit anything to try again.');
   }finally{
     saveInFlight=false;
     if(saveAgain){saveAgain=false;doSave();}
@@ -278,21 +181,28 @@ function localDate(){const d=new Date();const p=n=>String(n).padStart(2,'0');ret
 // ---- current guitar ----
 function setCurrent(id){currentGuitarId=id;render();scheduleSave();}
 
-function esc(s){return String(s==null?'':s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));}
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
+const brandModel=r=>[r.brand,r.model].filter(Boolean).join(' ');
 
-// most tone-relevant spec summary per kind
+// the settings that matter to the tone, as a sentence
 function keySpecs(r){
   const s=r.specs||{};
-  if(r.kind==='guitar')return [['tuning',s.tuning],['strings',s.strings],['pickups',s.pickups]];
-  if(r.kind==='amp')return [['type',s.type],['vol',s.volume],['fat',s.fat?'on':null],['EQ (T/B/M)',[s.treble,s.bass,s.middle].filter(v=>v!=null&&v!=='').join('/')||null],['master',s.master],['rev',s.reverb],['ch',s.channel]];
-  if(r.kind==='pedal')return [['type',s.type],['set',s.settings]];
-  return Object.entries(s);
+  if(r.kind==='amp'){
+    const knobs=['volume','treble','bass','middle','master','reverb'].filter(k=>s[k]!=null&&s[k]!=='').map(k=>k+' '+s[k]);
+    if(s.fat)knobs.push('fat on');
+    const t=knobs.join(', ');
+    return [s.type,s.channel,t&&t[0].toUpperCase()+t.slice(1)].filter(Boolean);
+  }
+  if(r.kind==='pedal')return [s.type,s.settings,s.position].filter(Boolean);
+  return [s.tuning,s.strings,s.pickups&&'Pickups: '+s.pickups].filter(Boolean);
 }
 function specSearchText(r){return Object.entries(r.specs||{}).map(([k,v])=>k+' '+v).join(' ');}
 
+
 function visible(){
   const list=gear.filter(r=>
-    (kindFilter==='all'||r.kind===kindFilter)&&
+    // guitars already stand in the line-up, so they join the list only when asked for
+    (kindFilter==='all'?(q||r.kind!=='guitar'):r.kind===kindFilter)&&
     (!q||((r.name+' '+(r.brand||'')+' '+(r.model||'')+' '+r.kind+' '+specSearchText(r)+' '+(r.tags||[]).join(' ')+' '+(r.blurb||'')+' '+(r.notes||'')).toLowerCase().includes(q)))
   );
   const cur=currentGuitarId;
@@ -305,89 +215,77 @@ function visible(){
 }
 
 function renderChips(){
-  const wrap=$('chips');wrap.innerHTML='';
   const counts={};gear.forEach(r=>counts[r.kind]=(counts[r.kind]||0)+1);
-  KINDS.forEach(([v,l])=>{
-    const n=v==='all'?gear.length:(counts[v]||0);
-    const c=document.createElement('div');c.className='chip'+(kindFilter===v?' sel':'');
-    c.textContent=`${l}${v==='all'?'':' '+n}`;
-    c.onclick=()=>{kindFilter=v;render();};
-    wrap.appendChild(c);
-  });
+  $('chips').innerHTML=KINDS.map(([v,l])=>`<button class="chip" data-kind="${v}" aria-pressed="${kindFilter===v}">${v==='all'&&q?'All gear':l}${v==='all'?'':' '+(counts[v]||0)}</button>`).join('');
+  $('sort').value=sortKey; $('dirBtn').textContent=sortDir===1?'A to Z':'Z to A';
 }
-function renderHead(){
-  $('head').innerHTML=COLS.map(c=>{
-    if(!c.sort)return `<th></th>`;
-    const active=sortKey===c.key;
-    const arrow=active?(sortDir===1?'▲':'▼'):'';
-    return `<th class="sortable${active?' activesort':''}" data-sort="${c.key}">${esc(c.label)}<span class="arrow">${arrow}</span></th>`;
-  }).join('');
-  $('head').querySelectorAll('th.sortable').forEach(th=>th.onclick=()=>{
-    const k=th.dataset.sort;
-    if(sortKey===k)sortDir*=-1;else{sortKey=k;sortDir=1;}
-    render();
-  });
+
+// ---- the line-up ----
+const BLANK='<svg viewBox="40 -30 120 160" aria-hidden="true"><path d="M95 48V-22h10v70M95 48c-14 0-30 8-28 22 1 8 6 10 6 17 0 8-12 12-12 24 0 16 18 17 39 17s39-1 39-17c0-12-12-16-12-24 0-7 5-9 6-17 2-14-14-22-28-22"/><circle cx="100" cy="84" r="10"/><path d="M88 108h24"/></svg>';
+function viewed(){ const gs=gear.filter(r=>r.kind==='guitar'); return gs.find(r=>r.id===viewId)||gs.find(r=>r.id===currentGuitarId)||gs[0]; }
+function renderLineup(){
+  const gs=gear.filter(r=>r.kind==='guitar'), g=viewed();
+  $('lineup').innerHTML=gs.map(r=>`<button class="g" data-id="${esc(r.id)}" aria-pressed="${r===g}"><img class="ink" src="../assets/guitars/${esc(r.id)}.png" alt=""><span>${r.id===currentGuitarId?'<i class="lamp-dot"></i>':''}${esc(r.name||'Unnamed')}${r.id===currentGuitarId?'<span class="sr">, in your hands</span>':''}</span></button>`).join('');
+  $('lineup').querySelectorAll('img').forEach(im=>im.onerror=()=>{ im.outerHTML=BLANK; });
+  if(!g){
+    $('now').innerHTML='<div><h2>No guitars yet</h2><p>Add the one you play most and the Instructor will fit its advice to it.</p></div><button class="go" data-act="add">Add a guitar</button>';
+    $('about').innerHTML=''; $('about').hidden=true; return;
+  }
+  const cur=g.id===currentGuitarId, s=g.specs||{};
+  $('now').innerHTML=`<div><h2>${esc(g.name||'Unnamed')}</h2><p>${cur?'<i class="lamp-dot"></i>In your hands now. ':''}${esc(brandModel(g))}</p></div>
+    <div class="row">${cur?'<button class="btn" data-act="cur">Put it down</button>':'<button class="go" data-act="cur">Play this one</button>'}<button class="btn" data-act="plate">See the portrait</button></div>`;
+  const rows=[['Type',s.type],['Tuning',s.tuning],['Strings',s.strings],['Pickups',s.pickups],['Scale length',s.scaleLength],['Action',s.action],['Tags',(g.tags||[]).join(', ')]].filter(r=>r[1]);
+  $('about').hidden=false;
+  $('about').innerHTML=`<div><h2>About this guitar</h2><div class="note">${g.blurb?`<p><b>${esc(g.blurb)}</b></p>`:''}<p>${g.notes?esc(g.notes):g.blurb?'':'Nothing written yet. Edit it to say how it sounds and what you use it for: the Instructor reads this.'}</p></div></div>
+    <div><h2>How it is set up</h2>${rows.length?`<dl class="specs">${rows.map(([k,v])=>`<dt>${k}</dt><dd>${esc(v)}</dd>`).join('')}</dl>`:'<p class="note">No tuning or strings noted yet.</p>'}<div class="row" style="margin-top:24px"><button class="btn" data-act="edit">Edit</button><button class="btn danger" data-act="del">Delete</button></div></div>`;
 }
+function showViewed(){ const b=$('lineup').querySelector('[aria-pressed=true]'); if(b)$('lineup').scrollTo({left:b.offsetLeft-($('lineup').clientWidth-b.offsetWidth)/2}); }
+$('lineup').onclick=e=>{ const b=e.target.closest('[data-id]'); if(!b)return; const id=b.dataset.id, x=$('lineup').scrollLeft; viewId=id; renderLineup(); $('lineup').scrollLeft=x; showViewed(); $('lineup').querySelector('[aria-pressed=true]').focus({preventScroll:true}); };
+$('now').onclick=$('about').onclick=e=>{ const b=e.target.closest('[data-act]'); if(b)act(b.dataset.act,viewed()); };
+
+function act(what,r){
+  if(what==='add')openForm(null);
+  else if(what==='cur')setCurrent(r.id===currentGuitarId?'':r.id);
+  else if(what==='edit')openForm(r);
+  else if(what==='del'){if(confirm(`Delete “${r.name||'this item'}”?`))removeItem(r);}
+  else if(what==='plate')openPlate(r);
+}
+
 function render(){
-  renderChips();renderHead();
-  const list=visible(),cur=currentGuitarId;
-  $('counts').innerHTML=`${list.length} shown · <b>${gear.length}</b> total`;
-  const tb=$('rows');tb.innerHTML='';
-  $('empty').style.display=list.length?'none':'block';
-  list.forEach(r=>{
-    const isCur=r.id===cur;
-    const tr=document.createElement('tr');if(isCur)tr.className='current';
-    const specHtml=keySpecs(r).filter(([k,v])=>v!=null&&v!=='').map(([k,v])=>`<span class="k">${esc(k)}</span> ${esc(v)}`).join(' · ')||'<span class="k">—</span>';
-    const canCurrent=r.kind==='guitar';
-    tr.innerHTML=`
-      <td><img class="gthumb" src="${portraitSrc(r,true)}" alt="${esc(r.name||r.kind)} portrait" decoding="async"><span class="ico gfall" title="${esc(r.kind)}" style="display:none">${KSVG[r.kind]||KSVG.guitar}</span></td>
-      <td><div class="nm">${esc(r.name||'(unnamed)')}${isCur?'<span class="badge-cur">current</span>':''}</div>${r.blurb?`<div class="bm">${esc(r.blurb)}</div>`:(r.notes?`<div class="bm">${esc(r.notes.slice(0,110))}${r.notes.length>110?'…':''}</div>`:'')}${r.notes&&r.blurb?`<button class="notestoggle" data-act="notes">details</button><div class="notesfull" hidden>${esc(r.notes)}</div>`:''}</td>
-      <td class="kindcell">${esc(r.kind)}</td>
-      <td>${esc(r.brand||'')}${r.model?`<div class="bm">${esc(r.model)}</div>`:''}</td>
-      <td class="specs">${specHtml}</td>
-      <td><div class="tags">${(r.tags||[]).map(t=>`<span class="tag">${esc(t)}</span>`).join('')}</div></td>
-      <td><div class="rowctl">
-        ${canCurrent?`<button class="iconbtn ${isCur?'on':''}" data-act="cur" title="Set as current guitar"><svg class="li" viewBox="0 0 24 24" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"${isCur?' fill="currentColor"':''}/></svg> ${isCur?'current':'set'}</button>`:''}
-        <button class="iconbtn" data-act="edit" title="Edit"><svg class="li" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></button>
-        <button class="iconbtn" data-act="del" title="Delete"><svg class="li" viewBox="0 0 24 24" aria-hidden="true"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg></button>
-      </div></td>`;
-    const b=a=>tr.querySelector(`[data-act=${a}]`);
-    const nt=b('notes');
-    if(nt)nt.onclick=()=>{const f=tr.querySelector('.notesfull');f.hidden=!f.hidden;nt.textContent=f.hidden?'details':'less';};
-    if(canCurrent)b('cur').onclick=()=>setCurrent(isCur?'':r.id);
-    b('edit').onclick=()=>openForm(r);
-    b('del').onclick=()=>{if(confirm(`Delete “${r.name||'this item'}”?`))removeItem(r);};
-    // portrait: missing dark variant → try the light plate → then the line icon; click → lightbox
-    const th=tr.querySelector('.gthumb');
-    if(th){
-      th.addEventListener('error',()=>{
-        if(/-dark-thumb\.png$/.test(th.src)&&!th.dataset.retried){th.dataset.retried='1';th.src=th.src.replace(/-dark-thumb\.png$/,'-thumb.png');return;}
-        th.style.display='none';const f=tr.querySelector('.gfall');if(f)f.style.display='';
-      });
-      th.addEventListener('click',()=>openLightbox(portraitSrc(r,false),(r.name||r.kind)+' — engraved portrait'));
-    }
-    tb.appendChild(tr);
-  });
+  const x=$('lineup').scrollLeft;
+  renderChips();renderLineup();$('lineup').scrollLeft=x;
+  const list=visible();
+  $('counts').textContent=q||kindFilter!=='all'?`${list.length} of ${gear.length} shown`:'';
+  $('counts').hidden=!$('counts').textContent;
+  $('empty').hidden=!!list.length;$('rows').hidden=!list.length;
+  $('empty').textContent=q?'Nothing matches that. Try a brand, a tuning or a type of pedal.':'Nothing here yet. Add gear one at a time, or paste a list of your pedals.';
+  $('rows').innerHTML=list.map(r=>{
+    const cur=r.id===currentGuitarId;
+    return `<li class="item" data-id="${esc(r.id)}">
+      <button class="pic" data-act="plate" aria-label="See the portrait of ${esc(r.name||r.kind)}"><img class="ink" src="../assets/${r.kind==='guitar'?'guitars':'gear'}/${esc(r.id)}-thumb.png" alt="" loading="lazy"></button>
+      <div class="main"><h3>${cur?'<i class="lamp-dot"></i>':''}${esc(r.name||'Unnamed')}</h3><p>${esc(brandModel(r))}</p>
+        ${r.blurb?`<p>${esc(r.blurb)}</p>`:r.notes?`<p>${esc(r.notes.slice(0,110))}${r.notes.length>110?'…':''}</p>`:''}
+        ${r.notes&&(r.blurb||r.notes.length>110)?`<button class="link" data-act="notes" aria-expanded="false">Read the notes</button><p class="full" hidden>${esc(r.notes)}</p>`:''}</div>
+      <div class="set">${keySpecs(r).map((t,i)=>`<div${i?' class="muted"':''}>${esc(t==='eq'?'EQ':t[0].toUpperCase()+t.slice(1))}</div>`).join('')}${(r.tags||[]).map(t=>`<span class="tag">${esc(t)}</span>`).join('')}</div>
+      <div class="acts">${r.kind==='guitar'?`<button class="btn sm" data-act="cur">${cur?'Put it down':'Play this one'}</button>`:''}<button class="btn sm" data-act="edit" aria-label="Edit ${esc(r.name)}">Edit</button><button class="btn sm danger" data-act="del" aria-label="Delete ${esc(r.name)}">Delete</button></div></li>`;
+  }).join('');
+  // nothing engraved for this one: keep the column, drop the broken picture
+  $('rows').querySelectorAll('.pic img').forEach(im=>im.onerror=()=>{ im.parentNode.style.visibility='hidden'; });
 }
-// engraved portrait path: guitars live in assets/guitars/, amp+pedals in assets/gear/;
-// dark mode swaps to the blueprint-plate variant (<id>-dark.png)
-function portraitSrc(r,thumb){
-  const dir=r.kind==='guitar'?'guitars':'gear';
-  const dark=document.documentElement.classList.contains('dark')?'-dark':'';
-  return `../assets/${dir}/${esc(r.id)}${dark}${thumb?'-thumb':''}.png`;
+$('rows').onclick=e=>{
+  const b=e.target.closest('[data-act]');if(!b)return;
+  if(b.dataset.act==='notes'){const f=b.nextElementSibling;f.hidden=!f.hidden;b.textContent=f.hidden?'Read the notes':'Hide the notes';b.setAttribute('aria-expanded',String(!f.hidden));return;}
+  act(b.dataset.act,gear.find(r=>r.id===b.closest('[data-id]').dataset.id));
+};
+
+// the full engraving, on its own paper; the night plate falls back to the day one
+function openPlate(r){
+  const src=`../assets/${r.kind==='guitar'?'guitars':'gear'}/${r.id}`, dark=document.documentElement.classList.contains('dark'), im=$('plateImg');
+  im.alt=(r.name||r.kind)+', engraved portrait';
+  im.onerror=()=>{ if(im.src.endsWith('-dark.png'))im.src=src+'.png'; else { $('plate').close(); toast('There is no portrait of this one yet.'); } };
+  im.src=src+(dark?'-dark':'')+'.png'; $('plate').showModal();
 }
-// theme toggle → re-render so every portrait swaps to the matching finish
-new MutationObserver(()=>render())
-  .observe(document.documentElement,{attributes:true,attributeFilter:['class']});
-function openLightbox(src,alt){
-  const o=document.createElement('div');o.className='glight';
-  o.innerHTML=`<img src="${src}" alt="${esc(alt)}">`;
-  const close=()=>{o.remove();document.removeEventListener('keydown',onKey);};
-  const onKey=e=>{if(e.key==='Escape')close();};
-  o.addEventListener('click',close);
-  document.addEventListener('keydown',onKey);
-  document.body.appendChild(o);
-}
+$('plate').onclick=()=>$('plate').close();
 
 // ---- add / edit ----
 const SPEC_IDS={
@@ -395,31 +293,30 @@ const SPEC_IDS={
   amp:{type:'a-type',channel:'a-channel',volume:'a-volume',fat:'a-fat',treble:'a-treble',bass:'a-bass',middle:'a-middle',master:'a-master',reverb:'a-reverb',wattage:'a-wattage'},
   pedal:{type:'p-type',position:'p-position',settings:'p-settings'},
 };
-function showSpecFields(kind){document.querySelectorAll('.specfields').forEach(el=>el.classList.toggle('on',el.dataset.kind===kind));}
+function showSpecFields(kind){document.querySelectorAll('.specfields').forEach(el=>{el.hidden=el.dataset.kind!==kind;});}
 function openForm(r){
-  $('bulkPanel').style.display='none';
-  $('formPanel').style.display='block';
   const kind=r?r.kind:'guitar';
+  editId=r?r.id:'';
+  $('formTitle').textContent=r?'Edit '+(r.name||'gear'):'Add gear'; $('formErr').hidden=true;
   $('f-kind').value=kind;showSpecFields(kind);
   $('f-name').value=r?r.name||'':'';$('f-brand').value=r?r.brand||'':'';$('f-model').value=r?r.model||'':'';
   $('f-tags').value=r?(r.tags||[]).join(', '):'';$('f-blurb').value=r?r.blurb||'':'';$('f-notes').value=r?r.notes||'':'';
   Object.values(SPEC_IDS).forEach(m=>Object.values(m).forEach(id=>{const el=$(id);if(!el)return;if(el.type==='checkbox')el.checked=false;else el.value=el.tagName==='SELECT'?el.options[0].value:'';}));
   const m=SPEC_IDS[kind],s=(r&&r.specs)||{};
-  Object.entries(m).forEach(([k,id])=>{const el=$(id);if(!el||s[k]==null)return;if(el.type==='checkbox')el.checked=!!s[k]&&s[k]!=='false';else el.value=s[k];});
-  $('editId').textContent=r?r.id:'';
-  $('formPanel').scrollIntoView({behavior:'smooth',block:'nearest'});
+  Object.entries(m).forEach(([k,id])=>{const el=$(id);if(!el||s[k]==null)return;if(el.tagName==='SELECT'&&![...el.options].some(o=>o.value===String(s[k])))el.add(new Option(s[k]));   // keep a value the list does not know
+    if(el.type==='checkbox')el.checked=!!s[k]&&s[k]!=='false';else el.value=s[k];});
+  $('formPanel').showModal();
 }
 function readSpecs(kind){const m=SPEC_IDS[kind],out={};Object.entries(m).forEach(([k,id])=>{const el=$(id);if(!el)return;if(el.type==='checkbox'){if(el.checked)out[k]=true;return;}const v=el.value.trim();if(v)out[k]=v;});return out;}
 function saveForm(){
   const name=$('f-name').value.trim();
-  if(!name){alert('Give it a name.');return;}
+  if(!name){$('formErr').hidden=false;$('f-name').focus();return;}
   const kind=$('f-kind').value;
-  const id=$('editId').textContent;
-  const item={id:id||slugId(name,kind),kind,name,brand:$('f-brand').value.trim(),model:$('f-model').value.trim(),
+  const item={id:editId||slugId(name,kind),kind,name,brand:$('f-brand').value.trim(),model:$('f-model').value.trim(),
     specs:readSpecs(kind),tags:$('f-tags').value.split(',').map(t=>t.trim()).filter(Boolean),blurb:$('f-blurb').value.trim(),notes:$('f-notes').value.trim()};
   const i=gear.findIndex(x=>x.id===item.id);
   if(i>=0)gear[i]=item;else gear.push(item);
-  $('formPanel').style.display='none';render();scheduleSave();
+  $('formPanel').close();render();scheduleSave();
 }
 function removeItem(r){
   gear=gear.filter(x=>x.id!==r.id);
@@ -498,7 +395,7 @@ function parseBulk(text){
 function updateBulkPreview(){
   const text=$('bulkText').value;
   const items=parseBulk(text);
-  if(!items.length){$('bulkPreview').textContent='Paste some lines to see a preview.';return;}
+  if(!items.length){$('bulkPreview').textContent='What you paste is counted here before anything is added.';return;}
   const existing=new Set(gear.map(g=>(g.name||'').toLowerCase()));
   const seen=new Set();
   let dupes=0;const fresh=[];
@@ -509,14 +406,14 @@ function updateBulkPreview(){
   }
   const byType={};fresh.forEach(it=>{const t=it.kind==='pedal'?it.type:it.kind;byType[t]=(byType[t]||0)+1;});
   const parts=Object.entries(byType).sort((a,b)=>b[1]-a[1]).map(([t,n])=>`${n} ${t}`);
-  let html=`Parsed <b>${fresh.length}</b> item${fresh.length===1?'':'s'}`;
-  if(parts.length)html+=`: ${parts.join(', ')}`;
-  if(dupes)html+=` <span class="warn">· ${dupes} duplicate${dupes===1?'':'s'} will be skipped</span>`;
-  $('bulkPreview').innerHTML=html;
+  let msg=`${fresh.length} to add`;
+  if(parts.length)msg+=`: ${parts.join(', ')}`;
+  if(dupes)msg+=`. ${dupes} you already have will be skipped`;
+  $('bulkPreview').textContent=msg;
 }
 function bulkAdd(){
   const items=parseBulk($('bulkText').value);
-  if(!items.length){toast('Nothing to add.');return;}
+  if(!items.length){toast('Paste at least one line first.');return;}
   const existing=new Set(gear.map(g=>(g.name||'').toLowerCase()));
   let added=0,skipped=0;
   for(const it of items){
@@ -530,26 +427,24 @@ function bulkAdd(){
     entry.notes='';
     gear.push(entry);added++;
   }
-  $('bulkPanel').style.display='none';$('bulkText').value='';updateBulkPreview();
+  $('bulkPanel').close();$('bulkText').value='';updateBulkPreview();
   render();scheduleSave();
-  toast(`Added ${added} item${added===1?'':'s'}`+(skipped?` · skipped ${skipped} already in library`:''));
+  toast(`Added ${added} ${added===1?'item':'items'}`+(skipped?`, skipped ${skipped} you already have`:''));
 }
 
 // ---- buttons ----
 $('f-kind').onchange=e=>showSpecFields(e.target.value);
 $('addBtn').onclick=()=>openForm(null);
 $('saveBtn').onclick=saveForm;
-$('cancelBtn').onclick=()=>$('formPanel').style.display='none';
-$('bulkBtn').onclick=()=>{
-  const p=$('bulkPanel');const open=p.style.display!=='none';
-  $('formPanel').style.display='none';
-  p.style.display=open?'none':'block';
-  if(!open){updateBulkPreview();$('bulkText').focus();p.scrollIntoView({behavior:'smooth',block:'nearest'});}
-};
+$('cancelBtn').onclick=()=>$('formPanel').close();
+$('bulkBtn').onclick=()=>{updateBulkPreview();$('bulkPanel').showModal();$('bulkText').focus();};
 $('bulkText').oninput=updateBulkPreview;
 $('bulkAddBtn').onclick=bulkAdd;
-$('bulkCancelBtn').onclick=()=>{$('bulkPanel').style.display='none';};
+$('bulkCancelBtn').onclick=()=>$('bulkPanel').close();
 $('search').oninput=e=>{q=e.target.value.toLowerCase().trim();render();};
+$('chips').onclick=e=>{const b=e.target.closest('[data-kind]');if(b){kindFilter=b.dataset.kind;render();}};
+$('sort').onchange=e=>{sortKey=e.target.value;sortDir=1;render();};
+$('dirBtn').onclick=()=>{sortDir*=-1;render();};
 
 // ---- export / import ----
 $('exportBtn').onclick=()=>{
@@ -576,8 +471,8 @@ $('importFile').onchange=e=>{
     });
     if(data.currentGuitarId)currentGuitarId=data.currentGuitarId;
     render();scheduleSave();
-    toast(`Imported: ${added} added, ${merged} merged.`);
-  }catch(err){toast('Invalid JSON file.');}};
+    toast(`${added} added, ${merged} updated.`);
+  }catch(err){toast('That file could not be read. Pick a gear.json exported from here.');}};
   rd.readAsText(f);
   e.target.value='';
 };
@@ -595,30 +490,23 @@ function migrateAmps(arr){
   return arr;
 }
 async function load(){
-  setSaver('','Loading…');
   try{
     const r=await fetch(API_URL,{headers:{'Accept':'application/json'}});
     if(!r.ok)throw new Error('HTTP '+r.status);
     const d=await r.json();
     gear=migrateAmps(Array.isArray(d.gear)?d.gear:[]);
     currentGuitarId=d.currentGuitarId||'';
-    loaded=true;readOnly=false;
-    setSaver('saved','Saved');
-    render();
   }catch(err){
-    // graceful read-only degradation — try the static file so the page still shows gear
+    // the server is not there: show the static file, read-only
     try{
       const r2=await fetch('../student/gear.json',{cache:'no-store'});
       const d=await r2.json();
       gear=migrateAmps(Array.isArray(d.gear)?d.gear:[]);
       currentGuitarId=d.currentGuitarId||'';
     }catch(e2){gear=[];currentGuitarId='';}
-    readOnly=true;loaded=true;
-    setSaver('readonly','Read-only — API offline');
-    render();
-    // hide mutation buttons that can't persist
-    $('addBtn').disabled=$('bulkBtn').disabled=false; // still allow local edits; they just won't save
+    readOnly=true;$('offline').hidden=false;
   }
+  render();showViewed();
 }
 load();
 </script>

@@ -1,149 +1,128 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-area="songs">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Resources, The Woodshed</title>
 <link rel="stylesheet" href="theme.css">
+<link rel="stylesheet" href="ui.css">
 <script>(function(){try{var t=localStorage.getItem('theme');if(t==='dark'||(!t&&matchMedia('(prefers-color-scheme:dark)').matches))document.documentElement.classList.add('dark');}catch(e){}})();</script>
 <script src="header.js" defer></script>
-<title>Resource Library · The Woodshed</title>
 <style>
-  :root{--accent2:#7e95b3}
-  *{box-sizing:border-box}
-  body{margin:0;font-family:var(--font-ui);background:var(--bg);color:var(--ink);padding:24px;display:flex;justify-content:center;-webkit-font-smoothing:antialiased}
-  .wrap{width:100%;max-width:1000px}
-  a.back{color:var(--muted);text-decoration:none;font-size:14px}a.back:hover{color:var(--ink)}
-  .panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:22px;margin-bottom:16px}
-  .filters{display:flex;gap:14px;flex-wrap:wrap;align-items:center}
-  input[type=search],input[type=text],select,textarea{background:var(--panel2);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:8px 11px;font-size:14px;font-family:inherit}
-  input[type=search]{min-width:200px}
-  .chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:14px}
-  .chip{background:var(--panel2);color:var(--muted);border:1px solid var(--line);border-radius:20px;padding:6px 12px;font-size:12.5px;cursor:pointer}
-  .chip.sel{background:var(--panel);color:var(--ink);border:1px solid var(--line);font-weight:600;box-shadow:0 1px 2px hsl(26 30% 8%/.12)}
-  label.cb{font-size:12.5px;color:var(--muted);display:flex;gap:6px;align-items:center}
-  .counts{font-size:12.5px;color:var(--muted);margin-left:auto}
-  .btn{background:var(--accent);color:#1a1407;border:none;border-radius:8px;padding:9px 14px;font-size:13.5px;font-weight:600;cursor:pointer}
-  .btn.ghost{background:var(--panel2);color:var(--ink);border:1px solid var(--line);font-weight:500}
-  .btn.ghost:hover{border-color:var(--accent)}
-  .actions{display:flex;gap:14px;flex-wrap:wrap;margin-top:14px;align-items:center}
-  .catgroup{margin-bottom:22px}
-  .catgroup h2{font-size:13px;text-transform:uppercase;letter-spacing:.6px;color:var(--muted);margin:0 0 10px;border-bottom:1px solid var(--line);padding-bottom:6px}
-  .res{display:flex;gap:12px;align-items:flex-start;padding:11px 12px;border:1px solid var(--line);border-radius:10px;margin-bottom:8px;background:var(--panel)}
-  .res .ico{font-size:20px;margin-top:1px;display:inline-flex;align-items:center}
-  .res .main{flex:1;min-width:0}
-  .res a.title{color:var(--ink);text-decoration:none;font-weight:600;font-size:15px}
-  .res a.title:hover{color:var(--accent)}
-  .res .url{color:var(--muted);font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
-  .res .note{color:var(--muted);font-size:13px;margin-top:4px;line-height:1.45}
-  .res .tags{display:flex;gap:5px;flex-wrap:wrap;margin-top:6px}
-  .tag{font-size:10.5px;color:var(--accent2);border:1px solid var(--line);border-radius:20px;padding:1px 8px}
-  .tag.src{color:var(--muted)}
-  .res .ctl{display:flex;gap:4px;align-items:center}
-  .iconbtn{background:none;border:1px solid var(--line);border-radius:7px;color:var(--muted);cursor:pointer;font-size:13px;padding:4px 8px}
-  .iconbtn.on{color:var(--accent);border-color:var(--accent)}
-  .mine{font-size:10px;color:var(--good);border:1px solid var(--good);border-radius:20px;padding:1px 7px;margin-left:6px}
-  .form{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-  .form .full{grid-column:1/-1}
-  .form label{font-size:12px;color:var(--muted);display:block;margin-bottom:3px}
-  .form input,.form select,.form textarea{width:100%}
-  .empty{color:var(--muted);font-size:13px;padding:10px 0}
-  .hint{font-size:12.5px;color:var(--muted);line-height:1.5;margin-top:8px}
-  details summary{cursor:pointer;color:var(--accent2);font-size:13.5px}
-  svg.li{display:inline-block;width:1em;height:1em;min-width:0;max-width:none;stroke:currentColor;stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round;vertical-align:-0.12em;flex:none}
+  /* a bookshelf: the search line over the woods, then plain shelves of links */
+  .field{gap:20px}
+  .masthead .btn{background:color-mix(in srgb,var(--bg) 62%,transparent)}
+  .find{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;padding:0 var(--gut)}
+  .find input[type=search]{flex:1 1 300px;max-width:560px}
+  .field .chips{padding:0 var(--gut)}
+  .page{max-width:none;padding-top:28px}
+  .counts{margin:0 0 28px;color:var(--muted)}
+  .group{display:grid;grid-template-columns:minmax(120px,210px) minmax(0,1fr);gap:20px 32px}
+  .group>h2{margin:18px 0 0;font-size:1.0625rem;line-height:1.35}
+  @media(max-width:860px){.group{grid-template-columns:minmax(0,1fr);gap:10px}.group+.group>h2{margin:28px 0 0}.group:first-child>h2{margin:0}}
+  .rows>li{align-items:flex-start;padding:20px 0}
+  .rows h3{font-size:1.1875rem;font-weight:540;overflow-wrap:anywhere}
+  .rows h3 a{text-decoration:none}
+  .rows h3 a:hover{text-decoration:underline}
+  .rows .by{color:var(--ink)}
+  .rows .why{max-width:68ch}
+  .rows .tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+  .rows .tags button{border:0;font-family:inherit;cursor:pointer}
+  .rows .tags button:hover{text-decoration:underline;text-underline-offset:3px}
+  .star[aria-pressed=true]{background:none}
+  .star[aria-pressed=true] svg{fill:currentColor}
+  @media(max-width:560px){.rows>li{flex-wrap:nowrap}.rows>li:has([data-act=edit]){flex-wrap:wrap}.rows .main{flex-basis:60%}.rows>li:has([data-act=edit]) .main{flex-basis:100%}}
+  dialog .row{justify-content:flex-end}
 </style>
 </head>
 <body>
-<div class="wrap">
-  <div class="masthead"><img class="masthead-plate" src="../assets/plates/plate-reference.png" alt="">
-    <div class="kicker">The Woodshed · Reference</div>
-    <h1>Resource Library</h1>
-    <p class="sub">Your curated hub of courses, channels, tools, tabs, and backing tracks — seeded, taggable, searchable.</p>
-  </div>
-  <hr class="fretline">
-
-  <div class="panel">
-    <div class="filters">
-      <input type="search" id="search" placeholder="Search resources, tags, notes…">
-      <select id="typeFilter">
-        <option value="all">All types</option>
-        <option value="course">Courses</option>
-        <option value="platform">Platforms</option>
-        <option value="youtube-channel">YouTube channels</option>
-        <option value="youtube-video">YouTube videos</option>
-        <option value="tool">Tools</option>
-        <option value="article">Articles</option>
-        <option value="tabs">Tabs</option>
-        <option value="backing-track">Backing tracks</option>
-        <option value="other">Other</option>
-      </select>
-      <label class="cb"><input type="checkbox" id="favOnly"> Favorites</label>
-      <label class="cb"><input type="checkbox" id="mineOnly"> My links</label>
-      <span class="counts tab-num" id="counts"></span>
+<main>
+<section class="field short">
+  <div class="masthead head-row">
+    <div>
+      <h1>Resources</h1>
+      <p class="sub">Lessons, tabs and backing tracks you go back to.</p>
     </div>
-    <div class="chips" id="cats"></div>
-    <div class="actions">
-      <button class="btn" id="addBtn">+ Add resource</button>
-      <button class="btn ghost" id="exportBtn"><svg class="li" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg> Export my links (JSON)</button>
-      <button class="btn ghost" id="importBtn"><svg class="li" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/></svg> Import JSON</button>
-      <input type="file" id="importFile" accept="application/json" style="display:none">
-    </div>
+    <button class="btn" id="addBtn">Add a link</button>
   </div>
+  <div class="find" id="filters">
+    <input type="search" id="search" placeholder="Search titles, tags and notes" aria-label="Search titles, tags and notes" autocomplete="off">
+    <select id="typeFilter" aria-label="Kind of link">
+      <option value="all">Every kind</option>
+      <option value="course">Courses</option>
+      <option value="platform">Platforms</option>
+      <option value="youtube-channel">YouTube channels</option>
+      <option value="youtube-video">YouTube videos</option>
+      <option value="tool">Tools</option>
+      <option value="article">Articles</option>
+      <option value="tabs">Tabs</option>
+      <option value="backing-track">Backing tracks</option>
+      <option value="other">Other</option>
+    </select>
+    <label class="tog"><input type="checkbox" id="favOnly">Favorites</label>
+    <label class="tog"><input type="checkbox" id="mineOnly">Added by me</label>
+  </div>
+  <div class="chips" id="cats" role="group" aria-label="Subject"></div>
+</section>
+<div class="page">
+  <section>
+    <p class="counts" id="counts" role="status"></p>
+    <div id="library"></div>
+  </section>
+  <section>
+    <h2>Your own links</h2>
+    <p class="note">Links you add are kept in this browser. Save them to a file to move them to another one.</p>
+    <div class="row" style="margin-top:16px">
+      <button class="btn" id="exportBtn">Save my links to a file</button>
+      <button class="btn" id="importBtn">Bring in links from a file</button>
+      <input type="file" id="importFile" accept="application/json" hidden>
+    </div>
+    <p class="status" id="fileMsg" role="status"></p>
+  </section>
+</div>
+</main>
 
-  <div class="panel" id="formPanel" style="display:none">
-    <div class="form">
-      <div class="full"><label>Title</label><input type="text" id="f-title" placeholder="e.g. SomeGuitarist: Sweep Picking Masterclass"></div>
-      <div class="full"><label>URL</label><input type="text" id="f-url" placeholder="https://…"></div>
-      <div><label>Category</label><select id="f-cat"></select></div>
-      <div><label>Type</label><select id="f-type">
+<dialog id="linkDlg" aria-labelledby="linkDlgTitle">
+  <h2 id="linkDlgTitle"></h2>
+  <form class="form" id="linkForm">
+    <label class="ctl"><span>Title</span><input type="text" id="f-title" required autocomplete="off"></label>
+    <label class="ctl"><span>Link</span><input type="url" id="f-url" required placeholder="https://" autocomplete="off"></label>
+    <div class="two">
+      <label class="ctl"><span>Subject</span><select id="f-cat"></select></label>
+      <label class="ctl"><span>Kind</span><select id="f-type">
         <option value="youtube-video">YouTube video</option><option value="youtube-channel">YouTube channel</option>
         <option value="course">Course</option><option value="platform">Platform</option><option value="tool">Tool</option>
         <option value="article">Article</option><option value="tabs">Tabs</option><option value="backing-track">Backing track</option><option value="other">Other</option>
-      </select></div>
-      <div><label>Source / author</label><input type="text" id="f-source" placeholder="who made it"></div>
-      <div><label>Tags (comma-separated)</label><input type="text" id="f-tags" placeholder="blues, repertoire, slow"></div>
-      <div class="full"><label>Note</label><textarea id="f-note" rows="2" placeholder="why it's useful, or which song it supports"></textarea></div>
+      </select></label>
+      <label class="ctl"><span>Who made it</span><input type="text" id="f-source" autocomplete="off"></label>
+      <label class="ctl"><span>Tags, separated by commas</span><input type="text" id="f-tags" placeholder="blues, slow" autocomplete="off"></label>
     </div>
-    <div class="actions">
-      <button class="btn" id="saveBtn">Save</button>
-      <button class="btn ghost" id="cancelBtn">Cancel</button>
-      <span id="editId" style="display:none"></span>
-    </div>
-    <div class="hint">Tip: for repertoire, add the tab, a tutorial video, and a backing track for each song, then tag them all with the song name so they group together when you search it.</div>
-  </div>
+    <label class="ctl"><span>Note</span><textarea id="f-note" rows="2" placeholder="What it helps with, or which song it is for"></textarea></label>
+    <p class="note" style="margin:0">Tag a song’s tab, lesson and backing track with its name, and one search brings up all three.</p>
+    <div class="row"><button type="button" class="btn" id="cancelBtn">Cancel</button><button class="go sm">Save link</button></div>
+  </form>
+</dialog>
 
-  <div id="library"></div>
-</div>
+<dialog id="askDlg" aria-labelledby="askText">
+  <h2 id="askText"></h2>
+  <p class="note">It is only stored in this browser, so it cannot be brought back.</p>
+  <form method="dialog" class="row"><button class="btn" value="">Keep it</button><button class="btn danger" value="yes">Remove link</button></form>
+</dialog>
+
 <script>
 const $=id=>document.getElementById(id);
 const CATS=["Courses & Platforms","YouTube Channels","Theory & Harmony","Fretboard","Ear Training","Transcription","Rhythm & Time","Repertoire & Songs","Tabs & Backing Tracks","My Bookmarks","Other"];
-const ICON={
-  course:'<svg class="li" viewBox="0 0 24 24" aria-hidden="true"><path d="M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z"/><path d="M22 10v6"/><path d="M6 12.5V16a6 3 0 0 0 12 0v-3.5"/></svg>',
-  platform:'<svg class="li" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>',
-  'youtube-channel':'<svg class="li" viewBox="0 0 24 24" aria-hidden="true"><polygon points="6 3 20 12 6 21 6 3"/></svg>',
-  'youtube-video':'<svg class="li" viewBox="0 0 24 24" aria-hidden="true"><polygon points="6 3 20 12 6 21 6 3"/></svg>',
-  tool:'<svg class="li" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>',
-  article:'<svg class="li" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>',
-  tabs:'<svg class="li" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>',
-  'backing-track':'<svg class="li" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>',
-  other:'<svg class="li" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>',
-};
-let seed=[],typeFilter='all',catFilter='all',favOnly=false,mineOnly=false,q='';
+const KIND=Object.fromEntries([...$('f-type').options].map(o=>[o.value,o.textContent]));
+const STAR='<svg class="li" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l3.1 6.300 6.900 1-5 4.900 1.200 6.800L12 17.800 5.800 21 7 14.200l-5-4.900 6.900-1Z"/></svg>';
+let seed=[],seedFailed=false,typeFilter='all',catFilter='all',favOnly=false,mineOnly=false,q='',editId='';
 
 function mine(){try{return JSON.parse(localStorage.getItem('resLibMine')||'[]');}catch(e){return[];}}
 function saveMine(a){localStorage.setItem('resLibMine',JSON.stringify(a));}
 function favs(){try{return new Set(JSON.parse(localStorage.getItem('resLibFavs')||'[]'));}catch(e){return new Set();}}
 function saveFavs(s){localStorage.setItem('resLibFavs',JSON.stringify([...s]));}
-function all(){return [...seed.map(r=>({...r,_seed:true})),...mine().map(r=>({...r,_mine:true}))];}
+// a subject the page does not know (the Instructor and imported files can bring one) belongs on the last shelf
+function all(){return [...seed.map(r=>({...r,_seed:true})),...mine().map(r=>({...r,_mine:true}))].map(r=>CATS.includes(r.category)?r:{...r,category:'Other'});}
 
-function renderCats(){
-  const wrap=$('cats');wrap.innerHTML='';
-  const present=new Set(all().map(r=>r.category));
-  const mk=(v,l)=>{const c=document.createElement('div');c.className='chip'+(catFilter===v?' sel':'');c.textContent=l;c.onclick=()=>{catFilter=v;render();};return c;};
-  wrap.appendChild(mk('all','All'));
-  CATS.filter(c=>present.has(c)).forEach(c=>wrap.appendChild(mk(c,c)));
-  // populate form category select
-  const fc=$('f-cat');if(fc&&!fc.dataset.filled){CATS.forEach(c=>{const o=document.createElement('option');o.value=c;o.textContent=c;fc.appendChild(o);});fc.dataset.filled='1';}
-}
 function visible(){
   const fv=favs();
   return all().filter(r=>
@@ -154,71 +133,87 @@ function visible(){
     (!q||((r.title+' '+(r.note||'')+' '+(r.tags||[]).join(' ')+' '+(r.source||'')+' '+r.url).toLowerCase().includes(q)))
   );
 }
+const count=(n,w)=>n+' '+w+(n===1?'':'s');
+const host=u=>{try{return new URL(u).hostname.replace(/^www\./,'');}catch(e){return u;}};
 function render(){
-  renderCats();
-  const fv=favs();const list=visible();
-  $('counts').innerHTML=`${list.length} shown · <b style="color:var(--good)">${mine().length}</b> yours · ${seed.length} seeded`;
-  const lib=$('library');lib.innerHTML='';
-  if(!list.length){lib.innerHTML='<div class="panel"><div class="empty">No resources match. Adjust filters, or add one.</div></div>';return;}
-  const byCat={};list.forEach(r=>{(byCat[r.category]=byCat[r.category]||[]).push(r);});
-  CATS.filter(c=>byCat[c]).forEach(cat=>{
-    const g=document.createElement('div');g.className='catgroup';
-    g.innerHTML=`<h2>${cat} <span class="tab-num" style="color:var(--muted);font-weight:400">(${byCat[cat].length})</span></h2>`;
-    byCat[cat].forEach(r=>{
-      const isFav=fv.has(r.id);
-      const el=document.createElement('div');el.className='res';
-      el.innerHTML=`
-        <div class="ico">${ICON[r.type]||ICON.other}</div>
-        <div class="main">
-          <a class="title" href="${escAttr(r.url)}" target="_blank" rel="noopener">${esc(r.title)}</a>${r._mine?'<span class="mine">yours</span>':''}
-          <div class="url">${esc(r.url)}</div>
-          ${r.note?`<div class="note">${esc(r.note)}</div>`:''}
-          <div class="tags">${r.source?`<span class="tag src">${esc(r.source)}</span>`:''}${(r.tags||[]).map(t=>`<span class="tag">${esc(t)}</span>`).join('')}</div>
-        </div>
-        <div class="ctl">
-          <button class="iconbtn ${isFav?'on':''}" data-act="fav" title="Favorite" aria-label="Favorite"><svg class="li" viewBox="0 0 24 24" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"${isFav?' fill="currentColor"':''}/></svg></button>
-          ${r._mine?'<button class="iconbtn" data-act="edit" title="Edit" aria-label="Edit"><svg class="li" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></button><button class="iconbtn" data-act="del" title="Delete" aria-label="Delete"><svg class="li" viewBox="0 0 24 24" aria-hidden="true"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg></button>':''}
-        </div>`;
-      el.querySelector('[data-act=fav]').onclick=()=>{const s=favs();s.has(r.id)?s.delete(r.id):s.add(r.id);saveFavs(s);render();};
-      if(r._mine){
-        el.querySelector('[data-act=edit]').onclick=()=>openForm(r);
-        el.querySelector('[data-act=del]').onclick=()=>{if(confirm('Delete this link?')){saveMine(mine().filter(x=>x.id!==r.id));render();}};
-      }
-      g.appendChild(el);
-    });
-    lib.appendChild(g);
-  });
+  const at=document.activeElement.closest('[data-act],[data-cat]')?.dataset;
+  const everything=all(),fv=favs(),list=visible(),own=mine().length;
+  // nothing to sift through yet, so no sieve
+  $('addBtn').hidden=$('filters').hidden=$('cats').hidden=!everything.length;
+  const present=new Set(everything.map(r=>r.category));
+  $('cats').innerHTML=['all',...CATS.filter(c=>present.has(c))].map(c=>`<button class="chip" data-cat="${esc(c)}" aria-pressed="${catFilter===c}">${c==='all'?'Everything':esc(c)}</button>`).join('');
+  $('exportBtn').disabled=!own;
+  $('counts').textContent=(seedFailed?'The shared list did not load. Open the app through its local server to see it. ':'')
+    +(!everything.length?'':(list.length===everything.length?count(list.length,'link'):list.length+' of '+count(everything.length,'link'))+(own?', '+own+' added by you':''));
+  $('counts').hidden=!$('counts').textContent;
+  $('library').innerHTML=!everything.length
+    ?'<div class="empty"><b>Nothing saved yet</b>Add the lesson, tab or backing track you are using now. The Instructor can add good ones too: ask for a lesson on whatever you are stuck on.<br><button class="go" data-act="add">Add a link</button></div>'
+    :!list.length?'<div class="empty"><b>Nothing matches</b>Try fewer words, or start again from the full list.<br><button class="btn" data-act="clear">Show everything</button></div>'
+    :CATS.map(cat=>{const rows=list.filter(r=>r.category===cat);
+      return rows.length?`<section class="group"><h2>${esc(cat)}</h2><ul class="rows">${rows.map(r=>row(r,fv.has(r.id))).join('')}</ul></section>`:'';}).join('');
+  if(at){const el=[...document.querySelectorAll(at.cat?'[data-cat]':'[data-act]')].find(e=>e.dataset.cat===at.cat&&e.dataset.act===at.act&&e.dataset.id===at.id);if(el)el.focus({preventScroll:true});}
+}
+function row(r,fav){
+  const id=escAttr(r.id),by=[r.type==='other'?'':KIND[r.type],r.source,host(r.url)].filter(Boolean);
+  return `<li><div class="main">
+      <h3><a href="${escAttr(r.url)}" target="_blank" rel="noopener" title="${escAttr(r.url)}">${esc(r.title)}</a></h3>
+      <p class="by">${by.map(esc).join(', ')}${r._mine?'. Added by you':''}</p>
+      ${r.note?`<p class="why">${esc(r.note)}</p>`:''}
+      ${(r.tags||[]).length?`<div class="tags">${r.tags.map(t=>`<button class="tag" data-act="tag" data-id="${escAttr(t)}" title="Show everything tagged ${escAttr(t)}">${esc(t)}</button>`).join('')}</div>`:''}
+    </div>
+    <div class="acts">${r._mine?`<button class="btn plain sm" data-act="edit" data-id="${id}">Edit</button><button class="btn plain sm" data-act="del" data-id="${id}">Remove</button>`:''}
+      <button class="btn plain icon star" data-act="fav" data-id="${id}" aria-pressed="${fav}" aria-label="Favorite ${escAttr(r.title)}" title="${fav?'Remove from favorites':'Add to favorites'}">${STAR}</button></div></li>`;
 }
 function esc(s){return String(s==null?'':s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));}
 function escAttr(s){return esc(s).replace(/"/g,'&quot;');}
 
+$('library').onclick=e=>{
+  const b=e.target.closest('[data-act]');if(!b)return;
+  const {act,id}=b.dataset;
+  if(act==='add')openForm(null);
+  if(act==='clear'){
+    q='';typeFilter=catFilter='all';favOnly=mineOnly=false;
+    $('search').value='';$('typeFilter').value='all';$('favOnly').checked=$('mineOnly').checked=false;render();
+  }
+  if(act==='tag'){$('search').value=id;q=id.toLowerCase().trim();render();scrollTo(0,0);}
+  if(act==='fav'){const s=favs();s.has(id)?s.delete(id):s.add(id);saveFavs(s);render();}
+  if(act==='edit')openForm(all().find(r=>r._mine&&String(r.id)===id));
+  if(act==='del'){
+    const dlg=$('askDlg');$('askText').textContent='Remove '+mine().find(x=>String(x.id)===id).title+'?';
+    dlg.returnValue='';dlg.showModal();
+    dlg.onclose=()=>{if(dlg.returnValue==='yes'){saveMine(mine().filter(x=>String(x.id)!==id));render();}};
+  }
+};
+$('cats').onclick=e=>{const c=e.target.closest('[data-cat]');if(c){catFilter=c.dataset.cat;render();}};
+
+CATS.forEach(c=>$('f-cat').add(new Option(c,c)));
 function openForm(r){
-  $('formPanel').style.display='block';
+  $('linkDlgTitle').textContent=r?'Edit link':'Add a link';
   $('f-title').value=r?r.title:'';$('f-url').value=r?r.url:'';$('f-cat').value=r?r.category:'Repertoire & Songs';
   $('f-type').value=r?r.type:'youtube-video';$('f-source').value=r?r.source||'':'';$('f-tags').value=r?(r.tags||[]).join(', '):'';$('f-note').value=r?r.note||'':'';
-  $('editId').textContent=r?r.id:'';
-  $('formPanel').scrollIntoView({behavior:'smooth',block:'nearest'});
+  editId=r?r.id:'';
+  $('linkDlg').showModal();
 }
-function saveForm(){
+$('linkForm').onsubmit=e=>{
+  e.preventDefault();
   const url=$('f-url').value.trim(),title=$('f-title').value.trim();
-  if(!title||!url){alert('Title and URL are required.');return;}
-  const item={id:$('editId').textContent|| 'u'+Date.now(),title,url,category:$('f-cat').value,type:$('f-type').value,source:$('f-source').value.trim(),tags:$('f-tags').value.split(',').map(t=>t.trim()).filter(Boolean),note:$('f-note').value.trim()};
+  if(!title){$('f-title').value='';$('f-title').reportValidity();return;}
+  const item={id:editId||'u'+Date.now(),title,url,category:$('f-cat').value,type:$('f-type').value,source:$('f-source').value.trim(),tags:$('f-tags').value.split(',').map(t=>t.trim()).filter(Boolean),note:$('f-note').value.trim()};
   let m=mine();const i=m.findIndex(x=>x.id===item.id);if(i>=0)m[i]=item;else m.push(item);saveMine(m);
-  $('formPanel').style.display='none';render();
-}
+  $('linkDlg').close();render();
+};
 $('addBtn').onclick=()=>openForm(null);
-$('saveBtn').onclick=saveForm;
-$('cancelBtn').onclick=()=>$('formPanel').style.display='none';
+$('cancelBtn').onclick=()=>$('linkDlg').close();
 $('search').oninput=e=>{q=e.target.value.toLowerCase().trim();render();};
 $('typeFilter').onchange=e=>{typeFilter=e.target.value;render();};
 $('favOnly').onchange=e=>{favOnly=e.target.checked;render();};
 $('mineOnly').onchange=e=>{mineOnly=e.target.checked;render();};
 $('exportBtn').onclick=()=>{const blob=new Blob([JSON.stringify({resources:mine()},null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='my-resources.json';a.click();};
 $('importBtn').onclick=()=>$('importFile').click();
-$('importFile').onchange=e=>{const f=e.target.files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>{try{const data=JSON.parse(rd.result);const incoming=(data.resources||data||[]).map(r=>({...r,id:r.id||'u'+Date.now()+Math.random().toString(36).slice(2,6)}));const m=mine();incoming.forEach(r=>{if(!m.some(x=>x.url===r.url))m.push(r);});saveMine(m);render();alert('Imported '+incoming.length+' links.');}catch(err){alert('Invalid JSON');}};rd.readAsText(f);};
+$('importFile').onchange=e=>{const f=e.target.files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>{try{const data=JSON.parse(rd.result);const incoming=(data.resources||data||[]).map(r=>({...r,id:r.id||'u'+Date.now()+Math.random().toString(36).slice(2,6)}));const m=mine(),had=m.length;incoming.forEach(r=>{if(!m.some(x=>x.url===r.url))m.push(r);});saveMine(m);render();const added=m.length-had;$('fileMsg').textContent=count(added,'link')+' added.'+(added<incoming.length?' You already had '+(added?'the rest.':'them all.'):'');}catch(err){$('fileMsg').textContent='That file is not a list of links. Pick one saved from this page.';}e.target.value='';};rd.readAsText(f);};
 
 fetch('../reference/resource-library.json').then(r=>r.ok?r.json():Promise.reject()).then(d=>{seed=d.resources||[];render();})
-  .catch(()=>{seed=[];render();$('counts').innerHTML='Seed list didn’t load — open through the local server for the full library. Your own links still work.';});
+  .catch(()=>{seed=[];seedFailed=true;render();});
 </script>
 </body>
 </html>

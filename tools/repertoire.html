@@ -1,277 +1,210 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-area="songs">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Repertoire · The Woodshed</title>
+<title>Repertoire, The Woodshed</title>
 <link rel="stylesheet" href="theme.css">
+<link rel="stylesheet" href="ui.css">
 <script>(function(){try{var t=localStorage.getItem('theme');if(t==='dark'||(!t&&matchMedia('(prefers-color-scheme:dark)').matches))document.documentElement.classList.add('dark');}catch(e){}})();</script>
 <script src="stats.js"></script>
 <script src="header.js" defer></script>
 <style>
-*{box-sizing:border-box}
-body{margin:0;font-family:var(--font-ui);background:var(--bg);color:var(--ink);padding:24px;display:flex;justify-content:center;-webkit-font-smoothing:antialiased}
-.wrap{width:100%;max-width:860px}
-input[type=text],input[type=url],textarea,select{background:hsl(var(--card));color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:8px 11px;font-size:14px;font-family:inherit;width:100%}
-input[type=text]:focus,input[type=url]:focus,textarea:focus,select:focus{outline:2px solid hsl(var(--ring));outline-offset:1px}
-textarea{resize:vertical;min-height:56px}
+  /* the song you are learning stands over the shed, laid out left to right as one line */
+  html{scroll-behavior:smooth}
+  .hero{min-height:min(80svh,820px);justify-content:space-between;gap:48px;padding-bottom:30px;--scene-dim:.8;--scene-at:68% 100%}
+  .hero::before{-webkit-mask-image:linear-gradient(#000 80%,transparent);mask-image:linear-gradient(#000 80%,transparent)}
+  .stage .hero{--scene-dim:0;min-height:0}
+  .hero .acts .btn{background:color-mix(in srgb,var(--bg) 62%,transparent)}
+  .hero-top{display:grid;grid-template-columns:1fr minmax(0,36ch);gap:24px 48px;align-items:end;padding:clamp(24px,7vh,72px) var(--gut) 0}
+  .hero-title{margin:0;font-weight:var(--w-display);font-size:clamp(2.5rem,5.2vw,4.75rem);line-height:1;letter-spacing:-.03em;max-width:16ch}
+  .hero .by{margin:14px 0 0;font-size:1.0625rem;max-width:44ch}
+  .hero .by span{display:block}
+  .hero .next-text{margin:0 0 18px;font-size:1.0625rem}
+  .hero .strip{padding:0 var(--gut)}
+  .hero .banner{margin:16px var(--gut) 0}
+  @media(max-width:860px){.hero{min-height:0}.hero-top{grid-template-columns:minmax(0,1fr)}}
+  @media(max-width:560px){.hero .acts .go{width:100%}.hero .acts .btn{flex:1}
+    .hero{gap:40vw}.hero::before{bottom:140px}.strip li:has(.addsec){grid-column:1/-1}}
+  .next-text{line-height:1.45}
+  .next-text b{font-weight:560;color:var(--ink)}
+  .go,.btn{white-space:normal}
 
-/* status chips */
-.chip{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:600;letter-spacing:.03em;padding:3px 9px;border-radius:20px;cursor:pointer;border:1.5px solid transparent;user-select:none;transition:.15s;background:none;font-family:inherit;color:inherit}
-.chip-learning{border-color:hsl(var(--brand));color:hsl(var(--brand-strong));background:hsl(var(--brand)/.1)}
-.chip-performing{border-color:var(--good);color:var(--good);background:color-mix(in srgb,var(--good) 12%,transparent)}
-.chip-queued{border-color:var(--line);color:var(--muted);background:hsl(var(--secondary))}
-.chip-paused{border-color:var(--line);color:var(--muted);background:hsl(var(--secondary))}
-.chip-retired{border-color:var(--line);color:var(--muted);background:transparent;opacity:.6}
+  /* the form of the song: each stretch fills as its clean tempo nears the target */
+  .strip{list-style:none;margin:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:16px 24px;padding:0}
+  .strip li{display:flex}
+  .sec{position:relative;flex:1;min-width:0;min-height:72px;padding:16px 0 8px;border:0;background:none;color:inherit;text-align:left;line-height:1.3;cursor:pointer}
+  .sec i{position:absolute;left:0;right:0;top:0;height:3px;border-radius:99px;background:color-mix(in srgb,var(--ink) 26%,transparent);overflow:hidden}
+  .sec i::after{content:"";display:block;height:100%;width:var(--p);border-radius:99px;background:color-mix(in srgb,var(--ink) 78%,var(--bg));transition:width .35s ease-out}
+  .sec.next i{background:color-mix(in srgb,var(--accent) 42%,transparent)}
+  .sec.next i::after{background:var(--accent)}
+  .sec b{display:block;font-weight:560;font-size:1.0625rem;overflow-wrap:anywhere}
+  .sec span{display:block;margin-top:2px;font-size:.9375rem}
+  .sec:hover b,.sec[aria-expanded=true] b{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}
+  .addsec{flex:1;max-width:440px;display:flex;gap:6px;align-items:center;min-width:0}
+  .addsec input{flex:1;width:0}
 
-/* section chips (smaller) */
-.schip{font-size:10.5px;font-weight:600;padding:2px 7px;border-radius:12px;cursor:pointer;border:1px solid transparent;transition:.15s;background:none;font-family:inherit;color:inherit}
-.schip-queued{border-color:var(--line);color:var(--muted)}
-.schip-learning{border-color:hsl(var(--brand)/.7);color:hsl(var(--brand-strong))}
-.schip-done{border-color:var(--good);color:var(--good)}
+  .page{max-width:none;padding-top:36px}
+  #lead:empty{display:none}
+  .songbar{margin-bottom:28px}
+  .songbar h2{margin:0}
+  .songbar input{width:240px}
+  .group{display:grid;grid-template-columns:minmax(120px,170px) minmax(0,1fr);gap:20px 32px}
+  .group>h2{margin:18px 0 0;font-size:1.0625rem}
+  @media(max-width:860px){.group{grid-template-columns:minmax(0,1fr);gap:10px}.group>h2{margin:28px 0 0}}
+  .rows>.song{display:block}
+  .song-row{display:flex;align-items:center;gap:14px 28px}
+  .song-row .main p{max-width:64ch}
+  .song-row select{width:142px}
+  .song.lead{padding:26px 0 24px}
+  .song.lead .song-row{align-items:flex-end}
+  .song.lead h3{font-weight:var(--w-display);font-size:clamp(1.5rem,2.3vw,2rem);line-height:1.1;letter-spacing:-.025em}
+  .song.lead .next-text{flex:1;margin:0;max-width:40ch}
+  .song.lead .strip{margin-top:26px}
+  .song:not(.lead) .strip{margin-top:20px}
+  @media(max-width:860px){.song.lead .song-row,.song-row{flex-wrap:wrap}.song-row .main,.song.lead .next-text{flex:1 1 100%}.song-row .acts{flex:1 1 100%;flex-wrap:wrap}.song-row .acts select{flex:1}}
 
-/* queue cards */
-.q-list{display:flex;flex-direction:column;gap:12px;margin-top:18px}
-.q-card{background:hsl(var(--card));border:1px solid var(--line);border-radius:12px;padding:18px;transition:.15s;position:relative}
-.q-card.focus-card{border-color:hsl(var(--brand)/.45);box-shadow:0 0 0 3px hsl(var(--brand)/.09)}
-.q-card-top{display:flex;align-items:flex-start;gap:12px}
-.q-card-body{flex:1;min-width:0}
-.q-card-title{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:4px}
-.q-card-title h3{margin:0;font-size:1rem;font-weight:600;line-height:1.2}
-.q-artist{font-size:.82rem;color:var(--muted);margin-bottom:8px}
-.q-why{font-size:.82rem;color:var(--muted);line-height:1.5;margin-bottom:6px}
-.q-notes{font-size:.8rem;color:var(--muted);font-style:italic;line-height:1.4}
-.q-card-actions{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:10px}
-.details-toggle{width:100%;margin:12px 0 2px;border:1px solid hsl(var(--brand)/.35);background:hsl(var(--brand)/.07);color:var(--ink);border-radius:10px;padding:10px 12px;display:flex;align-items:center;justify-content:space-between;gap:12px;font:inherit;cursor:pointer;text-align:left;transition:.15s}
-.details-toggle:hover{border-color:hsl(var(--brand)/.65);background:hsl(var(--brand)/.11)}
-.details-toggle:focus-visible{outline:2px solid hsl(var(--ring));outline-offset:2px}
-.details-toggle-main{display:flex;align-items:center;gap:8px;min-width:0}
-.details-toggle-title{font-size:.86rem;font-weight:700;color:hsl(var(--brand-strong))}
-.details-toggle-meta{font-size:.76rem;color:var(--muted);white-space:nowrap}
-.details-caret{width:1em;height:1em;color:hsl(var(--brand-strong));transition:transform .15s;flex:none}
-.details-toggle[aria-expanded="true"] .details-caret{transform:rotate(90deg)}
-@media(max-width:580px){.details-toggle{align-items:flex-start}.details-toggle-meta{white-space:normal;text-align:right}}
+  /* one section, opened to work on */
+  .bench{padding:clamp(24px,3vw,40px) 0 clamp(28px,3vw,44px);scroll-margin-top:calc(var(--hdr) + 130px)}
+  #lead .bench{padding-top:0}
+  .bench-head{margin-bottom:28px}
+  .bench-head h2{margin:0;font-weight:var(--w-display);font-size:clamp(1.625rem,2.6vw,2.25rem);letter-spacing:-.025em}
+  .bench-head p{margin:8px 0 0;max-width:60ch}
+  .bench h3,.sheet h3{margin:0 0 14px;font-size:1.0625rem}
+  .clean{display:flex;align-items:flex-end;gap:14px;margin:0;line-height:1.3}
+  .clean b{font-size:clamp(3.5rem,6vw,5.25rem);line-height:.86}
+  .clean.hit b{animation:hit .9s ease-out}
+  @keyframes hit{0%,40%{color:var(--accent)}}
+  /* every clean pass is a rung; the top line is the target */
+  .ladder{position:relative;display:flex;gap:4px;height:136px;margin:18px 0 20px;padding-right:88px;overflow-x:auto}
+  .rung{position:relative;flex:1 0 30px}
+  .rung span{position:absolute;left:0;right:0;bottom:var(--h);padding-bottom:3px;border-bottom:1.5px solid color-mix(in srgb,var(--ink) 62%,transparent);text-align:center;font-size:.9375rem;line-height:1.2}
+  .rung.miss span{border-bottom-style:dashed;color:var(--muted)}
+  .rung.latest span{border-color:var(--accent);color:var(--accent);font-weight:560}
+  .goal{position:absolute;left:0;right:0;bottom:var(--h);border-bottom:1px solid var(--field-line);text-align:right;font-size:.9375rem;line-height:1.2;padding-bottom:3px;pointer-events:none}
+  .track{position:relative;margin:4px 0 2px}
+  .track i{position:absolute;top:13px;height:18px;border-radius:4px;background:color-mix(in srgb,var(--accent) 30%,transparent);pointer-events:none}
+  .track input{position:relative}
+  .player .row+.row{margin-top:10px}
+  .player .play{min-width:112px}
+  .loopinfo{margin:12px 0}
+  .player .slider{flex:1 1 100%;font-weight:500}
+  .player .slider span{flex:none;width:4em}
+  .player .slider input{min-width:0}
+  .take{font-size:1rem}
+  .take .main{overflow-wrap:anywhere}
+  .rec-on{background:var(--bad);color:var(--bg);border-color:transparent}
+  .rec-on:hover{border-color:transparent}
+  .bench .note{margin:0 0 14px}
+  .bench .status{min-height:0;margin:12px 0}
 
-/* order arrows */
-.arr-btn{background:none;border:1px solid var(--line);border-radius:7px;width:30px;height:30px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;color:var(--muted);flex:none;transition:.15s;padding:0}
-.arr-btn:hover{border-color:hsl(var(--brand)/.6);color:var(--ink)}
-.arr-btn:disabled{opacity:.3;cursor:not-allowed}
+  /* the rest of an open song: charts, why, housekeeping */
+  .sheet{padding:28px 0 12px;border-top:1px solid var(--line)}
+  .sheet .rows{margin-bottom:18px}
+  .sheet .row{margin-top:16px}
+  .sheet p{max-width:62ch}
+  .chart{display:block;max-width:100%;max-height:82vh;margin:4px 0 20px}
+  .file{position:relative}
+  .file input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+  .file:focus-within{outline:2px solid currentColor;outline-offset:3px}
+  .file:has(input:disabled){opacity:.42}
 
-/* icon buttons */
-.icon-btn{background:none;border:1px solid var(--line);border-radius:8px;padding:6px 11px;font-size:.8rem;cursor:pointer;color:var(--muted);display:inline-flex;align-items:center;gap:6px;transition:.15s;font-family:inherit}
-.icon-btn:hover{border-color:hsl(var(--brand)/.6);color:var(--ink)}
-.icon-btn.danger:hover{border-color:hsl(var(--destructive));color:hsl(var(--destructive))}
-
-/* laurel */
-.laurel{width:40px;height:40px;object-fit:contain;opacity:.85;flex:none;margin-top:2px}
-
-/* expand sections */
-.sections-area{margin-top:14px;border-top:1px solid var(--line);padding-top:12px}
-.sections-label{font-size:.68rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:8px}
-.section-row{display:flex;align-items:center;gap:8px;padding:5px 0;border-bottom:1px solid hsl(var(--border)/.5);font-size:.85rem}
-.section-row:last-of-type{border-bottom:0}
-.section-name{flex:1;min-width:0}
-.section-title{display:block}
-.section-note{display:block;color:var(--muted);font-size:.74rem;line-height:1.35;margin-top:2px}
-.sec-actions{display:flex;gap:4px;align-items:center;flex-wrap:wrap}
-.sec-actions .arr-btn{width:25px;height:25px;border-radius:6px}
-.add-section{display:flex;gap:6px;margin-top:8px}
-.add-section input{flex:1;font-size:.82rem;padding:5px 9px}
-
-/* save status bar */
-.save-bar{position:fixed;bottom:0;left:0;right:0;display:flex;align-items:center;justify-content:center;gap:10px;padding:8px 16px;background:hsl(var(--card)/.95);backdrop-filter:blur(6px);border-top:1px solid var(--line);font-size:.78rem;color:var(--muted);transform:translateY(100%);transition:transform .2s ease;z-index:60}
-.save-bar.show{transform:translateY(0)}
-.save-bar .save-ok{color:var(--good)}
-.save-bar .save-err{color:hsl(var(--destructive))}
-
-/* add form */
-.add-panel{background:hsl(var(--card));border:1px solid var(--line);border-radius:12px;padding:18px;margin-top:14px}
-.add-panel h3{margin:0 0 12px;font-size:.92rem;font-weight:600}
-.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.form-grid .full{grid-column:1/-1}
-.form-grid label{font-size:.75rem;color:var(--muted);display:block;margin-bottom:3px}
-@media(max-width:580px){.form-grid{grid-template-columns:1fr}}
-
-/* read-only note */
-.readonly-note{background:hsl(var(--brand)/.07);border:1px solid hsl(var(--brand)/.25);border-radius:8px;padding:10px 14px;font-size:.82rem;color:var(--muted);margin-bottom:14px}
-
-/* lucide inline svgs */
-svg.li{display:inline-block;width:1em;height:1em;min-width:0;max-width:none;stroke:currentColor;stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round;vertical-align:-0.12em;flex:none}
-
-/* coach btn */
-.coach-btn{width:100%;text-align:left}
-
-.toprow{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:6px}
-.toprow h2{margin:0}
-
-/* section rows made clickable for the workbench */
-.section-main{display:flex;align-items:center;gap:8px;flex:1;min-width:0;cursor:pointer;background:none;border:0;padding:0;font:inherit;color:inherit;text-align:left}
-.section-main:hover .section-name{color:hsl(var(--brand-strong))}
-.wb-caret{width:.85em;height:.85em;color:var(--muted);transition:transform .15s;flex:none}
-.wb-caret.open{transform:rotate(90deg)}
-
-/* workbench inset panel */
-.workbench{margin:8px 0 4px;padding:14px;background:hsl(var(--secondary));border:1px solid var(--line);border-radius:10px}
-.bay-label{font-size:.62rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin:0 0 8px;display:flex;align-items:center;gap:7px}
-.bay-label::after{content:"";flex:1;height:1px;background:var(--line)}
-.wb-bay{margin-bottom:16px}
-.wb-bay:last-child{margin-bottom:0}
-.wb-row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:8px}
-.wb-btn{background:hsl(var(--card));border:1px solid var(--line);border-radius:8px;padding:6px 11px;font-size:.78rem;cursor:pointer;color:var(--ink);display:inline-flex;align-items:center;gap:6px;transition:.15s;font-family:inherit}
-.wb-btn:hover{border-color:hsl(var(--brand)/.6)}
-.wb-btn:disabled{opacity:.45;cursor:not-allowed}
-.wb-btn.on{border-color:hsl(var(--brand));color:hsl(var(--brand-strong));background:hsl(var(--brand)/.1)}
-.wb-btn.primary{border-color:hsl(var(--brand)/.5);color:hsl(var(--brand-strong))}
-.wb-audio{width:100%;margin:2px 0 8px;height:36px}
-.wb-seek{width:100%;accent-color:hsl(var(--brand))}
-.wb-time{font-size:.75rem;color:var(--muted);font-variant-numeric:tabular-nums;min-width:96px}
-.wb-loopinfo{font-size:.75rem;color:var(--muted);font-variant-numeric:tabular-nums}
-.wb-speed{display:flex;align-items:center;gap:8px;font-size:.78rem;color:var(--ink)}
-.wb-speed input[type=range]{width:120px}
-.wb-speedval{min-width:38px;font-variant-numeric:tabular-nums;color:var(--muted)}
-/* tempo ladder */
-.ladder{display:flex;gap:5px;flex-wrap:wrap;align-items:flex-end;margin:8px 0}
-.ladder-step{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:.68rem;color:var(--muted)}
-.ladder-bar{width:26px;background:hsl(var(--brand)/.35);border-radius:3px 3px 0 0;min-height:6px}
-.ladder-step.latest .ladder-bar{background:hsl(var(--brand))}
-.ladder-step.latest{color:hsl(var(--brand-strong));font-weight:700}
-.wb-target{width:74px;padding:5px 8px;font-size:.82rem}
-.mastery-wrap{margin-top:8px}
-.mastery-track{height:8px;background:var(--line);border-radius:5px;overflow:hidden}
-.mastery-fill{height:100%;background:hsl(var(--brand));border-radius:5px;transition:width .2s;position:relative;overflow:hidden}
-.mastery-lbl{font-size:.74rem;color:var(--muted);margin-top:4px}
-/* mastered section: a small amber check beside the name */
-.sec-check{color:hsl(var(--brand-strong));width:.85em;height:.85em;vertical-align:-.06em}
-/* delight: a brief amber shimmer rides the mastery fill when a clean pass reaches the target */
-@keyframes mastery-shimmer{0%{transform:translateX(-100%)}100%{transform:translateX(220%)}}
-.mastery-fill.shimmer::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,hsl(var(--brand-foreground)/.55) 50%,transparent 70%);animation:mastery-shimmer 1s ease-out 1}
-@media(prefers-reduced-motion:reduce){.mastery-fill.shimmer::after{animation:none;content:none}}
-/* takes list */
-.wb-take{display:flex;align-items:center;gap:10px;padding:6px 2px;border-bottom:1px solid hsl(var(--border)/.5);font-size:.8rem;flex-wrap:wrap}
-.wb-take:last-child{border-bottom:0}
-.wb-take .tk-when{color:var(--ink);min-width:96px}
-.wb-take .tk-meta{color:var(--muted);font-variant-numeric:tabular-nums}
-.wb-take a{color:hsl(var(--brand-strong));text-decoration:none;font-size:.76rem}
-.wb-take a:hover{text-decoration:underline}
-.wb-empty{font-size:.78rem;color:var(--muted);padding:4px 2px}
-.wb-note{font-size:.74rem;color:var(--muted);line-height:1.5;margin-top:6px;font-style:italic}
-/* chart display */
-.chart-item{display:flex;align-items:center;gap:10px;margin-bottom:8px;flex-wrap:wrap}
-.chart-thumb{max-width:100%;max-height:280px;border:1px solid var(--line);border-radius:8px;display:block;margin-top:6px}
-.wb-file{font-size:.76rem}
-.wb-rec{border-color:hsl(var(--destructive));color:hsl(var(--destructive))}
-.wb-rec.on{background:hsl(var(--destructive));border-color:hsl(var(--destructive));color:white}
-.wb-status{font-size:.75rem;color:var(--muted)}
-.wb-status.err{color:hsl(var(--destructive))}
-.wb-status.ok{color:var(--good)}
-
-@media(max-width:480px){body{padding:14px}.wb-row{gap:7px}.wb-speed input[type=range]{width:90px}}
+  .toast{position:fixed;z-index:70;left:50%;bottom:24px;max-width:calc(100vw - 32px);transform:translateX(-50%);padding:12px 20px;border-radius:var(--r);background:var(--ink);color:var(--bg);font-weight:500;visibility:hidden}
+  .toast.show{visibility:visible}
+  dialog .row{justify-content:flex-end}
 </style>
 </head>
 <body>
-<div class="wrap">
-  <div class="masthead">
-    <img class="masthead-plate" src="../assets/plates/plate-reference.png" alt="">
-    <div class="kicker">The Woodshed · Repertoire</div>
-    <h1>Repertoire</h1>
-    <p class="sub">Your song library and learning queue — ordered like a playlist. The top item is your current focus. Synced with the Instructor.</p>
-  </div>
-  <hr class="fretline">
-
-  <div id="readonlyNote" class="readonly-note" style="display:none">
-    <svg class="li" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
-    API not available — serving read-only. Run <code>npm run dev</code> locally to enable saving.
-  </div>
-
-  <div class="toprow">
-    <h2>Queue</h2>
-    <button class="icon-btn" id="addToggleBtn" aria-expanded="false">
-      <svg class="li" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14"/><path d="M5 12h14"/></svg>
-      Add song
-    </button>
-  </div>
-
-  <div id="addPanel" class="add-panel" style="display:none" aria-label="Add song form">
-    <h3>Add to queue</h3>
-    <div class="form-grid">
-      <div>
-        <label for="addTitle">Title <span style="color:hsl(var(--destructive))">*</span></label>
-        <input type="text" id="addTitle" placeholder="Song title" autocomplete="off">
-      </div>
-      <div>
-        <label for="addArtist">Artist</label>
-        <input type="text" id="addArtist" placeholder="Artist name" autocomplete="off">
-      </div>
-      <div class="full">
-        <label for="addUrl">YouTube / source URL</label>
-        <input type="url" id="addUrl" placeholder="https://…">
-      </div>
-      <div class="full">
-        <label for="addBackingUrl">Backing track URL</label>
-        <input type="url" id="addBackingUrl" placeholder="https://youtube.com/…">
-      </div>
-      <div class="full">
-        <label for="addWhy">Why this song?</label>
-        <textarea id="addWhy" rows="2" placeholder="What technique or musical goal does this serve?"></textarea>
+<main>
+<section class="field hero" id="hero"></section>
+<div class="page">
+  <section id="lead" aria-label="The song you are learning"></section>
+  <section>
+    <div class="between songbar">
+      <h2 id="countLine">Your songs</h2>
+      <div class="row">
+        <input type="search" id="find" placeholder="Find a song" aria-label="Find a song" autocomplete="off" hidden>
+        <button class="btn" id="coachBtn">Ask for song ideas</button>
+        <button class="btn" id="addBtn">Add a song</button>
       </div>
     </div>
-    <div style="display:flex;gap:8px;margin-top:12px">
-      <button class="icon-btn" id="addCancelBtn">Cancel</button>
-      <button class="icon-btn" id="addSaveBtn" style="border-color:hsl(var(--brand)/.5);color:hsl(var(--brand-strong))">
-        <svg class="li" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
-        Add to queue
-      </button>
-    </div>
-  </div>
-
-  <div class="q-list" id="qList"></div>
-
-  <hr class="fretline">
-
-  <button class="icon-btn coach-btn" id="coachBtn" style="margin-top:4px;padding:12px 14px;font-size:.88rem">
-    <svg class="li" viewBox="0 0 24 24" aria-hidden="true"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg>
-    Ask the Instructor for song ideas
-  </button>
-
+    <div id="groups"></div>
+    <p class="note" id="noMatch" hidden>No song matches that. Try part of the title or the artist.</p>
+  </section>
 </div>
+</main>
 
-<!-- save status bar -->
-<div class="save-bar" id="saveBar" role="status" aria-live="polite"></div>
+<dialog id="songDlg" aria-labelledby="songDlgTitle">
+  <h2 id="songDlgTitle"></h2>
+  <form class="form" id="songForm">
+    <div class="two">
+      <label class="ctl"><span>Title</span><input type="text" name="title" required autocomplete="off"></label>
+      <label class="ctl"><span>Artist</span><input type="text" name="artist" autocomplete="off"></label>
+    </div>
+    <label class="ctl"><span>Video or lesson link</span><input type="text" inputmode="url" name="url" placeholder="https://" autocomplete="off"></label>
+    <label class="ctl"><span>Backing track link</span><input type="url" name="backingUrl" pattern="https?://.*" title="Start the link with https://" placeholder="https://" autocomplete="off"></label>
+    <label class="ctl"><span>Why this song</span><textarea name="why" rows="2" placeholder="What it will teach you"></textarea></label>
+    <label class="ctl"><span>Notes</span><textarea name="notes" rows="2" placeholder="What to remember while you play"></textarea></label>
+    <div class="row"><button type="button" class="btn" data-close>Cancel</button><button class="go sm" id="songSave"></button></div>
+  </form>
+</dialog>
+
+<dialog id="secDlg" aria-labelledby="secDlgTitle">
+  <h2 id="secDlgTitle">Edit section</h2>
+  <form class="form" id="secForm">
+    <label class="ctl"><span>Name</span><input type="text" name="name" required autocomplete="off"></label>
+    <label class="ctl"><span>What to work on</span><textarea name="notes" rows="3" placeholder="The drill, or the bar that trips you up"></textarea></label>
+    <div class="row"><button type="button" class="btn" data-close>Cancel</button><button class="go sm">Save</button></div>
+  </form>
+</dialog>
+
+<dialog id="askDlg" aria-labelledby="askText">
+  <h2 id="askText"></h2>
+  <p class="note" id="askNote"></p>
+  <form method="dialog" class="row"><button class="btn" value="">Keep it</button><button class="btn danger" value="yes" id="askYes"></button></form>
+</dialog>
+
+<div class="toast" id="saveBar" role="status" aria-live="polite"></div>
 
 <script>
 'use strict';
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const cut = (s, n) => s.length > n ? s.slice(0, n - 1).trimEnd() + '…' : s;
+const plural = (n, word) => n + ' ' + word + (n === 1 ? '' : 's');
+const isHttp = u => /^https?:/i.test(u);
 
-const STATUS_ORDER = ['learning','queued','paused','performing','retired'];
-const SECTION_ORDER = ['queued','learning','done'];
-
-const STATUS_LABEL = {learning:'Learning',queued:'Queued',paused:'Paused',performing:'Performing',retired:'Retired'};
-const SECTION_LABEL = {queued:'Queued',learning:'Learning',done:'Done'};
+const STATUS_LABEL = {learning:'Learning',queued:'Up next',paused:'Paused',performing:'Performing',retired:'Retired'};
+const SECTION_LABEL = {queued:'Not started',learning:'Learning',done:'Done'};
+// the order the groups stand in on the page
+const GROUPS = [['learning','Also learning'],['queued','Up next'],['performing','Performing'],['paused','Paused'],['retired','Retired']];
 const NOTE_NAMES = ['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
-
-function chipClass(s) { return 'chip chip-' + (STATUS_ORDER.includes(s) ? s : 'queued'); }
-function schipClass(s) { return 'schip schip-' + (SECTION_ORDER.includes(s) ? s : 'queued'); }
 function noteName(midi) { return NOTE_NAMES[((midi % 12) + 12) % 12] + (Math.floor(midi / 12) - 1); }
 
-function nextStatus(s) {
-  const i = STATUS_ORDER.indexOf(s);
-  return STATUS_ORDER[(i + 1) % STATUS_ORDER.length];
-}
-function nextSectionStatus(s) {
-  const i = SECTION_ORDER.indexOf(s);
-  return SECTION_ORDER[(i + 1) % SECTION_ORDER.length];
-}
+const svg = d => '<svg class="li" viewBox="0 0 24 24" aria-hidden="true">' + d + '</svg>';
+const IC = {
+  up: svg('<path d="M12 19V5"/><path d="M5 12l7-7 7 7"/>'),
+  down: svg('<path d="M12 5v14"/><path d="M5 12l7 7 7-7"/>'),
+  left: svg('<path d="M19 12H5"/><path d="M12 5l-7 7 7 7"/>'),
+  right: svg('<path d="M5 12h14"/><path d="M12 5l7 7-7 7"/>'),
+  play: svg('<path d="M7 4l13 8-13 8Z"/>'),
+  pause: svg('<path d="M8 5v14M16 5v14"/>'),
+  rec: svg('<circle cx="12" cy="12" r="6"/>'),
+  stop: svg('<rect x="6" y="6" width="12" height="12" rx="2"/>'),
+};
 
 // ---- data state ----
 let data = { version: 1, updated: '', items: [] };
 let apiAvailable = false;
 let saveTimer = null;
 const expandedItems = new Set();
-// which section's workbench is open (accordion: at most one across the whole page)
-let openWorkbench = { itemId: null, si: -1 };
+// the one section open to work on, across the whole page
+let bench = { itemId: null, sec: null };
 
 function uid() { return Math.random().toString(36).slice(2, 10); }
+const findItem = id => data.items.find(i => i.id === id);
+const statusOf = item => STATUS_LABEL[item.status] ? item.status : 'queued';
+const leadItem = () => data.items.find(i => i.status === 'learning');
 
 // ---- API ----
 async function loadFromApi() {
@@ -283,7 +216,6 @@ async function loadFromApi() {
     apiAvailable = true;
   } catch (e) {
     apiAvailable = false;
-    $('readonlyNote').style.display = 'block';
   }
   render();
 }
@@ -294,11 +226,13 @@ function scheduleSave() {
   saveTimer = setTimeout(doSave, 800);
 }
 
+let toastTimer = null;
 function showSave(cls, msg) {
   const bar = $('saveBar');
-  bar.innerHTML = `<span class="${cls}">${msg}</span>`;
+  bar.textContent = msg;
   bar.classList.add('show');
-  setTimeout(() => bar.classList.remove('show'), 2800);
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => bar.classList.remove('show'), cls === 'save-err' ? 5000 : 2800);
 }
 
 async function doSave() {
@@ -316,12 +250,12 @@ async function doSave() {
     }
     if (j._rev) data._rev = j._rev;
     if (j.updated) data.updated = j.updated;
-    showSave('save-ok', '✓ Saved');
+    showSave('save-ok', 'Saved');
     return true;
   } catch (e) {
     showSave('save-err', e && e.conflict
-      ? '✗ Save blocked — repertoire changed elsewhere. Reload before editing.'
-      : '✗ Save failed — ' + (e && e.message ? e.message : 'network error'));
+      ? 'Not saved. Your songs changed somewhere else, so reload before you edit.'
+      : 'Not saved: ' + (e && e.message ? e.message : 'no connection') + '. Your next change will try again.');
     return false;
   }
 }
@@ -334,144 +268,7 @@ function flushPendingSave() {
 window.addEventListener('pagehide', flushPendingSave);
 window.addEventListener('beforeunload', flushPendingSave);
 
-// ---- render ----
-function render() {
-  // a full re-render replaces the DOM the open workbench lived in; drop the audio ref
-  // (openWorkbench state is preserved so it re-expands when its Sections area is opened)
-  teardownWorkbench();
-  const list = $('qList');
-  if (!data.items.length) {
-    list.innerHTML = '<div style="color:var(--muted);font-size:.88rem;padding:18px 0">No songs yet — add one above.</div>';
-    return;
-  }
-  list.innerHTML = '';
-  data.items.forEach((item, idx) => {
-    const card = document.createElement('div');
-    card.className = 'q-card' + (idx === 0 && item.status === 'learning' ? ' focus-card' : '');
-    card.dataset.id = item.id;
-
-    // laurel for top learning item
-    const laurel = (idx === 0 && item.status === 'learning')
-      ? `<img src="../assets/stamps/small/stamp-laurel.png" alt="Current focus" class="laurel" title="Current focus">`
-      : '';
-
-    // sections HTML
-    const sectionsHtml = buildSectionsHtml(item, idx);
-
-    const url = (item.url || '').trim();
-    const isHttpUrl = /^https?:/i.test(url);
-    const backingUrl = (item.backingUrl || '').trim();
-    const isBackingUrl = /^https?:/i.test(backingUrl);
-    const detailsOpen = expandedItems.has(item.id) || openWorkbench.itemId === item.id;
-    if (detailsOpen) expandedItems.add(item.id);
-    const secCount = Array.isArray(item.sections) ? item.sections.length : 0;
-    const takeWord = secCount === 1 ? 'section' : 'sections';
-    const detailMeta = secCount ? secCount + ' ' + takeWord + ' · loops, tempo ladder, takes' : 'Add sections, loops, tempo ladder, takes';
-
-    card.innerHTML = `
-      <div class="q-card-top">
-        <div style="display:flex;flex-direction:column;gap:4px;align-items:center;padding-top:2px">
-          <button class="arr-btn" data-action="up" data-idx="${idx}" aria-label="Move up" ${idx === 0 ? 'disabled' : ''}>
-            <svg class="li" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5"/><path d="M5 12l7-7 7 7"/></svg>
-          </button>
-          <button class="arr-btn" data-action="down" data-idx="${idx}" aria-label="Move down" ${idx === data.items.length - 1 ? 'disabled' : ''}>
-            <svg class="li" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14"/><path d="M5 12l7 7 7-7"/></svg>
-          </button>
-        </div>
-        ${laurel}
-        <div class="q-card-body">
-          <div class="q-card-title">
-            <h3>${esc(item.title)}</h3>
-            <button type="button" class="${esc(chipClass(item.status))}" data-action="cycleStatus" data-idx="${idx}" title="Click to change status" aria-label="Status ${esc(STATUS_LABEL[item.status] || item.status)}. Change to ${esc(STATUS_LABEL[nextStatus(item.status)] || nextStatus(item.status))}">
-              ${esc(STATUS_LABEL[item.status] || item.status)}
-            </button>
-          </div>
-          ${item.artist ? `<div class="q-artist">${esc(item.artist)}</div>` : ''}
-          ${item.why ? `<div class="q-why">${esc(item.why)}</div>` : ''}
-          ${item.notes ? `<div class="q-notes">${esc(item.notes)}</div>` : ''}
-          <div class="q-card-actions">
-            ${isHttpUrl ? `<a class="icon-btn" href="${esc(url)}" target="_blank" rel="noopener" aria-label="Open source">
-              <svg class="li" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 10.5a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z"/><path d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1 1 15 0Z"/></svg>
-              Open
-            </a>` : (url ? `<span style="font-size:.8rem;color:var(--muted);word-break:break-all">${esc(url)}</span>` : '')}
-            ${isBackingUrl ? `<a class="icon-btn" href="${esc(backingUrl)}" target="_blank" rel="noopener" aria-label="Open backing track">
-              <svg class="li" viewBox="0 0 24 24" aria-hidden="true"><polygon points="6 3 20 12 6 21 6 3"/></svg>
-              Backing track
-            </a>` : (backingUrl ? `<span style="font-size:.8rem;color:var(--muted);word-break:break-all">${esc(backingUrl)}</span>` : '')}
-            <button class="icon-btn" data-action="edit" data-idx="${idx}">
-              <svg class="li" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4Z"/></svg>
-              Edit
-            </button>
-            <button class="icon-btn danger" data-action="delete" data-idx="${idx}">
-              <svg class="li" viewBox="0 0 24 24" aria-hidden="true"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4h6v2"/></svg>
-              Delete
-            </button>
-          </div>
-          <button type="button" class="details-toggle" data-action="toggleSections" data-idx="${idx}" aria-expanded="${detailsOpen ? 'true' : 'false'}" aria-controls="sections-${item.id}">
-            <span class="details-toggle-main">
-              <svg class="li details-caret" viewBox="0 0 24 24" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
-              <span class="details-toggle-title">${detailsOpen ? 'Hide details' : 'Show details'}</span>
-            </span>
-            <span class="details-toggle-meta">${esc(detailMeta)}</span>
-          </button>
-        </div>
-      </div>
-      <div class="sections-area" id="sections-${item.id}" style="display:${detailsOpen ? 'block' : 'none'}">
-        ${sectionsHtml}
-      </div>
-    `;
-    list.appendChild(card);
-  });
-}
-
-function buildSectionsHtml(item, idx) {
-  const openKey = item.id + ':' + openWorkbench.si;   // which section's workbench is open (accordion)
-  const rows = (item.sections || []).map((sec, si) => {
-    const isOpen = openWorkbench.itemId === item.id && openWorkbench.si === si;
-    // mastered: a clean pass has reached (or passed) the target BPM — persists from data
-    const mastered = Number(sec.targetBpm) > 0 && latestCleanBpm(sec.ladder) >= Number(sec.targetBpm);
-    return `
-    <div class="section-row">
-      <button type="button" class="section-main" data-action="toggleWorkbench" data-idx="${idx}" data-si="${si}" aria-expanded="${isOpen ? 'true' : 'false'}">
-        <svg class="li wb-caret${isOpen ? ' open' : ''}" viewBox="0 0 24 24" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
-        <span class="section-name"><span class="section-title">${esc(sec.name)}${mastered ? ' <svg class="li sec-check" viewBox="0 0 24 24" aria-hidden="true" title="Clean at target tempo"><path d="M20 6 9 17l-5-5"/></svg>' : ''}</span>${sec.notes ? '<span class="section-note">' + esc(sec.notes) + '</span>' : ''}</span>
-      </button>
-      <button type="button" class="${esc(schipClass(sec.status))}" data-action="cycleSectionStatus" data-idx="${idx}" data-si="${si}" title="Click to change status" aria-label="Section status ${esc(SECTION_LABEL[sec.status] || sec.status)}. Change to ${esc(SECTION_LABEL[nextSectionStatus(sec.status)] || nextSectionStatus(sec.status))}">
-        ${esc(SECTION_LABEL[sec.status] || sec.status)}
-      </button>
-      <div class="sec-actions">
-        <button class="arr-btn" data-action="moveSectionUp" data-idx="${idx}" data-si="${si}" aria-label="Move section up" ${si === 0 ? 'disabled' : ''}>
-          <svg class="li" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5"/><path d="M5 12l7-7 7 7"/></svg>
-        </button>
-        <button class="arr-btn" data-action="moveSectionDown" data-idx="${idx}" data-si="${si}" aria-label="Move section down" ${si === (item.sections || []).length - 1 ? 'disabled' : ''}>
-          <svg class="li" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14"/><path d="M5 12l7 7 7-7"/></svg>
-        </button>
-        <button class="arr-btn" data-action="editSection" data-idx="${idx}" data-si="${si}" aria-label="Edit section">
-          <svg class="li" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.1 2.1 0 0 1 3 3L12 15l-4 1 1-4Z"/></svg>
-        </button>
-        <button class="arr-btn danger" data-action="deleteSection" data-idx="${idx}" data-si="${si}" aria-label="Delete section">
-          <svg class="li" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>
-        </button>
-      </div>
-    </div>
-    ${isOpen ? `<div class="workbench" data-wb="${item.id}:${si}">${buildWorkbenchHtml(item, idx, si)}</div>` : ''}
-  `;
-  }).join('');
-  return `
-    <div class="sections-label">Sections</div>
-    ${rows || '<div style="font-size:.82rem;color:var(--muted);margin-bottom:6px">No sections yet.</div>'}
-    <div class="add-section">
-      <input type="text" placeholder="New section name" data-addsec="${idx}">
-      <button class="icon-btn" data-action="addSection" data-idx="${idx}">
-        <svg class="li" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14"/><path d="M5 12h14"/></svg>
-        Add
-      </button>
-    </div>
-    ${buildChartBay(item, idx)}
-  `;
-}
-
-// ---- workbench: pure-logic helpers (also unit-tested in Node) ----
+// ---- tempo and loop maths ----
 // mastery %: latest clean-pass BPM / targetBpm, capped at 100. 0 if no target or no clean pass.
 function masteryPct(ladder, targetBpm) {
   const t = Number(targetBpm) || 0;
@@ -494,459 +291,457 @@ function loopClamp(t, loopA, loopB) {
   return null;                               // inside → leave alone
 }
 const fmtT = s => { s = Math.max(0, Number(s) || 0); const m = Math.floor(s / 60); const sec = (s % 60); return m + ':' + (sec < 10 ? '0' : '') + sec.toFixed(1); };
+const isMastered = sec => Number(sec.targetBpm) > 0 && latestCleanBpm(sec.ladder) >= Number(sec.targetBpm);
+const hasLoop = sec => typeof sec.loopA === 'number' && typeof sec.loopB === 'number' && sec.loopB > sec.loopA;
 
-function buildWorkbenchHtml(item, idx, si) {
-  const sec = item.sections[si];
-  const ladder = sec.ladder || [];
-  const target = sec.targetBpm || '';
-  const lc = latestCleanBpm(ladder);
-  const pct = masteryPct(ladder, target);
-  const backingUrl = (item.backingUrl || '').trim();
-  const backingLink = /^https?:/i.test(backingUrl)
-    ? `<a class="wb-btn primary" href="${esc(backingUrl)}" target="_blank" rel="noopener">
-        <svg class="li" viewBox="0 0 24 24" aria-hidden="true"><polygon points="6 3 20 12 6 21 6 3"/></svg>
-        Open backing track
-      </a>`
-    : '';
-  // AUDIO bay
-  let audioBay;
-  if (item.audio) {
-    const hasLoop = typeof sec.loopA === 'number' && typeof sec.loopB === 'number' && sec.loopB > sec.loopA;
-    audioBay = `
-      <div class="wb-bay">
-        <div class="bay-label">Loop player</div>
-        <audio class="wb-audio" data-role="audio" src="/${esc(item.audio)}" preload="metadata" controls></audio>
-        <div class="wb-row">
-          <input type="range" class="wb-seek" data-role="seek" min="0" max="100" step="0.1" value="0" aria-label="Seek">
-        </div>
-        <div class="wb-row">
-          <span class="wb-time" data-role="time">0:00.0 / 0:00.0</span>
-          <button class="wb-btn" data-action="wbSetA" data-idx="${idx}" data-si="${si}" title="Set loop start at playhead">Set A</button>
-          <button class="wb-btn" data-action="wbSetB" data-idx="${idx}" data-si="${si}" title="Set loop end at playhead">Set B</button>
-          <button class="wb-btn" data-action="wbClearLoop" data-idx="${idx}" data-si="${si}">Clear loop</button>
-          <span class="wb-loopinfo" data-role="loopinfo">${hasLoop ? 'A ' + fmtT(sec.loopA) + ' – B ' + fmtT(sec.loopB) : 'no loop set'}</span>
-        </div>
-        <div class="wb-row">
-          ${backingLink}
-          <label class="wb-speed">Speed <input type="range" data-role="speed" min="50" max="100" step="5" value="100"><span class="wb-speedval" data-role="speedval">100%</span></label>
-          <button class="wb-btn" data-role="countin" data-action="wbCountin" title="Toggle a 4-click count-in before the loop">Count-in: off</button>
-        </div>
-        <div class="wb-note">Pitch-preserving slow-down. Loop jumps back to A automatically once the playhead passes B.</div>
-      </div>`;
-  } else {
-    audioBay = `
-      <div class="wb-bay">
-        <div class="bay-label">Loop player</div>
-        <div class="wb-empty">${backingLink ? 'Backing track is stored as a link for this song.' : 'No backing track link or local audio attached yet.'}</div>
-        ${backingLink ? '<div class="wb-row">' + backingLink + '</div>' : ''}
-        <div class="wb-row">
-          <input type="file" class="wb-file" data-role="audiofile" accept="audio/mpeg,audio/wav,audio/webm,audio/ogg,audio/mp4,audio/x-m4a,audio/aac,audio/flac,audio/*">
-          <button class="wb-btn primary" data-action="wbUploadAudio" data-idx="${idx}">Attach audio</button>
-        </div>
-        <div class="wb-note">A YouTube backing track link is enough for practice. Local audio is optional and only needed for the built-in A/B loop player.</div>
-      </div>`;
-  }
-  // TEMPO LADDER bay
-  const maxBpm = Math.max(target || 0, ...ladder.map(e => Number(e.bpm) || 0), 1);
-  const steps = ladder.map((e, i) => {
-    const h = Math.round(8 + (Number(e.bpm) || 0) / maxBpm * 52);
-    const latest = i === ladder.length - 1;
-    return `<div class="ladder-step${latest ? ' latest' : ''}" title="${esc(e.date || '')}${e.clean ? ' · clean' : ''}"><div class="ladder-bar" style="height:${h}px"></div>${e.bpm}</div>`;
+// ---- what to work on next ----
+function nextSection(item) {
+  const secs = item.sections || [];
+  return secs.find(s => s.status === 'learning' && !isMastered(s)) || secs.find(s => s.status === 'learning')
+    || secs.find(s => s.status !== 'done') || null;
+}
+function nextHtml(item) {
+  const sec = nextSection(item);
+  if (!sec) return (item.sections || []).length
+    ? 'Every section is done. Play it start to finish.'
+    : 'Split it into sections, then work on one at a time.';
+  const lc = latestCleanBpm(sec.ladder), target = Number(sec.targetBpm) || 0, goal = target ? ' The target is ' + target + '.' : '';
+  const say = isMastered(sec) ? 'Clean at ' + lc + ' bpm, which is the target. Mark it done or aim higher.'
+    : lc ? 'Last clean at ' + lc + ' bpm, so try ' + suggestedPass(sec) + '.' + goal
+    : target ? 'Start around ' + suggestedPass(sec) + ' bpm.' + goal
+    : 'Find a tempo you can play without a mistake.';
+  return '<b>' + esc(sec.name) + ' next.</b> ' + say;
+}
+function sectionLine(sec) {
+  if (sec.status === 'done') { const lc = latestCleanBpm(sec.ladder); return lc ? 'Done at ' + lc + ' bpm' : 'Done'; }
+  const lc = latestCleanBpm(sec.ladder);
+  if (lc) return sec.targetBpm ? lc + ' of ' + sec.targetBpm + ' bpm' : 'Clean at ' + lc + ' bpm';
+  return SECTION_LABEL[sec.status] || SECTION_LABEL.queued;
+}
+const sectionPct = sec => sec.status === 'done' ? 100 : masteryPct(sec.ladder, sec.targetBpm);
+
+// ---- render ----
+function render() {
+  const at = document.activeElement && document.activeElement.closest('[data-action],[data-role],[data-addsec]');
+  if (bench.sec && !(findItem(bench.itemId)?.sections || []).includes(bench.sec)) closeBench();
+  const lead = leadItem();
+  $('hero').innerHTML = '<h1 class="sr">Repertoire</h1>' + (lead ? heroHtml(lead) : emptyHeroHtml());
+  $('lead').innerHTML = lead ? bodyHtml(lead) : '';
+  $('groups').innerHTML = GROUPS.map(([status, name]) => {
+    const items = data.items.filter(i => statusOf(i) === status && i !== lead);
+    if (!items.length) return '';
+    return `<section class="group" data-group><h2>${status === 'learning' && !lead ? 'Learning' : name}</h2><ul class="rows">${items.map(i => songHtml(i, items)).join('')}</ul></section>`;
   }).join('');
-  const ladderBay = `
-      <div class="wb-bay">
-        <div class="bay-label">Tempo ladder</div>
-        <div class="wb-row">
-          <label class="wb-speed">Target BPM <input type="number" class="wb-target" data-role="target" data-idx="${idx}" data-si="${si}" min="20" max="320" value="${esc(target)}" placeholder="—"></label>
-          <label class="wb-speed">Pass at <input type="number" class="wb-pass" data-idx="${idx}" data-si="${si}" min="20" max="320" value="${esc(suggestedPass(sec))}" placeholder="BPM"></label>
-          <button class="wb-btn primary" data-action="wbLogClean" data-idx="${idx}" data-si="${si}" title="Log a clean pass at today's tempo — climb toward the target">Log clean pass</button>
-        </div>
-        <div class="ladder">${steps || '<span class="wb-empty">No clean passes logged yet.</span>'}</div>
-        <div class="mastery-wrap">
-          <div class="mastery-track"><div class="mastery-fill" style="width:${pct}%"></div></div>
-          <div class="mastery-lbl">Mastery ${pct}%${lc ? ' — latest clean ' + lc + ' BPM' : ''}${target ? ' of ' + target + ' target' : ''}</div>
-        </div>
-      </div>`;
-  // TAKES bay — populated async (IndexedDB) after render
-  const takesBay = `
-      <div class="wb-bay" data-role="takesbay">
-        <div class="bay-label">Linked takes</div>
-        <div class="wb-row">
-          <button class="wb-btn wb-rec" data-action="wbRecordTake" data-idx="${idx}" data-si="${si}">
-            <svg class="li" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="6"/></svg>
-            Record take
-          </button>
-          <span class="wb-status" data-role="recstatus">Saved takes link to this section automatically.</span>
-        </div>
-        <div data-role="takeslist"><div class="wb-empty">Loading takes…</div></div>
-      </div>`;
-  return audioBay + ladderBay + takesBay;
+  const learning = data.items.filter(i => i.status === 'learning').length;
+  $('countLine').textContent = data.items.length ? plural(data.items.length, 'song') + (learning ? ', ' + learning + ' being learned' : '') : 'Not sure what to play?';
+  $('addBtn').hidden = !data.items.length;
+  $('find').hidden = data.items.length < 9;
+  filterSongs();
+  initBench();
+  if (at) refocus(at.dataset);
+}
+// a redraw replaces the button that was pressed: put the keyboard back on it
+function refocus(d) {
+  const sel = Object.entries(d).filter(([k]) => k !== 'src').map(([k, v]) => `[data-${k}="${CSS.escape(v)}"]`).join('');
+  const el = document.querySelector(sel);
+  if (el && !el.disabled) el.focus({ preventScroll: true });
 }
 
-function buildChartBay(item, idx) {
-  const charts = item.charts || [];
-  const rows = charts.map((c, ci) => {
-    const isPdf = /\.pdf$/i.test(c.path);
-    const disp = isPdf
-      ? `<a class="wb-file" href="/${esc(c.path)}" target="_blank" rel="noopener">Open PDF ↗</a>`
-      : `<a class="wb-file" href="/${esc(c.path)}" target="_blank" rel="noopener">Open ↗</a>`;
-    return `
-      <div class="chart-item">
-        <span class="section-name" style="flex:1;min-width:0">${esc(c.name || c.path.split('/').pop())}</span>
-        ${disp}
-        <button class="wb-btn" data-action="wbDeleteChart" data-idx="${idx}" data-ci="${ci}" title="Remove chart">Remove</button>
-      </div>
-      ${isPdf ? '' : `<img class="chart-thumb" src="/${esc(c.path)}" alt="${esc(c.name || 'chart')}" loading="lazy">`}
-    `;
-  }).join('');
-  return `
-    <div class="wb-bay" style="margin-top:14px">
-      <div class="bay-label">Charts &amp; tabs</div>
-      ${rows || '<div class="wb-empty">No charts attached.</div>'}
-      <div class="wb-row" style="margin-top:8px">
-        <input type="file" class="wb-file" data-role="chartfile" accept="image/png,image/jpeg,image/webp,image/gif,application/pdf">
-        <button class="wb-btn primary" data-action="wbUploadChart" data-idx="${idx}">Attach chart</button>
+function heroHtml(item) {
+  const next = nextSection(item), open = expandedItems.has(item.id), secs = item.sections || [];
+  const main = open ? ''
+    : next ? `<button class="go" data-action="practice" data-id="${esc(item.id)}">Practice ${esc(cut(next.name, 28))}</button>`
+    : secs.length ? '' : `<button class="go" data-action="firstSection" data-id="${esc(item.id)}">Add the first section</button>`;
+  return `${apiAvailable ? '' : OFFLINE}<div class="hero-top">
+    <div><h2 class="hero-title">${esc(item.title)}</h2>
+      <p class="by">${item.artist ? `<span>${esc(item.artist)}</span>` : ''}${item.why ? `<span>${esc(item.why)}</span>` : ''}</p></div>
+    <div><p class="next-text">${nextHtml(item)}</p>
+      <div class="row acts">${main}${toggleBtn(item, open, 'Song details')}</div></div>
+  </div>${secs.length || open ? stripHtml(item, open) : ''}`;
+}
+const OFFLINE = '<div class="banner" role="alert"><div class="main">Your songs did not load, so nothing you change here will be saved. Start the app with <code>npm run dev</code> and reload.</div></div>';
+function emptyHeroHtml() {
+  const first = data.items.find(i => statusOf(i) === 'queued');
+  if (!apiAvailable) return OFFLINE;
+  return `<div class="hero-top"><h2 class="hero-title">${first ? 'Ready for a new song' : 'What do you want to play?'}</h2>
+    <div><p class="next-text">${first ? '<b>' + esc(first.title) + '</b> is first in line.' + (first.why ? ' ' + esc(first.why.replace(/[.\s]+$/, '')) + '.' : '') : 'Pick one song you would love to play for someone. Add it here and work through it a section at a time.'}</p>
+    ${first ? `<button class="go" data-action="startSong" data-id="${esc(first.id)}">Start learning it</button>` : '<button class="go" data-action="addSong">Add a song</button>'}</div></div>`;
+}
+const toggleBtn = (item, open, label = 'Open') => `<button class="btn" data-action="toggleSong" data-id="${esc(item.id)}" aria-expanded="${open}">${open ? 'Close' : label}<span class="sr"> ${esc(item.title)}</span></button>`;
+
+function songHtml(item, peers) {
+  const open = expandedItems.has(item.id), id = esc(item.id), secs = item.sections || [], lead = item.status === 'learning', next = nextSection(item);
+  const name = `<div class="main"><h3>${esc(item.title)}</h3><p>${[item.artist, item.why].filter(Boolean).map(esc).join('. ')}${!lead && secs.length ? `${item.artist || item.why ? '. ' : ''}${plural(secs.length, 'section')}, ${secs.filter(s => s.status === 'done').length} done` : ''}</p></div>`;
+  const row = lead
+    ? `${name}<p class="next-text">${nextHtml(item)}</p><div class="acts">${!open && next ? `<button class="btn" data-action="practice" data-id="${id}">Practice ${esc(cut(next.name, 22))}</button>` : ''}${toggleBtn(item, open)}</div>`
+    : `${name}<div class="acts">${peers.length > 1 ? moveBtns(item, peers) : ''}${statusSelect(item)}${toggleBtn(item, open)}</div>`;
+  return `<li class="song${lead ? ' lead' : ''}" data-find="${esc((item.title + ' ' + (item.artist || '')).toLowerCase())}">
+    <div class="song-row">${row}</div>${open || (lead && secs.length) ? stripHtml(item, open) : ''}${bodyHtml(item)}</li>`;
+}
+function moveBtns(item, peers) {
+  const at = peers.indexOf(item), id = esc(item.id);
+  return `<button class="btn icon plain" data-action="up" data-id="${id}" aria-label="Move ${esc(item.title)} up" title="Move up" ${at === 0 ? 'disabled' : ''}>${IC.up}</button><button class="btn icon plain" data-action="down" data-id="${id}" aria-label="Move ${esc(item.title)} down" title="Move down" ${at === peers.length - 1 ? 'disabled' : ''}>${IC.down}</button>`;
+}
+const statusSelect = item => `<select data-role="status" data-id="${esc(item.id)}" aria-label="Where ${esc(item.title)} stands">${Object.entries(STATUS_LABEL).map(([v, l]) => `<option value="${v}"${v === statusOf(item) ? ' selected' : ''}>${l}</option>`).join('')}</select>`;
+
+function stripHtml(item, open) {
+  const next = item === leadItem() ? nextSection(item) : null;   // one lamp: the next step of the song on the stand
+  return `<ol class="strip" aria-label="Sections of ${esc(item.title)}">${(item.sections || []).map((sec, si) =>
+    `<li><button class="sec${sec === next ? ' next' : ''}" style="--p:${sectionPct(sec)}%" data-action="toggleSection" data-id="${esc(item.id)}" data-si="${si}" aria-expanded="${bench.sec === sec}"><i></i><b>${esc(sec.name)}</b><span>${sectionLine(sec)}</span></button></li>`).join('')}
+    ${open ? `<li><form class="addsec"><input type="text" data-addsec="${esc(item.id)}" placeholder="${(item.sections || []).length ? 'New section' : 'Intro, verse, solo'}" aria-label="Name of a new section" autocomplete="off"><button class="btn">Add</button></form></li>` : ''}</ol>`;
+}
+
+function bodyHtml(item) {
+  if (!expandedItems.has(item.id)) return '';
+  return (bench.itemId === item.id && bench.sec ? benchHtml(item, bench.sec) : '') + sheetHtml(item);
+}
+
+function sheetHtml(item) {
+  const id = esc(item.id), url = (item.url || '').trim(), backing = (item.backingUrl || '').trim();
+  const link = (u, name) => !u ? '' : isHttp(u) ? `<a class="btn" href="${esc(u)}" target="_blank" rel="noopener">${name}</a>` : `<span style="overflow-wrap:anywhere">${esc(u)}</span>`;
+  const links = link(url, 'Open the lesson') + (bench.itemId === item.id && isHttp(backing) ? '' : link(backing, 'Open the backing track'));
+  const peers = data.items.filter(i => statusOf(i) === statusOf(item));
+  return `<div class="sheet cols">
+    <div><h3>Charts and tabs</h3>
+      ${(item.charts || []).map((c, ci) => { const name = c.name || c.path.split('/').pop();
+        return `<div class="between"><b>${esc(name)}</b><span class="row" style="margin:0"><a class="btn sm" href="/${esc(c.path)}" target="_blank" rel="noopener">Open full size</a><button class="btn sm plain" data-action="wbDeleteChart" data-id="${id}" data-ci="${ci}">Remove</button></span></div>
+        ${/\.pdf$/i.test(c.path) ? '<div style="height:16px"></div>' : `<img class="chart" src="/${esc(c.path)}" alt="${esc(name)}" loading="lazy">`}`; }).join('') || '<p class="note">None yet. Attach a photo, a screenshot or a PDF and read it from here.</p>'}
+      <label class="btn file">Attach a chart<input type="file" data-role="chartfile" data-id="${id}" accept="image/png,image/jpeg,image/webp,image/gif,application/pdf"></label>
+    </div>
+    <div><h3>About this song</h3>
+      ${item.why && item !== leadItem() ? `<p>${esc(item.why)}</p>` : ''}${item.notes ? `<p>${esc(item.notes)}</p>` : ''}${item.why || item.notes ? '' : '<p class="note">No notes yet. Edit the song to say why you are learning it.</p>'}
+      ${links ? `<div class="row">${links}</div>` : ''}
+      <div class="row">${item.status === 'learning' ? statusSelect(item) + (peers.length > 1 ? moveBtns(item, peers) : '') : ''}<button class="btn" data-action="edit" data-id="${id}">Edit song</button><button class="btn plain danger" data-action="delete" data-id="${id}">Remove</button></div>
+    </div>
+  </div>`;
+}
+
+function filterSongs() {
+  const q = $('find').hidden ? '' : $('find').value.trim().toLowerCase();
+  let any = false;
+  document.querySelectorAll('[data-group]').forEach(g => {
+    let on = false;
+    g.querySelectorAll('.song').forEach(s => { s.hidden = !!q && !s.dataset.find.includes(q); if (!s.hidden) on = true; });
+    g.hidden = !on; any = any || on;
+  });
+  $('noMatch').hidden = !q || any;
+}
+$('find').oninput = filterSongs;
+
+// ---- the open section ----
+function benchHtml(item, sec) {
+  const id = esc(item.id), si = item.sections.indexOf(sec), d = `data-id="${id}" data-si="${si}"`;
+  return `<div class="bench" id="bench">
+    <div class="head-row bench-head">
+      <div><h2>${esc(sec.name)}</h2>${sec.notes ? `<p>${esc(sec.notes)}</p>` : ''}</div>
+      <div class="row">
+        <div class="seg" role="group" aria-label="Where this section stands">${Object.entries(SECTION_LABEL).map(([v, l]) => `<button data-action="sectionStatus" ${d} data-to="${v}" aria-pressed="${v === (SECTION_LABEL[sec.status] ? sec.status : 'queued')}">${l}</button>`).join('')}</div>
+        <div class="row" style="gap:2px">
+          <button class="btn icon plain" data-action="moveSectionUp" ${d} aria-label="Move earlier in the song" title="Move earlier" ${si === 0 ? 'disabled' : ''}>${IC.left}</button>
+          <button class="btn icon plain" data-action="moveSectionDown" ${d} aria-label="Move later in the song" title="Move later" ${si === item.sections.length - 1 ? 'disabled' : ''}>${IC.right}</button>
+          <button class="btn plain" data-action="editSection" ${d}>Edit</button>
+          <button class="btn plain danger" data-action="deleteSection" ${d}>Remove</button>
+        </div>
       </div>
     </div>
-  `;
+    <div class="cols">
+      <div>
+        <div data-role="tempo">${tempoHtml(sec)}</div>
+        <div class="row" style="align-items:flex-end">
+          <label class="ctl"><span>Target bpm</span><input type="number" data-role="target" ${d} min="20" max="320" value="${esc(sec.targetBpm || '')}"></label>
+          <label class="ctl"><span>Played at</span><input type="number" data-role="pass" ${d} min="20" max="320" value="${esc(suggestedPass(sec))}"></label>
+          <button class="go sm" data-action="wbLogClean" ${d}>Log a clean pass</button>
+        </div>
+      </div>
+      <div class="player"><h3>Play along</h3>${playerHtml(item, sec, d)}</div>
+      <div><h3>Takes</h3>
+        <div class="row"><button class="btn${isRecording(sec) ? ' rec-on' : ''}" data-action="wbRecordTake" ${d}>${isRecording(sec) ? IC.stop + 'Stop recording' : IC.rec + 'Record a take'}</button></div>
+        <p class="status ${recNote.cls}" data-role="recstatus" role="status">${esc(recNote.msg)}</p>
+        <div data-role="takeslist">${bench.takes || ''}</div>
+      </div>
+    </div>
+  </div>`;
 }
 
-// ---- delegate events on the list ----
-$('qList').addEventListener('click', e => {
+function tempoHtml(sec) {
+  const ladder = sec.ladder || [], target = Number(sec.targetBpm) || 0, lc = latestCleanBpm(ladder);
+  if (!ladder.length) return `<h3>Tempo</h3><p class="note" style="margin:0 0 20px">No clean passes yet. Play it without a mistake, however slowly, and log that tempo. Each pass after that is a rung up${target ? ' to ' + target : ''}.</p>`;
+  const bpms = ladder.map(e => Number(e.bpm) || 0), hi = Math.max(target, ...bpms), min = Math.min(...bpms), lo = min - Math.max(4, (hi - min) * .2);
+  const h = v => 'style="--h:' + (82 * (v - lo) / (hi - lo)).toFixed(1) + '%"';
+  return `<p class="clean"><b class="num-lg">${lc}</b><span>bpm clean${target ? '<br>' + masteryPct(ladder, target) + '% of the target' : ''}</span></p>
+    <div class="ladder" role="img" aria-label="Passes logged: ${bpms.join(', ')} bpm${target ? '. Target ' + target : ''}">${target ? `<div class="goal" ${h(target)}>Target ${target}</div>` : ''}${ladder.map((e, i) =>
+      `<div class="rung${i === ladder.length - 1 ? ' latest' : ''}${e.clean ? '' : ' miss'}" title="${esc(e.date || '')}${e.clean ? ', clean' : ', not clean'}"><span ${h(Number(e.bpm) || 0)}>${esc(e.bpm)}</span></div>`).join('')}</div>`;
+}
+// target typed: redraw the tempo and the strip only, so the field keeps its cursor and the track keeps playing
+function drawTempo(item, sec) {
+  const box = document.querySelector('#bench [data-role=tempo]');
+  if (box) box.innerHTML = tempoHtml(sec);
+  const cell = document.querySelector('.sec[aria-expanded=true]');
+  if (cell) { cell.style.setProperty('--p', sectionPct(sec) + '%'); cell.querySelector('span').textContent = sectionLine(sec); }
+  const l = document.querySelector('#bench .ladder'); if (l) l.scrollLeft = l.scrollWidth;
+}
+
+function playerHtml(item, sec, d) {
+  const backing = (item.backingUrl || '').trim();
+  const link = isHttp(backing) ? `<a class="btn" href="${esc(backing)}" target="_blank" rel="noopener">Open the backing track</a>` : '';
+  if (!item.audio) return `<p class="note">${link ? 'The backing track opens in its own tab. To loop one passage or slow it down, attach the recording as a file.' : 'Attach a recording to loop this section and slow it down without changing the pitch.'}</p>
+    <div class="row">${link}<label class="btn file">Attach audio<input type="file" data-role="audiofile" data-id="${esc(item.id)}" accept="audio/mpeg,audio/wav,audio/webm,audio/ogg,audio/mp4,audio/x-m4a,audio/aac,audio/flac,audio/*"></label></div>`;
+  return `<div class="row"><button class="btn play" data-action="wbPlay" ${d} data-role="play">${IC.play}Play</button><button class="btn" data-action="wbCountin" ${d} data-role="countin" aria-pressed="false">Count-in</button><span data-role="time"></span></div>
+    <div class="track"><i data-role="band" hidden></i><input type="range" data-role="seek" min="0" max="100" step="0.1" value="0" aria-label="Position in the track"></div>
+    <div class="row"><button class="btn sm" data-action="wbSetA" ${d}>Loop from here</button><button class="btn sm" data-action="wbSetB" ${d}>Loop to here</button><button class="btn sm plain" data-action="wbClearLoop" ${d}>Clear loop</button></div>
+    <p class="loopinfo" data-role="loopinfo"></p>
+    <label class="slider"><span>Speed</span><input type="range" data-role="speed" min="50" max="100" step="5" value="100"><output data-role="speedval">100%</output></label>
+    <label class="slider"><span>Volume</span><input type="range" data-role="volume" min="0" max="100" step="5" value="100"><output data-role="volumeval">100%</output></label>
+    ${link ? '<div class="row">' + link + '</div>' : ''}`;
+}
+
+// ---- events ----
+document.querySelector('main').addEventListener('click', e => {
   const el = e.target.closest('[data-action]');
   if (!el) return;
-  const action = el.dataset.action;
-  const idx = parseInt(el.dataset.idx, 10);
-
-  if (action === 'up') { moveItem(idx, idx - 1); return; }
-  if (action === 'down') { moveItem(idx, idx + 1); return; }
-  if (action === 'cycleStatus') { cycleStatus(idx); return; }
-  if (action === 'cycleSectionStatus') { cycleSectionStatus(idx, parseInt(el.dataset.si, 10)); return; }
-  if (action === 'moveSectionUp') { moveSection(idx, parseInt(el.dataset.si, 10), -1); return; }
-  if (action === 'moveSectionDown') { moveSection(idx, parseInt(el.dataset.si, 10), 1); return; }
-  if (action === 'editSection') { editSection(idx, parseInt(el.dataset.si, 10)); return; }
-  if (action === 'deleteSection') { deleteSection(idx, parseInt(el.dataset.si, 10)); return; }
-  if (action === 'toggleSections') { toggleSections(data.items[idx], el); return; }
-  if (action === 'addSection') { addSection(idx, el); return; }
-  if (action === 'edit') { editItem(idx); return; }
-  if (action === 'delete') { deleteItem(idx); return; }
-  // ---- workbench actions ----
-  const si = el.dataset.si != null ? parseInt(el.dataset.si, 10) : -1;
-  if (action === 'toggleWorkbench') { toggleWorkbench(idx, si, el); return; }
-  if (action === 'wbSetA') { wbSetLoop(idx, si, 'A'); return; }
-  if (action === 'wbSetB') { wbSetLoop(idx, si, 'B'); return; }
-  if (action === 'wbClearLoop') { wbClearLoop(idx, si); return; }
-  if (action === 'wbCountin') { wbToggleCountin(el); return; }
-  if (action === 'wbLogClean') { wbLogClean(idx, si); return; }
-  if (action === 'wbUploadAudio') { wbUploadAudio(idx, el); return; }
-  if (action === 'wbUploadChart') { wbUploadChart(idx, el); return; }
-  if (action === 'wbDeleteChart') { wbDeleteChart(idx, parseInt(el.dataset.ci, 10)); return; }
-  if (action === 'wbRecordTake') { wbRecordTake(idx, si, el); return; }
+  const { action } = el.dataset;
+  if (action === 'addSong') { openSongForm(null); return; }
+  const item = findItem(el.dataset.id);
+  if (!item) return;
+  const si = el.dataset.si != null ? +el.dataset.si : -1, sec = (item.sections || [])[si];
+  if (action === 'up') moveItem(item, -1);
+  else if (action === 'down') moveItem(item, 1);
+  else if (action === 'startSong') setStatus(item, 'learning');
+  else if (action === 'toggleSong') toggleSong(item);
+  else if (action === 'practice') { openBench(item, nextSection(item)); }
+  else if (action === 'firstSection') { toggleSong(item); refocus({ addsec: item.id }); document.activeElement.scrollIntoView({ block: 'center' }); }
+  else if (action === 'edit') openSongForm(item);
+  else if (action === 'delete') deleteItem(item);
+  else if (action === 'wbDeleteChart') wbDeleteChart(item, +el.dataset.ci);
+  else if (!sec) return;
+  else if (action === 'toggleSection') { if (bench.sec === sec) { closeBench(); render(); } else openBench(item, sec); }
+  else if (action === 'sectionStatus') { sec.status = el.dataset.to; render(); scheduleSave(); }
+  else if (action === 'moveSectionUp') moveSection(item, si, -1);
+  else if (action === 'moveSectionDown') moveSection(item, si, 1);
+  else if (action === 'editSection') openSectionForm(sec);
+  else if (action === 'deleteSection') deleteSection(item, si);
+  else if (action === 'wbPlay') wbPlay();
+  else if (action === 'wbSetA') wbSetLoop(sec, 'A');
+  else if (action === 'wbSetB') wbSetLoop(sec, 'B');
+  else if (action === 'wbClearLoop') { delete sec.loopA; delete sec.loopB; drawPlayer(); scheduleSave(); }
+  else if (action === 'wbCountin') wbToggleCountin();
+  else if (action === 'wbLogClean') wbLogClean(item, sec);
+  else if (action === 'wbRecordTake') wbRecordTake(item, sec, si);
 });
-
-// changes to number inputs (target BPM) — commit on input
-$('qList').addEventListener('input', e => {
-  const el = e.target.closest('[data-role="target"]');
-  if (!el) return;
-  const idx = parseInt(el.dataset.idx, 10), si = parseInt(el.dataset.si, 10);
-  const item = data.items[idx]; if (!item || !item.sections || !item.sections[si]) return;
-  const v = parseInt(el.value, 10);
-  if (v > 0) item.sections[si].targetBpm = v; else delete item.sections[si].targetBpm;
-  // live-update the mastery bar without a full re-render (keeps the audio playing)
-  const wb = document.querySelector('[data-wb="' + item.id + ':' + si + '"]');
-  if (wb) {
-    const pct = masteryPct(item.sections[si].ladder, item.sections[si].targetBpm);
-    const fill = wb.querySelector('.mastery-fill'); if (fill) fill.style.width = pct + '%';
-  }
-  scheduleSave();
+document.querySelector('main').addEventListener('change', e => {
+  const el = e.target, { role } = el.dataset, item = findItem(el.dataset.id);
+  if (role === 'seek' && wbCtx) wbCtx.seeking = false;
+  if (!item) return;
+  if (role === 'status') setStatus(item, el.value);
+  if (role === 'chartfile') attach(item, el, path => { (Array.isArray(item.charts) ? item.charts : item.charts = []).push({ name: el.files[0].name, path }); }, 'Chart attached');
+  if (role === 'audiofile') attach(item, el, path => { item.audio = path; }, 'Audio attached');
 });
-
-function moveItem(from, to) {
-  if (to < 0 || to >= data.items.length) return;
-  const arr = data.items;
-  const [item] = arr.splice(from, 1);
-  arr.splice(to, 0, item);
-  render();
-  scheduleSave();
-}
-
-function cycleStatus(idx) {
-  const item = data.items[idx];
-  item.status = nextStatus(item.status);
-  render();
-  scheduleSave();
-}
-
-function cycleSectionStatus(idx, si) {
-  const item = data.items[idx];
-  if (!item.sections || !item.sections[si]) return;
-  item.sections[si].status = nextSectionStatus(item.sections[si].status);
-  // re-render sections area only
-  const area = $('sections-' + item.id);
-  if (area) area.innerHTML = buildSectionsHtml(item, idx);
-  scheduleSave();
-}
-
-function toggleSections(item, btn) {
-  const area = $('sections-' + item.id);
-  if (!area) return;
-  const open = !expandedItems.has(item.id);
-  if (open) expandedItems.add(item.id);
-  else expandedItems.delete(item.id);
-  area.style.display = open ? 'block' : 'none';
-  btn.setAttribute('aria-expanded', open ? 'true' : 'false');
-  const title = btn.querySelector('.details-toggle-title');
-  if (title) title.textContent = open ? 'Hide details' : 'Show details';
-  // if a workbench is open for this song, (re)wire its player + takes now that it's visible
-  if (open && openWorkbench.itemId === item.id && openWorkbench.si >= 0) {
-    const idx = data.items.indexOf(item);
-    if (idx >= 0) initWorkbench(item, idx, openWorkbench.si);
-  } else if (!open && wbCtx && wbCtx.itemId === item.id) {
-    teardownWorkbench();
-    openWorkbench = { itemId: null, si: -1 };
+document.querySelector('main').addEventListener('input', e => {
+  const el = e.target, { role } = el.dataset;
+  if (role === 'target') {
+    const item = findItem(el.dataset.id), sec = item && item.sections[+el.dataset.si], v = parseInt(el.value, 10);
+    if (!sec || (el.value && !(v >= 20 && v <= 320))) return;   // still typing: the server only takes 20 to 320
+    if (v) sec.targetBpm = v; else delete sec.targetBpm;
+    drawTempo(item, sec);
+    scheduleSave();
   }
-}
-
-function addSection(idx, btn) {
-  const input = btn.closest('.add-section').querySelector('input');
-  const name = (input && input.value.trim()) || '';
-  if (!name) return;
-  const item = data.items[idx];
+  if (!wbCtx) return;
+  if (role === 'seek') { wbCtx.seeking = true; wbCtx.audio.currentTime = parseFloat(el.value) || 0; }
+  if (role === 'speed') { wbCtx.audio.playbackRate = (parseInt(el.value, 10) || 100) / 100; drawPlayer(); }
+  if (role === 'volume') { wbCtx.audio.volume = el.value / 100; drawPlayer(); }
+});
+document.querySelector('main').addEventListener('submit', e => {
+  const input = e.target.querySelector('[data-addsec]');
+  if (!input) return;
+  e.preventDefault();
+  const item = findItem(input.dataset.addsec), name = input.value.trim();
+  if (!item || !name) return;
   if (!Array.isArray(item.sections)) item.sections = [];
   item.sections.push({ name, status: 'queued' });
-  input.value = '';
-  const area = $('sections-' + item.id);
-  if (area) area.innerHTML = buildSectionsHtml(item, idx);
+  render(); refocus({ addsec: item.id });
+  scheduleSave();
+});
+
+// ---- songs ----
+// a song moves past its neighbour in the same group, wherever that sits in the saved order
+function moveItem(item, dir) {
+  const peers = data.items.filter(i => statusOf(i) === statusOf(item)), other = peers[peers.indexOf(item) + dir];
+  if (!other) return;
+  const to = data.items.indexOf(other);
+  data.items.splice(data.items.indexOf(item), 1);
+  data.items.splice(to, 0, item);
+  render();
   scheduleSave();
 }
-function moveSection(idx, si, dir) {
-  const item = data.items[idx];
-  if (!item || !Array.isArray(item.sections)) return;
+function setStatus(item, status) {
+  item.status = status;
+  render();
+  scheduleSave();
+}
+function toggleSong(item) {
+  if (expandedItems.delete(item.id)) { if (bench.itemId === item.id) closeBench(); }
+  else expandedItems.add(item.id);
+  render();
+}
+async function deleteItem(item) {
+  if (!await ask('Remove ' + item.title + '?', 'Its sections, tempos and notes go with it.', 'Remove song')) return;
+  data.items.splice(data.items.indexOf(item), 1);
+  render();
+  scheduleSave();
+}
+let editing = null;
+function openSongForm(item) {
+  editing = item;
+  const f = $('songForm').elements;
+  ['title','artist','url','backingUrl','why','notes'].forEach(k => { f[k].value = item ? item[k] || '' : ''; });
+  $('songDlgTitle').textContent = item ? 'Edit song' : 'Add a song';
+  $('songSave').textContent = item ? 'Save' : 'Add to up next';
+  $('songDlg').showModal();
+  f.title.focus();
+}
+$('songForm').onsubmit = e => {
+  e.preventDefault();
+  const f = $('songForm').elements, v = k => f[k].value.trim();
+  if (!v('title')) { f.title.value = ''; f.title.reportValidity(); return; }
+  const fields = { title: v('title'), artist: v('artist'), url: v('url'), backingUrl: v('backingUrl'), why: v('why'), notes: v('notes') };
+  if (editing) Object.assign(editing, fields);
+  else data.items.push({ id: uid(), ...fields, source: '', status: 'queued', sections: [], added: new Date().toISOString().slice(0, 10) });
+  $('songDlg').close();
+  render();
+  scheduleSave();
+};
+$('addBtn').onclick = () => openSongForm(null);
+
+// ---- sections ----
+function moveSection(item, si, dir) {
   const to = si + dir;
   if (to < 0 || to >= item.sections.length) return;
   const [sec] = item.sections.splice(si, 1);
   item.sections.splice(to, 0, sec);
-  if (openWorkbench.itemId === item.id) {
-    if (openWorkbench.si === si) openWorkbench.si = to;
-    else if (dir < 0 && openWorkbench.si === to) openWorkbench.si = si;
-    else if (dir > 0 && openWorkbench.si === to) openWorkbench.si = si;
-  }
-  const area = $('sections-' + item.id);
-  if (area) { area.innerHTML = buildSectionsHtml(item, idx); if (openWorkbench.itemId === item.id && openWorkbench.si >= 0) initWorkbench(item, idx, openWorkbench.si); }
-  scheduleSave();
-}
-function editSection(idx, si) {
-  const item = data.items[idx], sec = item && item.sections && item.sections[si];
-  if (!sec) return;
-  const name = prompt('Section name', sec.name || '');
-  if (name == null) return;
-  const trimmed = name.trim();
-  if (!trimmed) return;
-  const notes = prompt('Section notes / current drill', sec.notes || '');
-  sec.name = trimmed;
-  if (notes != null) {
-    const n = notes.trim();
-    if (n) sec.notes = n; else delete sec.notes;
-  }
-  const area = $('sections-' + item.id);
-  if (area) { area.innerHTML = buildSectionsHtml(item, idx); if (openWorkbench.itemId === item.id && openWorkbench.si >= 0) initWorkbench(item, idx, openWorkbench.si); }
-  scheduleSave();
-}
-function deleteSection(idx, si) {
-  const item = data.items[idx], sec = item && item.sections && item.sections[si];
-  if (!sec) return;
-  if (!confirm('Remove section "' + sec.name + '"? Its loop, target, ladder, and notes will be removed.')) return;
-  item.sections.splice(si, 1);
-  if (openWorkbench.itemId === item.id) {
-    if (openWorkbench.si === si) openWorkbench = { itemId: null, si: -1 };
-    else if (openWorkbench.si > si) openWorkbench.si -= 1;
-  }
-  const area = $('sections-' + item.id);
-  if (area) area.innerHTML = buildSectionsHtml(item, idx);
-  scheduleSave();
-}
-
-function deleteItem(idx) {
-  if (!confirm('Remove "' + data.items[idx].title + '" from the queue?')) return;
-  data.items.splice(idx, 1);
   render();
   scheduleSave();
 }
+async function deleteSection(item, si) {
+  const sec = item.sections[si];
+  if (!await ask('Remove ' + sec.name + '?', 'Its loop, target, tempo history and notes go with it.', 'Remove section')) return;
+  item.sections.splice(item.sections.indexOf(sec), 1);
+  render();
+  scheduleSave();
+}
+function openSectionForm(sec) {
+  const f = $('secForm').elements;
+  f.name.value = sec.name || ''; f.notes.value = sec.notes || '';
+  editing = sec;
+  $('secDlg').showModal();
+}
+$('secForm').onsubmit = e => {
+  e.preventDefault();
+  const f = $('secForm').elements, name = f.name.value.trim(), notes = f.notes.value.trim();
+  if (!name) { f.name.value = ''; f.name.reportValidity(); return; }
+  editing.name = name;
+  if (notes) editing.notes = notes; else delete editing.notes;
+  $('secDlg').close();
+  render();
+  scheduleSave();
+};
 
-// ---- inline edit (simple: re-renders a mini form in place) ----
-function editItem(idx) {
-  const item = data.items[idx];
-  const card = $('qList').children[idx];
-  if (!card) return;
-  // build an edit form inside the card
-  card.innerHTML = `
-    <div class="form-grid" style="padding:4px 0">
-      <div>
-        <label style="font-size:.75rem;color:var(--muted);display:block;margin-bottom:3px">Title *</label>
-        <input type="text" id="et_title" value="${esc(item.title)}">
-      </div>
-      <div>
-        <label style="font-size:.75rem;color:var(--muted);display:block;margin-bottom:3px">Artist</label>
-        <input type="text" id="et_artist" value="${esc(item.artist || '')}">
-      </div>
-      <div class="full">
-        <label style="font-size:.75rem;color:var(--muted);display:block;margin-bottom:3px">URL</label>
-        <input type="url" id="et_url" value="${esc(item.url || '')}">
-      </div>
-      <div class="full">
-        <label style="font-size:.75rem;color:var(--muted);display:block;margin-bottom:3px">Backing track URL</label>
-        <input type="url" id="et_backingUrl" value="${esc(item.backingUrl || '')}">
-      </div>
-      <div class="full">
-        <label style="font-size:.75rem;color:var(--muted);display:block;margin-bottom:3px">Why</label>
-        <textarea id="et_why" rows="2">${esc(item.why || '')}</textarea>
-      </div>
-      <div class="full">
-        <label style="font-size:.75rem;color:var(--muted);display:block;margin-bottom:3px">Notes</label>
-        <textarea id="et_notes" rows="2">${esc(item.notes || '')}</textarea>
-      </div>
-    </div>
-    <div style="display:flex;gap:8px;margin-top:10px">
-      <button class="icon-btn" id="et_cancel">Cancel</button>
-      <button class="icon-btn" id="et_save" style="border-color:hsl(var(--brand)/.5);color:hsl(var(--brand-strong))">Save</button>
-    </div>
-  `;
-  $('et_cancel').onclick = () => render();
-  $('et_save').onclick = () => {
-    const title = $('et_title').value.trim();
-    if (!title) { $('et_title').focus(); return; }
-    item.title = title;
-    item.artist = $('et_artist').value.trim();
-    item.url = $('et_url').value.trim();
-    item.backingUrl = $('et_backingUrl').value.trim();
-    item.why = $('et_why').value.trim();
-    item.notes = $('et_notes').value.trim();
-    render();
-    scheduleSave();
-  };
+// ---- dialogs ----
+document.querySelectorAll('[data-close]').forEach(b => { b.onclick = () => b.closest('dialog').close(); });
+function ask(question, note, yes) {
+  const dlg = $('askDlg');
+  $('askText').textContent = question; $('askNote').textContent = note; $('askYes').textContent = yes;
+  dlg.returnValue = '';
+  dlg.showModal();
+  return new Promise(res => dlg.addEventListener('close', () => res(dlg.returnValue === 'yes'), { once: true }));
 }
 
-// ==================== WORKBENCH ====================
-// Per-open-workbench runtime state (audio element, loop enforcement, count-in).
-let wbCtx = null;   // { itemId, si, audio, countin:false, rafActive }
+// ==================== THE OPEN SECTION ====================
+let wbCtx = null;   // { itemId, sec, audio, countin, seeking }: outlives redraws, so logging a pass never stops the track
 let wbAudioCtx = null;
 
-function toggleWorkbench(idx, si, btn) {
-  const item = data.items[idx];
-  if (!item) return;
-  const same = openWorkbench.itemId === item.id && openWorkbench.si === si;
-  const prevId = openWorkbench.itemId;   // a workbench open on a DIFFERENT song must collapse too
-  teardownWorkbench();
-  openWorkbench = same ? { itemId: null, si: -1 } : { itemId: item.id, si };
-  // if the previously-open workbench belonged to another song, re-render its area so it collapses
-  if (prevId && prevId !== item.id) {
-    const prevIdx = data.items.findIndex(i => i.id === prevId);
-    const prevArea = $('sections-' + prevId);
-    if (prevIdx >= 0 && prevArea && prevArea.style.display !== 'none') prevArea.innerHTML = buildSectionsHtml(data.items[prevIdx], prevIdx);
-  }
-  // re-render only this song's sections area (keeps the rest of the page steady)
-  const area = $('sections-' + item.id);
-  if (area) area.innerHTML = buildSectionsHtml(item, idx);
-  if (!same) initWorkbench(item, idx, si);
+function openBench(item, sec) {
+  closeBench();
+  bench = { itemId: item.id, sec };
+  expandedItems.add(item.id);
+  render();
+  $('bench').scrollIntoView({ block: 'start' });
 }
-
-function teardownWorkbench() {
-  if (wbCtx && wbCtx.audio) { try { wbCtx.audio.pause(); } catch (e) {} }
+function closeBench() {
+  if (wbCtx) { try { wbCtx.audio.pause(); } catch (e) {} }
   wbCtx = null;
+  bench = { itemId: null, sec: null };
+  if (!repRec) recNote = { cls: '', msg: '' };
 }
-
-// Wire the just-rendered audio player + load takes for the open workbench.
-function initWorkbench(item, idx, si) {
-  const wb = document.querySelector('[data-wb="' + item.id + ':' + si + '"]');
-  if (!wb) return;
-  loadTakesInto(wb, item, si);
-  const audio = wb.querySelector('[data-role="audio"]');
-  if (!audio) return;
-  const sec = item.sections[si];
-  wbCtx = { itemId: item.id, si, audio, countin: false };
-  // pitch-preserving speed (both vendor flags)
-  const seek = wb.querySelector('[data-role="seek"]');
-  const timeEl = wb.querySelector('[data-role="time"]');
-  const speed = wb.querySelector('[data-role="speed"]');
-  const speedVal = wb.querySelector('[data-role="speedval"]');
-  function applyRate() {
-    const r = (parseInt(speed.value, 10) || 100) / 100;
-    audio.playbackRate = r;
+// after a redraw: join the drawn controls to the audio, and fill in the takes
+function initBench() {
+  const item = findItem(bench.itemId), sec = bench.sec;
+  if (!item || !sec) return;
+  const l = document.querySelector('#bench .ladder'); if (l) l.scrollLeft = l.scrollWidth;
+  loadTakes(item, sec);
+  if (!item.audio) return;
+  if (!wbCtx) {
+    const audio = new Audio('/' + item.audio);
+    audio.preload = 'metadata';
     audio.preservesPitch = true;
     audio.webkitPreservesPitch = true;
-    if (speedVal) speedVal.textContent = speed.value + '%';
-  }
-  speed.addEventListener('input', applyRate);
-  applyRate();
-  audio.addEventListener('loadedmetadata', () => {
-    if (seek) seek.max = String(audio.duration || 0);
-    updTime();
-  });
-  function updTime() {
-    if (timeEl) timeEl.textContent = fmtT(audio.currentTime) + ' / ' + fmtT(audio.duration || 0);
-    if (seek && !seeking) seek.value = String(audio.currentTime || 0);
-  }
-  let seeking = false;
-  if (seek) {
-    seek.addEventListener('mousedown', () => { seeking = true; });
-    seek.addEventListener('touchstart', () => { seeking = true; });
-    seek.addEventListener('input', () => { audio.currentTime = parseFloat(seek.value) || 0; });
-    seek.addEventListener('change', () => { seeking = false; });
-  }
-  // loop enforcement on timeupdate
-  audio.addEventListener('timeupdate', () => {
-    const s = currentSection();
-    if (s) {
-      const jump = loopClamp(audio.currentTime, s.loopA, s.loopB);
+    wbCtx = { itemId: item.id, sec, audio, countin: false, seeking: false };
+    audio.addEventListener('timeupdate', () => {
+      const jump = loopClamp(audio.currentTime, sec.loopA, sec.loopB);
       if (jump != null && Math.abs(audio.currentTime - jump) > 0.02) audio.currentTime = jump;
-    }
-    updTime();
-  });
+      drawPlayer();
+    });
+    ['loadedmetadata','play','pause','ended','error'].forEach(ev => audio.addEventListener(ev, drawPlayer));
+  }
+  drawPlayer();
 }
-function currentSection() {
-  if (!openWorkbench.itemId) return null;
-  const item = data.items.find(i => i.id === openWorkbench.itemId);
-  return item && item.sections ? item.sections[openWorkbench.si] : null;
+const currentSection = () => bench.sec;
+
+function drawPlayer() {
+  const box = document.querySelector('#bench .player');
+  if (!box || !wbCtx || !box.querySelector('[data-role=seek]')) return;
+  const { audio, sec } = wbCtx, el = r => box.querySelector('[data-role=' + r + ']'), dur = audio.duration || 0;
+  const label = audio.paused ? IC.play + 'Play' : IC.pause + 'Pause';
+  if (el('play').dataset.src !== String(audio.paused)) { el('play').dataset.src = audio.paused; el('play').innerHTML = label; }
+  el('countin').setAttribute('aria-pressed', wbCtx.countin);
+  el('time').textContent = fmtT(audio.currentTime) + ' of ' + fmtT(dur);
+  el('seek').max = dur || 100;
+  if (!wbCtx.seeking) el('seek').value = audio.currentTime || 0;
+  el('speed').value = Math.round(audio.playbackRate * 100); el('speedval').textContent = el('speed').value + '%';
+  el('volume').value = Math.round(audio.volume * 100); el('volumeval').textContent = el('volume').value + '%';
+  const on = hasLoop(sec), at = t => `calc(11px + (100% - 22px) * ${Math.min(1, t / dur)})`;
+  el('band').hidden = !on || !dur;
+  if (on && dur) { el('band').style.left = at(sec.loopA); el('band').style.width = `calc((100% - 22px) * ${Math.min(1, sec.loopB / dur) - Math.min(1, sec.loopA / dur)})`; }
+  el('loopinfo').textContent = audio.error ? 'This recording did not load. Check that the file is still in student/song-audio.'
+    : on ? 'Looping ' + fmtT(sec.loopA) + ' to ' + fmtT(sec.loopB)
+    : typeof sec.loopA === 'number' ? 'Loop starts at ' + fmtT(sec.loopA) + '. Now set where it ends.'
+    : 'No loop yet. Play to the start of the passage and set it.';
+}
+function wbPlay() {
+  if (!wbCtx) return;
+  if (wbCtx.audio.paused) wbCtx.audio.play().catch(drawPlayer); else wbCtx.audio.pause();
 }
 
 // ---- loop set/clear ----
-function wbSetLoop(idx, si, which) {
-  const item = data.items[idx], sec = item && item.sections && item.sections[si];
-  if (!sec || !wbCtx || !wbCtx.audio) return;
+function wbSetLoop(sec, which) {
+  if (!wbCtx) return;
   const t = +wbCtx.audio.currentTime.toFixed(2);
   if (which === 'A') sec.loopA = t;
   else sec.loopB = t;
   // guard ordering both ways: A must sit before B on the timeline, else drop the offending edge
   if (typeof sec.loopA === 'number' && typeof sec.loopB === 'number' && sec.loopB <= sec.loopA) {
-    if (which === 'B') { showSave('save-err', 'Set B after A on the timeline.'); delete sec.loopB; }
-    else { showSave('save-err', 'Set A before B on the timeline.'); delete sec.loopA; }
-    updLoopInfo(item, si); return;
+    if (which === 'B') { showSave('save-err', 'The loop has to end after it starts. Move further on and try again.'); delete sec.loopB; }
+    else { showSave('save-err', 'The loop has to start before it ends. Move further back and try again.'); delete sec.loopA; }
+    drawPlayer(); return;
   }
-  updLoopInfo(item, si);
+  drawPlayer();
   scheduleSave();
-}
-function wbClearLoop(idx, si) {
-  const item = data.items[idx], sec = item && item.sections && item.sections[si];
-  if (!sec) return;
-  delete sec.loopA; delete sec.loopB;
-  updLoopInfo(item, si);
-  scheduleSave();
-}
-function updLoopInfo(item, si) {
-  const wb = document.querySelector('[data-wb="' + item.id + ':' + si + '"]');
-  const el = wb && wb.querySelector('[data-role="loopinfo"]');
-  if (!el) return;
-  const sec = item.sections[si];
-  const has = typeof sec.loopA === 'number' && typeof sec.loopB === 'number' && sec.loopB > sec.loopA;
-  el.textContent = has ? 'A ' + fmtT(sec.loopA) + ' – B ' + fmtT(sec.loopB) : (typeof sec.loopA === 'number' ? 'A ' + fmtT(sec.loopA) + ' – B —' : 'no loop set');
 }
 
 // ---- count-in: 4 WebAudio clicks, then start the loop from A ----
-function wbToggleCountin(btn) {
-  if (!wbCtx || !wbCtx.audio) return;
+function wbToggleCountin() {
+  if (!wbCtx) return;
   wbCtx.countin = !wbCtx.countin;
-  btn.textContent = 'Count-in: ' + (wbCtx.countin ? 'on' : 'off');
-  btn.classList.toggle('on', wbCtx.countin);
+  drawPlayer();
   if (wbCtx.countin) playCountInThenLoop();
 }
 function ensureAudioCtx() {
@@ -978,7 +773,6 @@ function playCountInThenLoop() {
   }, Math.round((t0 - ac.currentTime + 4 * beat) * 1000));
 }
 
-// ---- tempo ladder ----
 // next rung suggestion: latest clean +4 BPM (capped at target), else ~60% of target
 function suggestedPass(sec) {
   const target = Number(sec.targetBpm) || 0;
@@ -987,12 +781,10 @@ function suggestedPass(sec) {
   if (lc) return target ? Math.min(target, lc + 4) : lc + 4;
   return target ? Math.max(20, Math.round(target * 0.6)) : '';
 }
-function wbLogClean(idx, si) {
-  const item = data.items[idx], sec = item && item.sections && item.sections[si];
-  if (!sec) return;
-  const passIn = document.querySelector('.wb-pass[data-idx="' + idx + '"][data-si="' + si + '"]');
+function wbLogClean(item, sec) {
+  const passIn = document.querySelector('#bench [data-role=pass]');
   const bpm = Number(passIn && passIn.value) || Number(sec.targetBpm) || 0;
-  if (!bpm) { showSave('save-err', 'Enter the BPM you passed at (or set a target).'); return; }
+  if (!bpm) { showSave('save-err', 'Enter the tempo you played it at first.'); passIn.focus(); return; }
   if (!Array.isArray(sec.ladder)) sec.ladder = [];
   const d = new Date(), p = n => String(n).padStart(2, '0');
   const date = d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate());
@@ -1000,18 +792,11 @@ function wbLogClean(idx, si) {
   if (typeof Stats !== 'undefined' && Stats.tempo) {
     Stats.tempo('repertoire', { bpm, label: item.title + ' — ' + sec.name });
   }
-  // did this pass just reach the target? (for the mastery shimmer delight)
   const reachedTarget = Number(sec.targetBpm) > 0 && bpm >= Number(sec.targetBpm);
-  // re-render this section's workbench (ladder + mastery) in place
-  const area = $('sections-' + item.id);
-  if (area) { area.innerHTML = buildSectionsHtml(item, idx); initWorkbench(item, idx, si); }
-  if (reachedTarget) {
-    const wb = document.querySelector('[data-wb="' + item.id + ':' + si + '"]');
-    const fill = wb && wb.querySelector('.mastery-fill');
-    if (fill) { fill.classList.add('shimmer'); fill.addEventListener('animationend', () => fill.classList.remove('shimmer'), { once: true }); }
-  }
+  render();
+  if (reachedTarget) document.querySelector('#bench .clean').classList.add('hit');
   scheduleSave();
-  showSave('save-ok', reachedTarget ? '✓ Clean at target — ' + bpm + ' BPM' : '✓ Logged clean pass at ' + bpm + ' BPM');
+  showSave('save-ok', reachedTarget ? 'Clean at the target, ' + bpm + ' bpm' : 'Clean pass logged at ' + bpm + ' bpm');
 }
 
 // ---- uploads (audio + charts) ----
@@ -1033,51 +818,24 @@ async function uploadFile(file) {
   if (!r.ok || !j.ok) throw new Error(j.error || ('HTTP ' + r.status));
   return j.path;
 }
-async function wbUploadAudio(idx, btn) {
-  const wb = btn.closest('.workbench');
-  const input = wb && wb.querySelector('[data-role="audiofile"]');
-  const file = input && input.files && input.files[0];
-  if (!file) { showSave('save-err', 'Pick an audio file first.'); return; }
-  btn.disabled = true;
+async function attach(item, input, put, done) {
+  if (!input.files[0]) return;
+  input.disabled = true;
+  showSave('save-ok', 'Uploading ' + input.files[0].name);
   try {
-    const path = await uploadFile(file);
-    data.items[idx].audio = path;
-    if (!(await doSave())) throw new Error('metadata save failed');
-    // full re-render of this song so the player appears
-    const item = data.items[idx];
-    const area = $('sections-' + item.id);
-    if (area) { area.innerHTML = buildSectionsHtml(item, idx); initWorkbench(item, idx, openWorkbench.si); }
-    showSave('save-ok', '✓ Audio attached');
+    put(await uploadFile(input.files[0]));
+    if (!(await doSave())) throw new Error('the song could not be saved');
+    render();
+    showSave('save-ok', done);
   } catch (e) {
-    showSave('save-err', '✗ Upload failed — ' + (e.message || 'error'));
-  } finally { btn.disabled = false; }
+    showSave('save-err', 'The file was not attached: ' + (e.message || 'upload failed'));
+  } finally { input.disabled = false; input.value = ''; }
 }
-async function wbUploadChart(idx, btn) {
-  const wb = btn.closest('.wb-bay');
-  const input = wb && wb.querySelector('[data-role="chartfile"]');
-  const file = input && input.files && input.files[0];
-  if (!file) { showSave('save-err', 'Pick a chart file first.'); return; }
-  btn.disabled = true;
-  try {
-    const path = await uploadFile(file);
-    const item = data.items[idx];
-    if (!Array.isArray(item.charts)) item.charts = [];
-    item.charts.push({ name: file.name, path });
-    if (!(await doSave())) throw new Error('metadata save failed');
-    const area = $('sections-' + item.id);
-    if (area) { area.innerHTML = buildSectionsHtml(item, idx); if (openWorkbench.itemId === item.id) initWorkbench(item, idx, openWorkbench.si); }
-    showSave('save-ok', '✓ Chart attached');
-  } catch (e) {
-    showSave('save-err', '✗ Upload failed — ' + (e.message || 'error'));
-  } finally { btn.disabled = false; }
-}
-function wbDeleteChart(idx, ci) {
-  const item = data.items[idx];
-  if (!item.charts || !item.charts[ci]) return;
-  if (!confirm('Remove this chart from the song? (The file stays on disk.)')) return;
-  item.charts.splice(ci, 1);
-  const area = $('sections-' + item.id);
-  if (area) { area.innerHTML = buildSectionsHtml(item, idx); if (openWorkbench.itemId === item.id) initWorkbench(item, idx, openWorkbench.si); }
+async function wbDeleteChart(item, ci) {
+  const chart = item.charts && item.charts[ci];
+  if (!chart || !await ask('Remove this chart?', 'It leaves the song. The file stays in student/charts.', 'Remove chart')) return;
+  item.charts.splice(item.charts.indexOf(chart), 1);
+  render();
   scheduleSave();
 }
 
@@ -1192,23 +950,21 @@ async function uploadRawTake(blob, item, sec) {
     return r.ok && j.ok ? j.path : '';
   } catch (e) { return ''; }
 }
-function recordStatus(btn, cls, msg) {
-  const wb = btn.closest('.workbench');
-  const el = wb && wb.querySelector('[data-role="recstatus"]');
-  if (!el) return;
-  el.className = 'wb-status' + (cls ? ' ' + cls : '');
-  el.textContent = msg;
+let repRec = null;                    // { recorder, stream, chunks, sec }
+let recNote = { cls: '', msg: '' };   // what the recorder last said; kept through redraws
+const isRecording = sec => !!repRec && repRec.sec === sec;
+function recordStatus(cls, msg) {
+  recNote = { cls, msg };
+  const el = document.querySelector('#bench [data-role=recstatus]');
+  if (el) { el.className = 'status ' + cls; el.textContent = msg; }
 }
-let repRec = null; // { recorder, stream, chunks, btn, itemId, si }
-async function wbRecordTake(idx, si, btn) {
-  const item = data.items[idx], sec = item && item.sections && item.sections[si];
-  if (!item || !sec) return;
-  if (repRec && repRec.btn === btn && repRec.recorder && repRec.recorder.state === 'recording') {
+async function wbRecordTake(item, sec, si) {
+  if (isRecording(sec) && repRec.recorder.state === 'recording') {
     try { repRec.recorder.stop(); } catch (e) {}
     return;
   }
-  if (repRec && repRec.recorder && repRec.recorder.state === 'recording') {
-    recordStatus(btn, 'err', 'Another section is recording. Stop that take first.');
+  if (repRec && repRec.recorder.state === 'recording') {
+    recordStatus('bad', 'Another section is still recording. Stop that take first.');
     return;
   }
   try {
@@ -1219,16 +975,15 @@ async function wbRecordTake(idx, si, btn) {
     let recorder;
     try { recorder = new MediaRecorder(stream); }
     catch (e) { recorder = new MediaRecorder(stream, { mimeType: 'audio/webm' }); }
-    repRec = { recorder, stream, chunks, btn, itemId: item.id, si };
+    repRec = { recorder, stream, chunks, sec };
     recorder.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); };
     recorder.onstop = async () => {
-      btn.classList.remove('on');
-      btn.innerHTML = '<svg class="li" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="6"/></svg> Record take';
       try { stream.getTracks().forEach(t => t.stop()); } catch (e) {}
       repRec = null;
-      if (!chunks.length) { recordStatus(btn, 'err', 'Nothing recorded. Hold Record a little longer before stopping.'); return; }
+      render();
+      if (!chunks.length) { recordStatus('bad', 'Nothing was recorded. Leave it running a little longer before you stop.'); return; }
       const blob = new Blob(chunks, { type: chunks[0]?.type || 'audio/webm' });
-      recordStatus(btn, '', 'Analyzing take…');
+      recordStatus('', 'Listening back to your take');
       try {
         const mod = await import('./analyze.js');
         const analysis = await mod.analyzeBlob(blob);
@@ -1260,19 +1015,17 @@ async function wbRecordTake(idx, si, btn) {
           repertoire: take.meta.repertoire,
         };
         if (typeof Stats !== 'undefined' && Stats.activity) Stats.activity('repertoire');
-        recordStatus(btn, id ? 'ok' : 'err', id ? (id > 1000000000000 ? 'Saved take locally · ' : 'Saved take #' + id + ' · ') + analysis.noteCount + ' notes' : 'Analyzed, but could not archive the take in this browser.');
-        const wb = document.querySelector('[data-wb="' + item.id + ':' + si + '"]');
-        if (wb) loadTakesInto(wb, item, si);
+        recordStatus(id ? 'good' : 'bad', id ? 'Take saved, ' + plural(analysis.noteCount, 'note') : 'This browser would not store the take. Free up some space and record it again.');
+        if (bench.sec === sec) loadTakes(item, sec);
       } catch (e) {
-        recordStatus(btn, 'err', 'Take failed — ' + (e && e.message ? e.message : 'analysis error'));
+        recordStatus('bad', 'That take could not be read' + (e && e.message ? ': ' + e.message : '') + '. Try recording it again.');
       }
     };
     recorder.start();
-    btn.classList.add('on');
-    btn.innerHTML = '<svg class="li" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/></svg> Stop';
-    recordStatus(btn, '', 'Recording… play the section, then press Stop.');
+    render();
+    recordStatus('', 'Recording. Play the section, then stop.');
   } catch (e) {
-    recordStatus(btn, 'err', 'Mic error — ' + ((e && e.name) || 'unavailable'));
+    recordStatus('bad', e && e.name === 'NotAllowedError' ? 'The browser blocked the microphone. Allow it for this page and try again.' : 'No microphone was found. Plug one in or pick it in the sound settings.');
   }
 }
 
@@ -1281,12 +1034,10 @@ async function wbRecordTake(idx, si, btn) {
 // noteCount, report, notes, meta}. There's no per-take title field, so we match a take
 // to a song when the song title appears (case-insensitive) in its source or report text,
 // and link out to transcribe.html rather than offering blob A/B compare.
-async function loadTakesInto(wb, item, si) {
-  const listEl = wb.querySelector('[data-role="takeslist"]');
-  if (!listEl) return;
+async function loadTakes(item, section) {
+  const si = item.sections.indexOf(section);
   const takes = await listTakes();
   const title = (item.title || '').toLowerCase();
-  const section = item.sections && item.sections[si];
   const sectionName = (section && section.name || '').toLowerCase();
   const linked = takes.filter(t => {
     const rep = t.meta && t.meta.repertoire;
@@ -1298,59 +1049,19 @@ async function loadTakesInto(wb, item, si) {
     return title && hay.includes(title);
   });
   const shown = linked.length ? linked : (songLinked.length ? songLinked : (titleMatched.length ? titleMatched : takes.slice(0, 6)));
-  if (!shown.length) { listEl.innerHTML = '<div class="wb-empty">No takes yet — record one here or in Transcribe.</div>'; return; }
-  const note = linked.length
-    ? linked.length + ' take' + (linked.length === 1 ? '' : 's') + ' linked to this section.'
-    : songLinked.length
-      ? songLinked.length + ' take' + (songLinked.length === 1 ? '' : 's') + ' linked to this song.'
-      : titleMatched.length
-        ? titleMatched.length + ' take' + (titleMatched.length === 1 ? '' : 's') + ' mention this song.'
-        : 'No linked takes yet — showing recent takes.';
-  listEl.innerHTML = '<div class="wb-note" style="margin:0 0 6px">' + esc(note) + '</div>' + shown.map(t => {
-    const d = t.ts ? new Date(t.ts).toLocaleDateString(undefined, { month: 'short', day: 'numeric' }) : '—';
-    const dur = t.durationSec ? Math.round(t.durationSec) + 's' : '—';
-    const rec = t.recording ? '<a href="/' + esc(t.recording) + '" target="_blank" rel="noopener" title="Open saved audio">Audio ↗</a>' : '';
-    return '<div class="wb-take"><span class="tk-when">' + esc(d) + '</span>' +
-      '<span class="tk-meta">' + esc(t.source || 'take') + ' · ' + (t.noteCount || 0) + ' notes · ' + dur + '</span>' +
-      '<a href="transcribe.html#take=' + esc(t.id) + '" title="Open in Transcribe">Open ↗</a>' + rec + '</div>';
-  }).join('');
+  const note = !shown.length ? 'Record yourself playing this section and it stays here to compare with next week.'
+    : linked.length || songLinked.length || titleMatched.length
+      ? (linked.length ? '' : songLinked.length ? 'From other sections of this song.' : 'Takes that mention this song.')
+      : 'None for this song yet. These are your latest.';
+  if (bench.sec !== section) return;
+  bench.takes = (note ? '<p class="note">' + note + '</p>' : '') + (shown.length ? '<ul class="rows">' + shown.map(t => {
+    const when = t.ts ? new Date(t.ts).toLocaleDateString(undefined, { month: 'short', day: 'numeric' }) : 'Undated';
+    return '<li class="take"><div class="main"><b>' + esc(when) + '</b><p>' + (linked.length ? '' : esc((t.source || 'Take').replace(' — ', ', ')) + ', ') + plural(t.noteCount || 0, 'note') + (t.durationSec ? ', ' + plural(Math.round(t.durationSec), 'second') : '') + '</p></div>' +
+      '<div class="acts">' + (t.recording ? '<a class="btn sm" href="/' + esc(t.recording) + '" target="_blank" rel="noopener">Listen</a>' : '') + '<a class="btn sm" href="transcribe.html#take=' + esc(t.id) + '">See notes</a></div></li>';
+  }).join('') + '</ul>' : '');
+  const el = document.querySelector('#bench [data-role=takeslist]');
+  if (el) el.innerHTML = bench.takes;
 }
-
-// ---- add form ----
-$('addToggleBtn').onclick = () => {
-  const panel = $('addPanel');
-  const open = panel.style.display === 'none';
-  panel.style.display = open ? 'block' : 'none';
-  $('addToggleBtn').setAttribute('aria-expanded', open ? 'true' : 'false');
-  if (open) $('addTitle').focus();
-};
-$('addCancelBtn').onclick = () => {
-  $('addPanel').style.display = 'none';
-  $('addToggleBtn').setAttribute('aria-expanded', 'false');
-  $('addTitle').value = ''; $('addArtist').value = '';
-  $('addUrl').value = ''; $('addBackingUrl').value = ''; $('addWhy').value = '';
-};
-$('addSaveBtn').onclick = () => {
-  const title = $('addTitle').value.trim();
-  if (!title) { $('addTitle').focus(); return; }
-  const item = {
-    id: uid(),
-    title,
-    artist: $('addArtist').value.trim(),
-    url: $('addUrl').value.trim(),
-    backingUrl: $('addBackingUrl').value.trim(),
-    source: '',
-    status: 'queued',
-    sections: [],
-    why: $('addWhy').value.trim(),
-    notes: '',
-    added: new Date().toISOString().slice(0, 10),
-  };
-  data.items.push(item);
-  $('addCancelBtn').click();
-  render();
-  scheduleSave();
-};
 
 // ---- coach button ----
 $('coachBtn').onclick = () => {

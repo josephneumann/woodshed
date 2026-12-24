@@ -79,8 +79,9 @@ buttons.
 
 Each guitar, amp and pedal has an engraved portrait in two finishes: `<id>.png` (ink on
 paper, for day) and `<id>-dark.png` (light lines on dark, for night), plus `-thumb` versions
-for rows. Guitars are in `assets/guitars/`, the rest in `assets/gear/`. Pages blend them into
-the scene (`multiply` by day, `screen` by night), so the paper never shows as a rectangle.
+for rows. Guitars are in `assets/guitars/`, the rest in `assets/gear/`. On a page, class
+`ink` lifts the drawing off its paper and redraws it in the page's ink, so one file serves
+every light. The `-dark` finish shows only in the full portrait.
 
 `scripts/generate-gear-portraits.mjs` makes them and `scripts/make-gear-thumbs.py` cuts the
 thumbs. An instrument without a portrait shows the pick instead. The prompt, with the
