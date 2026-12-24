@@ -81,7 +81,7 @@
     off:'<path d="M11 5 6 9H2v6h4l5 4V5Z"/><path d="m22 9-6 6M16 9l6 6"/>',
     find:'<circle cx="10.500" cy="10.500" r="6.500"/><path d="m15.500 15.500 5 5"/>',
     down:'<path d="m7 10 5 5 5-5"/>',
-    chat:'<path d="M20 4H4v13h4v4l5-4h7V4Z"/><path d="M8 9h8M8 12.500h5"/>',
+    chat:'<path d="M12 4c5 0 8.6 3 8.6 7.200S17 18.400 12 18.400c-.9 0-1.800-.1-2.600-.3L5 20.600l.9-4C4.300 15.300 3.400 13.400 3.400 11.200 3.400 7 7 4 12 4Z"/>',
     x:'<path d="M5 5l14 14M19 5 5 19"/>'
   };
   function svg(n){ return '<svg viewBox="0 0 24 24" aria-hidden="true">'+IC[n]+'</svg>'; }
