@@ -681,6 +681,7 @@ function initBench() {
   if (!item.audio) return;
   if (!wbCtx) {
     const audio = new Audio('/' + item.audio);
+    audio.addEventListener('timeupdate', Stats.use);   // playing along counts as practice
     audio.preload = 'metadata';
     audio.preservesPitch = true;
     audio.webkitPreservesPitch = true;

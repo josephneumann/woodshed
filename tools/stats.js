@@ -18,11 +18,13 @@ const DOMAIN_SHORT={A:'Tech',B:'Fret',C:'Ear',D:'Time',E:'Improv',F:'Rep'};
    overwrites its own branch, and the merge is idempotent over identical branches. */
 
 // Merge two per-(day,tool) records into one. Counters SUM, bestStreak MAX,
-// firstTs MIN, lastTs MAX, byKey per-key {a,c} SUM, tempos/confirms concat+dedup by ts.
+// activeMs SUM (a side without it was never timed), firstTs MIN, lastTs MAX,
+// byKey per-key {a,c} SUM, tempos/confirms concat+dedup by ts.
 function mergeRec(a,b){
   a=a||{}; b=b||{}; const r={};
   const SUM=['answered','correct','skipped','events','msSum','msCount'];
   for(const k of SUM){ const v=(a[k]||0)+(b[k]||0); if(v)r[k]=v; }
+  if(a.activeMs!=null||b.activeMs!=null)r.activeMs=(a.activeMs||0)+(b.activeMs||0);
   const bs=Math.max(a.bestStreak||0,b.bestStreak||0); if(bs)r.bestStreak=bs;
   // firstTs = earliest seen; lastTs = latest seen
   const fts=[a.firstTs,b.firstTs].filter(x=>typeof x==='number');
@@ -124,6 +126,7 @@ const Stats=(function(){
   // Push THIS device's branch: {deviceId, days, reviewQueue}. Debounced 3s after a
   // save; also flushed on visibilitychange→hidden. Silent failure.
   function pushNow(){ if(!hasAPI) return;
+    cache=null;   // another tab may have written since this one last read
     let items=[]; try{ items=Object.values(loadRev().items); }catch(e){}
     const body={deviceId:deviceId(),days:load().days,reviewQueue:items};
     try{
@@ -165,14 +168,35 @@ const Stats=(function(){
   function revId(tool,key){ return tool+'|'+key; }
   // Record a confirmed re-test onto the day record so the dashboard can count it.
   // Lives under day[tool].confirms=[{key,ts}] alongside the tool's other stats.
-  function addConfirm(tool,key){ const r=rec(tool); tick(r);
+  function addConfirm(tool,key){ const r=rec(tool); tick(r,tool);
     r.confirms=r.confirms||[]; r.confirms.push({key:key,ts:Date.now()}); save(); }
-  function rec(tool,date){ const days=load().days, k=date||today();
+  // Always starts from what is stored now, so one tab never overwrites another's practice.
+  function rec(tool){ cache=null; const days=load().days, k=today();
     days[k]=days[k]||{}; const r=days[k][tool]=days[k][tool]||{};
     // lazily-created fields: answered, correct, skipped, bestStreak, msSum, msCount,
-    // byKey:{key:{a,c}}, tempos:[{bpm,label,ts}], events, firstTs, lastTs
+    // byKey:{key:{a,c}}, tempos:[{bpm,label,ts}], events, activeMs, firstTs, lastTs
     return r; }
-  function tick(r){ const now=Date.now(); if(!r.firstTs)r.firstTs=now; r.lastTs=now; }
+
+  /* ---- the practice clock ----
+     Practice time is time in use, not time a tab was open. A press, key, scroll, a note
+     the app plays, a backing track or any recorded answer is a sign of use; the time
+     between two signs counts unless it is longer than IDLE, when the player had gone.
+     It belongs to the first tool that records something on the page. */
+  const IDLE=5*60000, SAVE_EVERY=30000;
+  let clockTool=null, lastUse=0, unsavedMs=0;
+  function use(){ if(!clockTool)return;
+    const now=Date.now(), gap=now-lastUse; lastUse=now;
+    if(gap>0&&gap<=IDLE)unsavedMs+=gap; }
+  function bank(){ if(!unsavedMs)return; const r=rec(clockTool); stamp(r,clockTool); save(); }
+  function stamp(r,tool){ if(!r.firstTs)r.firstTs=lastUse; r.lastTs=lastUse;
+    r.activeMs=r.activeMs||0;
+    if(tool===clockTool){ r.activeMs+=unsavedMs; unsavedMs=0; } }
+  function tick(r,tool){ if(!clockTool){ clockTool=tool; lastUse=Date.now(); }
+    use(); stamp(r,tool); }
+  const minutesOf=ms=>Math.round(ms/60000);
+  // Minutes for one day of {tool:rec}, or null when that day was never timed.
+  function dayMinutes(data){ const timed=Object.values(data).filter(r=>r&&r.activeMs!=null);
+    return timed.length?minutesOf(timed.reduce((t,r)=>t+r.activeMs,0)):null; }
 
   return {
     today, DOMAINS, // DOMAINS also exposed here for module-ish access
@@ -185,12 +209,15 @@ const Stats=(function(){
        (used by the visibilitychange handler). deviceId(): this device's branch id. */
     onSync(cb){ if(typeof cb==='function'){ syncCbs.push(cb);
         return ()=>{ const i=syncCbs.indexOf(cb); if(i>=0)syncCbs.splice(i,1); }; } return ()=>{}; },
-    flush(){ if(pushTimer){ clearTimeout(pushTimer); pushTimer=null; } pushNow(); },
+    flush(){ if(Date.now()-lastUse<=IDLE)use(); bank(); if(pushTimer){ clearTimeout(pushTimer); pushTimer=null; } pushNow(); },
     deviceId(){ return deviceId(); },
+
+    /* A sign that the player is still here; see the practice clock. */
+    use(){ use(); if(unsavedMs>=SAVE_EVERY)bank(); },
 
     /* Record one quiz answer. opts: {correct:bool, key:'m3' (optional grouping key),
        ms: response time in ms (optional), streak: current streak AFTER this answer}. */
-    record(tool,opts){ const r=rec(tool); tick(r); opts=opts||{};
+    record(tool,opts){ const r=rec(tool); tick(r,tool); opts=opts||{};
       r.answered=(r.answered||0)+1;
       if(opts.correct) r.correct=(r.correct||0)+1;
       if(typeof opts.ms==='number'&&opts.ms>=0){ r.msSum=(r.msSum||0)+opts.ms; r.msCount=(r.msCount||0)+1; }
@@ -200,14 +227,14 @@ const Stats=(function(){
       save(); },
 
     /* A skipped question — counted separately, never hurts accuracy. */
-    skip(tool){ const r=rec(tool); tick(r); r.skipped=(r.skipped||0)+1; save(); },
+    skip(tool){ const r=rec(tool); tick(r,tool); r.skipped=(r.skipped||0)+1; save(); },
 
-    /* Any non-quiz activity (played a drill, ran the metronome…) — keeps the
-       day's first/last timestamps fresh so minutes/streaks count. */
-    activity(tool){ const r=rec(tool); tick(r); r.events=(r.events||0)+1; save(); },
+    /* Any non-quiz activity (played a drill, ran the metronome…) — counts
+       the day toward the streak and starts the practice clock. */
+    activity(tool){ const r=rec(tool); tick(r,tool); r.events=(r.events||0)+1; save(); },
 
     /* A clean tempo achieved (metronome accuracy gate, drills). */
-    tempo(tool,o){ const r=rec(tool); tick(r); r.tempos=r.tempos||[];
+    tempo(tool,o){ const r=rec(tool); tick(r,tool); r.tempos=r.tempos||[];
       r.tempos.push({bpm:o.bpm,label:o.label||'',ts:Date.now()}); save(); },
 
     /* ---- reads ----
@@ -242,13 +269,13 @@ const Stats=(function(){
     },
 
     /* Totals for one tool over the last n days. */
-    totals(tool,nDays){ const t={answered:0,correct:0,skipped:0,minutes:0,bestStreak:0,tempos:[]};
+    totals(tool,nDays){ const t={answered:0,correct:0,skipped:0,minutes:0,bestStreak:0,tempos:[]}; let ms=0;
       this.recentDays(nDays||30).forEach(({data})=>{ const r=data[tool]; if(!r)return;
         t.answered+=r.answered||0; t.correct+=r.correct||0; t.skipped+=r.skipped||0;
         t.bestStreak=Math.max(t.bestStreak,r.bestStreak||0);
         if(r.tempos)t.tempos.push(...r.tempos);
-        if(r.firstTs&&r.lastTs)t.minutes+=Math.max(1,Math.round((r.lastTs-r.firstTs)/60000)); });
-      return t; },
+        ms+=r.activeMs||0; });
+      t.minutes=minutesOf(ms); return t; },
     /* Per-key accuracy for one tool over the last n days: {key:{a,c}}. */
     byKey(tool,nDays){ const m={};
       this.recentDays(nDays||30).forEach(({data})=>{ const r=data[tool]; if(!r||!r.byKey)return;
@@ -364,10 +391,9 @@ const Stats=(function(){
         days.forEach(({data})=>{ for(const tool in data){ const r=data[tool]; if(!r)continue;
           m[tool]=m[tool]||{a:0,c:0}; m[tool].a+=r.answered||0; m[tool].c+=r.correct||0; } });
         return m; };
-      const mins=days=>{ let t=0;
-        days.forEach(({data})=>{ for(const tool in data){ const r=data[tool];
-          if(r&&r.firstTs&&r.lastTs) t+=Math.max(1,Math.round((r.lastTs-r.firstTs)/60000)); } });
-        return t; };
+      // null when a practiced day in the window was never timed: no fair comparison then.
+      const mins=days=>{ const m=days.filter(d=>Object.keys(d.data).length).map(d=>dayMinutes(d.data));
+        return m.includes(null)?null:m.reduce((t,x)=>t+x,0); };
       // Friendly names — sentence-case, no jargon, tool ids mapped to human labels.
       const TOOL_LABEL={'ear-trainer':'Ear trainer accuracy','fretboard-trainer':'Fretboard accuracy',
         'scale-trainer':'Scale trainer accuracy','triad-trainer':'Triad accuracy',
@@ -391,17 +417,15 @@ const Stats=(function(){
       const conf=this.confirmations(nDays).length;
       if(conf>0) out.push({kind:'confirmations',label:'Re-tests confirmed',delta:conf});
       // Minutes delta.
-      const md=mins(recent)-mins(prior);
-      if(Math.abs(md)>=15) out.push({kind:'minutes',label:'Practice minutes',delta:md});
+      const now=mins(recent), before=mins(prior), md=now-before;
+      if(now!=null&&before!=null&&Math.abs(md)>=15) out.push({kind:'minutes',label:'Practice minutes',delta:md});
       return out; },
 
     /* Thin calendar wrapper: [{date, active, minutes}] for the last n days
-       (oldest→newest), for the neutral practice-pattern grid (law 4, no flame). */
-    patternDays(n){ return this.recentDays(n||14).map(({date,data})=>{
-      let minutes=0, active=false;
-      for(const tool in data){ active=true; const r=data[tool];
-        if(r&&r.firstTs&&r.lastTs) minutes+=Math.max(1,Math.round((r.lastTs-r.firstTs)/60000)); }
-      return {date:date,active:active,minutes:minutes}; }); },
+       (oldest→newest), for the neutral practice-pattern grid (law 4, no flame).
+       minutes is null for a practiced day that was never timed. */
+    patternDays(n){ return this.recentDays(n||14).map(({date,data})=>{ const active=Object.keys(data).length>0;
+      return {date:date,active:active,minutes:active?dayMinutes(data):0}; }); },
 
     /* ---- per-tool UI prefs (settings that should survive reload) ---- */
     getPref(tool,key,fallback){ if(!prefCache){ try{ prefCache=JSON.parse(localStorage.getItem(PREF))||{}; }catch(e){ prefCache={}; } }
@@ -423,6 +447,7 @@ const Stats=(function(){
 // All silent + guarded — a static host with no /api/stats keeps working unchanged.
 if(typeof window!=='undefined'){
   try{ Stats._boot(); }catch(e){}
+  try{ ['pointerdown','keydown','wheel','scroll','timeupdate'].forEach(function(e){ document.addEventListener(e,Stats.use,{capture:true,passive:true}); }); }catch(e){}
   try{ document.addEventListener('visibilitychange',function(){ if(document.visibilityState==='hidden'){ try{ Stats.flush(); }catch(e){} } }); }catch(e){}
 }
 

@@ -99,13 +99,7 @@ function escQuoted(s){return String(s==null?'':s).replace(/"/g,'&quot;').replace
 
 const dayLabel=(iso,o)=>new Date(iso+'T12:00').toLocaleDateString(undefined,o||{weekday:'long',day:'numeric',month:'long'});
 
-/* ---- minutes practiced today (from Stats.totals over 1 day) ---- */
-function minutesToday(){
-  const days=Stats.recentDays(1)[0]; if(!days)return 0;
-  let m=0; for(const tool in days.data){ const r=days.data[tool];
-    if(r&&r.firstTs&&r.lastTs) m+=Math.max(1,Math.round((r.lastTs-r.firstTs)/60000)); }
-  return m;
-}
+const practiced=d=>!d.active?'No practice':d.minutes==null?'Practiced, time not recorded':d.minutes+(d.minutes===1?' minute':' minutes');
 
 /* ---- 7-day all-tool accuracy (answered/correct across every tool) ---- */
 function weekAccuracy(){
@@ -130,7 +124,7 @@ function drawMonth(){
   for(let m=step;m<=max;m+=step)h+=`<line class="grid" x1="${x0}" x2="${W-gut}" y1="${y(m)}" y2="${y(m)}"/><text x="${gut}" y="${y(m)+5}">${m}</text>`;
   monthDays.forEach((d,i)=>{
     const cx=x0+band*(i+.5), l=cx-bw/2, r=Math.min(4,bw/2), t=Math.min(y(d.minutes),base-4);
-    const text=dayLabel(d.date)+', '+(d.active?d.minutes+(d.minutes===1?' minute':' minutes'):'no practice');
+    const text=dayLabel(d.date)+', '+practiced(d).toLowerCase();
     h+=`<g class="day${d.date===today?' today':''}" data-date="${d.date}" data-x="${cx}" tabindex="0" role="button" aria-label="${text}. Show sessions"><rect x="${x0+band*i}" y="${top-12}" width="${band}" height="${base-top+12}" fill="transparent"/>`
       +(d.active?`<path d="M${l} ${base}V${t+r}Q${l} ${t} ${l+r} ${t}H${l+bw-r}Q${l+bw} ${t} ${l+bw} ${t+r}V${base}Z"/>`:`<circle cx="${cx}" cy="${base-7}" r="2.5"/>`)+'</g>';
     if((n-1-i)%7===0)h+=`<text x="${cx}" y="${base+24}" text-anchor="${i===n-1?'end':'middle'}">${d.date===today?'Today':dayLabel(d.date,{day:'numeric',month:'short'})}</text>`;
@@ -142,7 +136,7 @@ function monthTip(e){
   const g=e.target.closest&&e.target.closest('.day'), box=$('month'), tip=box&&box.querySelector('.tip'); if(!tip)return;
   if(!g||e.type==='focusout'||e.type==='pointerleave'){ tip.hidden=true; return; }
   const d=monthDays.find(v=>v.date===g.dataset.date);
-  tip.replaceChildren(Object.assign(document.createElement('b'),{textContent:d.active?d.minutes+(d.minutes===1?' minute':' minutes'):'No practice'}),dayLabel(d.date));
+  tip.replaceChildren(Object.assign(document.createElement('b'),{textContent:practiced(d)}),dayLabel(d.date));
   tip.hidden=false; tip.style.left=Math.max(100,Math.min(box.clientWidth-100,+g.dataset.x))+'px';
 }
 addEventListener('resize',drawMonth);
@@ -166,7 +160,7 @@ function buildToolTable(){
   tools.forEach(([id,label])=>{
     const t=Stats.totals(id,30);
     if(!t.answered&&!t.minutes&&!t.tempos.length)return;
-    rows.push(`<tr><td>${esc(label)}</td><td class="num">${t.answered||0}</td><td class="num">${t.answered>0?Math.round(t.correct/t.answered*100)+'%':''}</td><td class="num">${t.minutes||0}</td><td class="num">${t.bestStreak||0}</td></tr>`);
+    rows.push(`<tr><td>${esc(label)}</td><td class="num">${t.answered||0}</td><td class="num">${t.answered>0?Math.round(t.correct/t.answered*100)+'%':''}</td><td class="num">${t.minutes||''}</td><td class="num">${t.bestStreak||0}</td></tr>`);
   });
   if(!rows.length)return '';
   return `<section><h2>Tools, last 30 days</h2><div class="scroll-x"><table>
@@ -206,7 +200,7 @@ function renderStatsPanel(){
     ?`<h2 class="since">Compared with last week</h2><ul class="better">${imps.map(im=>`<li><b>${im.delta>0?'+':'\u2212'}${Math.abs(im.delta)}${UNIT[im.kind]?`<small>${UNIT[im.kind]}</small>`:''}</b><span>${esc(im.label.replace(' \u2014 ',', '))}</span></li>`).join('')}</ul>`
     :'<div class="masthead"><p class="sub">No change against last week yet. Keep going: clean tempos and accuracy show up here when they move.</p></div>')
   +`<div class="stats">
-  <div class="stat"><b>${minutesToday()}</b><span>Minutes today</span></div>
+  <div class="stat"><b>${Stats.patternDays(1)[0].minutes||0}</b><span>Minutes today</span></div>
   <div class="stat"><b>${acc.pct==null?0:acc.pct}%</b><span>Right this week, of ${acc.answered} answers</span></div>
   <div class="stat"><b>${confirms}</b><span>Passed again the next day, this month</span></div>
   <div class="stat"><b>${streak}</b><span>${streak===1?'Day':'Days'} in a row</span></div>
@@ -435,9 +429,8 @@ function briefingStats(){
     const days=Stats.recentDays(7);
     const perTool={};
     days.forEach(({data})=>{ for(const tool in data){ const r=data[tool]||{};
-      const t=perTool[tool]||(perTool[tool]={answered:0,correct:0,events:0,minutes:0});
-      t.answered+=r.answered||0; t.correct+=r.correct||0; t.events+=r.events||0;
-      if(r.firstTs&&r.lastTs) t.minutes+=Math.max(1,Math.round((r.lastTs-r.firstTs)/60000)); } });
+      const t=perTool[tool]||(perTool[tool]={answered:0,correct:0,events:0,minutes:Stats.totals(tool,7).minutes});
+      t.answered+=r.answered||0; t.correct+=r.correct||0; t.events+=r.events||0; } });
     return {
       window:'last 7 days',
       streakDays:Stats.streakDays?Stats.streakDays():0,

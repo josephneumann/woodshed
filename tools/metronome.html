@@ -279,7 +279,7 @@ let barsInBar = 0;   // beats counted in current bar toward ramp
 // session timer
 let sessionStart = 0;
 let timerRAF = null;
-let activityInterval = null; // keeps Stats minutes fresh during long runs
+let activityInterval = null; // tells the practice clock a long run is still going
 
 // beat-flash queue: {beat, subIdx, time}
 let flashQueue = [];

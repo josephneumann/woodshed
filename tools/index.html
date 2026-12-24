@@ -161,7 +161,7 @@ function renderStats(){
     :'<li><p style="margin:0">Nothing is due. What you pass today comes back here tomorrow, because it only counts once you have slept on it.</p></li>';
 
   const days=Stats.patternDays(14), most=Math.max(20,...days.map(d=>d.minutes));
-  $('days').innerHTML=days.map((d,i)=>{ const label=new Date(d.date+'T12:00').toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long'})+(d.active?', '+d.minutes+' minutes':', no practice');
+  $('days').innerHTML=days.map((d,i)=>{ const label=new Date(d.date+'T12:00').toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long'})+(!d.active?', no practice':d.minutes==null?', practiced, time not recorded':', '+d.minutes+' minutes');
     return `<i role="img" class="${d.active?'':'off'}${i===13?' now':''}" style="--s:${d.active?Math.round(10+14*Math.sqrt(d.minutes/most)):10}px" title="${label}" aria-label="${label}"></i>`; }).join('');
   $('better').innerHTML=Stats.improvements(7).filter(e=>e.kind!=='minutes').slice(0,3).map(e=>{
     const v=(e.delta>0?'+':'−')+Math.abs(e.delta)+(e.kind==='accuracy'?' points':e.kind==='cleanTempo'?' bpm':'');

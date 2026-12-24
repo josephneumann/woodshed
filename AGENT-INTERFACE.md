@@ -49,8 +49,10 @@ It is NOT a flat day map: each device owns a branch under
 `devices:{<deviceId>:{days,reviewQueue,lastPush}}`, so the same calendar day can appear
 in several branches. To read a day's real total you MUST merge every branch's `days`:
 per (day, tool) record — counters SUM (answered, correct, skipped, events, msSum,
-msCount), bestStreak = MAX, firstTs = MIN, lastTs = MAX, byKey per-key {a,c} SUM,
+msCount, activeMs), bestStreak = MAX, firstTs = MIN, lastTs = MAX, byKey per-key {a,c} SUM,
 tempos + confirms = concat deduped by ts. Days present in only one branch copy through.
+Practice time is `activeMs`, the milliseconds a tool was really in use. A record without
+it was never timed, and firstTs to lastTs is NOT practice time: it spans every break.
 Reading a single branch (or the top-level `days`, which may be empty) undercounts.
 It is read-only to the coach — the app owns every write.
 

@@ -81,6 +81,7 @@ function stopTones(){                                       // fade out + stop e
 
 // midi note · start offset (s) · duration (s) · peak gain — all optional (tone(midi) = 1s note at 0.3)
 function tone(midi,start,dur,vol,dest){
+  if(typeof Stats!=='undefined')Stats.use();                              // a loop playing along counts as practice
   if(__muted)return;                                                    // header speaker toggle
   const cb=document.getElementById('audio'); if(cb&&!cb.checked)return; // optional per-page mute
   const a=ac(), freq=440*Math.pow(2,(midi-69)/12);

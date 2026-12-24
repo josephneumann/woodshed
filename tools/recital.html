@@ -121,7 +121,7 @@ function renderPractice(){
   tools.forEach(([id,label])=>{const t=Stats.totals(id,30);
     if(!t.answered&&!t.minutes&&!t.tempos.length)return;
     const a=t.answered>0?Math.round(t.correct/t.answered*100)+'%':'';
-    rows.push(`<tr><td>${esc(label)}</td><td class="num">${t.answered||0}</td><td class="num">${a}</td><td class="num">${t.minutes||0}</td></tr>`);});
+    rows.push(`<tr><td>${esc(label)}</td><td class="num">${t.answered||0}</td><td class="num">${a}</td><td class="num">${t.minutes||''}</td></tr>`);});
   const confirms=Stats.confirmations(30).length;
   $('practice').innerHTML=
     `<p>${confirms} thing${confirms===1?'':'s'} passed again on a later day.</p>`+

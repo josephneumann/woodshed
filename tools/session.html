@@ -279,17 +279,16 @@ function migrateLegacy(){
 // when the gap is under 45 min — how un-shepherded practice becomes visible
 function deriveClusters(dayData){
   const iv=[];
-  for(const k in dayData){const r=dayData[k];if(r&&r.firstTs&&r.lastTs)iv.push({s:r.firstTs,e:Math.max(r.lastTs,r.firstTs+60000),t:k});}
+  for(const k in dayData){const r=dayData[k];if(r&&r.firstTs&&r.lastTs)iv.push({s:r.firstTs,e:Math.max(r.lastTs,r.firstTs+60000),t:k,ms:r.activeMs||0});}
   iv.sort((a,b)=>a.s-b.s);
   const out=[];
   for(const x of iv){
     const last=out[out.length-1];
-    if(last&&x.s-last.end<=45*60000){last.end=Math.max(last.end,x.e);if(!last.tools.includes(x.t))last.tools.push(x.t);}
-    else out.push({start:x.s,end:x.e,tools:[x.t]});
+    if(last&&x.s-last.end<=45*60000){last.end=Math.max(last.end,x.e);last.tools.push(x.t);last.ms+=x.ms;}
+    else out.push({start:x.s,end:x.e,tools:[x.t],ms:x.ms});
   }
-  // day-aggregate stats only keep first/last per tool, so one tool touched morning
-  // AND evening yields a day-wide interval — cap the estimate so a claim stays honest
-  out.forEach(c=>c.minutes=Math.max(1,Math.min(240,Math.round((c.end-c.start)/60000))));
+  // the interval only says when a tool was first and last used; the time is what was timed
+  out.forEach(c=>c.minutes=Math.round(c.ms/60000));
   return out.filter(c=>c.minutes>=3);
 }
 function sessCard(s){
@@ -320,7 +319,7 @@ function renderDayPanel(statDays){
   const clusters=deriveClusters(statDays[day]||{})
     .filter(c=>!recs.some(r=>r.startedAt&&r.endedAt&&c.start<r.endedAt&&c.end>r.startedAt));
   let html='<h3>'+dayName(day)+'</h3>';
-  if(!recs.length&&!clusters.length)html+='<p style="margin:0">'+(day>todayISO()?'Still to come.':'Nothing recorded.')+'</p>';
+  if(!recs.length&&!clusters.length)html+='<p style="margin:0">'+(day>todayISO()?'Still to come.':!Object.keys(statDays[day]||{}).length?'Nothing recorded.':Object.values(statDays[day]).some(r=>r.activeMs!=null)?'Under three minutes.':'Practiced, time not recorded.')+'</p>';
   html+=recs.map(sessCard).join('');
   html+=clusters.map((c,i)=>'<div class="sess-card"><div class="sc-head"><b>'+fmtTime(c.start)+', about '+c.minutes+' minutes</b><span>Not logged</span></div>'+
     '<div class="sc-chips chips">'+c.tools.map(t=>'<span class="tag">'+esc(t)+'</span>').join('')+'</div>'+
