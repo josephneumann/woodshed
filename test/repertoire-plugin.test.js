@@ -111,3 +111,14 @@ test('middleware rejects stale repertoire saves', async () => {
     await new Promise(resolve => server.close(resolve))
   }
 })
+
+test('saved video loops are kept, tidied and checked', () => {
+  const loop = { name: ' Turnaround ', start: '12.345', end: 18, video: 'M7lc1UVf-VE' }
+  const song = (loops) => ({ items: [{ id: 'x', title: 'Song', sections: [{ name: 'Intro', loops }] }] })
+  assert.equal(validate(song([loop])), null)
+  assert.match(validate(song([{ ...loop, end: 12 }])), /end after it starts/)
+  assert.match(validate(song([{ ...loop, video: '' }])), /name its video/)
+  assert.match(validate(song('all')), /must be an array/)
+  const loops = normalizeData(song([loop, { name: 'Backwards', start: 9, end: 3, video: 'M7lc1UVf-VE' }])).items[0].sections[0].loops
+  assert.deepEqual(loops, [{ name: 'Turnaround', start: 12.35, end: 18, video: 'M7lc1UVf-VE' }])
+})

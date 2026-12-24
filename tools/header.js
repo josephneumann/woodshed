@@ -31,7 +31,7 @@
       ['target-tones','target-tone-trainer.html','Target tones','Solo over changes, chord by chord','target-tone','solo improvise chord tones backing guide'],
       ['licks','licks.html','Licks','Phrases you keep and drill','licks','phrases riffs vocabulary']]},
     {id:'songs',name:'Songs',tools:[
-      ['repertoire','repertoire.html','Repertoire','Songs you are learning, in sections',null,'songs setlist pieces loop sections'],
+      ['repertoire','repertoire.html','Repertoire','Songs you are learning, in sections','repertoire','songs setlist pieces loop sections'],
       ['recital','recital.html','Recital','The songs that are ready, to share',null,'print program programme share pdf'],
       ['resources','resource-library.html','Resources','Lessons, tabs and backing tracks',null,'youtube videos courses lessons backing tracks books']]},
     {id:'sound',name:'Sound',tools:[

@@ -9,6 +9,7 @@
 <script>(function(){try{var t=localStorage.getItem('theme');if(t==='dark'||(!t&&matchMedia('(prefers-color-scheme:dark)').matches))document.documentElement.classList.add('dark');}catch(e){}})();</script>
 <script src="audio.js"></script>
 <script src="stats.js"></script>
+<script src="youtube.js"></script>
 <script src="header.js" defer></script>
 <style>
   /* the song you are learning stands over the shed, laid out left to right as one line */
@@ -93,6 +94,17 @@
   .player .slider{flex:1 1 100%;font-weight:500}
   .player .slider span{flex:none;width:4em}
   .player .slider input{min-width:0}
+  /* the lesson video, wide enough to see the fingers */
+  .lesson{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(280px,1fr);gap:24px clamp(24px,3*var(--vw),48px);align-items:start;margin-bottom:clamp(32px,4*var(--vw),56px)}
+  @container(max-width:860px){.lesson{grid-template-columns:minmax(0,1fr)}}
+  .lesson iframe{display:block;width:100%;min-height:200px;aspect-ratio:16/9;border:0;border-radius:var(--r);background:var(--panel2)}
+  .loops{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px}
+  .loops .btn{max-width:100%;overflow-wrap:anywhere}
+  .loop-edit{display:grid;gap:12px;margin:18px 0 0}
+  .edge{display:flex;align-items:center;gap:8px}
+  .edge>span:first-child{width:4em}
+  .edge output{min-width:4.5em;text-align:center}
+  .lesson .note{margin:14px 0 0}
   .take{font-size:1rem}
   .take .main{overflow-wrap:anywhere}
   .rec-on{background:var(--bad);color:var(--bg);border-color:transparent}
@@ -305,17 +317,32 @@ function sectionLine(sec) {
 const sectionPct = sec => sec.status === 'done' ? 100 : masteryPct(sec.ladder, sec.targetBpm);
 
 // ---- render ----
+// Draw new HTML into a box around the lesson video. An iframe that leaves the page, even for
+// a moment, starts over, so everything beside it is replaced and the video itself stays put.
+function draw(box, html) {
+  const t = document.createElement('template'); t.innerHTML = html;
+  let old = box.querySelector('.lesson-video'), fresh = t.content.querySelector('.lesson-video');
+  if (!old || !fresh || old.dataset.video !== fresh.dataset.video) { box.replaceChildren(t.content); return; }
+  while (old !== box) {
+    const parent = old.parentNode, from = fresh.parentNode;
+    [...parent.childNodes].forEach(n => { if (n !== old) n.remove(); });
+    const all = [...from.childNodes], at = all.indexOf(fresh);
+    old.before(...all.slice(0, at)); old.after(...all.slice(at + 1));
+    if (parent !== box) for (const a of from.attributes) parent.setAttribute(a.name, a.value);
+    old = parent; fresh = from;
+  }
+}
 function render() {
   const at = document.activeElement && document.activeElement.closest('[data-action],[data-role],[data-addsec]');
   if (bench.sec && !(findItem(bench.itemId)?.sections || []).includes(bench.sec)) closeBench();
   const lead = leadItem();
   $('hero').innerHTML = '<h1 class="sr">Repertoire</h1>' + (lead ? heroHtml(lead) : emptyHeroHtml());
-  $('lead').innerHTML = lead ? bodyHtml(lead) : '';
-  $('groups').innerHTML = GROUPS.map(([status, name]) => {
+  draw($('lead'), lead ? bodyHtml(lead) : '');
+  draw($('groups'), GROUPS.map(([status, name]) => {
     const items = data.items.filter(i => statusOf(i) === status && i !== lead);
     if (!items.length) return '';
     return `<section class="group" data-group><h2>${status === 'learning' && !lead ? 'Learning' : name}</h2><ul class="rows">${items.map(i => songHtml(i, items)).join('')}</ul></section>`;
-  }).join('');
+  }).join(''));
   const learning = data.items.filter(i => i.status === 'learning').length;
   $('countLine').textContent = data.items.length ? plural(data.items.length, 'song') + (learning ? ', ' + learning + ' being learned' : '') : 'Not sure what to play?';
   $('addBtn').hidden = !data.items.length;
@@ -428,6 +455,7 @@ function benchHtml(item, sec) {
         </div>
       </div>
     </div>
+    ${lessonHtml(item, d)}
     <div class="cols">
       <div>
         <div data-role="tempo">${tempoHtml(sec)}</div>
@@ -464,6 +492,33 @@ function drawTempo(item, sec) {
   const cell = document.querySelector('.sec[aria-expanded=true]');
   if (cell) { cell.style.setProperty('--p', sectionPct(sec) + '%'); cell.querySelector('span').textContent = sectionLine(sec); }
   const l = document.querySelector('#bench .ladder'); if (l) l.scrollLeft = l.scrollWidth;
+}
+
+// ---- the lesson video ----
+const lessonOf = item => WoodshedYouTube.parse(item.url);
+// a section keeps the loops of every video it has had; only those of the current one are shown
+const loopsOf = (item, sec) => { const v = lessonOf(item); return v ? (sec.loops || []).filter(l => l.video === v.id) : []; };
+function lessonHtml(item, d) {
+  const v = lessonOf(item);
+  if (!v) return '';
+  return `<div class="lesson"><div class="lesson-video" data-video="${v.id}"><iframe src="${esc(WoodshedYouTube.src(v))}" title="Lesson video for ${esc(item.title)}" referrerpolicy="strict-origin-when-cross-origin" allow="autoplay; encrypted-media; picture-in-picture; fullscreen"></iframe></div>
+    <div><h3>Lesson video</h3><div data-role="lesson">${lessonControls(item, bench.sec, d)}</div></div></div>`;
+}
+function lessonControls(item, sec, d) {
+  if (lesson && lesson.failed) return `<p class="note">${{
+    blocked: 'This video will not play here. Its owner may not allow it, or it may be private or removed.',
+    offline: 'YouTube did not load. Check your connection and reload the page.' }[lesson.failed]}</p>
+    <div class="row"><a class="btn" href="${esc(item.url)}" target="_blank" rel="noopener">Open the lesson</a></div>`;
+  const loops = loopsOf(item, sec), on = lesson && lesson.loop, off = lesson && lesson.video.ready() ? '' : 'disabled';
+  const rate = lesson ? Math.round(lesson.video.rate() * 100) : 100;
+  const edge = (key, name) => `<div class="edge"><span>${name}</span><button class="btn sm icon" data-action="nudge" ${d} data-edge="${key}" data-by="-0.5" aria-label="${name} half a second earlier">−</button><output>${fmtT(on[key])}</output><button class="btn sm icon" data-action="nudge" ${d} data-edge="${key}" data-by="0.5" aria-label="${name} half a second later">+</button></div>`;
+  return `<div class="row"><button class="btn play" data-action="lessonPlay" ${d} ${off}></button><span data-role="lessontime"></span></div>
+    <label class="slider" style="margin:14px 0"><span>Speed</span><input type="range" data-role="lessonspeed" min="50" max="100" step="5" value="${rate}" ${off}><output data-role="lessonspeedval">${rate}%</output></label>
+    <div class="loops" role="group" aria-label="What to play">${loops.length ? `<button class="btn sm" data-action="pickLoop" ${d} data-li="-1" aria-pressed="${!on}" ${off}>Whole video</button>` : ''}${loops.map((l, li) =>
+      `<button class="btn sm" data-action="pickLoop" ${d} data-li="${li}" aria-pressed="${l === on}" ${off}>${esc(l.name)}</button>`).join('')}</div>
+    <div class="row"><button class="btn sm" data-action="loopFrom" ${d} ${off}>New loop from here</button><button class="btn sm" data-action="loopTo" ${d} ${lesson && lesson.from != null ? '' : 'disabled'}>Loop to here</button></div>
+    ${lesson && lesson.from != null ? `<p class="note">The loop starts at ${fmtT(lesson.from)}. Play on to where it should end.</p>` : loops.length ? '' : '<p class="note">Play to the start of a phrase, then set where the loop begins and ends.</p>'}
+    ${on ? `<div class="loop-edit"><label class="ctl"><span>Loop name</span><input type="text" data-role="loopname" ${d} value="${esc(on.name)}" maxlength="60" autocomplete="off"></label>${edge('start', 'Start')}${edge('end', 'End')}<div><button class="btn sm plain danger" data-action="dropLoop" ${d}>Remove loop</button></div></div>` : ''}`;
 }
 
 function playerHtml(item, sec, d) {
@@ -505,6 +560,12 @@ document.querySelector('main').addEventListener('click', e => {
   else if (action === 'moveSectionDown') moveSection(item, si, 1);
   else if (action === 'editSection') openSectionForm(sec);
   else if (action === 'deleteSection') deleteSection(item, si);
+  else if (action === 'lessonPlay') lesson.video.toggle();
+  else if (action === 'pickLoop') pickLoop(loopsOf(item, sec)[+el.dataset.li] || null);
+  else if (action === 'loopFrom') { pickLoop(null); lesson.from = +lesson.video.time().toFixed(2); drawLesson(); refocus({ action: 'loopTo' }); }
+  else if (action === 'loopTo') endLoop(item, sec);
+  else if (action === 'nudge') nudgeLoop(el.dataset);
+  else if (action === 'dropLoop') dropLoop(item, sec);
   else if (action === 'wbPlay') wbPlay();
   else if (action === 'wbSetA') wbSetLoop(sec, 'A');
   else if (action === 'wbSetB') wbSetLoop(sec, 'B');
@@ -529,6 +590,12 @@ document.querySelector('main').addEventListener('input', e => {
     if (!sec || (el.value && !(v >= 20 && v <= 320))) return;   // still typing: the server only takes 20 to 320
     if (v) sec.targetBpm = v; else delete sec.targetBpm;
     drawTempo(item, sec);
+    scheduleSave();
+  }
+  if (role === 'lessonspeed') { lesson.video.setRate(el.value / 100); document.querySelector('#bench [data-role=lessonspeedval]').textContent = el.value + '%'; }
+  if (role === 'loopname' && el.value.trim()) {
+    lesson.loop.name = el.value.trim();
+    document.querySelector('#bench .loops [aria-pressed=true]').textContent = lesson.loop.name;
     scheduleSave();
   }
   if (!wbCtx) return;
@@ -609,7 +676,7 @@ function moveSection(item, si, dir) {
 }
 async function deleteSection(item, si) {
   const sec = item.sections[si];
-  if (!await WoodshedAsk('Remove ' + sec.name + '?', 'Its loop, target, tempo history and notes go with it.', 'Remove section')) return;
+  if (!await WoodshedAsk('Remove ' + sec.name + '?', 'Its loops, target, tempo history and notes go with it.', 'Remove section')) return;
   item.sections.splice(item.sections.indexOf(sec), 1);
   render();
   scheduleSave();
@@ -639,6 +706,7 @@ let wbCtx = null;   // { itemId, sec, audio, seeking }: outlives redraws, so log
 
 function openBench(item, sec) {
   closeBench();
+  Stats.open('repertoire');   // working on a section is practice; looking through the list is not
   bench = { itemId: item.id, sec };
   expandedItems.add(item.id);
   render();
@@ -648,6 +716,7 @@ function closeBench() {
   if (clickTimer) toggleClick();
   if (wbCtx) { try { wbCtx.audio.pause(); } catch (e) {} }
   wbCtx = null;
+  if (lesson) { lesson.video.pause(); lesson.video.setLoop(null); lesson.loop = null; lesson.from = null; }
   bench = { itemId: null, sec: null };
   if (!repRec) recNote = { cls: '', msg: '' };
 }
@@ -657,6 +726,7 @@ function initBench() {
   if (!item || !sec) return;
   const l = document.querySelector('#bench .ladder'); if (l) l.scrollLeft = l.scrollWidth;
   loadTakes(item, sec);
+  joinLesson();
   if (!item.audio) return;
   if (!wbCtx) {
     const audio = new Audio('/' + item.audio);
@@ -675,6 +745,66 @@ function initBench() {
   drawPlayer();
 }
 const currentSection = () => bench.sec;
+
+// ---- the lesson video: loops and speed ----
+let lesson = null;   // { el, video, loop, from, failed }: lives as long as its iframe does
+function joinLesson() {
+  const el = document.querySelector('#bench .lesson-video');
+  if (lesson && lesson.el === el) { drawLesson(); return; }
+  if (lesson) lesson.video.close();
+  lesson = null;
+  if (!el) return;
+  const mine = lesson = { el, loop: null, from: null, failed: '' };
+  let was = null;
+  mine.video = WoodshedYouTube.join(el.firstElementChild, {
+    use: Stats.use,   // playing along counts as practice
+    change() { if (lesson !== mine) return; if (was !== mine.video.ready()) { was = mine.video.ready(); drawLesson(); } else drawLessonTime(); },
+    fail(kind) { if (lesson !== mine) return; mine.failed = kind; drawLesson(); },
+  });
+  drawLesson();
+}
+function drawLesson() {
+  const box = document.querySelector('#bench [data-role=lesson]'), item = findItem(bench.itemId);
+  if (!box || !item) return;
+  box.innerHTML = lessonControls(item, bench.sec, `data-id="${esc(item.id)}" data-si="${item.sections.indexOf(bench.sec)}"`);
+  drawLessonTime();
+}
+function drawLessonTime() {
+  const btn = document.querySelector('#bench [data-action=lessonPlay]');
+  if (!btn) return;
+  const on = String(lesson.video.playing());
+  if (btn.dataset.src !== on) { btn.dataset.src = on; btn.innerHTML = on === 'true' ? IC.pause + 'Pause' : IC.play + 'Play'; }
+  document.querySelector('#bench [data-role=lessontime]').textContent = lesson.video.ready() ? fmtT(lesson.video.time()) : 'Loading';
+}
+function pickLoop(loop) {
+  lesson.loop = loop; lesson.from = null;
+  lesson.video.setLoop(loop);
+  drawLesson();
+  refocus({ action: 'pickLoop', li: loop ? loopsOf(findItem(bench.itemId), bench.sec).indexOf(loop) : -1 });
+}
+function endLoop(item, sec) {
+  const start = lesson.from, end = +lesson.video.time().toFixed(2);
+  if (end < start + 0.5) { say('The loop has to end after it starts. Play further on and try again.'); return; }
+  const loop = { name: 'Loop ' + (loopsOf(item, sec).length + 1), start, end, video: lessonOf(item).id };
+  (sec.loops || (sec.loops = [])).push(loop);
+  pickLoop(loop);
+  scheduleSave();
+}
+function nudgeLoop({ edge, by }) {
+  const l = lesson.loop, to = Math.max(0, +(l[edge] + +by).toFixed(2));
+  if (edge === 'start' ? to > l.end - 0.5 : to < l.start + 0.5) return;
+  l[edge] = to;
+  lesson.video.setLoop(l);   // hear the change from the top
+  drawLesson(); refocus({ action: 'nudge', edge, by });
+  scheduleSave();
+}
+function dropLoop(item, sec) {
+  const loop = lesson.loop, at = sec.loops.indexOf(loop);
+  sec.loops.splice(at, 1);
+  pickLoop(null);
+  scheduleSave();
+  say(loop.name + ' removed', () => { sec.loops.splice(at, 0, loop); if (bench.sec === sec) drawLesson(); scheduleSave(); });
+}
 
 function drawPlayer() {
   const box = document.querySelector('#bench .player');
@@ -1071,6 +1201,7 @@ $('coachBtn').onclick = () => WoodshedCoach.open({ ask: { label: 'Find me three 
 // or the page unloads, so nothing keeps sounding in a backgrounded tab.
 function haltWorkbenchAudio() {
   if (wbCtx && wbCtx.audio) { try { wbCtx.audio.pause(); } catch (e) {} }
+  if (lesson) lesson.video.pause();
 }
 document.addEventListener('visibilitychange', () => { if (document.hidden) haltWorkbenchAudio(); });
 window.addEventListener('pagehide', haltWorkbenchAudio);

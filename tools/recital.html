@@ -95,7 +95,7 @@ function renderStamps(){
 // a part with nothing in it stays off the page
 function put(id,html){ $(id).innerHTML=html; $(id).parentNode.hidden=!html; }
 const list=rows=>rows.length?'<ul class="lines">'+rows.join('')+'</ul>':'';
-const TOOLS={'ear-trainer':'Ear trainer','fretboard-trainer':'Fretboard','triad-trainer':'Triads','scale-trainer':'Scales','metronome':'Metronome','technique-drills':'Drills','target-tone':'Target tones','circle-of-fifths':'Circle of fifths','bend-lab':'Bends','licks':'Licks','transcribe':'Transcribe','tone':'Tone studio','identity':'My sound'};
+const TOOLS={'ear-trainer':'Ear trainer','fretboard-trainer':'Fretboard','triad-trainer':'Triads','scale-trainer':'Scales','metronome':'Metronome','technique-drills':'Drills','target-tone':'Target tones','circle-of-fifths':'Circle of fifths','bend-lab':'Bends','licks':'Licks','repertoire':'Repertoire','transcribe':'Transcribe','tone':'Tone studio','identity':'My sound'};
 function renderImprovements(){
   const c=Stats.compare(28);
   put('improvements',list(c.tempos.filter(t=>t.to>t.from).map(t=>lead(esc(t.label.replace(' — ',', ')),`${t.from} to ${t.to} bpm`))
@@ -104,7 +104,7 @@ function renderImprovements(){
 
 // confirmed tempos, best per label
 function renderTempos(){
-  const raw=[...(Stats.totals('metronome',90).tempos||[]),...(Stats.totals('technique-drills',90).tempos||[])];
+  const raw=[...(Stats.totals('metronome',90).tempos||[]),...(Stats.totals('technique-drills',90).tempos||[]),...(Stats.totals('repertoire',90).tempos||[])];
   const best={};
   raw.forEach(t=>{const lab=t.label||'Clean tempo';if(!best[lab]||t.bpm>best[lab])best[lab]=t.bpm;});
   const labs=Object.keys(best);

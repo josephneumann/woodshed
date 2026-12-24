@@ -59,6 +59,15 @@ function normalizeLadder(ladder) {
   }).filter((e) => e.bpm > 0)
 }
 
+// saved loops of the lesson video: {name, start, end, video}
+function normalizeLoops(loops) {
+  if (!Array.isArray(loops)) return []
+  return loops.filter(isObj).map((l) => ({
+    ...l, name: cleanStr(l.name) || 'Loop', video: cleanStr(l.video),
+    start: +Number(l.start).toFixed(2), end: +Number(l.end).toFixed(2),
+  })).filter((l) => l.video && l.start >= 0 && l.end > l.start)
+}
+
 function normalizeSection(sec) {
   sec = isObj(sec) ? sec : {}
   const out = { ...sec }
@@ -75,6 +84,7 @@ function normalizeSection(sec) {
   }
   if (out.loopA != null && out.loopB != null && out.loopB <= out.loopA) delete out.loopB
   out.ladder = normalizeLadder(out.ladder)
+  if (out.loops != null) out.loops = normalizeLoops(out.loops)
   if (out.notes != null) out.notes = cleanStr(out.notes)
   return out
 }
@@ -155,6 +165,11 @@ export function validate(body) {
         }
       }
       if (sec.loopA != null && sec.loopB != null && Number(sec.loopB) <= Number(sec.loopA)) return 'section loopB must be after loopA'
+      if (sec.loops != null && !Array.isArray(sec.loops)) return 'section loops must be an array'
+      for (const l of sec.loops || []) {
+        if (!isObj(l) || !cleanStr(l.video)) return 'each loop must name its video'
+        if (!(numOrUndef(l.start) >= 0) || !(numOrUndef(l.end) > numOrUndef(l.start))) return 'each loop must end after it starts'
+      }
       if (sec.ladder != null && !Array.isArray(sec.ladder)) return 'section ladder must be an array'
       for (const e of sec.ladder || []) {
         if (!isObj(e) || !(numOrUndef(e.bpm) > 0)) return 'ladder entries need a positive bpm'
