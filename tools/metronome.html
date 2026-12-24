@@ -11,10 +11,11 @@
 <script src="header.js" defer></script>
 <style>
   /* the number and the beat blocks are the metronome: readable from across the room */
-  .tempo{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:8px clamp(12px,3vw,48px);padding:clamp(4px,1vw,16px) var(--gut) 0}
-  .bpm{display:flex;align-items:center;gap:clamp(10px,2vw,32px)}
-  .bpm-val{font-family:var(--font-display);font-weight:var(--w-display);font-size:clamp(6rem,14vw,13rem);line-height:.92;letter-spacing:-.045em;min-width:2.05ch;text-align:center}
-  .round{width:clamp(60px,7vw,96px);aspect-ratio:1;border-radius:50%;border:1.25px solid currentColor;background:none;color:inherit;cursor:pointer;display:grid;place-items:center}
+  .tempo{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:8px clamp(12px,3*var(--vw),48px);padding:clamp(4px,1*var(--vw),16px) var(--gut) 0}
+  .bpm{display:flex;align-items:center;gap:clamp(10px,2*var(--vw),32px)}
+  .bpm-val small{font-family:var(--font-ui);font-size:1.25rem;font-weight:480;letter-spacing:0;color:var(--muted);display:block;line-height:1.2;margin-top:4px}
+  .bpm-val{font-family:var(--font-display);font-weight:var(--w-display);font-size:clamp(6rem,14*var(--vw),13rem);line-height:.92;letter-spacing:-.045em;min-width:2.05ch;text-align:center}
+  .round{width:clamp(60px,7*var(--vw),96px);aspect-ratio:1;border-radius:50%;border:1.25px solid currentColor;background:none;color:inherit;cursor:pointer;display:grid;place-items:center}
   .round:hover{background:color-mix(in srgb,var(--ink) 12%,transparent)}
   .round:active{background:var(--field-ink);color:var(--field)}
   .round svg{width:40%;height:40%;stroke:currentColor;stroke-width:1.6;stroke-linecap:round}
@@ -24,11 +25,11 @@
   .bpm-val.bumped{animation:bump .5s ease-out}
   @keyframes bump{from{color:var(--accent);transform:scale(1.06)}}
   .slide{padding:4px var(--gut) 0}
-  .beats{flex:1 1 150px;min-height:130px;display:flex;gap:6px;padding:14px var(--gut) 0}
+  .beats{flex:1 1 84px;min-height:72px;max-height:190px;display:flex;gap:6px;padding:14px var(--gut) 0}
   .dot{flex:1;background:color-mix(in srgb,var(--ink) 9%,transparent);border-radius:var(--r);align-self:flex-end;height:72%}
   .dot.accent{height:100%}
-  .dot.on{background:color-mix(in srgb,var(--ink) 72%,transparent)}
-  .dot.accent.on{background:var(--lamp)}
+  .dot.on{background:color-mix(in srgb,var(--ink) 52%,transparent)}
+  .dot.accent.on{background:color-mix(in srgb,var(--lamp) 82%,transparent)}
   .dot.flash{animation:hit .2s ease-out}
   @keyframes hit{from{transform:scaleY(1.05)}}
   .dot{transform-origin:bottom}
@@ -38,22 +39,21 @@
   .subrow:has(.subcell:only-child){display:none}
   .ramp{display:flex;align-items:center;gap:10px;min-height:46px;flex-wrap:wrap;font-weight:480}
   .ramp input[type=number]{width:62px}
-  @media(max-width:760px){.tempo{grid-template-columns:1fr}.bpm{justify-content:space-between}.bpm-side{justify-self:stretch;min-width:0}.bpm-side .go{min-height:60px}.session-timer:empty{display:none}}
+  @media(max-width:760px){.reps{width:100%}.reps button{flex:1;min-width:0}.reps kbd{display:none}.gate p{flex-basis:100%;order:-1}.tempo{grid-template-columns:1fr}.bpm{justify-content:space-between}.bpm-side{justify-self:stretch;min-width:0}.bpm-side .go{min-height:60px}.session-timer:empty{display:none}}
 
   #confirmBannerArea{padding:0 var(--gut)}
   .confirm-banner{margin-top:14px}
-  /* speed gate */
-  .gate{display:flex;align-items:center;gap:20px clamp(28px,5vw,80px);flex-wrap:wrap}
-  .gate .big{font-size:clamp(4rem,8vw,6.5rem)}
-  .gate .big span+span{opacity:.55}
-  .pips{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}
-  .pip{width:24px;height:24px;border-radius:50%;border:1.25px solid var(--ink)}
+  /* speed gate: count clean reps while the click runs */
+  .gate{display:flex;align-items:center;gap:12px 28px;flex-wrap:wrap;padding:20px var(--gut) 0}
+  .gate p{flex:1 1 280px;margin:0;font-size:1.3125rem;line-height:1.35;text-wrap:balance}
+  .pips{display:flex;gap:8px;flex-wrap:wrap}
+  .pip{width:22px;height:22px;border-radius:50%;border:1.25px solid var(--muted)}
   .pip.filled{background:var(--accent);border-color:var(--accent)}
   .pip.popping{animation:pop .22s ease-out}
+  .reps{display:flex;gap:10px}
+  .reps button{min-height:58px;min-width:150px;font-size:1.125rem}
+  .reps kbd{margin-left:6px}
   @keyframes pop{50%{transform:scale(1.3)}}
-  .reps{flex:1 1 320px;display:grid;grid-template-columns:2fr 1fr;gap:10px}
-  .reps button{min-height:88px;font-size:1.1875rem}
-  .reps #cleanRep{background:var(--panel2);border-color:var(--field-line)}
   /* timing */
   .meter{position:relative;height:76px;margin:20px 0 10px;border-radius:var(--r);background:var(--panel2);overflow:hidden}
   .meter .zone{position:absolute;left:37.500%;width:25%;top:0;bottom:0;background:color-mix(in srgb,var(--good) 24%,transparent)}
@@ -80,7 +80,7 @@
   <div class="tempo">
     <div class="bpm">
       <button class="round" id="dec" aria-label="Slower by 1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16"/></svg></button>
-      <div class="bpm-val"><span id="bpmDisp">80</span></div>
+      <div class="bpm-val"><span id="bpmDisp">80</span><small>bpm</small></div>
       <button class="round" id="inc" aria-label="Faster by 1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16M12 4v16"/></svg></button>
     </div>
     <span></span>
@@ -94,6 +94,11 @@
   <div class="beats" id="beats" aria-hidden="true"></div>
   <div class="subrow" id="subrow" aria-hidden="true"></div>
   <div id="confirmBannerArea"></div>
+  <div class="gate">
+    <div class="pips" id="pips"></div>
+    <p id="gateSaid" role="status"></p>
+    <div class="reps"><button class="btn" id="cleanRep">Clean <kbd>C</kbd></button><button class="btn" id="sloppy">Sloppy <kbd>X</kbd></button></div>
+  </div>
   <div class="dock">
     <label class="ctl"><span>Beats in a bar</span>
       <select id="meterSel"><option>2</option><option>3</option><option selected>4</option><option>5</option><option>6</option><option>7</option></select></label>
@@ -101,28 +106,15 @@
       <select id="subdivSel"><option value="1">Quarter notes</option><option value="2">Eighths</option><option value="3">Triplets</option><option value="4">Sixteenths</option></select></label>
     <div class="ctl"><span>Accent</span>
       <div class="seg" id="accentMode"><button data-m="1" class="sel">Beat 1</button><button data-m="24">2 and 4</button><button data-m="0">None</button></div></div>
+    <div class="ctl"><span>Speed gate</span>
+      <div class="ramp"><input id="needIn" type="number" value="5" min="1" max="20" aria-label="Clean reps to pass"> clean reps, then add <input id="stepIn" type="number" value="4" min="1" max="20" aria-label="Beats per minute to add after a pass"> bpm</div></div>
     <div class="ctl"><span>Speed up on its own</span>
       <div class="ramp"><input type="checkbox" id="rampOn" aria-label="Speed up on its own"> by <input id="rampN" type="number" value="2" min="1" max="10" aria-label="Beats per minute to add"> every <input id="rampM" type="number" value="4" min="2" max="16" aria-label="Bars between increases"> bars</div></div>
   </div>
 </section>
 
 <div class="page">
-  <section>
-    <h2>Speed gate</h2>
-    <div class="gate">
-      <div>
-        <div class="num-lg big"><span id="clean">0</span><span>/<span id="need">5</span></span></div>
-        <div class="pips" id="pips"></div>
-      </div>
-      <div class="reps"><button class="btn" id="cleanRep">Clean</button><button class="btn" id="sloppy">Sloppy</button></div>
-    </div>
-    <div class="row" style="margin:28px 0 20px;gap:24px">
-      <label class="ctl"><span>Clean reps to pass</span><input id="needIn" type="number" value="5" min="1" max="20"></label>
-      <label class="ctl"><span>Then add</span><input id="stepIn" type="number" value="4" min="1" max="20"></label>
-    </div>
-    <div class="note"><p>Loop the hardest two to four beats. Count a rep only if it was clean and relaxed. Reach the target and the tempo goes up by itself. <b>One sloppy rep takes you back to zero.</b></p></div>
-  </section>
-
+  <section class="note"><h2>How to pass a tempo</h2><p>Loop the hardest two to four beats. Count a rep only if it was clean and relaxed. <b>One sloppy rep takes you back to zero.</b> When you pass, the tempo goes up by itself, and you get tested on the old one tomorrow.</p></section>
   <div class="cols">
   <section>
     <h2>Tap along</h2>
@@ -130,10 +122,10 @@
     <div class="meter" id="timeMeter"><div class="zone"></div><div class="needle" id="needle"></div></div>
     <div class="meter-ends"><span>Early</span><span>Late</span></div>
     <div class="between" style="margin:22px 0">
-      <div class="stat"><b id="lastOff">0 ms</b><span id="verdict">Tap to begin</span></div>
+      <div class="stat"><b id="lastOff"></b><span id="verdict">Start the click, then tap</span></div>
       <button class="btn" id="resetTaps">Reset</button>
     </div>
-    <div class="note"><p>Start the click, then tap Space on every beat. You cannot hear your own timing drift, so look at it instead. Good for trends, not for laboratory precision.</p></div>
+    <div class="note"><p>Turn this on and tap Space on every beat. You cannot hear your own timing drift, so look at it instead. Good for trends, not for laboratory precision.</p></div>
   </section>
 
   <section>
@@ -145,7 +137,7 @@
     </div>
     <div class="gstatus" id="grooveStatus" role="status">Start the click, then turn on listening.</div>
     <div class="gstrip" id="grooveStrip"></div>
-    <div class="stats" style="margin-top:22px">
+    <div class="stats" id="grooveStats" style="margin-top:22px" hidden>
       <div class="stat"><b id="grooveMean">0 ms</b><span>Average</span></div>
       <div class="stat"><b id="grooveSd">0 ms</b><span>Spread</span></div>
       <div class="stat"><b id="grooveCount">0</b><span>Notes heard</span></div>
@@ -238,6 +230,7 @@ let meterVal = Stats.getPref(TOOL,'meter',4);
 let subdivVal = Stats.getPref(TOOL,'subdiv',1);
 let accentMode = Stats.getPref(TOOL,'accent',1);
 let running = false;
+let clean = 0;              // clean reps in a row
 
 // ---- confirmation state ----
 let confirmItem = null;     // the Stats.review item currently being confirmed (or null)
@@ -313,6 +306,7 @@ function setBpm(v, persist){
   bpm = Math.max(40, Math.min(240, v));
   $('bpmDisp').textContent = bpm;
   $('slider').value = bpm;
+  if(!clean) invite();
   if(persist !== false) Stats.setPref(TOOL,'bpm',bpm);
 }
 
@@ -507,23 +501,18 @@ function updateTimeUI(off){
 }
 
 // ---- accuracy gate ----
-let clean = 0;
 function gateNeed(){ return +$('needIn').value; }
 function renderPips(newlyFilled){
-  const p=$('pips'); p.innerHTML=''; $('need').textContent=gateNeed();
+  const p=$('pips'); p.innerHTML='';
   for(let i=0;i<gateNeed();i++){
     const d=document.createElement('div');
-    d.className='pip'+(i<clean?' filled':'');
-    // pop the pip that just filled
-    if(i===clean-1 && newlyFilled){
-      d.classList.add('popping');
-      d.addEventListener('animationend',()=>d.classList.remove('popping'),{once:true});
-    }
+    d.className='pip'+(i<clean?' filled':'')+(i===clean-1&&newlyFilled?' popping':'');
     p.appendChild(d);
   }
-  $('clean').textContent=clean;
 }
-function flashGate(c){ const el=$('clean'); el.style.color=c; setTimeout(()=>el.style.color='',300); }
+function say(words){ $('gateSaid').textContent=words; }
+const left=n=>n+(n===1?' more clean rep':' more clean reps');
+function invite(){ say(left(gateNeed()).replace(' more','')+' in a row to pass '+bpm+' bpm.'); }
 
 $('cleanRep').onclick=()=>{
   clean++;
@@ -534,13 +523,11 @@ $('cleanRep').onclick=()=>{
     if(confirmItem && parseBpmFromKey(confirmItem.key) === achievedBpm){
       // This pass completes the confirmation — onConfirmPass logs Stats.tempo with label:'confirmed'
       clean = 0;
-      flashGate('var(--good)');
       onConfirmPass(confirmItem);
     } else {
-      const step = +$('stepIn').value;
-      setBpm(bpm + step);
+      setBpm(bpm + +$('stepIn').value);
       clean = 0;
-      flashGate('var(--good)');
+      say('Passed at '+achievedBpm+'. Now '+bpm+'.');
       // flash BPM display in brand color
       const disp=$('bpmDisp').parentElement;
       disp.classList.remove('bumped');
@@ -549,20 +536,21 @@ $('cleanRep').onclick=()=>{
       disp.addEventListener('animationend',()=>disp.classList.remove('bumped'),{once:true});
       Stats.tempo(TOOL, {bpm: achievedBpm, label:'accuracy gate'});
       // Enqueue a confirmation for tomorrow
-      Stats.review.add(TOOL, 'tempo:'+achievedBpm, {note:'confirm clean reps at '+achievedBpm+' BPM'});
+      Stats.review.add(TOOL, 'tempo:'+achievedBpm, {note:'clean reps at '+achievedBpm+' bpm'});
     }
   }
+  else say('Clean. '+left(gateNeed()-clean)+'.');
   renderPips(!bumped);
 };
 $('sloppy').onclick=()=>{
   clean=0;
   renderPips(false);
-  flashGate('var(--bad)');
+  say('Back to zero. Slow it down if it happens again.');
   if(confirmItem) onConfirmSloppy(confirmItem);
 };
 $('needIn').onchange=()=>{
   clean = Math.min(clean, gateNeed());
-  renderPips();
+  renderPips(); invite();
   Stats.setPref(TOOL,'gateNeed',+$('needIn').value);
 };
 $('stepIn').onchange=()=>{ Stats.setPref(TOOL,'gateStep',+$('stepIn').value); };
@@ -585,14 +573,13 @@ $('subdivSel').onchange=e=>{
 $('timeCheck').onchange=e=>{ timeCheck=e.target.checked; };
 $('resetTaps').onclick=()=>{
   tapOffsets=[];
-  $('lastOff').textContent='0 ms'; $('lastOff').style.color='';
-  $('verdict').textContent='Tap to begin'; $('verdict').style.color='';
+  $('lastOff').textContent=''; $('lastOff').style.color='';
+  $('verdict').textContent='Start the click, then tap'; $('verdict').style.color='';
   $('needle').style.left='50%';
 };
 
 document.querySelectorAll('#accentMode button').forEach(b=>b.onclick=()=>{
-  document.querySelectorAll('#accentMode button').forEach(x=>x.classList.remove('sel'));
-  b.classList.add('sel');
+  document.querySelectorAll('#accentMode button').forEach(x=>x.classList.toggle('sel',x===b));
   accentMode=+b.dataset.m;
   Stats.setPref(TOOL,'accent',accentMode);
   buildBeats();
@@ -633,11 +620,14 @@ document.addEventListener('keydown',e=>{
     if(grooveOn){ grooveStopListening(false); return; }
     return;
   }
-  if(e.target instanceof Element && e.target.closest('input,select,textarea,button')) return; // don't hijack typing in controls
-  if(e.code==='Space'){ e.preventDefault(); if(timeCheck&&running){tapBeat();} else {running?stop():start();} }
+  // letters and arrows work with a button in focus too; typing stays typing
+  if(e.metaKey||e.ctrlKey||e.altKey||(e.target.closest&&e.target.closest('input:not([type=checkbox]),select,textarea,dialog,[popover],.coach'))) return;
+  if(e.code==='Space'&&timeCheck&&running){ e.preventDefault(); if(!e.repeat)tapBeat(); }
+  else if(e.key==='c') $('cleanRep').click();
+  else if(e.key==='x') $('sloppy').click();
   else if(e.code==='ArrowUp'){ e.preventDefault(); setBpm(bpm+1); }
   else if(e.code==='ArrowDown'){ e.preventDefault(); setBpm(bpm-1); }
-});
+},true); // before the shared keys, which would stop the click on Space
 
 // ---- confirmation banner ----
 function parseBpmFromKey(key){
@@ -665,7 +655,7 @@ function renderConfirmBanner(){
     const label = document.createElement('b');
     label.textContent = 'Test again today';
     const msg = document.createElement('div');
-    msg.textContent = item.note || ('Clean reps at ' + targetBpm + ' BPM');
+    msg.textContent = 'You passed '+targetBpm+' bpm. Can you still play it?';
     text.appendChild(label);
     text.appendChild(msg);
 
@@ -680,10 +670,10 @@ function renderConfirmBanner(){
       // Reset gate to default (5 clean reps) so user has a clear target
       $('needIn').value = Stats.getPref(TOOL,'gateNeed',5);
       clean = 0;
-      renderPips(false);
+      renderPips(false); invite();
       // Update banner to show active confirmation state
       banner.querySelector('.cb-text div:last-child').textContent =
-        'Get ' + gateNeed() + ' clean reps at ' + targetBpm + ' BPM to confirm';
+        gateNeed() + ' clean reps in a row and it is yours.';
       confirmBtn.disabled = true;
       skipLink.style.display = '';
     };
@@ -717,7 +707,7 @@ function onConfirmPass(item){
   if(banner){
     banner.classList.add('good');
     banner.querySelector('.cb-text div:last-child').textContent =
-      'Confirmed at ' + targetBpm + ' bpm';
+      'Still clean at ' + targetBpm + ' bpm.';
     // Remove all buttons
     Array.from(banner.querySelectorAll('button')).forEach(function(el){ el.remove(); });
     setTimeout(function(){ banner.remove(); }, 1800);
@@ -824,8 +814,8 @@ function renderGroove(){
     d.title=(h.offsetMs>0?'+':'')+Math.round(h.offsetMs)+' ms';
     strip.appendChild(d);
   });
+  $('grooveStats').hidden=!grooveHits.length;
   if(!grooveHits.length){
-    $('grooveMean').textContent='0 ms'; $('grooveSd').textContent='0 ms'; $('grooveCount').textContent='0';
     $('grooveBeats').innerHTML=''; return;
   }
   var mm=Math.round(agg.meanMs);
@@ -835,7 +825,7 @@ function renderGroove(){
   $('grooveCount').textContent=agg.count;
   // narrate the headline
   var verb=Math.abs(mm)<=15?'locked in':(mm<0?'rushing by '+Math.abs(mm)+' ms':'dragging by '+mm+' ms');
-  $('grooveStatus').textContent="You're "+verb+" over "+agg.count+(agg.count===1?" note.":" notes.");
+  $('grooveStatus').textContent='You are '+verb+" over "+agg.count+(agg.count===1?" note.":" notes.");
   $('grooveStatus').className='gstatus';
   // per-beat aggregates
   var gb=$('grooveBeats'); gb.innerHTML='';
@@ -971,6 +961,9 @@ buildSub();
 renderPips();
 renderConfirmBanner();
 grooveShowLatency();
+// opened to test one tempo: ?item=tempo:84
+{ const want=parseBpmFromKey(new URLSearchParams(location.search).get('item')||''), test=want&&document.querySelector('.confirm-banner[data-key="tempo:'+want+'"] .btn');
+  if(test) test.click(); else if(want) setBpm(want); }
 
 // surface the site-wide mic-input picker in the header (mic.js loads async via header.js)
 (function sp(){ if(window.WoodshedMic)WoodshedMic.showPicker(); else setTimeout(sp,150); })();

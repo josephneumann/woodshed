@@ -14,7 +14,7 @@
 <script src="neck.js"></script>
 <style>
   /* a music stand: one drill, open, with the pile it came from at your elbow */
-  .stand{flex:1;display:grid;grid-template-columns:19rem minmax(0,1fr);gap:0 clamp(28px,3.6vw,60px);padding:10px var(--gut) 0;align-items:start}
+  .stand{flex:1;display:grid;grid-template-columns:19rem minmax(0,1fr);gap:0 clamp(28px,3.6*var(--vw),60px);padding:10px var(--gut) 0;align-items:start}
   .pile{position:sticky;top:calc(var(--hdr) + 10px);display:flex;flex-direction:column;gap:10px;height:calc(100svh - var(--hdr) - 34px);min-height:420px}
   .pile input[type=search]{width:100%;background:color-mix(in srgb,var(--panel) 70%,transparent)}
   .pile .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
@@ -30,7 +30,7 @@
   .none{margin:10px}
 
   .open{min-width:0}
-  .open h2{margin:0;font-weight:var(--w-display);font-size:clamp(2rem,3.7vw,3.25rem);line-height:1.03;letter-spacing:-.03em}
+  .open h2{margin:0;font-weight:var(--w-display);font-size:clamp(2rem,3.7*var(--vw),3.25rem);line-height:1.03;letter-spacing:-.03em}
   .why{margin:10px 0 0;font-size:1.1875rem;line-height:1.4}
   .facts{margin:4px 0 0;color:var(--muted)}
   .open .neck{margin:20px 0 0}
@@ -48,15 +48,18 @@
   .how li::marker{color:var(--muted)}
   .marks{margin:24px 0 0;gap:10px}
   .marks svg{fill:none}.marks [aria-pressed=true] .star{fill:currentColor}
-  .more{display:none}
+  .more,.pile .shut{display:none}
   .rows .done{text-decoration:line-through;color:var(--muted)}
-  @media(max-width:980px){
+  .pile{inset:auto;top:calc(var(--hdr) + 10px);width:auto;margin:0;padding:0;border:0;background:none;color:inherit;overflow:visible}
+  @container(max-width:980px){
     .stand{grid-template-columns:minmax(0,1fr);gap:44px}
     .open{order:-1}.more{display:inline-flex;margin-bottom:16px}
-    .pile{position:static;height:auto;min-height:0}
-    #drills{flex:none;max-height:60svh;overscroll-behavior:auto}
+    .pile:not(:popover-open){display:none}
+    .pile{position:fixed;inset:16px calc(16px + var(--side)) 16px 16px;height:auto;min-height:0;max-width:560px;margin-inline:auto;padding:20px;border-radius:var(--r-dock);background:var(--panel)}
+    .pile::backdrop{background:rgb(0 0 0/.6)}
+    .pile .shut{display:inline-flex}
   }
-  @media(max-width:560px){.why{font-size:1.0625rem}.how{font-size:1.1875rem}.marks .btn{flex:1 1 auto}}
+  @media(max-width:560px){.open .dock{gap:12px 14px}.open .dock .slider{flex:1 1 140px}.open .dock .tog{flex:none}.why{font-size:1.0625rem}.how{font-size:1.1875rem}.marks .btn{flex:1 1 auto}}
 </style>
 </head>
 <body>
@@ -64,8 +67,8 @@
 <section class="field">
   <h1 class="sr">Drills</h1>
   <div class="stand">
-    <nav class="pile" id="pile" aria-label="All drills">
-      <input type="search" id="search" placeholder="Find a drill" aria-label="Find a drill">
+    <nav class="pile" id="pile" aria-label="All drills" popover>
+      <div class="between" style="flex-wrap:nowrap;gap:8px"><input type="search" id="search" placeholder="Find a drill" aria-label="Find a drill"><button class="btn plain shut" popovertarget="pile" popovertargetaction="hide">Close</button></div>
       <div class="two">
         <select id="cat" aria-label="Kind of drill"></select>
         <select id="lvl" aria-label="Level"><option value="all">Every level</option><option value="1">Beginner</option><option value="2">Intermediate</option><option value="3">Advanced</option></select>
@@ -83,7 +86,6 @@
     <ul class="rows" id="sessList"></ul>
     <div class="row" id="sessActs" style="margin-top:22px">
       <button class="btn" id="markAllDone">Mark all done</button>
-      <a class="btn" href="metronome.html" target="_blank">Open the metronome</a>
       <button class="btn plain" id="clearSession">Clear the list</button>
     </div>
     <p class="note" id="counts" style="margin:22px 0 0"></p>
@@ -345,7 +347,7 @@ function show(id){
   if(player){player.stop();player=null;}
   openId=id; const d=DRILLS.find(x=>x.id===id), ex=EX[id];
   const [lead,...points]=d.how.split('\n'), items=points.filter(p=>p.startsWith('•')), rest=points.filter(p=>!p.startsWith('•'));
-  $('open').innerHTML=`<a class="btn more" href="#pile">Choose another drill</a>
+  $('open').innerHTML=`<button class="btn more" popovertarget="pile">Choose another drill</button>
     <h2>${d.name}</h2>
     <p class="why">${d.targets}</p>
     <p class="facts">${LEVEL[d.lvl]} ${DOMNAME[d.dom].toLowerCase()}, about ${d.min} minutes${d.tempo?`. Start at ${d.tempo} bpm`:''}. ${d.src==='Classic'?'A classic':'From '+d.src}.</p>
@@ -361,7 +363,8 @@ function show(id){
 }
 function marks(){
   const inSess=session().includes(openId), rot=rotation().has(openId), done=mastered().has(openId);
-  $('marks').innerHTML=`<button class="btn" data-act="add" aria-pressed="${inSess}">${inSess?TICK+' In today\'s drills':'Add to today\'s drills'}</button>
+  const today=todayDone().has(openId);
+  $('marks').innerHTML=`<button class="btn" data-act="add" aria-pressed="${inSess&&today}">${!inSess?'Add to today\'s drills':today?TICK+' Done today':'Mark it done'}</button>
     <button class="btn" data-act="rot" aria-pressed="${rot}">${STAR} ${rot?'In your rotation':'Keep in rotation'}</button>
     <button class="btn" data-act="master" aria-pressed="${done}">${TICK} ${done?'Mastered':'Mark as mastered'}</button>`;
 }
@@ -370,10 +373,11 @@ $('open').addEventListener('click',e=>{
   const act=b.dataset.act, flip=(set,k)=>{set.has(openId)?set.delete(openId):set.add(openId);save(k,[...set]);};
   if(act==='rot')flip(rotation(),'techRotation');
   else if(act==='master')flip(mastered(),'techMastered');
-  else{let s=session();if(s.includes(openId))s=s.filter(x=>x!==openId);else s.push(openId);save('techSession',s);}
+  else if(session().includes(openId))tick(openId,!todayDone().has(openId));
+  else{ save('techSession',[...session(),openId]); WoodshedPractice.say('Added to today\'s drills'); }
   marks();render();$('marks').querySelector(`[data-act=${act}]`).focus();
 });
-$('drills').addEventListener('click',e=>{ const b=e.target.closest('.d'); if(b)choose(b.dataset.id); });
+$('drills').addEventListener('click',e=>{ const b=e.target.closest('.d'); if(!b)return; if($('pile').matches(':popover-open'))$('pile').hidePopover(); choose(b.dataset.id); });
 $('sessList').addEventListener('click',e=>{ const b=e.target.closest('[data-open]'); if(b)choose(b.dataset.open); });
 function choose(id){
   show(id);
@@ -381,19 +385,15 @@ function choose(id){
   if($('open').getBoundingClientRect().top<0||scrollY>200)scrollTo({top:0,behavior:'smooth'});
 }
 
+// done is recorded by drill, so Progress and the Instructor can see which ones
+function tick(id,done){ if(done){logDrillDone(id);Stats.record(TOOL_KEY,{correct:true,key:id});}else removeDrillDone(id); }
 function renderSession(){
   const s=session(), done=todayDone(), list=$('sessList'); let total=0; list.innerHTML='';
   s.forEach(id=>{const d=DRILLS.find(x=>x.id===id);if(!d)return;total+=d.min;
     const row=document.createElement('li'), checked=done.has(id);
     row.innerHTML=`<input type="checkbox" aria-label="Done: ${d.name}"${checked?' checked':''}><div class="main"><h3${checked?' class="done"':''}>${d.name}</h3><p>${d.min} minutes${d.tempo?`, start at ${d.tempo} bpm`:''}</p></div><div class="acts"><button class="btn sm" data-open="${id}">Open</button><button class="btn sm plain x">Remove</button></div>`;
     const cb=row.querySelector('input');
-    cb.onchange=()=>{
-      // record into the unified stats layer too (byKey=drill id), so the
-      // dashboard + Instructor export can see WHICH drills were done
-      if(cb.checked){logDrillDone(id);Stats.record(TOOL_KEY,{correct:true,key:id});}
-      else removeDrillDone(id);
-      renderSession();
-    };
+    cb.onchange=()=>{ tick(id,cb.checked); marks(); renderSession(); };
     row.querySelector('.x').onclick=()=>{save('techSession',session().filter(x=>x!==id));marks();render();};
     list.appendChild(row);
   });
@@ -416,7 +416,7 @@ $('markAllDone').onclick=()=>{
   let anyNew=false;
   s.forEach(id=>{if(!done.has(id)){logDrillDone(id);Stats.record(TOOL_KEY,{correct:true,key:id});anyNew=true;}});
   if(anyNew)Stats.activity(TOOL_KEY);
-  renderSession();
+  marks();renderSession();
 };
 
 // random drill: pick from rotation if non-empty, else from visible() filtered list
@@ -433,6 +433,7 @@ $('randomDrill').onclick=()=>{
     Stats.setPref(TOOL_KEY,'catFilter',catFilter);Stats.setPref(TOOL_KEY,'lvlFilter',lvlFilter);Stats.setPref(TOOL_KEY,'rotOnly',rotOnly);
     render();
   }
+  if($('pile').matches(':popover-open'))$('pile').hidePopover();
   choose(d.id);
   const row=$('drills').querySelector('[aria-current]'); if(row)row.scrollIntoView({block:'nearest'});
 };

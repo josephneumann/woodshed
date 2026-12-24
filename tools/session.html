@@ -7,487 +7,210 @@
 <link rel="stylesheet" href="theme.css">
 <link rel="stylesheet" href="ui.css">
 <script>(function(){try{var t=localStorage.getItem('theme');if(t==='dark'||(!t&&matchMedia('(prefers-color-scheme:dark)').matches))document.documentElement.classList.add('dark');}catch(e){}})();</script>
+<script src="theory.js"></script>
+<script src="item-names.js"></script>
 <script src="stats.js"></script>
 <script src="header.js" defer></script>
-<script src="coach.js" defer data-coach></script>
 <style>
-  /* a workspace: the plan on painted ground, the conversation beside it, both scroll inside */
-  html,body{height:100%}
-  body{display:flex;flex-direction:column;overflow:hidden}
-  main{flex:1 1 auto;min-height:0}
-  /* a running guided session floats its player over the bottom; keep a lane for it
-     (coach.js sets body.wsc-ps-live) */
-  body.wsc-ps-live main{padding-bottom:calc(150px + env(safe-area-inset-bottom))}
-  .benches{height:100%;display:grid;grid-template-columns:minmax(360px,var(--plan-w,50%)) minmax(380px,1fr);grid-template-rows:minmax(0,1fr);position:relative}
-  .benches.plan-full{grid-template-columns:1fr}
-  .benches.plan-full #coachFullPage,.benches.plan-full .split-bar{display:none}
-  .benches.plan-full .plan-in{max-width:1120px}
-  .plan-pane{min-width:0;overflow-y:auto;background:linear-gradient(color-mix(in srgb,var(--bg) 58%,transparent),color-mix(in srgb,var(--bg) 70%,transparent) 40%,var(--bg) 96%),var(--scene) var(--scene-at)/cover}
-  .stage .plan-pane{background:var(--bg)}
-  .plan-in{padding:clamp(12px,2vw,28px) clamp(20px,3vw,48px) 64px var(--gut);--line:var(--field-line);--muted:var(--ink)}
-  .plan-top{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap}
-  .plan-top h1{font-size:clamp(2.2rem,3.6vw,3.25rem)}
-  .lay{display:flex;gap:2px;margin-right:-11px}
-  #coachFullPage{min-width:0}
-  #coachFullPage .wsc-head{padding-top:22px}
-  /* drag to share the width */
-  .split-bar{position:absolute;z-index:7;top:0;bottom:0;left:var(--plan-w,50%);width:18px;margin-left:-9px;cursor:col-resize;touch-action:none}
-  .split-bar::after{content:"";position:absolute;left:7px;top:50%;width:4px;height:72px;margin-top:-36px;border-radius:3px;background:var(--field-line)}
-  .split-bar:hover::after,.split-bar.dragging::after{height:120px;margin-top:-60px}
-  body.splitting{user-select:none;cursor:col-resize}
-  @media(max-width:900px){
-    body{overflow:auto;display:block}
-    .benches{display:block;height:auto}
-    .split-bar,#layoutSplit,#layoutPlan{display:none}
-    .plan-pane{overflow:visible}
-    .plan-in{padding-inline:var(--gut)}
-    #coachFullPage{height:calc(100svh - var(--hdr))}
+  /* what to do on the left, the steps on the right */
+  .sess{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:40px clamp(40px,6*var(--vw),96px);padding:clamp(20px,5.500*var(--vw),84px) var(--gut) 24px;align-items:start}
+  .lead{position:sticky;top:calc(var(--hdr) + 28px)}
+  .lead h1{font-size:clamp(2rem,3.500*var(--vw),3.25rem);line-height:1.06}
+  .lead .sub{margin:14px 0 0;max-width:46ch;font-size:1.0625rem;line-height:1.5}
+  .lead .kick{margin:0 0 10px;color:var(--muted)}
+  .lead .acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:26px;align-items:center}
+  .lead .also{display:flex;flex-wrap:wrap;gap:4px 24px;margin-top:20px}
+  .also button,.also a{min-height:44px;padding:0;border:0;background:none;color:inherit;font:inherit;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px;cursor:pointer;display:inline-flex;align-items:center}
+  .also button:hover,.also a:hover{text-decoration-thickness:1.500px}
+  .long{margin-top:28px;justify-items:start}
+  .clock{margin:22px 0 0;font-size:clamp(3.500rem,7*var(--vw),5.500rem);font-weight:420;letter-spacing:-.04em;line-height:1}
+  .clock.due{color:var(--accent)}
+  .part{height:3px;margin-top:18px;border-radius:2px;background:color-mix(in srgb,var(--ink) 18%,transparent)}
+  .part i{display:block;height:100%;border-radius:2px;background:var(--accent)}
+
+  .list{list-style:none;margin:0;padding:0;border-top:1px solid var(--field-line)}
+  .list li{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:0 12px;padding:16px 0 18px;border-bottom:1px solid var(--line)}
+  .list h3{margin:0;padding-top:9px;font-size:1.1875rem;font-weight:520;letter-spacing:-.01em}
+  .list p{grid-column:2;margin:5px 0 0;color:var(--muted);line-height:1.5;max-width:56ch}
+  .list .mins{padding-top:11px;color:var(--muted);white-space:nowrap;text-align:right}
+  .list .got{color:var(--ink);font-weight:560}
+  .list li>a{grid-column:2;width:fit-content;margin-top:8px}
+  .list li.off{opacity:.6}
+  .list li.done h3{color:var(--muted)}
+  .list li.here{border-bottom-color:var(--accent);box-shadow:0 -1px 0 var(--accent)}
+  .list button.jump{all:unset;cursor:pointer}
+  .list button.jump:hover{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}
+  .list button.jump:focus-visible{outline:2px solid;outline-offset:3px;border-radius:4px}
+  /* a step's mark: open, playing, done */
+  .mark{display:grid;place-items:center;width:44px;height:44px;margin-left:-8px;padding:0;border:0;background:none;color:inherit;cursor:pointer}
+  .mark i{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;box-shadow:inset 0 0 0 1.500px color-mix(in srgb,var(--ink) 55%,transparent)}
+  .mark:is(button):hover i{box-shadow:inset 0 0 0 1.500px var(--ink)}
+  .mark svg{width:16px;height:16px;stroke:var(--bg);stroke-width:2.600;fill:none;stroke-linecap:round;stroke-linejoin:round}
+  .done .mark i{background:var(--ink);box-shadow:none}
+  .here .mark i{box-shadow:inset 0 0 0 1.500px var(--accent)}
+  .here .mark i::after{content:"";width:10px;height:10px;border-radius:50%;background:var(--accent)}
+
+  .after{display:grid;gap:26px;margin-top:30px}
+  .after .ctl{justify-items:start}
+  .after textarea{width:100%;max-width:520px;background:color-mix(in srgb,var(--bg) 60%,transparent)}
+  .morrow{margin-top:36px}.morrow p{margin:0;max-width:52ch;line-height:1.5;color:var(--muted)}.morrow ul{margin:10px 0 0;padding-left:1.15em}.morrow li{padding:3px 0}
+  .log-list{display:grid;gap:2px;margin:4px 0}
+  .log-list label{display:flex;align-items:center;gap:12px;min-height:46px;cursor:pointer}
+  .dlg-acts{display:flex;justify-content:flex-end;gap:8px;margin-top:8px}
+
+  @container(max-width:900px){
+    .sess{grid-template-columns:minmax(0,1fr);padding-top:20px}
+    .lead{position:static}
+    .lead .sub{max-width:60ch}
   }
-
-  .live-head{display:flex;align-items:center;gap:10px;margin:18px 0 0;font-weight:560;font-size:1.0625rem}
-  .live-head::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--lamp)}
-  .plan-target{margin:16px 0 0;max-width:44ch;font-size:1.125rem;line-height:1.4}
-  .pbar{display:flex;gap:4px;margin:24px 0 0}
-  .pbar i{flex:var(--m) 1 0;height:5px;background:color-mix(in srgb,var(--ink) 20%,transparent)}
-  .pbar i:first-child{border-radius:99px 0 0 99px}.pbar i:last-child{border-radius:0 99px 99px 0}
-  .pbar i.on{background:var(--accent)}
-  .plan-count{margin:10px 0 0;font-weight:500}
-
-  .step{display:grid;grid-template-columns:44px 1fr auto;gap:4px 18px;align-items:start;padding:20px 0;border-bottom:1px solid var(--field-line)}
-  .plan-in #startGuidedBtn{margin-top:20px}
-  .steps-list{margin-top:26px;border-top:1px solid var(--field-line)}
-  .step .tick{width:44px;height:44px;padding:0;border:1px solid currentColor;border-radius:50%;background:none;color:inherit;cursor:pointer;display:grid;place-items:center;font-size:1rem;font-weight:500}
-  .step .tick svg{width:20px;height:20px;stroke:currentColor;stroke-width:2.200;fill:none;stroke-linecap:round;stroke-linejoin:round}
-  .step .tick:hover{background:var(--field-2)}
-  .step.done .tick{background:var(--field-ink);color:var(--field)}
-  .step .tick.just{animation:tick .3s cubic-bezier(.3,1.6,.6,1)}
-  @keyframes tick{from{transform:scale(.6)}}
-  .s-name{margin:2px 0 0;font-size:1.1875rem;font-weight:560;line-height:1.25}
-  .step.done .s-name{text-decoration:line-through;text-decoration-thickness:1px}
-  .s-meta{font-size:.9688rem;font-weight:480;margin-top:4px}
-  .s-how{margin:10px 0 0;line-height:1.5;max-width:60ch}
-  .s-success{margin:8px 0 0;line-height:1.5;max-width:60ch}
-  .step.done .s-how,.step.done .s-success{display:none}
-  .plan-pane.session-live .step{cursor:pointer}
-  .plan-pane.session-live .step:hover .s-name{text-decoration:underline;text-underline-offset:4px}
-  .step.now-playing{background:color-mix(in srgb,var(--ink) 9%,transparent);margin-inline:-18px;padding-inline:18px;border-radius:var(--r)}
-  .now-tag{display:inline-block;margin-left:10px;padding:2px 10px;border-radius:99px;background:var(--lamp);color:#2a1f0e;font-weight:560;font-size:.8125rem;vertical-align:3px}
-  @media(max-width:560px){.step{grid-template-columns:44px 1fr}.step .s-open{grid-column:2;justify-self:start;margin-top:12px}}
-  .plan-foot{margin-top:24px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
-  .logged-line{font-weight:560;font-size:1.0625rem;flex-basis:100%}
-  .plan-empty{padding:24px 0;font-size:1.1875rem;max-width:40ch}
-
-  .week-block{margin-top:64px}
-  .wk-strip{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
-  .wk-day{height:76px;padding:0;border:0;border-radius:var(--r);background:none;color:inherit;font:inherit;font-weight:480;cursor:pointer}
-  .wk-day:hover{background:color-mix(in srgb,var(--ink) 9%,transparent)}
-  .wk-day .dd{font-size:1.25rem;font-weight:500;line-height:1.2}
-  .wk-day .dn{font-size:.875rem}
-  .wk-day .dn::after{content:"";display:block;width:6px;height:6px;margin:6px auto 0;border-radius:50%}
-  .wk-day.on .dn::after{background:var(--accent)}
-  .wk-day.now{box-shadow:inset 0 0 0 1px var(--field-line)}
-  .wk-day.sel{background:color-mix(in srgb,var(--ink) 16%,transparent)}
-  .day-panel{margin:24px 0}
-  .sess-card{padding:16px 0;border-top:1px solid var(--field-line)}
-  .sc-head{display:flex;align-items:baseline;gap:6px 14px;flex-wrap:wrap}
-  .sc-head b{font-size:1.1875rem}
-  .sc-steps{margin:10px 0 0;padding:0;list-style:none;line-height:1.7}
-  .sc-steps li{display:flex;gap:10px;align-items:baseline}
-  .sc-steps .no{opacity:.85;text-decoration:line-through}
-  .sc-chips{margin-top:8px}
-  .sc-note{margin:8px 0 0;font-weight:500}
-  .sess-card .btn{margin-top:12px}
-  .wk-focus{margin:0 0 28px;line-height:1.55;font-size:1.0625rem}
-  .wk-sessions button{display:flex;justify-content:space-between;gap:12px;width:100%;min-height:50px;align-items:center;padding:0;border:0;border-bottom:1px solid var(--field-line);background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
-  .wk-sessions button:hover{text-decoration:underline;text-underline-offset:3px}
+  @media(max-width:560px){.lead .acts .go{flex:1 1 100%}.lead .acts .btn{flex:1}.after .seg,.long .seg{width:100%}}
 </style>
 </head>
 <body>
 <main>
-<div class="benches">
-  <section class="plan-pane" aria-label="Today’s plan and this week"><div class="plan-in">
-    <div class="plan-top">
-      <h1>Today</h1>
-      <div class="lay" role="group" aria-label="Layout">
-        <button class="btn plain icon" id="layoutSplit" aria-label="Plan and Instructor side by side" title="Side by side"><svg class="li" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M12 4v16"/></svg></button>
-        <button class="btn plain icon" id="layoutPlan" aria-label="Plan only" title="Plan only"><svg class="li" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M8 9h8M8 12h8M8 15h5"/></svg></button>
-        <button class="btn plain icon" id="layoutFloat" aria-label="Float the Instructor in its own window" title="Float the Instructor"><svg class="li" viewBox="0 0 24 24"><rect x="3" y="3" width="12" height="12" rx="2"/><rect x="11" y="11" width="10" height="10" rx="2"/></svg></button>
-      </div>
-    </div>
-    <div id="liveHead" class="live-head" hidden></div>
-    <div id="plan"><p class="plan-empty">Loading the plan</p></div>
-    <div class="week-block" id="weekBlock" hidden>
-      <h2>This week</h2>
-      <div class="wk-focus" id="wkFocus"></div>
-      <div class="wk-strip" id="wkStrip"></div>
-      <div class="day-panel" id="dayPanel"></div>
-      <h2>Recent sessions</h2>
-      <div class="wk-sessions" id="wkSessions"></div>
-    </div>
+  <section class="field"><div class="sess">
+    <div class="lead" id="lead"></div>
+    <div id="side"></div>
   </div></section>
-  <div id="coachFullPage"></div>
-  <div class="split-bar" id="splitBar" role="separator" aria-orientation="vertical" aria-label="Resize the two sides. Double-click to reset" title="Drag to resize, double-click to reset"></div>
-</div>
 </main>
+
+<dialog id="log" aria-labelledby="logH"><form method="dialog" class="form" id="logForm">
+  <h2 id="logH" style="margin:0">Practice without the app</h2>
+  <div><span class="ctl-label">What did you get to?</span><div class="log-list" id="logSteps"></div></div>
+  <label class="ctl"><span>Minutes</span><input type="number" id="logMin" min="1" max="600" inputmode="numeric" required style="width:110px"></label>
+  <label class="ctl"><span>Anything to remember</span><input type="text" id="logNote" maxlength="500" autocomplete="off"></label>
+  <div class="dlg-acts"><button type="button" class="btn" id="logNo">Cancel</button><button class="go sm">Save it</button></div>
+</form></dialog>
+
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const todayISO=()=>{const d=new Date(),p=n=>String(n).padStart(2,'0');return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate());};
-const TICK='<svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>';
+const count=(n,one)=>n+' '+one+(n===1?'':'s');
+const TICK='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 13 4 4L19 7"/></svg>';
+const GRADES=['Rough','Solid','Nailed it'];
 
-// Same storage contract as the hub: check-offs keyed plan-<date>-<id> (reset daily),
-// logged sessions in 'guitar-sessions' — the two pages always agree.
-const SESS_KEY='guitar-sessions';
-const loadSessions=()=>{try{return JSON.parse(localStorage.getItem(SESS_KEY)||'[]');}catch(e){return[];}};
-const saveSessions=a=>localStorage.setItem(SESS_KEY,JSON.stringify(a));
+/* Three faces of one page: what is planned, what is running, what was done.
+   practice.js holds the truth; this page only draws it. */
+let plan=null, records=[], minutes=0, more=false;     // minutes: 0 = all of it. more: past "done", back at the plan
+const P=()=>WoodshedPractice;
+const done=it=>P().isDone(it.id,records);
+const left=()=>plan.items.filter(it=>!done(it));
+const sum=a=>a.reduce((t,x)=>t+(+x.minutes||0),0);
+const today=()=>records.filter(r=>r.date===Stats.today());
 
-let plan=null;
-function key(id){return 'plan-'+todayISO()+'-'+id;}
-function isDone(id){return localStorage.getItem(key(id))==='1';}
+function draw(){
+  const run=P().now();
+  if(run)return drawRun(run);
+  if(!plan)return drawNone();
+  const recs=today();
+  if(recs.length&&!more)return drawAfter(recs[recs.length-1],recs);
+  drawPlan();
+}
+const lead=html=>{ $('lead').innerHTML=html; };
+function tool(it){ const n=P().nameOf(it.tool); return n&&n!=='Instructor'?n:''; }
 
-function render(justId){
-  const host=$('plan');
-  if(!plan||!plan.items||!plan.items.length){
-    host.innerHTML='<p class="plan-empty">No plan yet. Start a session and the Instructor will build one with you.</p><button class="go" id="startGuidedBtn">Start session</button>';
-    $('startGuidedBtn').addEventListener('click',startGuidedNow);
-    return;
+/* ---- before ---- */
+function drawNone(){
+  lead('<h1>No plan yet</h1><p class="sub">Tell the Instructor what you want to be able to play and how long you have. It will put the first session together with you.</p><div class="acts"><button class="go" id="ask">Make a plan</button></div>'
+    +'<div class="also"><button id="logB">I practiced without the app</button></div>');
+  $('side').innerHTML='';
+  $('ask').onclick=()=>WoodshedCoach.open({ask:{label:'Make a plan with me',prompt:'I have no practice plan yet. Ask me what you need to know, one question at a time, then write student/current-plan.json and tell me in two sentences what it is for.'}});
+  $('logB').onclick=openLog;
+}
+function drawPlan(){
+  const rest=left(), all=sum(rest), choices=[10,15,25].filter(m=>m<all-2), fits=new Set(P().fit(rest,minutes).map(i=>i.id));
+  const some=rest.length<plan.items.length;
+  if(!rest.length)lead('<h1>Every step is ticked</h1><p class="sub">Log it, so tomorrow’s plan knows.</p><div class="acts"><button class="go" id="logB">Log what I did</button></div><div class="also"><button id="again">Play it again</button><button id="change">Ask for something else</button></div>');
+  else lead((plan.phase?'<p class="kick">'+esc(plan.phase)+'</p>':'')+'<h1>'+esc(plan.target||'Today’s session')+'</h1>'
+    +(choices.length?'<div class="ctl long"><span id="longL">How long have you got?</span><div class="seg" role="group" aria-labelledby="longL">'+choices.concat(0).map(m=>'<button data-m="'+m+'" aria-pressed="'+(m===minutes)+'">'+(m?m+' min':(some?'The rest, ':'All ')+all+' min')+'</button>').join('')+'</div></div>':'')
+    +'<div class="acts"><button class="go" id="start">'+(some?'Carry on':'Start session')+'</button></div>'
+    +'<div class="also"><button id="change">Change the plan</button><button id="logB">I practiced without the app</button></div>');
+  $('side').innerHTML='<ol class="list" aria-label="Steps">'+plan.items.map(it=>{ const d=done(it);
+    return '<li class="'+(d?'done':rest.length&&!fits.has(it.id)?'off':'')+'"><button class="mark" role="checkbox" aria-checked="'+d+'" aria-label="'+esc(it.name)+', done" data-id="'+esc(it.id)+'"><i>'+(d?TICK:'')+'</i></button><h3>'+esc(it.name)+'</h3><span class="mins">'+(it.minutes?it.minutes+' min':'')+'</span>'
+      +(d?'':(it.how?'<p>'+esc(it.how)+'</p>':'')+(it.success?'<p>Done when: '+esc(it.success)+'</p>':'')+(tool(it)?'<a href="'+esc(it.tool)+'">Open '+esc(tool(it))+'</a>':''))+'</li>'; }).join('')+'</ol>';
+  document.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{ minutes=+b.dataset.m; draw(); document.querySelector('[data-m="'+minutes+'"]').focus(); });
+  document.querySelectorAll('.mark').forEach(b=>b.onclick=()=>{ P().setDone(b.dataset.id,b.ariaChecked!=='true'); draw(); document.querySelector('.mark[data-id="'+CSS.escape(b.dataset.id)+'"]').focus(); });
+  const go=items=>{ P().start(items,{plan:plan}); P().open(items[0].tool); };
+  if($('start'))$('start').onclick=()=>go(P().fit(rest,minutes));
+  if($('again'))$('again').onclick=()=>go(plan.items);
+  $('change').onclick=()=>WoodshedCoach.open();
+  $('logB').onclick=openLog;
+}
+
+/* ---- during ---- */
+let shown='';
+function drawRun(v){
+  const key=[v.cur,v.paused,v.due,v.away,v.steps.length].join(), s=v.step, name=tool(s);
+  if(shown!==key||!$('clock')){ shown=key;
+    lead('<p class="kick">Step '+(v.cur+1)+' of '+v.steps.length+(v.away?'. Paused while you were away':v.paused?'. Paused':v.due?'. Time, stay as long as you like':'')+'</p><h1>'+esc(s.title)+'</h1>'
+      +(s.note?'<p class="sub">'+esc(s.note)+'</p>':'')+(s.success?'<p class="sub">Done when: '+esc(s.success)+'</p>':'')
+      +'<p class="clock'+(v.due?' due':'')+'" id="clock" role="timer"></p><div class="part"><i id="part"></i></div>'
+      +'<div class="acts">'+(v.due?'<button class="go" id="next">'+esc(v.nextLabel)+'</button>'+(name?'<a class="btn" href="'+esc(s.tool)+'">Open '+esc(name)+'</a>':'')
+        :(name?'<a class="go" href="'+esc(s.tool)+'">Open '+esc(name)+'</a>':'<button class="go" id="talk">Open the Instructor</button>')+'<button class="btn" id="next">'+esc(v.nextLabel)+'</button>')
+      +'<button class="btn" id="pause">'+(v.paused?'Carry on':'Pause')+'</button></div>'
+      +'<div class="also"><button id="stuck">I’m stuck</button><button id="end">End session</button></div>');
+    $('side').innerHTML='<ol class="list" aria-label="Steps">'+v.steps.map((x,i)=>'<li class="'+(i===v.cur?'here':x.done?'done':'')+'"'+(i===v.cur?' aria-current="step"':'')+'><span class="mark"><i>'+(x.done&&i!==v.cur?TICK:'')+'</i></span><h3>'+(i===v.cur?esc(x.title):'<button class="jump" data-i="'+i+'">'+esc(x.title)+'</button>')+'</h3><span class="mins">'+x.minutes+' min</span></li>').join('')+'</ol>';
+    $('next').onclick=()=>P().next(); $('pause').onclick=()=>P().togglePause(); $('end').onclick=()=>P().end(); $('stuck').onclick=()=>WoodshedCoach.open();
+    if($('talk'))$('talk').onclick=()=>WoodshedCoach.open();
+    document.querySelectorAll('.jump').forEach(b=>b.onclick=()=>P().go(+b.dataset.i));
   }
-  const doneCount=plan.items.filter(it=>isDone(it.id)).length;
-  const allDone=doneCount===plan.items.length;
-  const today=todayISO();
-  const logged=loadSessions().find(s=>s.date===today);
-  host.innerHTML=
-    (plan.target?'<p class="plan-target">'+esc(plan.target)+'</p>':'')+
-    '<div class="pbar" aria-hidden="true">'+plan.items.map(it=>'<i class="'+(isDone(it.id)?'on':'')+'" style="--m:'+(+it.minutes||5)+'"></i>').join('')+'</div>'+
-    '<p class="plan-count">'+(allDone?'All '+plan.items.length+' steps done':doneCount+' of '+plan.items.length+' done')+(plan.totalMinutes?', '+plan.totalMinutes+' minutes in all':'')+'</p>'+
-    (logged?'':'<button class="go" id="startGuidedBtn">Practice with the Instructor</button>')+
-    '<div class="steps-list">'+plan.items.map((it,i)=>
-      '<div class="step'+(isDone(it.id)?' done':'')+'" data-id="'+esc(it.id)+'">'+
-        '<button class="tick" role="checkbox" aria-checked="'+(isDone(it.id)?'true':'false')+'" aria-label="'+esc(it.name)+'">'+(isDone(it.id)?TICK:(it.minutes||i+1))+'</button>'+
-        '<div>'+
-          '<h3 class="s-name">'+esc(it.name)+'</h3>'+
-          (it.minutes?'<div class="s-meta">'+it.minutes+' minutes</div>':'')+
-          (it.how?'<p class="s-how">'+esc(it.how)+'</p>':'')+
-          (it.success?'<p class="s-success"><b>Done when</b> '+esc(it.success)+'</p>':'')+
-        '</div>'+
-        (it.tool?'<a class="btn s-open" href="'+esc(it.tool)+'">Open</a>':'')+
-      '</div>').join('')+'</div>'+
-    '<div class="plan-foot" id="planFoot">'+
-      (logged
-        ?'<span class="logged-line">Logged today: '+logged.done+' of '+logged.total+' steps</span>'+
-         '<button class="btn" id="debriefBtn">Talk it over with the Instructor</button>'
-        :'<button class="btn" id="logBtn">Log what I did</button>')+
-    '</div>';
-  host.querySelectorAll('.tick').forEach(b=>b.addEventListener('click',e=>{
-    e.stopPropagation();
-    const id=b.closest('.step').dataset.id;
-    const turningOn=!isDone(id);
-    localStorage.setItem(key(id),turningOn?'1':'0');
-    if(typeof Stats!=='undefined'&&Stats.flush)Stats.flush();
-    render(turningOn?id:null);
-  }));
-  // click a plan row → jump the guided strip to that step (back or forth); the tool
-  // preview bar follows. Only when a session is running; the tick + Open-tool links opt out.
-  host.querySelectorAll('.step').forEach(el=>{
-    el.addEventListener('click',e=>{
-      if(e.target.closest('.tick,.s-open'))return;
-      if(!(window.WoodshedCoach&&WoodshedCoach.sessionRunning&&WoodshedCoach.sessionRunning()))return;
-      const it=plan.items.find(x=>x.id===el.dataset.id);
-      if(it&&it.tool&&WoodshedCoach.gotoStepByTool)WoodshedCoach.gotoStepByTool(it.tool);
-    });
-  });
-  reflectSessionMode();
-  const sg=$('startGuidedBtn');
-  if(sg)sg.addEventListener('click',startGuidedNow);
-  // spring the just-checked tick in once, then run any now-playing decoration
-  if(justId){
-    const t=host.querySelector('.step[data-id="'+(window.CSS&&CSS.escape?CSS.escape(justId):justId)+'"] .tick');
-    if(t){t.classList.add('just');t.addEventListener('animationend',()=>t.classList.remove('just'),{once:true});}
-  }
-  markNowPlaying();
-  const lg=$('logBtn');
-  if(lg)lg.addEventListener('click',async ()=>{
-    if(lg.disabled)return;
-    lg.disabled=true;
-    const oldText=lg.textContent;
-    lg.textContent='Logging';
-    const doneItems=plan.items.filter(it=>isDone(it.id));
-    const ids=doneItems.map(it=>it.id);
-    const mins=doneItems.reduce((s,it)=>s+(+it.minutes||0),0);
-    // files-as-truth: the same log lands as a session record (upsert by id — re-logging amends)
-    const rec={id:'s-'+today.replace(/-/g,'')+'-log',date:today,minutes:Math.max(1,Math.min(600,mins||1)),
-      source:'logged',phase:String(plan.phase||'').slice(0,200),
-      steps:plan.items.slice(0,20).map(it=>({tool:String(it.tool||'chat').slice(0,60),title:String(it.name).slice(0,160),minutes:Math.min(120,+it.minutes||0),completed:isDone(it.id),planItemId:String(it.id).slice(0,60)})),
-      toolStats:{}};
-    try{
-      const r=await fetch('/api/sessions',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(rec)});
-      if(!r.ok)throw new Error('HTTP '+r.status);
-      const arr=loadSessions().filter(s=>s.date!==today);
-      arr.push({date:today,planDate:plan.date,phase:plan.phase,done:ids.length,total:plan.items.length,minutes:mins,items:ids,note:''});
-      saveSessions(arr);
-      refreshSessions();
-      render();
-    }catch(e){
-      lg.disabled=false;
-      lg.textContent=oldText;
-      alert('Could not save the session log: '+(e&&e.message?e.message:'network error'));
-    }
-  });
-  const db=$('debriefBtn');
-  if(db)db.addEventListener('click',()=>{
-    const s=loadSessions().find(x=>x.date===today);if(!s)return;
-    const lines=plan.items.map(it=>(s.items.includes(it.id)?'✓ ':'✗ ')+it.name).join('\n');
-    if(window.WoodshedCoach&&WoodshedCoach.open)WoodshedCoach.open({
-      prefill:'Debrief today\'s session and log it:\n'+lines+'\n('+s.done+'/'+s.total+', ~'+s.minutes+' min)'
-    });
-  });
+  $('clock').textContent=v.time; $('part').style.width=(v.part*100).toFixed(1)+'%';
 }
 
-// --- the week layer: session RECORDS are the memory (student/sessions.json) ---
-function isoOf(d){const p2=n=>String(n).padStart(2,'0');return d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate());}
-let sessRecords=[];           // from /api/sessions
-let selectedDay=todayISO();   // which day the panel shows
-// ?day=YYYY-MM-DD (dashboard's "Open in session view") preselects that day
-{ const qd=new URLSearchParams(location.search).get('day');
-  if(qd&&/^\d{4}-\d{2}-\d{2}$/.test(qd))selectedDay=qd; }
-const dayName=iso=>iso===todayISO()?'Today':new Date(iso+'T12:00').toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long'});
-const fmtTime=ts=>{const d=new Date(ts);let h=d.getHours();const m=String(d.getMinutes()).padStart(2,'0'),am=h<12?'am':'pm';h=h%12||12;return h+':'+m+am;};
-function fetchSessions(){
-  return fetch('/api/sessions').then(r=>r.ok?r.json():Promise.reject())
-    .then(d=>{sessRecords=Array.isArray(d.sessions)?d.sessions:[];})
-    .catch(()=>{sessRecords=[];});
+/* ---- after ---- */
+// what a tool counted during the session, in words; each tool's result stands by its first step
+function results(rec){
+  const used=new Set();
+  return (rec.steps||[]).map(s=>{ const n=P().file(s.tool).replace(/\.html$/,''), k=Object.keys(rec.toolStats||{}).find(t=>n.indexOf(t)===0||t.indexOf(n)===0);
+    if(!k||used.has(k)||!s.completed)return ''; used.add(k); const v=rec.toolStats[k];
+    return v.cleanBpm?v.cleanBpm+' bpm clean':v.count?v.correct+' of '+v.count+' right':''; });
 }
-// one-time import of the old browser-local log into files-as-truth
-function migrateLegacy(){
-  let done=false; try{done=localStorage.getItem('sessMigrated')==='1';}catch(e){}
-  if(done)return Promise.resolve();
-  const mark=()=>{try{localStorage.setItem('sessMigrated','1');}catch(e){}};
-  const legacy=loadSessions().filter(s=>/^\d{4}-\d{2}-\d{2}$/.test(s.date||''));
-  if(!legacy.length){mark();return Promise.resolve();}
-  const recs=legacy.map(s=>({
-    id:'s-'+s.date.replace(/-/g,'')+'-lgcy', date:s.date,
-    minutes:Math.max(1,Math.min(600,Math.round(+s.minutes||1))), source:'logged',
-    phase:String(s.phase||'').slice(0,200),
-    steps:(s.items||[]).slice(0,20).map(id=>({tool:'chat',title:String(id).slice(0,160),minutes:0,completed:true})),
-    toolStats:{}, note:String(s.note||'').slice(0,500)
-  }));
-  return fetch('/api/sessions',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({sessions:recs})})
-    .then(r=>{if(r.ok)mark();}).catch(()=>{});
+function drawAfter(rec,recs){
+  const rest=plan?left():[], got=results(rec), tomorrow=Stats.review.due(dayAfter()).slice(0,4), all=sum(recs);
+  lead('<h1>Done, '+count(rec.minutes||0,'minute')+'</h1>'+(recs.length>1?'<p class="sub">'+all+' minutes today, over '+recs.length+' sessions.</p>':'')
+    +'<div class="after"><div class="ctl"><span id="gL">How did it go?</span><div class="seg" role="group" aria-labelledby="gL">'+GRADES.map(g=>'<button data-g="'+g+'" aria-pressed="'+(rec.grade===g)+'">'+g+'</button>').join('')+'</div></div>'
+    +'<label class="ctl" style="justify-items:stretch"><span>Anything to remember</span><textarea id="note" rows="2" maxlength="500">'+esc(rec.note||'')+'</textarea></label></div>'
+    +'<div class="acts"><button class="go" id="talk">Talk it over</button>'+(rest.length?'<button class="btn" id="rest">Carry on with the rest</button>':'<button class="btn" id="more">Practice more</button>')+'</div>');
+  $('side').innerHTML=((rec.steps||[]).length?'<ol class="list" aria-label="What you did">'+rec.steps.map((s,i)=>'<li class="'+(s.completed?'done':'off')+'"><span class="mark"><i>'+(s.completed?TICK:'')+'</i></span><h3>'+esc(s.title)+'</h3><span class="mins'+(got[i]?' got':'')+'">'+(got[i]||(s.completed?s.minutes?s.minutes+' min':'':'Not today'))+'</span></li>').join('')+'</ol>':'')
+    +'<section class="morrow"><h2>Tomorrow</h2><p>'+(tomorrow.length?'These come back for a second test. They count once they have survived a night.':'Nothing to test again yet. Pass a speed gate or a weak interval and it comes back here a day later.')+'</p>'+(tomorrow.length?'<ul>'+tomorrow.map(t=>'<li>'+esc(itemName(t.tool,t.key,t.note))+'</li>').join('')+'</ul>':'')+'</section>';
+  document.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{ rec.grade=b.dataset.g; document.querySelectorAll('[data-g]').forEach(x=>x.setAttribute('aria-pressed',String(x===b))); P().post(rec); });
+  $('note').onchange=()=>{ rec.note=$('note').value.trim(); P().post(rec); };
+  $('talk').onclick=()=>WoodshedCoach.open({ask:{label:'Talk over today’s session',prompt:'Debrief the session I just finished. '+rec.minutes+' minutes.'+(rec.grade?' I would call it: '+rec.grade+'.':'')+(rec.note?' My note: '+rec.note:'')+'\n'+(rec.steps||[]).map((s,i)=>(s.completed?'Done: ':'Not done: ')+s.title+(got[i]?' ('+got[i]+')':'')).join('\n')+'\nTell me the one thing that matters most from this, log it in student/PROGRESS-LOG.md, and adjust tomorrow’s plan if it should change.'}});
+  const back=()=>{ more=true; draw(); }; if($('rest'))$('rest').onclick=back; if($('more'))$('more').onclick=()=>plan?back():WoodshedCoach.open();
 }
-// cluster a stats day into "sittings": per-tool [firstTs,lastTs] intervals merged
-// when the gap is under 45 min — how un-shepherded practice becomes visible
-function deriveClusters(dayData){
-  const iv=[];
-  for(const k in dayData){const r=dayData[k];if(r&&r.firstTs&&r.lastTs)iv.push({s:r.firstTs,e:Math.max(r.lastTs,r.firstTs+60000),t:k,ms:r.activeMs||0});}
-  iv.sort((a,b)=>a.s-b.s);
-  const out=[];
-  for(const x of iv){
-    const last=out[out.length-1];
-    if(last&&x.s-last.end<=45*60000){last.end=Math.max(last.end,x.e);last.tools.push(x.t);last.ms+=x.ms;}
-    else out.push({start:x.s,end:x.e,tools:[x.t],ms:x.ms});
-  }
-  // the interval only says when a tool was first and last used; the time is what was timed
-  out.forEach(c=>c.minutes=Math.round(c.ms/60000));
-  return out.filter(c=>c.minutes>=3);
-}
-function sessCard(s){
-  const steps=s.steps||[], done=steps.filter(x=>x.completed).length;
-  const chips=Object.entries(s.toolStats||{}).map(([k,v])=>{
-    let t=k;
-    if(v.correct!=null&&v.count!=null)t+=' '+v.correct+'/'+v.count;
-    else if(v.events!=null)t+=' '+v.events;
-    return '<span class="tag">'+esc(t)+'</span>';
-  }).join('');
-  const SRC={coach:'With the Instructor',guided:'Guided',logged:'Logged by hand',derived:'Added from your stats'};
-  return '<div class="sess-card">'+
-    '<div class="sc-head"><b>'+(s.startedAt?fmtTime(s.startedAt)+', ':'')+(s.minutes||0)+' minutes</b>'+
-      (steps.length?'<span>'+done+' of '+steps.length+' steps</span>':'')+
-      (s.source?'<span>'+esc(SRC[s.source]||s.source)+'</span>':'')+
-      (s.grade?'<span class="tag">'+esc(s.grade)+'</span>':'')+'</div>'+
-    (steps.length?'<ul class="sc-steps">'+steps.map(x=>'<li class="'+(x.completed?'ok':'no')+'">'+esc(x.title)+(x.minutes?' <span>'+x.minutes+' min</span>':'')+'</li>').join('')+'</ul>':'')+
-    (chips?'<div class="sc-chips chips">'+chips+'</div>':'')+
-    (s.note?'<p class="sc-note">'+esc(s.note)+'</p>':'')+
-    (s.coachSessionId?'<button class="btn sm sc-debrief" data-cs="'+esc(s.coachSessionId)+'">Open the debrief</button>':'')+
-  '</div>';
-}
-function renderDayPanel(statDays){
-  const host=$('dayPanel'); if(!host)return;
-  const day=selectedDay;
-  const recs=sessRecords.filter(s=>s.date===day).sort((a,b)=>(a.startedAt||0)-(b.startedAt||0));
-  // stats sittings this day that no record covers → claimable "unlogged practice"
-  const clusters=deriveClusters(statDays[day]||{})
-    .filter(c=>!recs.some(r=>r.startedAt&&r.endedAt&&c.start<r.endedAt&&c.end>r.startedAt));
-  let html='<h3>'+dayName(day)+'</h3>';
-  if(!recs.length&&!clusters.length)html+='<p style="margin:0">'+(day>todayISO()?'Still to come.':!Object.keys(statDays[day]||{}).length?'Nothing recorded.':Object.values(statDays[day]).some(r=>r.activeMs!=null)?'Under three minutes.':'Practiced, time not recorded.')+'</p>';
-  html+=recs.map(sessCard).join('');
-  html+=clusters.map((c,i)=>'<div class="sess-card"><div class="sc-head"><b>'+fmtTime(c.start)+', about '+c.minutes+' minutes</b><span>Not logged</span></div>'+
-    '<div class="sc-chips chips">'+c.tools.map(t=>'<span class="tag">'+esc(t)+'</span>').join('')+'</div>'+
-    '<button class="btn sm sc-claim" data-i="'+i+'">Save as a session</button></div>').join('');
-  host.innerHTML=html;
-  host.querySelectorAll('.sc-debrief').forEach(b=>b.addEventListener('click',()=>{
-    if(!(window.WoodshedCoach&&WoodshedCoach.openSession))return;
-    document.querySelector('.benches').classList.remove('plan-full');   // the debrief needs the chat pane
-    WoodshedCoach.openSession(b.dataset.cs);
-  }));
-  host.querySelectorAll('.sc-claim').forEach(b=>b.addEventListener('click',()=>{
-    const c=clusters[+b.dataset.i]; if(!c)return;
-    const d=new Date(c.start),p2=n=>String(n).padStart(2,'0');
-    const rec={id:'s-'+day.replace(/-/g,'')+'-c'+p2(d.getHours())+p2(d.getMinutes()),date:day,
-      startedAt:c.start,endedAt:c.end,minutes:c.minutes,source:'derived',phase:'',
-      steps:c.tools.slice(0,20).map(t=>({tool:t+'.html',title:t,minutes:0,completed:true})),toolStats:{}};
-    fetch('/api/sessions',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(rec)})
-      .then(r=>{if(r.ok)refreshSessions();});
-  }));
-}
-function refreshSessions(){fetchSessions().then(renderWeek);}
-document.addEventListener('wsc:sessionrecorded',refreshSessions);
-function renderWeek(){
-  const wb=$('weekBlock'); wb.hidden=false;
-  // day strip: a day counts if a session record exists OR the stats layer saw practice
-  let activeDays=new Set(sessRecords.map(s=>s.date));
-  loadSessions().forEach(s=>activeDays.add(s.date));
-  let statDays={};
-  try{ Stats.recentDays(7).forEach(({date,data})=>{ statDays[date]=data; if(Object.keys(data).length)activeDays.add(date); }); }catch(e){}
-  const wk=new Date(); wk.setDate(wk.getDate()-wk.getDay()); wk.setHours(0,0,0,0);
-  const labels=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'], today=todayISO();
-  let strip='';
-  for(let i=0;i<7;i++){ const d=new Date(wk); d.setDate(wk.getDate()+i); const iso=isoOf(d);
-    strip+='<button type="button" class="wk-day'+(activeDays.has(iso)?' on':'')+(iso===today?' now':'')+(iso===selectedDay?' sel':'')+'" data-date="'+iso+'" aria-label="'+iso+(activeDays.has(iso)?', practiced':'')+'"><div class="dd">'+d.getDate()+'</div><div class="dn">'+labels[i]+'</div></button>'; }
-  $('wkStrip').innerHTML=strip;
-  $('wkStrip').querySelectorAll('.wk-day').forEach(b=>b.addEventListener('click',()=>{selectedDay=b.dataset.date;renderWeek();}));
-  renderDayPanel(statDays);
-  // recent sessions (records first; click one → jump its day open)
-  const recent=[...sessRecords].sort((a,b)=>(b.startedAt||0)-(a.startedAt||0)).slice(0,8);
-  $('wkSessions').innerHTML=recent.length
-    ? recent.map(s=>'<button type="button" class="s-row" data-date="'+esc(s.date)+'"><span>'+dayName(s.date)+(s.grade?', '+esc(s.grade.toLowerCase()):'')+'</span><b>'+(s.minutes||0)+' min</b></button>').join('')
-    : '<span>No sessions recorded yet.</span>';
-  $('wkSessions').querySelectorAll('.s-row').forEach(b=>b.addEventListener('click',()=>{
-    selectedDay=b.dataset.date;renderWeek();
-    $('dayPanel').scrollIntoView({behavior:'smooth',block:'nearest'});
-  }));
-  // the briefing's focus line + prescriptions (tool links normalized to this dir)
-  fetch('../student/briefing.md').then(r=>r.ok?r.text():Promise.reject()).then(md=>{
-    const NL=String.fromCharCode(10);
-    const focusRx=new RegExp("##\\s*This week's focus\\s*"+NL+"+([\\s\\S]*?)("+NL+"##|$)","i");
-    const focus=(md.match(focusRx)||[])[1];
-    const rx=new RegExp("\\[([^\\]]+)\\]\\((?:tools/)?([a-z0-9-]+\\.html)\\)","g");
-    const links=[]; let m2; while((m2=rx.exec(md))&&links.length<5)links.push('<a href="'+m2[2]+'">'+esc(m2[1])+'</a>');
-    $('wkFocus').innerHTML=(focus?esc(focus.trim().split(NL)[0])+' ':'')+(links.length?'<br>Try '+links.join(', '):'');
-  }).catch(()=>{ $('wkFocus').innerHTML=''; });
-}
-function sessionLive(){ try{ return !!(window.WoodshedCoach&&WoodshedCoach.sessionRunning&&WoodshedCoach.sessionRunning()); }catch(e){ return false; } }
-// mark the plan step the guided session is currently on (matched by tool page)
-function markNowPlaying(){
-  let st=null; try{ st=JSON.parse(localStorage.getItem('wscPracticeSession')||'null'); }catch(e){}
-  document.querySelectorAll('.step').forEach(el=>{ el.classList.remove('now-playing'); el.querySelector('.now-tag')?.remove(); });
-  if(!st||!st.running||!plan)return;
-  const cur=st.steps&&st.steps[st.cur];
-  if(!cur||!cur.tool)return;
-  const hit=plan.items.findIndex(it=>it.tool===cur.tool);
-  if(hit<0)return;
-  const el=document.querySelectorAll('.step')[hit];
-  if(el){ el.classList.add('now-playing'); el.querySelector('.s-name').insertAdjacentHTML('beforeend','<span class="now-tag">now</span>'); }
-}
-setInterval(markNowPlaying,2000);
-// clickable-rows affordance + hide the "start guided" button while one is live
-// + the live header: elapsed vs planned while the strip runs
-function reflectSessionMode(){
-  const live=sessionLive();
-  const pane=document.querySelector('.plan-pane'); if(pane)pane.classList.toggle('session-live',live);
-  const sg=$('startGuidedBtn'); if(sg)sg.style.display=live?'none':'';
-  const lh=$('liveHead');
-  if(lh){
-    let st=null; try{ st=JSON.parse(localStorage.getItem('wscPracticeSession')||'null'); }catch(e){}
-    if(st&&st.running&&st.startedAt){
-      const pausedNow=st.paused&&st.pausedAt?Date.now()-st.pausedAt:0;
-      const el=Math.max(0,Math.round((Date.now()-st.startedAt-(st.pausedMs||0)-pausedNow)/60000));
-      const planned=(st.steps||[]).reduce((a,s)=>a+(+s.minutes||0),0);
-      lh.hidden=false;
-      lh.textContent=(st.paused?'Paused. ':'')+'Step '+((st.cur|0)+1)+' of '+(st.steps||[]).length+', '+el+' of '+planned+' minutes';
-    } else lh.hidden=true;
-  }
-}
-setInterval(reflectSessionMode,1500);
-document.addEventListener('wsc:practicestep',markNowPlaying);
+function dayAfter(){ const d=new Date(); d.setDate(d.getDate()+1); const p=n=>String(n).padStart(2,'0'); return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate()); }
 
-// the ignition prompt the coach acts on (the persona recognizes the "Practice with
-// me —" opener as the app's Start button, not something the student typed)
-const IGNITE="Practice with me — reconcile current-plan.json with the briefing if they disagree (update the file), then build today's guided session (~20-25 min) from it, start it with start_practice_session, and coach me through it. The plan checklist is on my screen next to you.";
-const IGNITE_TS='wscIgniteTs';
-function recentlyIgnited(ms){ try{ return (Date.now()-(+localStorage.getItem(IGNITE_TS)||0))<ms; }catch(e){ return false; } }
-function startGuidedNow(){
-  try{ localStorage.setItem(IGNITE_TS,String(Date.now())); }catch(e){}
-  (function fire(n){
-    if(window.WoodshedCoach&&WoodshedCoach.open){ WoodshedCoach.open({autosend:true,prefill:IGNITE}); }
-    else if(n<40) setTimeout(()=>fire(n+1),200);
-  })(0);
+/* ---- practice the app did not see ---- */
+function openLog(){
+  const items=plan?plan.items:[];
+  $('logSteps').parentNode.hidden=!items.length;
+  $('logSteps').innerHTML=items.map(it=>'<label><input type="checkbox" value="'+esc(it.id)+'"'+(done(it)?' checked':'')+'><span>'+esc(it.name)+'</span></label>').join('');
+  const add=()=>{ const on=items.filter(it=>$('logSteps').querySelector('[value="'+CSS.escape(it.id)+'"]').checked); $('logMin').value=sum(on)||''; };
+  $('logSteps').onchange=add; add(); $('logNote').value=''; $('log').showModal();
 }
+$('logNo').onclick=()=>$('log').close();
+$('logForm').onsubmit=()=>{
+  const on=id=>$('logSteps').querySelector('[value="'+CSS.escape(id)+'"]').checked, now=new Date(), p=n=>String(n).padStart(2,'0'), day=Stats.today();
+  const rec={id:'s-'+day.replace(/-/g,'')+'-log'+p(now.getHours())+p(now.getMinutes()),date:day,startedAt:Date.now()-(+$('logMin').value)*60000,endedAt:Date.now(),minutes:+$('logMin').value,source:'logged',phase:String(plan&&plan.phase||'').slice(0,200),
+    steps:(plan?plan.items:[]).slice(0,20).map(it=>({tool:String(it.tool||'chat').slice(0,60),title:String(it.name).slice(0,160),minutes:Math.min(120,+it.minutes||0),completed:on(it.id),planItemId:String(it.id).slice(0,60)})),toolStats:{},note:$('logNote').value.trim()};
+  if(plan)plan.items.forEach(it=>P().setDone(it.id,on(it.id)));
+  more=false; P().post(rec);
+};
 
-fetch('../student/current-plan.json').then(r=>r.ok?r.json():Promise.reject())
-  .then(p=>{plan=p;render();renderWeek();markNowPlaying();})
-  .catch(()=>{$('plan').innerHTML='<p class="plan-empty">The plan could not be loaded. Open the app through its local server.</p>';});
-// session records: import the old browser-local log once, then load files-as-truth
-migrateLegacy().then(fetchSessions).then(renderWeek);
-
-// ?autostart=1 → the front-door ignition, BUT not if a session is already running
-// (student reopened the page mid-session) or one was ignited in the last few minutes
-// (double navigation / bfcache restore — the coach once got the prompt twice and
-// told the student to refresh the page over it). Manual button clicks always fire.
-if(new URLSearchParams(location.search).get('autostart')==='1'){
-  (function ign(n){
-    if(window.WoodshedCoach&&WoodshedCoach.open){
-      if(!sessionLive()&&!recentlyIgnited(3*60*1000)) startGuidedNow();
-    } else if(n<40){ setTimeout(()=>ign(n+1),200); }
-  })(0);
-  history.replaceState(null,'',location.pathname); // don't re-fire on refresh
-}
-
-// --- layout toolbar: split / plan-only / float the chat ---
-(function layout(){
-  const benches=document.querySelector('.benches');
-  const bSplit=$('layoutSplit'), bPlan=$('layoutPlan'), bFloat=$('layoutFloat');
-  function setMode(m){
-    benches.classList.toggle('plan-full', m==='plan');
-    bSplit.setAttribute('aria-pressed', m==='split');
-    bPlan.setAttribute('aria-pressed', m==='plan');
-    try{ localStorage.setItem('sessionLayout', m); }catch(e){}
-  }
-  bSplit.addEventListener('click',()=>setMode('split'));
-  bPlan.addEventListener('click',()=>setMode('plan'));
-  bFloat.addEventListener('click',()=>{
-    if(window.WoodshedCoach&&WoodshedCoach.float){ WoodshedCoach.float(); setMode('plan'); }  // chat floats out → plan goes full width
-  });
-  let saved='split'; try{ saved=localStorage.getItem('sessionLayout')||'split'; }catch(e){}
-  setMode(saved==='plan'?'plan':'split');
-
-  // drag the divider to resize the two benches (persisted; double-click resets)
-  const bar=$('splitBar');
-  const SPLIT_KEY='sessionSplitPct';
-  function applySplit(pct){ benches.style.setProperty('--plan-w',pct+'%'); }
-  try{ const p=parseFloat(localStorage.getItem(SPLIT_KEY)); if(p>=25&&p<=70)applySplit(p); }catch(e){}
-  let dragging=false;
-  bar.addEventListener('pointerdown',e=>{
-    dragging=true; bar.classList.add('dragging'); document.body.classList.add('splitting');
-    bar.setPointerCapture(e.pointerId);
-  });
-  bar.addEventListener('pointermove',e=>{
-    if(!dragging)return;
-    const r=benches.getBoundingClientRect();
-    const pct=Math.min(70,Math.max(25,(e.clientX-r.left)/r.width*100));
-    applySplit(pct);
-  });
-  bar.addEventListener('pointerup',e=>{
-    if(!dragging)return;
-    dragging=false; bar.classList.remove('dragging'); document.body.classList.remove('splitting');
-    try{ bar.releasePointerCapture(e.pointerId); }catch(err){}
-    const m=(benches.style.getPropertyValue('--plan-w')||'').match(/([\d.]+)%/);
-    if(m){ try{ localStorage.setItem(SPLIT_KEY,m[1]); }catch(err){} }
-  });
-  bar.addEventListener('dblclick',()=>{ benches.style.removeProperty('--plan-w'); try{ localStorage.removeItem(SPLIT_KEY); }catch(e){} });
-})();
-
-if(typeof Stats!=='undefined'&&Stats.activity)Stats.activity('session');
+/* ---- keep up with everything that can change it ---- */
+const loadPlan=()=>P().plan().catch(()=>null).then(p=>{ plan=p; });
+const loadRecords=()=>P().records().then(r=>{ records=r; });
+document.addEventListener('DOMContentLoaded',()=>{
+  const ready=()=>{ if(!window.WoodshedPractice)return setTimeout(ready,20);
+    Promise.all([loadPlan(),loadRecords()]).then(draw);
+    document.addEventListener('wsc:practice',()=>{ shown=''; draw(); });
+    document.addEventListener('wsc:sessionrecorded',e=>{ if(e.detail&&$('note')&&records.some(r=>r.id===e.detail.id))return;   // only its grade or note changed
+      more=false; loadRecords().then(draw); });
+    document.addEventListener('wsc:filechanged',e=>{ if(/current-plan\.json$/.test(e.detail.path)){ more=true; loadPlan().then(draw); } });
+    setInterval(()=>{ const v=P().now(); if(v)drawRun(v); },500);
+  }; ready();
+});
 </script>
 </body>
 </html>

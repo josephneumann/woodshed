@@ -8,478 +8,244 @@
 <link rel="stylesheet" href="ui.css">
 <script>(function(){try{var t=localStorage.getItem('theme');if(t==='dark'||(!t&&matchMedia('(prefers-color-scheme:dark)').matches))document.documentElement.classList.add('dark');}catch(e){}})();</script>
 <script src="theory.js"></script>
+<script src="item-names.js"></script>
 <script src="stats.js"></script>
 <script src="header.js" defer></script>
 <style>
-  /* what got better, said first; then the month of practice, edge to edge */
-  .field{padding-bottom:0}
-  .better{list-style:none;margin:0;padding:18px var(--gut) 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:20px 40px}
-  .better b{display:block;font-weight:var(--w-display);font-size:clamp(2.75rem,5vw,4.5rem);line-height:1;letter-spacing:-.045em}
-  .better b small{font-size:.34em;letter-spacing:-.01em;margin-left:.3em}
-  .better span{display:block;margin-top:4px;font-size:1rem}
-  #stats-panel .stats{padding:clamp(28px,4vw,52px) var(--gut) 0}
-  .since{margin:0;padding:clamp(8px,1.6vw,20px) var(--gut) 0;font-size:1.0625rem}
-  @media(max-width:560px){.better{grid-template-columns:1fr 1fr;gap:22px 16px}.better b{font-size:2.75rem}.better b small{display:block;margin:4px 0 0;font-size:.95rem}.better span{font-size:1rem}}
-  .month{flex:1 1 300px;min-height:300px;position:relative;margin-top:28px;display:flex;flex-direction:column;justify-content:flex-end}
-  .month h2{margin:0;padding:0 var(--gut);font-size:1.1875rem}
-  .month svg{display:block;width:100%;height:270px;overflow:visible}
+  /* one question: am I better than a month ago, and what now? */
+  .field{padding-bottom:0;min-height:0}
+  .masthead{padding-top:clamp(20px,4.500*var(--vw),64px)}
+  .masthead h1{max-width:22ch}
+  .masthead .acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px}
+  .proof{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:22px 40px;margin:0;padding:clamp(16px,2.400*var(--vw),36px) var(--gut) 0}
+  .proof div{padding-top:12px;border-top:1px solid var(--field-line)}
+  .proof dt{color:var(--muted);line-height:1.35}
+  .proof dd{margin:4px 0 0;font-size:1.625rem;font-weight:var(--w-display);letter-spacing:-.025em;line-height:1.15}
+  .proof dd i{font-style:normal;font-size:1rem;letter-spacing:0;color:var(--muted);margin:0 .1em}
+  .proof dd small{font-size:1rem;letter-spacing:0}
+  .month{margin-top:clamp(28px,4*var(--vw),56px);position:relative}
+  .month .top{display:flex;flex-wrap:wrap;gap:2px 16px;align-items:baseline;padding:0 var(--gut)}
+  .month h2{margin:0;font-size:1.1875rem}
+  .month .top p{margin:0;color:var(--muted)}
+  .month svg{display:block;width:100%;height:250px;overflow:visible}
   .month text{fill:currentColor;font:480 14px var(--font-ui)}
-  .month .grid{stroke:color-mix(in srgb,var(--ink) 18%,transparent);stroke-width:1}
-  .month .base{stroke:currentColor;stroke-width:1}
+  .month .grid{stroke:color-mix(in srgb,var(--ink) 16%,transparent)}
+  .month .base{stroke:color-mix(in srgb,var(--ink) 55%,transparent)}
   .month .day{cursor:pointer;outline:0}
-  .month .day path{fill:color-mix(in srgb,var(--ink) 78%,var(--bg))}
+  .month .day path{fill:color-mix(in srgb,var(--ink) 58%,var(--bg))}
   .month .day.today path{fill:var(--lamp)}
-  .month .day circle{fill:var(--field-line)}
-  .month .day:hover rect,.month .day:focus rect{fill:color-mix(in srgb,var(--ink) 9%,transparent)}
-  .tip{position:absolute;z-index:3;top:0;transform:translateX(-50%);padding:9px 14px;border-radius:var(--r);background:var(--field-ink);color:var(--field);pointer-events:none;white-space:nowrap;line-height:1.3}
-  .tip b{display:block;font-size:1.125rem}
+  .month .day circle{fill:color-mix(in srgb,var(--ink) 45%,var(--bg))}
+  .month .day:is(:hover,.sel) .hit{fill:color-mix(in srgb,var(--ink) 9%,transparent)}
+  .month .day:focus-visible .hit{stroke:currentColor;stroke-width:2}
+  .open-day{padding:16px var(--gut) 0;min-height:86px;line-height:1.5}
+  .open-day h3{margin:0 0 2px;font-size:1.125rem}
+  .open-day p{margin:0;color:var(--muted)}
+  .open-day .btn{margin-top:12px}
 
-  .aim{font-weight:var(--w-display);font-size:clamp(1.5rem,2.3vw,2rem);line-height:1.15;letter-spacing:-.025em;margin:0 0 14px;max-width:26ch}
-  .brief h2,.brief h3{font-size:1.0625rem;margin:20px 0 4px}
-  .brief p,.brief ul{margin:0;line-height:1.55;font-size:1.0625rem}
-  .brief ul{padding-left:1.2em}.brief li{margin:4px 0}
-  /* skills on a ten-fret scale: hollow = first rating, solid = now */
-  .skill{display:grid;grid-template-columns:minmax(130px,260px) 1fr 3.2ch;align-items:center;gap:8px 28px;padding:12px 0;border-bottom:1px solid var(--line)}
-  .skill h3{margin:0;font-size:1.0625rem}
-  .skill .v{font-weight:var(--w-display);font-size:1.5rem;letter-spacing:-.03em;text-align:right}
-  .skill svg{width:100%;height:34px;display:block;overflow:visible}
-  .skill line{stroke:var(--line);stroke-width:1}
+  .focus{font-weight:var(--w-display);font-size:clamp(1.375rem,2*var(--vw),1.625rem);line-height:1.25;letter-spacing:-.015em}
+  .focus p{margin:0 0 .6em;max-width:36ch}
+  .brief .md{max-width:62ch}
+  .rows .got{color:var(--muted);white-space:nowrap}
+  /* skills on a ten-step scale: hollow = first rating, solid = now */
+  .skill{display:grid;grid-template-columns:minmax(120px,190px) 1fr 3.200ch;align-items:center;gap:8px 24px;padding:11px 0;border-bottom:1px solid var(--line)}
+  .skill h3{margin:0;font-size:1.0625rem;font-weight:500}
+  .skill .v{font-weight:var(--w-display);font-size:1.375rem;letter-spacing:-.03em;text-align:right}
+  .skill svg{width:100%;height:30px;display:block;overflow:visible}
+  .skill line{stroke:var(--field-line);stroke-width:1}
   .skill .went{stroke:var(--ink);stroke-width:1.500}
   .skill .was{fill:var(--bg);stroke:var(--ink);stroke-width:1.500}
-  .skill .now{fill:var(--accent);stroke:var(--bg);stroke-width:2}
-  @media(max-width:560px){.skill{grid-template-columns:1fr auto}.skill svg{grid-column:1/-1;grid-row:2}}
-  .num{text-align:right;padding-right:0}
-  th.num,td.num{padding-left:16px}
-  td:first-child{font-weight:540}
+  .skill .now{fill:var(--accent)}
   .course{margin-bottom:22px}
   .course .between{margin-bottom:8px;flex-wrap:nowrap}
-  .sess-row{display:block!important;padding:0!important}
-  .sr-line{display:grid;grid-template-columns:minmax(150px,1.4fr) 1fr 1fr auto;gap:4px 20px;align-items:center;width:100%;min-height:64px;padding:8px 0;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
-  .sr-line b{font-size:1.0625rem;font-weight:560}
-  .sr-line:hover b{text-decoration:underline;text-underline-offset:3px}
-  .sr-line::after{content:"";width:9px;height:9px;border:solid currentColor;border-width:0 1.500px 1.500px 0;transform:rotate(45deg);margin-right:4px}
-  .sr-line[aria-expanded=true]::after{transform:rotate(-135deg)}
-  @media(max-width:560px){.sr-line{grid-template-columns:1fr auto}.sr-line .opt{display:none}}
-  .sr-detail{padding:0 0 22px}
-  .sr-detail ul{margin:0 0 10px;padding:0;list-style:none;line-height:1.7}
-  .sr-detail .no{text-decoration:line-through;color:var(--muted)}
-  .sr-detail p{margin:10px 0}
-  .sess-row.hit,.sess-legacy.hit{background:var(--panel2)}
-  .meta{color:var(--muted)}
-  #content>section{margin-bottom:clamp(40px,5vw,72px)}
-  #content .cols{gap:40px clamp(32px,4vw,64px)}
+
+  .past details{border-bottom:1px solid var(--line)}
+  .past{border-top:1px solid var(--field-line)}
+  .past summary{display:grid;grid-template-columns:minmax(150px,1.300fr) 1fr 1fr 20px;gap:2px 20px;align-items:center;min-height:62px;padding:8px 0;cursor:pointer;list-style:none}
+  .past summary::-webkit-details-marker{display:none}
+  .past summary::after{content:"";width:8px;height:8px;margin-top:-4px;border:solid currentColor;border-width:0 1.500px 1.500px 0;rotate:45deg}
+  .past [open] summary::after{rotate:-135deg;margin-top:4px}
+  .past summary b{font-weight:540;font-size:1.0625rem}
+  .past summary:hover b{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}
+  .past summary span{color:var(--muted)}
+  .past .in{padding:0 0 22px}
+  .past ul{margin:0;padding:0;list-style:none;line-height:1.75}
+  .past .no{color:var(--muted)}
+  .past .in p{margin:10px 0 0}
+  .past .btn{margin-top:14px}
+  .page .btn.more{margin-top:18px}
+  @container(max-width:980px){.proof{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  @media(max-width:560px){
+    .proof{grid-template-columns:1fr;gap:0}.proof div{display:flex;flex-direction:column;padding:12px 0 14px}
+    .month svg{height:200px}
+    .skill{grid-template-columns:1fr auto}.skill svg{grid-column:1/-1;grid-row:2}
+    .past summary{grid-template-columns:1fr 20px}.past summary span{grid-column:1}.past summary::after{grid-area:1/2/3/3}
+  }
 </style>
 </head>
 <body>
 <main>
 <section class="field">
-  <h1 class="sr">Progress</h1>
-  <div id="stats-panel" style="display:contents"></div>
+  <div class="masthead" id="lead"></div>
+  <dl class="proof" id="proof" hidden></dl>
+  <div class="month" id="month" hidden><div class="top"><h2>Minutes a day</h2><p id="total"></p></div><svg role="group" aria-label="Minutes practiced each day. Pick a day to see it below"></svg><div class="open-day" id="openDay" aria-live="polite"></div></div>
 </section>
-<div class="page">
-  <section class="cols">
-    <div id="block"></div>
-    <div id="briefing-panel"></div>
-  </section>
-  <div id="content"></div>
-  <p class="meta" id="meta"></p>
-  <div class="banner" id="filefallback" hidden>
-    <div class="main err">The progress file did not load. Open the app through its local server, or pick student/progress-data.json yourself.</div>
-    <input type="file" id="fileinput" accept="application/json" hidden>
-    <button class="btn" onclick="document.getElementById('fileinput').click()">Pick the file</button>
-  </div>
+<div class="page" id="rest">
+  <section class="cols"><div id="next"></div><div class="brief" id="week"></div></section>
+  <section class="cols"><div id="skills"></div><div id="courses"></div></section>
+  <section id="sessions"></section>
 </div>
 </main>
 <script>
+'use strict';
 const $=id=>document.getElementById(id);
-// DOMAINS is provided by stats.js as a global const — use it directly.
-
-function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
-function escQuoted(s){return String(s==null?'':s).replace(/"/g,'&quot;').replace(/'/g,'&#39;');}
-
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const count=(n,one)=>n+' '+one+(n===1?'':'s');
 const dayLabel=(iso,o)=>new Date(iso+'T12:00').toLocaleDateString(undefined,o||{weekday:'long',day:'numeric',month:'long'});
+const daysAgo=iso=>Math.round((new Date(Stats.today()+'T12:00')-new Date(iso+'T12:00'))/86400000);
+const hours=m=>m<90?count(m,'minute'):count(Math.round(m/60),'hour');
+const label=s=>String(s).replace(/ \u2014 /g,', ');
+const WEAK_IN=['ear-trainer','fretboard-trainer','triad-trainer','scale-trainer'];
+const SOURCE={guided:'',logged:'Logged by hand',derived:'Added from your numbers'};
 
-const practiced=d=>!d.active?'No practice':d.minutes==null?'Practiced, time not recorded':d.minutes+(d.minutes===1?' minute':' minutes');
+let TOOL={}, records=[], file=null, plan=null, picked='', showAll=false;
 
-/* ---- 7-day all-tool accuracy (answered/correct across every tool) ---- */
-function weekAccuracy(){
-  let a=0,c=0;
-  Stats.recentDays(7).forEach(({data})=>{ for(const tool in data){ const r=data[tool];
-    if(r){ a+=r.answered||0; c+=r.correct||0; } } });
-  return a>0?{pct:Math.round(c/a*100),answered:a}:{pct:null,answered:0};
+/* ---- the headline: worked out from the numbers, never written by the Instructor ---- */
+function headline(){
+  const c=Stats.compare(28), seen=Stats.recentDays(120).filter(d=>Object.keys(d.data).length), last=seen.length?seen[seen.length-1].date:'';
+  if(!last)return {h:'Nothing here yet',p:'Tell the Instructor how you play and it builds your first plan. The numbers fill in by themselves as you use the tools.',go:['Get started',()=>location.href='session.html']};
+  const away=daysAgo(last);
+  if(away>=10){
+    const best=Stats.totals('metronome',120).tempos.concat(Stats.totals('technique-drills',120).tempos).reduce((m,t)=>Math.max(m,t.bpm),0);
+    return {h:'Last here on '+dayLabel(last,{day:'numeric',month:'long'}),p:best?'Your best clean tempo was '+best+' bpm. Start a little under it and it comes back quickly.':'Pick up with something you already know. It comes back quickly.',go:['Start with 10 minutes',ten]};
+  }
+  if(c.daysBefore<3)return {h:'Too early to say',p:'This compares the last four weeks with the four before them. Keep playing and it fills in.',c:c};
+  const net=a=>a.reduce((t,x)=>t+x.to-x.from,0), t=net(c.tempos), a=net(c.accuracy), against='The last four weeks against the four before.';
+  if(t>0&&a>0)return {h:'Faster than a month ago, and more accurate',p:against,c:c};
+  if(t>0)return {h:'Faster than a month ago',p:against,c:c};
+  if(a>0)return {h:'More accurate than a month ago',p:against,c:c};
+  if(t<0||a<0)return {h:'A slower month',p:'It happens to everyone who keeps at it. '+against,c:c,go:['Ask what to change',change]};
+  return {h:'Holding steady this month',p:'Same tempos, same accuracy. That is usually the moment to change one thing.',c:c,go:['Ask what to change',change]};
+}
+const change=()=>WoodshedCoach.open({stats:snapshot(),ask:{label:'I have stopped improving. What should I change?',prompt:'My numbers have not moved in four weeks. Use the stats in context and my progress log. Tell me the one thing you would change in how I practice, why, and change the plan if I agree.'}});
+function ten(){ if(!plan)return location.href='session.html'; const items=WoodshedPractice.fit(plan.items,10); WoodshedPractice.start(items,{plan:plan}); WoodshedPractice.open(items[0].tool); }
+
+function drawLead(){
+  const v=headline();
+  $('lead').innerHTML='<h1>'+esc(v.h)+'</h1><p class="sub">'+esc(v.p)+'</p>'+(v.go?'<div class="acts"><button class="go">'+esc(v.go[0])+'</button></div>':'');
+  if(v.go)$('lead').querySelector('.go').onclick=v.go[1];
+  const c=v.c, out=[];
+  if(c){
+    c.tempos.slice(0,2).forEach(t=>out.push([label(t.label)+', clean',t.from,t.to,'bpm']));
+    c.accuracy.slice(0,2).forEach(a=>out.push([(TOOL[a.tool]||{name:a.tool}).name+', right',a.from,a.to,'%']));
+    c.firsts.slice(0,Math.max(0,2-out.length)).forEach(f=>out.push([label(f.label)+', first clean tempo',null,f.bpm,'bpm']));
+    if(c.confirmed)out.push(['Passed again on a later day',null,c.confirmed,c.confirmed===1?'thing':'things']);
+    out.push(['Days you practiced',c.daysBefore||null,c.days,'']);
+  }
+  $('proof').hidden=!out.length;
+  $('proof').style.setProperty('--n',Math.min(4,Math.max(3,out.length)));
+  $('proof').innerHTML=out.slice(0,4).map(([k,from,to,unit])=>'<div><dt>'+esc(k)+'</dt><dd>'+(from!=null?from+' <i>to</i> ':'')+to+(unit==='%'?'%':unit?' <small>'+unit+'</small>':'')+'</dd></div>').join('');
 }
 
-/* ---- a month of practice: one bar a day, minutes on a single scale ----
-   Drawn in real pixels so text and gaps stay true; redrawn on resize. Each day is a
-   button that opens that day's sessions further down. */
-let monthDays=[];
+/* ---- the month: one bar a day, minutes on one scale, drawn in real pixels ---- */
+let days=[];
+const minutesIn=d=>!d.active?'No practice':d.minutes==null?'Practiced, time not recorded':count(d.minutes,'minute');
 function drawMonth(){
-  const box=$('month'); if(!box)return;
-  const svg=box.querySelector('svg'), W=svg.clientWidth, H=270, top=20, base=H-40;
-  const css=getComputedStyle(document.documentElement), gut=parseFloat(getComputedStyle(box.querySelector('h2')).paddingLeft);
-  const n=monthDays.length, x0=gut+34, band=(W-gut-x0)/n, bw=Math.min(24,Math.max(4,band-2));
-  const most=Math.max(...monthDays.map(d=>d.minutes)), step=[15,30,60,120,240].find(s=>most/s<=4)||480, max=Math.max(step,Math.ceil(most/step)*step);
-  const y=m=>base-(base-top)*m/max, today=Stats.today();
+  const all=Stats.patternDays(28); $('month').hidden=!all.some(d=>d.active); if($('month').hidden)return;
+  const svg=$('month').querySelector('svg'), W=svg.clientWidth; if(W<200)return;   // not laid out yet
+  const H=svg.clientHeight, top=22, base=H-34, gut=parseFloat(getComputedStyle($('openDay')).paddingLeft);
+  days=W<560?all.slice(-14):all;
+  if(!days.some(d=>d.date===picked))picked=(days.filter(d=>d.active).pop()||days[days.length-1]).date;
+  const known=all.filter(d=>d.minutes!=null), use={};
+  Stats.recentDays(28).forEach(({data})=>{ for(const t in data)use[t]=(use[t]||0)+(data[t].activeMs||0); });
+  const mostly=Object.keys(use).filter(t=>use[t]>=10*60000&&TOOL[t]).sort((a,b)=>use[b]-use[a]).slice(0,2).map(t=>TOOL[t].name);
+  $('total').textContent=hours(known.reduce((t,d)=>t+d.minutes,0))+' in four weeks'+(mostly.length?', most of it on '+mostly.join(' and '):'');
+  const n=days.length, x0=gut+34, band=(W-gut-x0)/n, bw=Math.min(22,Math.max(4,band-3));
+  const most=Math.max(10,...days.map(d=>d.minutes||0)), step=[5,10,15,30,60,120,240].find(s=>most/s<=4)||480, max=Math.ceil(most/step)*step, y=m=>base-(base-top)*m/max, today=Stats.today();
   let h='';
   for(let m=step;m<=max;m+=step)h+=`<line class="grid" x1="${x0}" x2="${W-gut}" y1="${y(m)}" y2="${y(m)}"/><text x="${gut}" y="${y(m)+5}">${m}</text>`;
-  monthDays.forEach((d,i)=>{
-    const cx=x0+band*(i+.5), l=cx-bw/2, r=Math.min(4,bw/2), t=Math.min(y(d.minutes),base-4);
-    const text=dayLabel(d.date)+', '+practiced(d).toLowerCase();
-    h+=`<g class="day${d.date===today?' today':''}" data-date="${d.date}" data-x="${cx}" tabindex="0" role="button" aria-label="${text}. Show sessions"><rect x="${x0+band*i}" y="${top-12}" width="${band}" height="${base-top+12}" fill="transparent"/>`
-      +(d.active?`<path d="M${l} ${base}V${t+r}Q${l} ${t} ${l+r} ${t}H${l+bw-r}Q${l+bw} ${t} ${l+bw} ${t+r}V${base}Z"/>`:`<circle cx="${cx}" cy="${base-7}" r="2.5"/>`)+'</g>';
-    if((n-1-i)%7===0)h+=`<text x="${cx}" y="${base+24}" text-anchor="${i===n-1?'end':'middle'}">${d.date===today?'Today':dayLabel(d.date,{day:'numeric',month:'short'})}</text>`;
+  days.forEach((d,i)=>{
+    const cx=x0+band*(i+.5), l=cx-bw/2, r=Math.min(4,bw/2), t=Math.min(y(d.minutes||0),base-4), on=d.date===picked;
+    h+=`<g class="day${d.date===today?' today':''}${on?' sel':''}" data-date="${d.date}" tabindex="${on?0:-1}" role="button" aria-pressed="${on}" aria-label="${dayLabel(d.date)}, ${minutesIn(d).toLowerCase()}"><rect class="hit" x="${x0+band*i+.5}" y="${top-10}" width="${band-1}" height="${base-top+10}" rx="6" fill="transparent"/>`
+      +(d.active?`<path d="M${l} ${base}V${t+r}Q${l} ${t} ${l+r} ${t}H${l+bw-r}Q${l+bw} ${t} ${l+bw} ${t+r}V${base}Z"/>`:`<circle cx="${cx}" cy="${base-7}" r="2"/>`)+'</g>';
+    if((n-1-i)%7===0)h+=`<text x="${i===n-1?W-gut:cx}" y="${base+23}" text-anchor="${i===n-1?'end':'middle'}">${d.date===today?'Today':dayLabel(d.date,{day:'numeric',month:'short'})}</text>`;
   });
-  h+=`<line class="base" x1="${x0}" x2="${W-gut}" y1="${base}" y2="${base}"/>`;
-  svg.setAttribute('viewBox',`0 0 ${W} ${H}`); svg.innerHTML=h;
+  svg.setAttribute('viewBox',`0 0 ${W} ${H}`); svg.innerHTML=h+`<line class="base" x1="${x0}" x2="${W-gut}" y1="${base}" y2="${base}"/>`;
+  drawDay();
 }
-function monthTip(e){
-  const g=e.target.closest&&e.target.closest('.day'), box=$('month'), tip=box&&box.querySelector('.tip'); if(!tip)return;
-  if(!g||e.type==='focusout'||e.type==='pointerleave'){ tip.hidden=true; return; }
-  const d=monthDays.find(v=>v.date===g.dataset.date);
-  tip.replaceChildren(Object.assign(document.createElement('b'),{textContent:practiced(d)}),dayLabel(d.date));
-  tip.hidden=false; tip.style.left=Math.max(100,Math.min(box.clientWidth-100,+g.dataset.x))+'px';
+function drawDay(){
+  const d=days.find(x=>x.date===picked); if(!d)return;
+  const data=(Stats.recentDays(28).find(x=>x.date===picked)||{}).data||{};
+  const tools=Object.keys(data).filter(t=>TOOL[t]).sort((a,b)=>(data[b].activeMs||0)-(data[a].activeMs||0)).map(t=>{ const m=Math.round((data[t].activeMs||0)/60000); return TOOL[t].name+(m?' '+m+' min':''); });
+  const recs=records.filter(r=>r.date===picked), grade=recs.map(r=>r.grade).filter(Boolean).pop(), note=recs.map(r=>r.note).filter(Boolean).pop(), chat=recs.map(r=>r.coachSessionId).filter(Boolean).pop();
+  const away=!d.minutes&&recs.length?count(recs.reduce((t,r)=>t+(r.minutes||0),0),'minute'):minutesIn(d);
+  $('openDay').innerHTML='<h3>'+esc(dayLabel(picked))+'</h3><p>'+esc(away)+(tools.length?'. '+esc(tools.join(', ')):'')+'.'+(grade?' '+esc(grade.charAt(0).toUpperCase()+grade.slice(1))+'.':'')+(note?' “'+esc(note)+'”':'')+'</p>'+(chat?'<button class="btn sm" data-chat="'+esc(chat)+'">Open the conversation</button>':'');
 }
-addEventListener('resize',drawMonth);
+function pick(date,focus){ picked=date; drawMonth(); if(focus)document.querySelector('.day.sel').focus(); }
+$('month').addEventListener('click',e=>{ const g=e.target.closest('.day'); if(g)pick(g.dataset.date,true); });
+$('month').addEventListener('keydown',e=>{ const i=days.findIndex(d=>d.date===picked), to={ArrowLeft:i-1,ArrowRight:i+1,Home:0,End:days.length-1}[e.key];
+  if(to==null||!e.target.closest('.day')||!days[to])return; e.preventDefault(); pick(days[to].date,true); });
+document.addEventListener('click',e=>{ const b=e.target.closest('[data-chat]'); if(b)WoodshedCoach.show(b.dataset.chat); });
+new ResizeObserver(()=>drawMonth()).observe($('month'));
 
-/* ---- 30-day per-tool table ---- */
-function buildToolTable(){
-  const tools=[
-    ['ear-trainer','Ear trainer'],
-    ['fretboard-trainer','Fretboard'],
-    ['triad-trainer','Triads'],
-    ['scale-trainer','Scales'],
-    ['metronome','Metronome'],
-    ['technique-drills','Drills'],
-    ['target-tone','Target tones'],
-    ['circle-of-fifths','Circle of fifths'],
-    ['transcribe','Transcribe'],
-    ['tone','Tone studio'],
-    ['identity','My sound']
-  ];
-  const rows=[];
-  tools.forEach(([id,label])=>{
-    const t=Stats.totals(id,30);
-    if(!t.answered&&!t.minutes&&!t.tempos.length)return;
-    rows.push(`<tr><td>${esc(label)}</td><td class="num">${t.answered||0}</td><td class="num">${t.answered>0?Math.round(t.correct/t.answered*100)+'%':''}</td><td class="num">${t.minutes||''}</td><td class="num">${t.bestStreak||0}</td></tr>`);
-  });
-  if(!rows.length)return '';
-  return `<section><h2>Tools, last 30 days</h2><div class="scroll-x"><table>
-<thead><tr><th>Tool</th><th class="num">Answered</th><th class="num">Right</th><th class="num">Minutes</th><th class="num">Best run</th></tr></thead>
-<tbody>${rows.join('')}</tbody></table></div></section>`;
+/* ---- what now ---- */
+function drawNext(){
+  const weak=WEAK_IN.flatMap(t=>Stats.weakKeys(t,{min:4,worst:3}).map(w=>({...w,tool:t}))).sort((a,b)=>a.acc-b.acc).slice(0,3);
+  $('next').innerHTML='<h2>Work on next</h2>'+(weak.length?'<ul class="rows">'+weak.map(w=>'<li><div class="main"><h3>'+esc(itemName(w.tool,w.key))+'</h3><p>'+Math.round(w.acc*100)+'% right this month</p></div><a class="btn" href="'+esc(itemLink(w.tool,w.key))+'">Practice</a></li>').join('')+'</ul>'
+    :'<p class="note">Nothing stands out. Answer a few rounds in the <a href="ear-trainer.html">ear trainer</a> or on the <a href="fretboard-trainer.html">fretboard</a>, and what you miss most shows up here.</p>');
 }
-
-/* ---- what you miss most ---- */
-function buildWeakSpots(){
-  const earWeak=Stats.weakKeys('ear-trainer',{min:4,worst:3});
-  const fretWeak=Stats.weakKeys('fretboard-trainer',{min:4,worst:3});
-  const all=[...earWeak.map(w=>({...w,src:'Ear trainer',href:'ear-trainer.html'})),...fretWeak.map(w=>({...w,src:'Fretboard',href:'fretboard-trainer.html'}))];
-  if(!all.length)return '';
-  return `<section><h2>Work on next</h2><ul class="rows">${all.map(w=>`<li><div class="main"><h3>${esc(w.key.replace(/^(iv|ch|deg):/,''))}</h3><p>${w.src}, ${Math.round(w.acc*100)}% right this month</p></div><a class="btn" href="${w.href}">Practice</a></li>`).join('')}</ul></section>`;
-}
-
-/* ---- check if there's any stats data at all ---- */
-function hasStatsData(){
-  const tools=['ear-trainer','fretboard-trainer','triad-trainer','scale-trainer',
-                'metronome','technique-drills','target-tone','circle-of-fifths','transcribe','tone','identity'];
-  const days=Stats.recentDays(30);
-  return days.some(({data})=>tools.some(t=>data[t]&&((data[t].answered||0)+(data[t].events||0)>0)));
-}
-
-/* ---- the painted half: what improved, three figures, the month ---- */
-const UNIT={cleanTempo:'bpm',accuracy:'points',minutes:'minutes',confirmations:''};
-function renderStatsPanel(){
-  if(!hasStatsData()){
-    $('stats-panel').innerHTML=`<div class="masthead"><p style="margin:0;font-family:var(--font-display);font-size:clamp(2.1rem,5.2vw,4.75rem);line-height:.94;letter-spacing:-.02em">Nothing to show yet</p>
-<p class="sub">Play for a few minutes and your numbers appear here by themselves.</p></div>
-<div class="row" style="padding:12px var(--gut) 48px"><a class="go" href="fretboard-trainer.html">Learn the fretboard</a><a class="btn" href="ear-trainer.html">Train your ear</a></div>`;
-    return;
-  }
-  const imps=Stats.improvements(7), acc=weekAccuracy(), confirms=Stats.confirmations(30).length, streak=Stats.streakDays();
-  monthDays=Stats.patternDays(30);
-  $('stats-panel').innerHTML=(imps.length
-    ?`<h2 class="since">Compared with last week</h2><ul class="better">${imps.map(im=>`<li><b>${im.delta>0?'+':'\u2212'}${Math.abs(im.delta)}${UNIT[im.kind]?`<small>${UNIT[im.kind]}</small>`:''}</b><span>${esc(im.label.replace(' \u2014 ',', '))}</span></li>`).join('')}</ul>`
-    :'<div class="masthead"><p class="sub">No change against last week yet. Keep going: clean tempos and accuracy show up here when they move.</p></div>')
-  +`<div class="stats">
-  <div class="stat"><b>${Stats.patternDays(1)[0].minutes||0}</b><span>Minutes today</span></div>
-  <div class="stat"><b>${acc.pct==null?0:acc.pct}%</b><span>Right this week, of ${acc.answered} answers</span></div>
-  <div class="stat"><b>${confirms}</b><span>Passed again the next day, this month</span></div>
-  <div class="stat"><b>${streak}</b><span>${streak===1?'Day':'Days'} in a row</span></div>
-</div>
-<div class="month" id="month"><h2>Minutes a day</h2><div class="tip" hidden></div><svg role="group" aria-label="Minutes practiced on each of the last 30 days"></svg></div>`;
-  const m=$('month');
-  ['pointerover','focusin','focusout','pointerleave'].forEach(t=>m.addEventListener(t,monthTip));
-  drawMonth();
-}
-
-/* ---- the sessions timeline: records from student/sessions.json, clickable ---- */
-let sessRecs=[];
-const fmtClock=ts=>{const d=new Date(ts);let h=d.getHours();const m=String(d.getMinutes()).padStart(2,'0'),am=h<12?'am':'pm';h=h%12||12;return h+':'+m+am;};
-function buildSessionsPanel(d){
-  const legacy=(d.sessions||[]);
-  const recDates=new Set(sessRecs.map(s=>s.date));
-  // legacy narrative entries (coach-written focus lines) for dates no record covers
-  const legacyOnly=legacy.filter(s=>!recDates.has(s.date));
-  if(!sessRecs.length&&!legacyOnly.length)
-    return '<p class="note">No sessions yet. Finish one with the Instructor, or log one on the session page.</p>';
-  const totalMin=sessRecs.reduce((a,s)=>a+(+s.minutes||0),0);
-  const SRC={guided:'With the Instructor',logged:'Logged by hand',derived:'Added from your stats'};
-  const recRows=[...sessRecs].sort((a,b)=>(b.startedAt||0)-(a.startedAt||0)||(a.date<b.date?1:-1)).map((s,i)=>{
-    const steps=s.steps||[],done=steps.filter(x=>x.completed).length;
-    const chips=Object.entries(s.toolStats||{}).map(([k,v])=>{
-      let t=k; if(v.correct!=null&&v.count!=null)t+=' '+v.correct+'/'+v.count; else if(v.events!=null)t+=' '+v.events;
-      return `<span class="tag">${esc(t)}</span>`;}).join('');
-    return `<li class="sess-row" data-date="${esc(s.date)}">
-      <button class="sr-line" aria-expanded="false"><b>${dayLabel(s.date)}</b><span>${s.minutes||0} minutes${steps.length?`, ${done} of ${steps.length} steps`:''}</span><span class="opt">${esc(s.grade||'')}</span></button>
-      <div class="sr-detail" hidden>
-        ${steps.length?'<ul>'+steps.map(x=>`<li class="${x.completed?'ok':'no'}">${esc(x.title)}${x.minutes?`, ${x.minutes} min`:''}</li>`).join('')+'</ul>':''}
-        ${chips?`<div class="chips">${chips}</div>`:''}
-        ${s.note?`<p>${esc(s.note)}</p>`:''}
-        <p class="meta">${[s.startedAt?'Started '+fmtClock(s.startedAt):'',SRC[s.source]||s.source,s.phase].filter(Boolean).map(esc).join(', ')}</p>
-        <a class="btn sm" href="session.html?day=${esc(s.date)}">Open this day</a>
-      </div>
-    </li>`;
-  }).join('');
-  const legacyRows=legacyOnly.slice(-6).reverse().map(s=>
-    `<li class="sess-legacy" data-date="${esc(s.date)}"><div class="main"><h3>${dayLabel(s.date)}</h3><p>${esc(s.focus||'')}</p></div></li>`).join('');
-  return `<p class="meta">${sessRecs.length} recorded, ${Math.round(totalMin/60*10)/10} hours in all</p><ul class="rows">${recRows}${legacyRows}</ul>`;
-}
-// expand/collapse + chart-driven drill-in
-function wireSessionsPanel(){
-  document.querySelectorAll('#sessions-panel .sr-line').forEach(b=>b.addEventListener('click',()=>{
-    const det=b.parentElement.querySelector('.sr-detail');
-    const open=det.hidden; det.hidden=!open;
-    b.setAttribute('aria-expanded',String(open));
-  }));
-}
-// a chart bar / calendar dot picked a date → open that date's sessions
-function revealSessionsFor(date){
-  const panel=document.getElementById('sessions-panel'); if(!panel)return;
-  let hit=null;
-  panel.querySelectorAll('.sess-row').forEach(r=>{ if(!hit&&r.dataset.date===date)hit=r; });
-  const target=hit||panel.querySelector(`.sess-legacy[data-date="${date}"]`)||panel;
-  if(hit){ const det=hit.querySelector('.sr-detail'),b=hit.querySelector('.sr-line');
-    det.hidden=false; b.setAttribute('aria-expanded','true'); }
-  target.scrollIntoView({behavior:'smooth',block:hit?'center':'start'});
-  target.classList.add('hit'); setTimeout(()=>target.classList.remove('hit'),1200);
-}
-
-/* ---- merge tempo records (file + stats) ---- */
-function buildTempos(fileTempos,statTempos){
-  const rows=[];
-  // from progress-data.json
-  (fileTempos||[]).forEach(t=>{
-    const last=(t.points||[]).slice(-1)[0];
-    if(last) rows.push({label:esc(t.exercise),val:last.value+' '+(t.unit||''),ts:last.date?new Date(last.date).getTime():0});
-  });
-  // from Stats (metronome, technique-drills)
-  (statTempos||[]).forEach(t=>{
-    rows.push({label:esc(t.label||'Metronome'),val:t.bpm+' bpm',ts:t.ts||0});
-  });
-  // the latest tempo of each exercise
-  rows.sort((a,b)=>b.ts-a.ts);
-  const seen=new Set(), latest=rows.filter(r=>!seen.has(r.label)&&seen.add(r.label));
-  if(!rows.length)return '<p class="note">None yet. Pass the speed gate on the metronome and it is noted here.</p>';
-  return '<ul class="rows">'+latest.map(r=>`<li><div class="main">${r.label}</div><b>${r.val}</b></li>`).join('')+'</ul>';
-}
-
-function repertoireRowsFromQueue(repDoc, fallback){
-  const items = repDoc && Array.isArray(repDoc.items) ? repDoc.items : [];
-  if (!items.length) return Array.isArray(fallback) ? fallback : [];
-  const label = s => ({ learning:'Learning', queued:'Queued', paused:'Paused', performing:'Performing', retired:'Retired' }[s] || s || 'Queued');
-  return items
-    .filter(i => i && i.status !== 'retired')
-    .map(i => {
-      const active = (i.sections || []).find(s => s.status === 'learning') || (i.sections || [])[0];
-      return {
-        piece: (i.title || 'Untitled') + (i.artist ? ', ' + i.artist : ''),
-        stage: label(i.status) + (active ? ', ' + active.name.toLowerCase() : ''),
-      };
-    });
-}
-
-let lastFileData=null;
-function render(d){
-  lastFileData=d;
-  const history=d.domainRatings&&d.domainRatings.history||[];
-  const latest=history.slice(-1)[0]||{};
-  const first=history[0]||{};
-  // Merge tempo stats from Stats (metronome + technique-drills + repertoire)
-  const statTemposMet=Stats.totals('metronome',90).tempos||[];
-  const statTemposDrills=Stats.totals('technique-drills',90).tempos||[];
-  const statTemposRep=Stats.totals('repertoire',90).tempos||[];
-  const allStatTempos=[...statTemposMet,...statTemposDrills,...statTemposRep];
-
-  const skills=DOMAINS.filter(([k])=>latest[k]!=null).map(([k,name])=>{
-    const now=latest[k], was=first[k]!=null?first[k]:now, x=v=>(v-1)/9*100;
-    return `<div class="skill"><h3>${esc(name)}</h3><svg role="img" aria-label="${now} out of 10${was!==now?', was '+was:''}">`
-      +Array.from({length:10},(_,i)=>`<line x1="${i/9*100}%" x2="${i/9*100}%" y1="8" y2="26"/>`).join('')+'<line x1="0" x2="100%" y1="17" y2="17"/>'
-      +(was!==now?`<line class="went" x1="${x(was)}%" x2="${x(now)}%" y1="17" y2="17"/><circle class="was" cx="${x(was)}%" cy="17" r="7"/>`:'')
-      +`<circle class="now" cx="${x(now)}%" cy="17" r="10"/></svg><span class="v">${now}</span></div>`;
-  }).join('');
-  const cb=d.currentBlock||{};
-  $('block').innerHTML=`<h2>Working on</h2>${cb.phase?`<p class="aim">${esc(cb.phase)}</p><p style="margin:0">${[cb.target&&'Target: '+cb.target,cb.weeks].filter(Boolean).map(esc).join('<br>')}</p>`:'<p class="note">No goal set yet. The Instructor sets one after your first session.</p>'}`;
-  $('content').innerHTML=`
-  ${buildWeakSpots()}
-  <section><h2>Skills out of 10</h2>${skills?`${skills}<p class="meta">${history.length>1?'The hollow dot is your first rating, '+dayLabel(history[0].date,{day:'numeric',month:'long'})+'.':''} The Instructor rates these from what you record.</p>`:'<p class="note">No ratings yet. Record a take for the Instructor and it will set your starting point.</p>'}</section>
-  ${buildToolTable()}
-  <section class="cols">
-    <div><h2>Courses</h2>${(d.sourceProgress||[]).map(s=>`<div class="course"><div class="between"><span>${esc(s.label)}${s.detail?', '+esc(s.detail):''}</span><b>${s.pct}%</b></div><div class="meterbar"><i style="width:${Math.max(0,Math.min(100,s.pct))}%"></i></div></div>`).join('')||'<p class="note">No course added yet.</p>'}</div>
-    <div><h2>Songs</h2>${(d.repertoire||[]).length?'<ul class="rows">'+d.repertoire.map(r=>`<li><div class="main"><h3>${esc(r.piece)}</h3><p>${esc(r.stage)}</p></div></li>`).join('')+'</ul>':'<p class="note">No songs yet. <a href="repertoire.html">Add one</a>.</p>'}<p style="margin:16px 0 0"><a href="recital.html">See what is ready to share</a></p></div>
-    <div><h2>Clean tempos</h2>${buildTempos(d.tempos,allStatTempos)}</div>
-  </section>
-  <section id="sessions-panel"><h2>Sessions</h2>
-  ${buildSessionsPanel(d)}</section>`;
-  $('meta').textContent='Updated '+(d.updated?dayLabel(d.updated):'at an unknown date');
-  wireSessionsPanel();
-
-}
-
-async function loadData(){
-  try {
-    // session records load beside progress-data (best-effort — panel degrades to the legacy log)
-    const [r, repDoc]=await Promise.all([
-      fetch('../student/progress-data.json'),
-      fetch('/api/repertoire')
-        .then(x => x.ok ? x.json() : fetch('../student/repertoire.json').then(y => y.ok ? y.json() : null))
-        .catch(() => fetch('../student/repertoire.json').then(y => y.ok ? y.json() : null).catch(() => null)),
-      fetch('/api/sessions').then(x=>x.ok?x.json():{sessions:[]}).then(d=>{sessRecs=Array.isArray(d.sessions)?d.sessions:[];}).catch(()=>{sessRecs=[];})
-    ]);
-    if(!r.ok) throw new Error('Server returned '+r.status+' '+r.statusText);
-    const d=await r.json();
-    d.repertoire = repertoireRowsFromQueue(repDoc, d.repertoire);
-    render(d);
-  } catch(err){
-    $('filefallback').hidden=false;
-    $('content').innerHTML=buildWeakSpots()+buildToolTable();
-  }
-}
-
-// a day in the chart drills into the sessions timeline (delegated — panels re-render)
-document.addEventListener('click',e=>{
-  const t=e.target.closest('.month .day');
-  if(t)revealSessionsFor(t.dataset.date);
-});
-document.addEventListener('keydown',e=>{
-  if(e.key!=='Enter'&&e.key!==' ')return;
-  const t=e.target.closest('.month .day');
-  if(!t)return;
-  e.preventDefault();
-  revealSessionsFor(t.dataset.date);
-});
-
-$('fileinput').onchange=e=>{
-  const f=e.target.files[0]; if(!f)return;
-  const rd=new FileReader();
-  rd.onload=()=>{
-    try{ render(JSON.parse(rd.result)); $('filefallback').hidden=true; }
-    catch(err){ $('filefallback').querySelector('.err').textContent='That file could not be read: '+(err.message||err); }
-  };
-  rd.readAsText(f);
-};
-
-/* ---- weekly briefing card ---------------------------------------------------
-   Fetches ../student/briefing.md (the Instructor's own weekly plan file). If it
-   404s, shows an empty state with a button that opens the coach pre-filled to
-   write it. When present, renders the markdown with its date + a Refresh button
-   that re-opens the coach with the same prefill. */
-
-// minimal markdown: headers (#/##/###), bold, links, unordered lists, italics, paragraphs.
-function renderBriefingMd(src){
-  const lines=String(src==null?'':src).replace(/\r\n/g,'\n').split('\n');
-  // inline pass (escape-first, then links/bold/italics)
-  function fmt(s){
-    s=esc(s);
-    s=s.replace(/\[([^\]]+)\]\(([^)\s]+)\)/g,function(_,txt,url){
-      // the coach writes repo-root paths (tools/x.html); this page lives IN tools/
-      if(/^tools\//.test(url))url=url.slice(6);
-      if(/^javascript:/i.test(url))url='#';
-      return '<a href="'+escQuoted(url)+'">'+txt+'</a>'; });
-    s=s.replace(/\*\*([^*]+)\*\*/g,'<strong>$1</strong>');
-    s=s.replace(/(^|[\s(])\*([^*]+)\*/g,'$1<em>$2</em>');
-    return s;
-  }
-  let html='',inList=false;
-  const closeList=()=>{ if(inList){ html+='</ul>'; inList=false; } };
-  for(let raw of lines){
-    const line=raw.replace(/\s+$/,'');
-    let m;
-    if((m=line.match(/^\s*###\s+(.*)$/))){ closeList(); html+='<h3>'+fmt(m[1])+'</h3>'; }
-    else if((m=line.match(/^\s*##\s+(.*)$/))){ closeList(); html+='<h2>'+fmt(m[1])+'</h2>'; }
-    else if((m=line.match(/^\s*#\s+(.*)$/))){ closeList(); html+=''; }
-    else if((m=line.match(/^\s*[-*]\s+(.*)$/))){ if(!inList){ html+='<ul>'; inList=true; } html+='<li>'+fmt(m[1])+'</li>'; }
-    else if(!line.trim()){ closeList(); }
-    else { closeList(); html+='<p>'+fmt(line)+'</p>'; }
-  }
-  closeList();
-  return html;
-}
-
-// pull the briefing's title/date line, e.g. "# Weekly Briefing — 2026-07-02" → "2026-07-02"
-function briefingDate(src){
-  const m=String(src||'').match(/^#\s+.*?(\d{4}-\d{2}-\d{2})/m);
-  return m?m[1]:'';
-}
-
-// compact stats summary for the coach when no dedicated export exists.
-// stats.js exposes recentDays(7); build a small snapshot object inline.
-function briefingStats(){
-  try{
-    if(typeof Stats==='undefined') return undefined;
-    if(typeof Stats.exportForCoach==='function') return Stats.exportForCoach();
-    const days=Stats.recentDays(7);
-    const perTool={};
-    days.forEach(({data})=>{ for(const tool in data){ const r=data[tool]||{};
-      const t=perTool[tool]||(perTool[tool]={answered:0,correct:0,events:0,minutes:Stats.totals(tool,7).minutes});
-      t.answered+=r.answered||0; t.correct+=r.correct||0; t.events+=r.events||0; } });
-    return {
-      window:'last 7 days',
-      streakDays:Stats.streakDays?Stats.streakDays():0,
-      perTool:perTool,
-      weakEar:Stats.weakKeys?Stats.weakKeys('ear-trainer',{min:4,worst:3}):[],
-      weakFret:Stats.weakKeys?Stats.weakKeys('fretboard-trainer',{min:4,worst:3}):[],
-      due:(Stats.review?Stats.review.due():[])
-    };
-  }catch(e){ return undefined; }
-}
-
-var BRIEFING_PREFILL='Write my weekly briefing (student/briefing.md): read my progress log + repertoire, use the stats snapshot in context, and write the file. Then give me the one-line version here.';
-function openBriefingCoach(){
-  if(!window.WoodshedCoach||typeof WoodshedCoach.open!=='function') return;
-  WoodshedCoach.open({ stats: briefingStats(), prefill: BRIEFING_PREFILL });
-}
-// monthly assessment ritual — the coach runs it per its GRADING TAPE persona section
-var GRADING_PREFILL='Run my monthly grading tape: read student/grading-log.md for last month\'s readings and walk me through re-recording the baseline exercises via Transcribe, one at a time. I\'ll send each take; compare against last month, then write the new grading-log.md entry and update progress-data.json with evidence.';
-function openGradingCoach(){
-  if(!window.WoodshedCoach||typeof WoodshedCoach.open!=='function') return;
-  WoodshedCoach.open({ stats: briefingStats(), prefill: GRADING_PREFILL });
-}
-
-function renderBriefing(){
-  const host=$('briefing-panel'); if(!host) return;
-  fetch('../student/briefing.md').then(function(r){
-    if(!r.ok) throw new Error('no briefing');
-    return r.text();
-  }).then(function(txt){
-    if(!txt||!txt.trim()) throw new Error('empty briefing');
-    const date=briefingDate(txt);
-    host.innerHTML='<h2>This week</h2>'+(date?'<p class="meta">'+dayLabel(date)+'</p>':'')
-      +'<div class="brief">'+renderBriefingMd(txt)+'</div>'
-      +'<div class="row" style="margin-top:22px"><button class="btn" id="briefRefreshBtn">Write a new briefing</button>'
-      +'<button class="btn" id="gradingBtn" title="Record the same exercises as last month and compare">Monthly test</button></div>';
-    const rb=$('briefRefreshBtn'); if(rb) rb.addEventListener('click',openBriefingCoach);
-    const gb=$('gradingBtn'); if(gb) gb.addEventListener('click',openGradingCoach);
-  }).catch(function(){
-    host.innerHTML='<h2>This week</h2><p class="note">No briefing yet. The Instructor writes one page for your week: what to work on, with which tools, and why.</p>'
-      +'<button class="btn" id="briefWriteBtn">Write my briefing</button>';
-    const wb=$('briefWriteBtn'); if(wb) wb.addEventListener('click',openBriefingCoach);
+const BRIEF={label:'Give me a new focus for the week',prompt:'Write my weekly briefing (student/briefing.md): read my progress log and repertoire, use the stats snapshot in context, and write the file. Then give me the one-line version here.'};
+function drawWeek(){
+  fetch('../student/briefing.md',{cache:'no-cache'}).then(r=>r.ok?r.text():'').catch(()=>'').then(md=>{
+    // the focus in large, the reasons under it; "Prescriptions" is the Instructor's word, not a player's
+    const part=name=>(md.match(new RegExp('^##\\s*'+name+'[^\\n]*\\n([\\s\\S]*?)(?=^##\\s|$(?![\\s\\S]))','im'))||[])[1]||'';
+    const focus=part("(?:This week['’]s )?focus").trim(), rest=md.replace(/^#\s.*$/m,'').replace(/^##\s*(?:This week['’]s )?focus[^\n]*\n[\s\S]*?(?=^##\s|$(?![\s\S]))/im,'').replace(/^##\s*Prescriptions/im,'## With these').trim();
+    $('week').innerHTML='<h2>This week</h2>'+(md.trim()?(focus?'<div class="focus">'+WoodshedMarkdown(focus)+'</div>':'')+'<div class="md">'+WoodshedMarkdown(rest)+'</div>':'<p class="note">The Instructor can write one page for your week: what to work on, with which tools, and why.</p>')
+      +'<button class="btn" style="margin-top:18px">'+(md.trim()?'Ask for a new focus':'Ask for this week’s focus')+'</button>';
+    $('week').querySelector('.btn').onclick=()=>WoodshedCoach.open({stats:snapshot(),ask:BRIEF});
   });
 }
+function snapshot(){
+  const per={}; Stats.recentDays(7).forEach(({data})=>{ for(const t in data){ const r=data[t], o=per[t]=per[t]||{answered:0,correct:0,events:0,minutes:Stats.totals(t,7).minutes}; o.answered+=r.answered||0; o.correct+=r.correct||0; o.events+=r.events||0; } });
+  return {window:'last 7 days',perTool:per,month:Stats.compare(28),weak:WEAK_IN.flatMap(t=>Stats.weakKeys(t,{min:4,worst:3}).map(w=>({tool:t,...w}))),due:Stats.review.due()};
+}
 
-renderBriefing();
-renderStatsPanel();
-loadData();
-// practice from other devices arrives a moment later
-Stats.onSync(()=>{ renderStatsPanel(); if(lastFileData)render(lastFileData); });
+/* ---- skills and courses: from the file the Instructor keeps ---- */
+function drawSkills(){
+  const history=file&&file.domainRatings&&file.domainRatings.history||[], now=history[history.length-1]||{}, first=history[0]||{};
+  const rows=DOMAINS.filter(([k])=>now[k]!=null).map(([k,name])=>{ const v=now[k], was=first[k]!=null?first[k]:v, x=n=>(n-1)/9*100;
+    return '<div class="skill"><h3>'+esc(name)+'</h3><svg role="img" aria-label="'+v+' out of 10'+(was!==v?', was '+was:'')+'">'+Array.from({length:10},(_,i)=>`<line x1="${i/9*100}%" x2="${i/9*100}%" y1="9" y2="21"/>`).join('')+'<line x1="0" x2="100%" y1="15" y2="15"/>'
+      +(was!==v?`<line class="went" x1="${x(was)}%" x2="${x(v)}%" y1="15" y2="15"/><circle class="was" cx="${x(was)}%" cy="15" r="6"/>`:'')+`<circle class="now" cx="${x(v)}%" cy="15" r="8"/></svg><span class="v">${v}</span></div>`; }).join('');
+  const old=!now.date||daysAgo(now.date)>=28;
+  $('skills').innerHTML='<h2>Skills out of 10</h2>'+(rows?rows+'<p class="note" style="margin:14px 0 0">'+(history.length>1?'The hollow dot is where you started, in '+dayLabel(first.date,{month:'long'})+'. ':'')+'The Instructor rates these from what you record'+(now.date?', last on '+dayLabel(now.date,{day:'numeric',month:'long'}):'')+'.</p>'
+    :'<p class="note">Record a take for the Instructor and it sets your starting point.</p>')+(old?'<button class="btn" style="margin-top:18px">Test myself</button>':'');
+  if(old)$('skills').querySelector('.btn').onclick=()=>WoodshedCoach.open({stats:snapshot(),ask:{label:'Run my monthly test',prompt:'Run my monthly grading tape: read student/grading-log.md for last month\'s readings and walk me through re-recording the baseline exercises, one at a time. I\'ll send each take; compare against last month, then write the new grading-log.md entry and update progress-data.json with evidence.'}});
+  const courses=file&&file.sourceProgress||[]; $('courses').hidden=!courses.length;
+  $('courses').innerHTML='<h2>Courses</h2>'+courses.map(s=>'<div class="course"><div class="between"><span>'+esc(s.label)+(s.detail?', '+esc(s.detail):'')+'</span><b>'+s.pct+'%</b></div><div class="meterbar"><i style="width:'+Math.max(0,Math.min(100,s.pct))+'%"></i></div></div>').join('');
+}
+
+/* ---- sessions ---- */
+function drawSessions(){
+  const have=new Set(records.map(r=>r.date)), told=(file&&file.sessions||[]).filter(s=>!have.has(s.date)).map(s=>({date:s.date,note:s.focus,steps:[]}));
+  const all=records.concat(told).sort((a,b)=>a.date<b.date?1:a.date>b.date?-1:(b.startedAt||0)-(a.startedAt||0)), list=showAll?all:all.slice(0,5);
+  $('sessions').innerHTML='<h2>Sessions</h2>'+(all.length?'<div class="past">'+list.map(s=>{ const steps=s.steps||[], did=steps.filter(x=>x.completed).length, g=s.grade||'';
+    return '<details><summary><b>'+esc(dayLabel(s.date))+'</b><span>'+(s.minutes?count(s.minutes,'minute'):'')+(steps.length?', '+did+' of '+steps.length+' steps':'')+'</span><span>'+esc(g.charAt(0).toUpperCase()+g.slice(1))+'</span></summary><div class="in">'
+      +(steps.length?'<ul>'+steps.map(x=>'<li class="'+(x.completed?'':'no')+'">'+esc(x.title)+(x.completed?'':', not done')+'</li>').join('')+'</ul>':'')+(s.note?'<p>“'+esc(s.note)+'”</p>':'')+(SOURCE[s.source]?'<p class="muted">'+SOURCE[s.source]+'</p>':'')
+      +(s.coachSessionId?'<button class="btn sm" data-chat="'+esc(s.coachSessionId)+'">Open the conversation</button>':'')+'</div></details>'; }).join('')+'</div>'+(all.length>list.length?'<button class="btn more">Show all '+all.length+'</button>':'')
+    :'<p class="note">Every session you finish is kept here. <a href="session.html">Start one</a>.</p>');
+  const m=$('sessions').querySelector('.more'); if(m)m.onclick=()=>{ showAll=true; drawSessions(); $('sessions').querySelectorAll('summary')[5].focus(); };
+}
+
+function numbers(){ drawLead(); drawMonth(); drawNext(); }
+const loadFile=()=>fetch('../student/progress-data.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).catch(()=>null).then(d=>{ file=d; drawSkills(); });
+document.addEventListener('DOMContentLoaded',()=>{ const ready=()=>{ if(!window.WoodshedPractice)return setTimeout(ready,20);
+  WoodshedNav.areas.forEach(a=>a.tools.forEach(t=>{ if(t[4])TOOL[t[4]]={name:t[2]}; }));
+  numbers(); drawWeek(); Stats.onSync(numbers);
+  WoodshedPractice.plan().then(p=>{ plan=p; }).catch(()=>{});
+  const recs=()=>WoodshedPractice.records().then(r=>{ records=r; drawDay(); drawSessions(); });
+  Promise.all([loadFile(),recs()]);
+  document.addEventListener('wsc:sessionrecorded',recs);
+  document.addEventListener('wsc:filechanged',e=>{ if(/briefing\.md$/.test(e.detail.path))drawWeek(); if(/progress-data\.json$/.test(e.detail.path))loadFile().then(drawSessions); });
+ }; ready(); });
 </script>
 </body>
 </html>

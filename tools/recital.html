@@ -13,7 +13,7 @@
   /* a concert programme: the player's name, then the pieces, set straight onto the mist */
   .front{width:min(760px,100% - 2*var(--gut));margin:0 auto;flex:1;padding:clamp(28px,9vh,104px) 0 clamp(24px,5vh,64px)}
   .cover{text-align:center;margin-bottom:clamp(44px,9vh,104px)}
-  .cover h1{font-size:clamp(2.75rem,6.4vw,5.5rem);line-height:1.02;letter-spacing:-.04em;text-wrap:balance}
+  .cover h1{font-size:clamp(2.75rem,6.4*var(--vw),5.5rem);line-height:1.02;letter-spacing:-.04em;text-wrap:balance}
   .cover p{margin:16px 0 0;font-size:1.1875rem}
   .print{position:absolute;right:var(--gut);top:calc(var(--hdr) + 14px)}
   .front h2{font-size:1.0625rem;margin:0 0 10px}
@@ -23,14 +23,13 @@
   .lead::before{content:"";order:1;flex:1;min-width:24px;border-bottom:1px dotted color-mix(in srgb,var(--ink) 50%,transparent);translate:0 -.25em}
   .lead>:last-child{order:2;flex:none;max-width:50%;text-align:right}
   .piece{padding:10px 0;break-inside:avoid}
-  .piece h3{margin:0;font-weight:var(--w-display);font-size:clamp(1.5rem,2.6vw,2rem);line-height:1.15;letter-spacing:-.025em}
+  .piece h3{margin:0;font-weight:var(--w-display);font-size:clamp(1.5rem,2.6*var(--vw),2rem);line-height:1.15;letter-spacing:-.025em}
   .piece>.lead>span{font-size:1.0625rem}
-  .piece ul{list-style:none;margin:6px 0 4px;padding:0 0 0 clamp(20px,3vw,36px)}
+  .piece ul{list-style:none;margin:6px 0 4px;padding:0 0 0 clamp(20px,3*var(--vw),36px)}
   .piece li{padding:3px 0}
 
-  .back{max-width:calc(1080px + var(--gut)*2);margin:0 auto;padding-top:0}
-  .sheet{columns:340px 2;column-gap:clamp(40px,7vw,104px)}
-  .sheet section{break-inside:avoid;padding-bottom:clamp(36px,4vw,56px)}
+  .back{width:min(760px,100% - 2*var(--gut));margin:0 auto;padding-inline:0;padding-top:0}
+  .sheet section{break-inside:avoid;padding-bottom:clamp(36px,4*var(--vw),56px)}
   .plain{list-style:none;margin:0;padding:0}
   .plain li{padding:7px 0;font-size:1.0625rem}
   .plain b{font-weight:560}
@@ -50,7 +49,7 @@
     .cover{margin-bottom:16mm}
     .cover h1{font-size:34pt}
     .piece h3{font-size:16pt}
-    .back{max-width:none;padding:14mm 0 0}
+    .back{width:auto;padding:14mm 0 0}
     .sheet{columns:2;column-gap:14mm}
     .sheet section{padding-bottom:9mm}
   }
@@ -61,8 +60,8 @@
 <section class="field">
   <div class="front">
     <div class="cover">
-      <h1 id="who">The Woodshed</h1>
-      <p>Recital, <span id="date"></span></p>
+      <h1 id="who">Recital</h1>
+      <p id="date"></p>
     </div>
     <div id="repertoire" role="status"><p>Fetching the programme.</p></div>
   </div>
@@ -70,10 +69,10 @@
 </section>
 <div class="page back">
   <div class="sheet">
-    <section><h2>Compared with last week</h2><div id="improvements"></div></section>
-    <section><h2>Fastest clean tempos</h2><div id="tempos"></div></section>
-    <section><h2>The last 30 days</h2><div id="practice"></div></section>
-    <section><h2>Recorded takes</h2><div id="takes"></div></section>
+    <section hidden><h2>Against the month before</h2><div id="improvements"></div></section>
+    <section hidden><h2>Fastest clean tempos</h2><div id="tempos"></div></section>
+    <section hidden><h2>The last 30 days</h2><div id="practice"></div></section>
+    <section hidden><h2>Recorded takes</h2><div id="takes"></div></section>
     <section id="stamps" hidden><h2>Milestones</h2><ul class="plain" id="stampRow"></ul></section>
   </div>
 </div>
@@ -92,12 +91,14 @@ function renderStamps(){
   $('stampRow').innerHTML=earned.map(s=>`<li>${esc(s.label)}</li>`).join('');
 }
 
-const UNIT={cleanTempo:' bpm',accuracy:' points',minutes:' minutes',confirmations:''};
+// a part with nothing in it stays off the page
+function put(id,html){ $(id).innerHTML=html; $(id).parentNode.hidden=!html; }
+const list=rows=>rows.length?'<ul class="plain">'+rows.join('')+'</ul>':'';
+const TOOLS={'ear-trainer':'Ear trainer','fretboard-trainer':'Fretboard','triad-trainer':'Triads','scale-trainer':'Scales','metronome':'Metronome','technique-drills':'Drills','target-tone':'Target tones','circle-of-fifths':'Circle of fifths','bend-lab':'Bends','licks':'Licks','transcribe':'Transcribe','tone':'Tone studio','identity':'My sound'};
 function renderImprovements(){
-  const imps=Stats.improvements(7);
-  $('improvements').innerHTML=imps.length
-    ? '<ul class="plain">'+imps.map(im=>lead(esc(im.label.replace(' — ',', ')),(im.delta>0?'+':'−')+Math.abs(im.delta)+UNIT[im.kind])).join('')+'</ul>'
-    : '<p>Nothing has moved far enough to print this week.</p>';
+  const c=Stats.compare(28);
+  put('improvements',list(c.tempos.filter(t=>t.to>t.from).map(t=>lead(esc(t.label.replace(' — ',', ')),`${t.from} to ${t.to} bpm`))
+    .concat(c.accuracy.filter(x=>x.to>x.from).map(x=>lead(esc(TOOLS[x.tool]||x.tool)+', right',`${x.from} to ${x.to}%`)))));
 }
 
 // confirmed tempos, best per label
@@ -106,28 +107,14 @@ function renderTempos(){
   const best={};
   raw.forEach(t=>{const lab=t.label||'Clean tempo';if(!best[lab]||t.bpm>best[lab])best[lab]=t.bpm;});
   const labs=Object.keys(best);
-  $('tempos').innerHTML=labs.length
-    ? '<ul class="plain">'+labs.map(l=>lead(esc(l),best[l]+' bpm')).join('')+'</ul>'
-    : '<p>No clean tempos yet. Pass one with the metronome and it is printed here.</p>';
+  put('tempos',list(labs.map(l=>lead(esc(l.replace(' — ',', ')),best[l]+' bpm'))));
 }
 
 function renderPractice(){
-  const tools=[['ear-trainer','Ear trainer'],['fretboard-trainer','Fretboard'],
-    ['triad-trainer','Triads'],['scale-trainer','Scales'],['metronome','Metronome'],
-    ['technique-drills','Drills'],['target-tone','Target tones'],
-    ['circle-of-fifths','Circle of fifths'],['transcribe','Transcribe'],
-    ['tone','Tone studio'],['identity','My sound']];
-  const rows=[];
-  tools.forEach(([id,label])=>{const t=Stats.totals(id,30);
-    if(!t.answered&&!t.minutes&&!t.tempos.length)return;
-    const a=t.answered>0?Math.round(t.correct/t.answered*100)+'%':'';
-    rows.push(`<tr><td>${esc(label)}</td><td class="num">${t.answered||0}</td><td class="num">${a}</td><td class="num">${t.minutes||''}</td></tr>`);});
-  const confirms=Stats.confirmations(30).length;
-  $('practice').innerHTML=
-    `<p>${confirms} thing${confirms===1?'':'s'} passed again on a later day.</p>`+
-    (rows.length
-      ? `<table><thead><tr><th>Tool</th><th class="num">Answers</th><th class="num">Right</th><th class="num">Minutes</th></tr></thead><tbody>${rows.join('')}</tbody></table>`
-      : '<p>No practice recorded in the last 30 days.</p>');
+  const rows=Object.entries(TOOLS).map(([id,name])=>({name,t:Stats.totals(id,30)})).filter(r=>r.t.answered||r.t.minutes), timed=rows.filter(r=>r.t.minutes).length*2>=rows.length;
+  const again=Stats.confirmations(30).length;
+  put('practice',(again?`<p>${again} thing${again===1?'':'s'} passed again on a later day.</p>`:'')+(rows.length?`<table><thead><tr><th>Tool</th><th class="num">Answers</th><th class="num">Right</th>${timed?'<th class="num">Minutes</th>':''}</tr></thead><tbody>`
+    +rows.map(({name,t})=>`<tr><td>${esc(name)}</td><td class="num">${t.answered||''}</td><td class="num">${t.answered?Math.round(t.correct/t.answered*100)+'%':''}</td>${timed?`<td class="num">${t.minutes||''}</td>`:''}</tr>`).join('')+'</tbody></table>':''));
 }
 
 function renderStats(){ renderStamps(); renderImprovements(); renderTempos(); renderPractice(); }
@@ -137,7 +124,7 @@ Stats.onSync(renderStats);
 // student name from progress-data; repertoire from repertoire.json
 fetch('../student/progress-data.json').then(r=>r.ok?r.json():null).then(d=>{
   const name=d&&((d.student&&d.student.name)||d.name);
-  if(name)$('who').textContent=name;
+  if(name){$('who').textContent=name;$('date').textContent='Recital, '+$('date').textContent;}
 }).catch(()=>{});
 const SECTION={done:'Done',learning:'Learning',queued:'Still to come'};
 function piece(i){
@@ -153,7 +140,7 @@ fetch('../student/repertoire.json').then(r=>r.ok?r.json():Promise.reject()).then
 
 // takes from IndexedDB
 (function(){
-  const none=()=>{ $('takes').innerHTML='<p>No takes on this computer yet. Record one in Transcribe.</p>'; };
+  const none=()=>put('takes','');
   let req;
   try{ req=indexedDB.open('woodshedTakes',1); }catch(e){ none(); return; }
   // if this is the first page to open it, create the store Transcribe saves into
@@ -166,12 +153,12 @@ fetch('../student/repertoire.json').then(r=>r.ok?r.json():Promise.reject()).then
       const takes=e.target.result||[];
       if(!takes.length){ none(); return; }
       const SRC={mic:'Recorded',file:'From a file',selfcheck:'Self-check'};
-      $('takes').innerHTML=
+      put('takes',
         `<p>${takes.length} take${takes.length===1?'':'s'} kept, newest first.</p>`+
         '<ul class="plain">'+takes.slice(-4).reverse().map(t=>{
           const d=t.ts?new Date(t.ts).toLocaleDateString(undefined,{month:'long',day:'numeric'})+', ':'';
           return lead(d+esc((SRC[t.source]||t.source||'take').replace(' — ',', ')),`${t.noteCount||0} notes${t.durationSec?` in ${Math.round(t.durationSec)}s`:''}`);
-        }).join('')+'</ul>';
+        }).join('')+'</ul>');
     };
   };
 })();

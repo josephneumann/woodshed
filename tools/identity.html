@@ -13,17 +13,19 @@
   /* the sound in your own words, said over the shed; where it sits, on four plain lines */
   html:not(.stage) .field{--scene-dim:.85}
   .said{padding:clamp(20px,6vh,64px) var(--gut) 0}
-  .said p{margin:0;max-width:27ch;font-weight:var(--w-display);font-size:clamp(1.75rem,3.5vw,3.25rem);line-height:1.12;letter-spacing:-.028em}
+  .said p{margin:0;max-width:27ch;font-weight:var(--w-display);font-size:clamp(1.75rem,3.5*var(--vw),3.25rem);line-height:1.12;letter-spacing:-.028em}
   .said p.none{color:var(--muted)}
-  .said textarea{display:block;width:min(100%,900px);min-height:4.8em;padding:14px 18px;font-weight:var(--w-display);font-size:clamp(1.375rem,2.4vw,2.125rem);line-height:1.2;letter-spacing:-.02em;background:color-mix(in srgb,var(--panel) 84%,transparent)}
+  .said textarea{display:block;width:min(100%,900px);min-height:4.8em;padding:14px 18px;font-weight:var(--w-display);font-size:clamp(1.5rem,3.5*var(--vw),3.25rem);line-height:1.12;letter-spacing:-.028em;background:color-mix(in srgb,var(--panel) 84%,transparent)}
   .said .row{margin-top:26px}
+  .said #statementEdit .row{margin-top:14px}
+  .said .go{white-space:normal}
   .words{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:30px}
   .words .chip{padding-right:4px;background:color-mix(in srgb,var(--bg) 55%,transparent)}
   .words .chip button{display:grid;place-items:center;width:32px;height:32px;padding:0;border:0;border-radius:50%;background:none;color:inherit;cursor:pointer;opacity:.7}
   .words .chip button:hover{opacity:1;background:color-mix(in srgb,var(--ink) 14%,transparent)}
   .words .chip svg{width:14px;height:14px}
   .words input{flex:0 1 210px;height:40px;border-radius:99px;padding:0 16px;font-size:.9375rem;background:color-mix(in srgb,var(--bg) 55%,transparent)}
-  .axes{margin-top:auto;padding:48px var(--gut) 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:26px clamp(28px,4vw,64px)}
+  .axes{margin-top:auto;padding:48px var(--gut) 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:26px clamp(28px,4*var(--vw),64px)}
   .axis h2{display:flex;justify-content:space-between;margin:0;font-size:1.0625rem}
   .axis h2 span{font-weight:460;color:var(--muted)}
   .fader{position:relative;height:44px;cursor:pointer;user-select:none;touch-action:pan-y;outline:0}
@@ -35,7 +37,7 @@
   .axis p{display:flex;justify-content:space-between;gap:12px;margin:0;font-size:.9375rem}
 
   .who{align-items:flex-start!important;padding:26px 0!important}
-  .who .main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:8px clamp(24px,4vw,64px)}
+  .who .main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:8px clamp(24px,4*var(--vw),64px)}
   .who h3{font-weight:var(--w-display);font-size:1.75rem;line-height:1.1;letter-spacing:-.025em}
   .who p{margin:10px 0 0;max-width:48ch;font-size:1.0625rem}
   .who .tag{margin:12px 6px 0 0}
@@ -43,7 +45,7 @@
   .songs li{padding:5px 0;line-height:1.4;overflow-wrap:anywhere}
   @media(max-width:760px){.who .main{grid-template-columns:minmax(0,1fr);flex-basis:100%}}
   .song-edit-row{display:grid;grid-template-columns:1fr 1.2fr 46px;gap:8px;margin-bottom:8px}
-  #saveBar{position:fixed;z-index:70;left:50%;top:calc(var(--hdr) + 10px);translate:-50%;max-width:calc(100vw - 32px);padding:12px 20px;border-radius:var(--r);background:var(--ink);color:var(--bg)}
+  @media(max-width:560px){.song-edit-row{grid-template-columns:minmax(0,1fr) 46px;margin-bottom:18px}.song-edit-row .song-url-in{grid-column:1;grid-row:2}}
 </style>
 </head>
 <body>
@@ -52,14 +54,14 @@
   <h1 class="sr">My sound</h1>
   <div class="said">
     <p id="statementText"></p>
+    <div id="statementEdit" hidden>
+      <textarea id="statementInput" aria-label="The sound you are chasing" placeholder="One or two sentences, in your own words. A warm, vocal blues tone with singing sustain, old in voice but clear."></textarea>
+      <div class="row"><button class="go" id="statementSave">Save</button><button class="btn" id="statementCancel">Cancel</button></div>
+    </div>
     <div class="words" id="tonewordChips" role="group" aria-label="Words for the sound"></div>
     <div class="row" id="statementActions">
       <button class="go" id="articulateBtn">Talk it through with the Instructor</button>
       <button class="btn" id="editStatementBtn">Write it myself</button>
-    </div>
-    <div id="statementEdit" hidden>
-      <textarea id="statementInput" aria-label="The sound you are chasing" placeholder="One or two sentences, in your own words. A warm, vocal blues tone with singing sustain, old in voice but clear."></textarea>
-      <div class="row"><button class="go" id="statementSave">Save</button><button class="btn" id="statementCancel">Cancel</button></div>
     </div>
   </div>
   <div class="axes" id="axesList"></div>
@@ -75,7 +77,6 @@
   </section>
 </div>
 <dialog id="infForm" aria-labelledby="infTitle"></dialog>
-<div id="saveBar" role="status" hidden></div>
 </main>
 <script>
 'use strict';
@@ -99,7 +100,6 @@ let data = {
 };
 let apiAvailable = false;
 let saveTimer = null;
-let confirmDelInf = null;
 let editingInf = null; // influence id being edited, or '__new__', or null
 
 // ---------- API ----------
@@ -125,11 +125,6 @@ function scheduleSave() {
   clearTimeout(saveTimer);
   saveTimer = setTimeout(doSave, 500);
 }
-function showSave(msg) {
-  const bar = $('saveBar');
-  bar.textContent = msg; bar.hidden = false;
-  clearTimeout(showSave.t); showSave.t = setTimeout(() => { bar.hidden = true; }, 2600);
-}
 async function doSave() {
   if (!apiAvailable) return;
   try {
@@ -138,21 +133,11 @@ async function doSave() {
       body: JSON.stringify(data),
     });
     if (!r.ok) throw new Error('HTTP ' + r.status);
-    showSave('Saved');
   } catch (e) {
-    showSave('Your change was not saved (' + (e && e.message ? e.message : 'no connection') + '). Edit anything to try again.');
+    WoodshedPractice.say('Your change was not saved (' + (e && e.message ? e.message : 'no connection') + '). Edit anything to try again.');
   }
 }
 
-// ---------- coach bridge ----------
-function openCoach(extra) {
-  if (window.WoodshedCoach && typeof WoodshedCoach.open === 'function') {
-    WoodshedCoach.open(extra);
-  } else {
-    document.dispatchEvent(new CustomEvent('coach:open', { detail: extra }));
-    if (!window.WoodshedCoach) location.href = 'coach.html';
-  }
-}
 // a compact summary of the page state to hand the coach as context.identity
 function identitySummary() {
   return {
@@ -187,9 +172,9 @@ $('statementSave').onclick = () => {
   scheduleSave();
 };
 $('articulateBtn').onclick = () => {
-  openCoach({
+  WoodshedCoach.open({
     identity: identitySummary(),
-    prefill: 'Interview me about my sound — 4 or 5 questions, one at a time, drawing on my repertoire, resource library, and past sessions. Then draft my identity statement and save it to student/sound-identity.json after I approve it.',
+    ask: { label: 'Help me put my sound into words', prompt: 'Interview me about my sound — 4 or 5 questions, one at a time, drawing on my repertoire, resource library, and past sessions. Then draft my identity statement and save it to student/sound-identity.json after I approve it.' },
   });
 };
 
@@ -295,7 +280,6 @@ function renderInfluences() {
     return;
   }
   el.innerHTML = '<ul class="rows">' + data.influences.map(inf => {
-    const del = confirmDelInf === inf.id;
     const tags = (inf.tags || []).map(t => `<span class="tag">${esc(t)}</span>`).join('');
     const songs = (inf.songs || []).map(s => {
       const u = String(s.url || '').trim();
@@ -308,7 +292,7 @@ function renderInfluences() {
       </div>
       <div class="acts">
         <button class="btn sm" data-infact="edit" data-id="${esc(inf.id)}" aria-label="Edit ${esc(inf.artist)}">Edit</button>
-        <button class="btn sm danger" data-infact="del" data-id="${esc(inf.id)}" aria-label="${del ? 'Really delete' : 'Delete'} ${esc(inf.artist)}">${del ? 'Really delete?' : 'Delete'}</button>
+        <button class="btn sm danger" data-infact="del" data-id="${esc(inf.id)}" aria-label="Delete ${esc(inf.artist)}">Delete</button>
       </div></li>`;
   }).join('') + '</ul>';
 }
@@ -317,10 +301,11 @@ $('infList').addEventListener('click', e => {
   const id = b.dataset.id, act = b.dataset.infact;
   if (act === 'edit') { openInfForm(id); }
   else if (act === 'del') {
-    if (confirmDelInf === id) {
-      data.influences = data.influences.filter(x => x.id !== id);
-      confirmDelInf = null; renderInfluences(); scheduleSave();
-    } else { confirmDelInf = id; renderInfluences(); }
+    const inf = data.influences.find(x => x.id === id);
+    WoodshedAsk('Delete ' + inf.artist + '?', 'Your notes on them go too.', 'Delete player').then(yes => {
+      if (!yes) return;
+      data.influences = data.influences.filter(x => x.id !== id); renderInfluences(); scheduleSave();
+    });
   }
 });
 
@@ -344,7 +329,7 @@ function openInfForm(id) {
        <label class="ctl"><span>Tags, separated by commas</span><input type="text" id="infTags" value="${esc((inf.tags || []).join(', '))}" placeholder="blues, phrasing, strat" autocomplete="off"></label>
        <div><p class="ctl-label" style="margin:0 0 7px">Songs to listen to</p><div id="songRows">${songRows}</div>
          <button class="btn sm" id="addSongBtn" type="button">Add another song</button></div>
-       <div class="row"><button class="go" id="infSaveBtn" type="button">Save</button><button class="btn" id="infCancelBtn" type="button">Cancel</button></div>
+       <div class="row"><button class="btn" id="infCancelBtn" type="button">Cancel</button><button class="go sm" id="infSaveBtn" type="button">Save</button></div>
      </div>`;
   if (!f.open) f.showModal();
   $('addSongBtn').onclick = () => {
@@ -394,9 +379,9 @@ function saveInfForm() {
 }
 $('addInfBtn').onclick = () => openInfForm('__new__');
 $('suggestBtn').onclick = () => {
-  openCoach({
+  WoodshedCoach.open({
     identity: identitySummary(),
-    prefill: 'Look at my repertoire, resource library, and recent sessions — propose 3 influences I clearly orbit, with why, and ask before adding them to my sound identity.',
+    ask: { label: 'Suggest players I might like', prompt: 'Look at my repertoire, resource library, and recent sessions — propose 3 influences I clearly orbit, with why, and ask before adding them to my sound identity.' },
   });
 };
 
@@ -407,7 +392,6 @@ $('suggestBtn').onclick = () => {
   renderAxes();
   renderTonewords();
   renderInfluences();
-  if (window.Stats && typeof Stats.activity === 'function') Stats.activity('identity');
 })();
 </script>
 </body>

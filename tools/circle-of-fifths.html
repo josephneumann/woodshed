@@ -9,6 +9,7 @@
 <script>(function(){try{var t=localStorage.getItem('theme');if(t==='dark'||(!t&&matchMedia('(prefers-color-scheme:dark)').matches))document.documentElement.classList.add('dark');}catch(e){}})();</script>
 <script src="header.js" defer></script>
 <script src="audio.js"></script>
+<script src="drums.js"></script>
 <script src="stats.js"></script>
 <script src="neck.js"></script>
 <style>
@@ -17,10 +18,10 @@
     --on-lamp:light-dark(var(--ink),var(--bg));
   }
   /* ---- the circle: as tall as the screen allows, the lamp on the key you are in ---- */
-  .key{flex:1;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:24px clamp(28px,4vw,72px);align-items:center;padding:8px var(--gut) 0}
-  #wheel{display:block;width:min(56vw,calc(100svh - var(--hdr) - 56px));min-width:300px;overflow:visible;border-radius:50%;user-select:none}
+  .key{flex:1;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:24px clamp(28px,4*var(--vw),72px);align-items:center;padding:8px var(--gut) 0}
+  #wheel{display:block;width:min(56*var(--vw),calc(100svh - var(--hdr) - 56px));min-width:300px;overflow:visible;border-radius:50%;user-select:none}
   #wheel:focus-visible{outline:1px solid currentColor;outline-offset:2px}
-  #wheel text,#inputWheel text,#loopRing text{text-anchor:middle;dominant-baseline:central;pointer-events:none;fill:var(--ink)}
+  #wheel text,#loopRing text{text-anchor:middle;dominant-baseline:central;pointer-events:none;fill:var(--ink)}
   .rim,.spoke{fill:none;stroke:var(--hair)}
   .rim.out{stroke:color-mix(in srgb,var(--ink) 48%,transparent)}
   .home{fill:color-mix(in srgb,var(--ink) 12%,transparent);stroke:color-mix(in srgb,var(--ink) 48%,transparent)}
@@ -32,14 +33,14 @@
   #wheel .min{font-size:18px;font-weight:460}
   #wheel .rn{font-size:13px;font-weight:460}
   #wheel .far{fill:var(--muted)}
-  #wheel .tonic,#inputWheel .tonic,#loopRing text.live{fill:var(--on-lamp)}
+  #wheel .tonic,#loopRing text.live{fill:var(--on-lamp)}
   #wheel .name{font-size:88px;font-weight:var(--w-display);letter-spacing:-.045em}
   #wheel .mode{font-size:21px}
   .overlay{fill:none;stroke:var(--ink);stroke-linecap:round;pointer-events:none}
   .overlay.axis{stroke-dasharray:5 6}
   #wheel .axis-name{font-size:12px}
 
-  .info h2{font-weight:var(--w-display);font-size:clamp(1.75rem,2.7vw,2.5rem);line-height:1.08;letter-spacing:-.03em;margin:0 0 10px}
+  .info h2{font-weight:var(--w-display);font-size:clamp(1.75rem,2.7*var(--vw),2.5rem);line-height:1.08;letter-spacing:-.03em;margin:0 0 10px}
   .info p{margin:0;line-height:1.45}
   .chords{display:grid;grid-template:repeat(4,auto)/1fr 1fr;grid-auto-flow:column;column-gap:28px;margin:22px 0 20px}
   .chords button{display:flex;align-items:baseline;gap:4px;min-height:50px;padding:8px 0;border:0;border-bottom:1px solid var(--hair);background:none;color:inherit;font-size:1.5rem;font-weight:var(--w-display);letter-spacing:-.02em;text-align:left;cursor:pointer}
@@ -50,21 +51,24 @@
   .info .dock{margin:24px 0 0;gap:14px 20px}
   .info .seg button{padding:0 12px}
 
-  /* ---- write a progression: two circles down the left, the words on the right ---- */
-  .bench{display:grid;grid-template-columns:300px minmax(0,1fr);gap:28px clamp(28px,4vw,64px);align-items:start}
+  /* ---- write a progression: the loop on the left, the chords on the right ---- */
+  .bench{display:grid;grid-template-columns:300px minmax(0,1fr);gap:28px clamp(28px,4*var(--vw),64px);align-items:start}
   .page .between{margin-bottom:20px}
   .page .between h2{margin:0}
-  .bench+.bench{margin-top:clamp(32px,4vw,56px)}
   .bench:has(.loopwrap[hidden]){grid-template-columns:minmax(0,1fr)}
   .bench svg{display:block;width:100%;height:auto}
   .cap{margin:12px 0 0;font-size:.9375rem;line-height:1.45;color:var(--muted)}
   .strip{display:flex;flex-wrap:wrap;gap:4px;min-height:98px}
   .strip>p{align-self:center;margin:0;max-width:44ch;font-size:1.1875rem;line-height:1.45}
-  .pchip{flex:1 0 64px;display:flex;flex-direction:column;border-radius:var(--r);background:color-mix(in srgb,var(--ink) 11%,transparent);overflow:hidden}
+  .pchip{flex:1 0 84px;display:flex;flex-direction:column;border-radius:var(--r);background:color-mix(in srgb,var(--ink) 11%,transparent);overflow:hidden}
   .pchip button{padding:10px 12px;border:0;background:none;color:inherit;text-align:left;cursor:pointer}
   .pchip button:hover{background:color-mix(in srgb,var(--ink) 10%,transparent)}
   .pchip button:focus-visible{outline-offset:-4px}
   .pc-x{flex:1;font-size:1.375rem;font-weight:var(--w-display);line-height:1.15;letter-spacing:-.02em}
+  .pchip{position:relative}
+  .pchip .pc-out{position:absolute;top:0;right:0;width:36px;height:36px;padding:9px;opacity:.6}
+  .pc-out svg{display:block;stroke:currentColor;stroke-width:1.75;stroke-linecap:round}
+  .pchip .pc-out:hover,.pchip .pc-out:focus-visible{opacity:1}
   .pc-x small{display:block;margin-bottom:3px;font-size:.9375rem;letter-spacing:0}
   .pchip .pdur{min-height:36px;padding-block:4px 8px;font-size:.9375rem;white-space:nowrap}
   .pchip.on{background:var(--lamp);color:var(--on-lamp)}
@@ -73,25 +77,20 @@
   .nexthints .seg button{min-height:36px}
   .nexthints:empty{display:none}
   .bench .dock{margin:20px 0 0}
-  .bench .slider{min-width:150px}
+  .bench .slider{min-width:170px}
+  .bench output{min-width:4.2em;white-space:nowrap}
   .lr-arc{fill:color-mix(in srgb,var(--ink) 13%,var(--bg));stroke:var(--bg);stroke-width:2;cursor:pointer}
   .lr-arc:hover{fill:color-mix(in srgb,var(--ink) 22%,var(--bg))}
   .lr-arc.accent{fill:color-mix(in srgb,var(--ink) 32%,var(--bg))}
   .lr-arc.live{fill:var(--lamp)}
   .lr-tick{stroke:var(--hair)}.lr-tick.bar{stroke:var(--muted)}
   #lrNeedle{stroke:var(--ink);fill:var(--ink)}
-  #lrHub{fill:var(--bg);stroke:var(--field-line);cursor:pointer}
-  #lrHub:hover{stroke:currentColor}
-  #loopRing .face{fill:var(--ink);pointer-events:none}
-  #loopRing.playing .f-play,#loopRing:not(.playing) .f-stop{display:none}
-  .pals{display:grid;gap:24px}
+  #lrHub{fill:var(--bg);stroke:var(--field-line)}
+  .pals{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:24px clamp(24px,3*var(--vw),48px);margin-top:clamp(28px,3*var(--vw),44px)}
   .pals h3{margin-bottom:10px}
   .pals .rn{color:var(--muted)}
   .pals .chip{min-height:46px}
-  #inputWheel text{font-size:11px;font-weight:460}
-  #inputWheel .iw-min{font-size:9px}
-  #inputWheel .iw-key{font-size:24px;font-weight:var(--w-display);letter-spacing:-.03em}
-  .presets{margin-top:clamp(32px,4vw,56px)}
+  .presets{margin-bottom:clamp(24px,2.6*var(--vw),36px)}.presets .cap:empty{display:none}
 
   /* ---- the same key on the neck ---- */
   #shapes{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:28px 24px}
@@ -112,19 +111,11 @@
   .dm-name{fill:var(--ink);stroke:var(--bg);stroke-width:6;paint-order:stroke;font:480 16px var(--font-ui);text-anchor:middle;dominant-baseline:central}
   #degRule{margin-top:20px}
 
-  /* ---- the Instructor in the room ---- */
-  .cowriter summary{display:flex;align-items:center;list-style:none;cursor:pointer;font-weight:560;font-size:1.375rem;letter-spacing:-.01em}
-  .cowriter summary::-webkit-details-marker{display:none}
-  .cowriter summary::after{content:"";width:.42em;height:.42em;margin-left:.6em;border:solid currentColor;border-width:0 .1em .1em 0;transform:rotate(-45deg)}
-  .cowriter[open] summary::after{transform:rotate(45deg) translate(-.1em,-.1em)}
-  .cowriter .chips{margin:18px 0}
-  #coachFullPage{height:min(600px,72vh);min-height:420px;display:flex;border-radius:var(--r-dock);overflow:hidden;box-shadow:0 0 0 1px var(--line)}
-
-  @media(max-width:1020px){
+  @container(max-width:1020px){
     .key{grid-template-columns:minmax(0,1fr);justify-items:center;gap:20px}
     .key .circle{order:-1}
     .info{width:100%}
-    #wheel{width:min(calc(100vw - 20px),720px)}
+    #wheel{width:min(100cqi - 20px,720px)}
     #wheel .min{font-size:20px}#wheel .rn{font-size:16px}
     .bench{grid-template-columns:minmax(0,1fr)}
     .bench .round-box{max-width:300px;margin-inline:auto}
@@ -152,7 +143,7 @@
         <div class="ctl"><span>On the circle</span><div class="seg" id="labels" role="group" aria-label="On the circle">
           <button data-l="name" class="sel">Names</button><button data-l="roman">Numerals</button><button data-l="both">Both</button><button data-l="keysig">Signatures</button></div></div>
         <div class="ctl"><span>Lay over it</span><div class="seg" id="overlays" role="group" aria-label="Lay over it">
-          <button id="ovGravity">Pull towards home</button><button id="ovMirror">Mirror</button></div></div>
+          <button id="ovGravity">Pull toward home</button><button id="ovMirror">Mirror</button></div></div>
       </div>
     </div>
     <div class="circle"><svg id="wheel" viewBox="0 0 480 480" tabindex="0" role="application" aria-label="Circle of fifths. Left and right arrows move round it, up for major, down for minor."></svg></div>
@@ -162,33 +153,29 @@
 <div class="page">
   <section>
     <div class="between"><h2>Write a progression</h2><button class="btn sm" id="progClear">Clear it</button></div>
+    <div class="presets"><h3>Start from one you know</h3><div class="chips" id="presets"></div><p class="cap" id="presetSong" role="status"></p></div>
     <div class="bench">
       <div class="loopwrap round-box"><div id="loopRing"></div>
-        <p class="cap">Drag along a chord to stretch it, tap to hear it, double-tap to accent it. Scroll over the ring to change the tempo.</p></div>
+        <p class="cap">Drag along a chord to stretch it, tap to hear it, double-tap to accent it.</p></div>
       <div>
         <div class="strip" id="progStrip"></div>
         <div class="nexthints" id="nextHints"></div>
         <div class="dock">
-          <button class="go" id="progPlay" style="margin-left:0">Play</button>
-          <label class="tog"><input type="checkbox" id="progLoop"> Loop</label>
-          <label class="tog"><input type="checkbox" id="progDrums"> Drums</label>
-          <label class="ctl drum"><span>Feel</span><select id="drPat"><option value="straight">Straight</option><option value="swing">Swing</option></select></label>
-          <label class="ctl drum"><span>Drum volume</span><span class="slider"><input type="range" id="drVol" min="0" max="100" value="25"></span></label>
-          <label class="ctl"><span>Beats a minute</span><span class="slider"><input type="range" id="progTempo" min="50" max="170" value="100"><output id="tempoVal">100</output></span></label>
+          <button class="go" id="progPlay" data-main style="margin-left:0">Play</button>
+          <label class="ctl"><span>Tempo</span><span class="slider"><input type="range" id="progTempo" min="50" max="170" value="100"><output id="tempoVal"></output></span></label>
+          <div class="ctl"><span>Drums</span><div class="seg" id="drPat" role="group" aria-label="Drums"><button data-v="">Off</button><button data-v="straight">Straight</button><button data-v="swing">Swing</button></div></div>
+          <label class="ctl"><span>Drum volume</span><span class="slider"><input type="range" id="drVol" min="0" max="100" value="25"></span></label>
+          <label class="tog"><input type="checkbox" id="progLoop"> Keep going round</label>
           <label class="tog"><input type="checkbox" id="clickTrack"> Click</label>
           <button class="btn push" id="progMidi">Save as MIDI</button>
         </div>
       </div>
     </div>
-    <div class="bench">
-      <div class="round-box"><div id="inputWheel"></div><p class="cap">Tap a chord to add it. Major chords are on the outside, minor inside.</p></div>
-      <div class="pals">
-        <div><h3>In the key</h3><div class="chips" id="palDia"></div></div>
-        <div><h3>Lead into another chord</h3><div class="chips" id="palSec"></div></div>
-        <div><h3>Borrowed colour</h3><div class="chips" id="palBor"></div></div>
-      </div>
+    <div class="pals">
+      <div><h3>In the key</h3><div class="chips" id="palDia"></div></div>
+      <div><h3>Lead into another chord</h3><div class="chips" id="palSec"></div></div>
+      <div><h3>Borrowed color</h3><div class="chips" id="palBor"></div></div>
     </div>
-    <div class="presets"><h3>Or start from one you know</h3><div class="chips" id="presets"></div><p class="cap" id="presetSong" role="status"></p></div>
   </section>
 
   <section>
@@ -208,24 +195,22 @@
   </section>
 
   <section>
-    <details class="cowriter" id="cowriter" open>
-      <summary>Write it with the Instructor</summary>
-      <div class="chips">
-        <button class="chip cw" data-p="finish">Finish it</button>
-        <button class="chip cw" data-p="bridge">Write a bridge</button>
-        <button class="chip cw" data-p="darker">Make it darker</button>
-        <button class="chip cw" data-p="jazz">Jazz it up</button>
-        <button class="chip cw" data-p="melody">Suggest melodies</button>
-        <button class="chip cw" data-p="feel">Strumming and feel</button>
-        <button class="chip cw" data-p="vibe">Songs like this</button>
-      </div>
-      <div id="coachFullPage"></div>
-    </details>
+    <h2>Write it with the Instructor</h2>
+    <p class="note">It sees your key and the progression as it stands.</p>
+    <div class="chips">
+      <button class="chip cw" data-p="finish">Finish it</button>
+      <button class="chip cw" data-p="bridge">Write a bridge</button>
+      <button class="chip cw" data-p="darker">Make it darker</button>
+      <button class="chip cw" data-p="jazz">Jazz it up</button>
+      <button class="chip cw" data-p="melody">Suggest melodies</button>
+      <button class="chip cw" data-p="feel">Strumming and feel</button>
+      <button class="chip cw" data-p="vibe">Songs like this</button>
+    </div>
   </section>
 
   <section class="cols">
-    <div class="note"><h2>Reading the circle</h2><p>The chords of a key sit together in one slice: I, IV and V on the outside, with ii, iii and vi just inside them. Only vii° falls outside it.</p><p>Keys next to each other share all but one note, which is why moving to a neighbour sounds smooth.</p><p>Change key at any time and your progression moves with you.</p></div>
-    <div class="note"><h2>The two overlays</h2><p><b>Pull towards home</b> shows how chords lead back to I: iii to vi to ii to V to I, with IV leaning in.</p><p><b>Mirror</b> reflects each chord across the line between I and V, and swaps major for minor. Point at a chord to see its reflection. This is negative harmony.</p></div>
+    <div class="note"><h2>Reading the circle</h2><p>The chords of a key sit together in one slice: I, IV and V on the outside, with ii, iii and vi just inside them. Only vii° falls outside it.</p><p>Keys next to each other share all but one note, which is why moving to a neighbor sounds smooth.</p><p>Change key at any time and your progression moves with you.</p></div>
+    <div class="note"><h2>The two overlays</h2><p><b>Pull toward home</b> shows how chords lead back to I: iii to vi to ii to V to I, with IV leaning in.</p><p><b>Mirror</b> reflects each chord across the line between I and V, and swaps major for minor. Point at a chord to see its reflection. This is negative harmony.</p></div>
   </section>
 </div>
 </main>
@@ -233,55 +218,6 @@
 const $=id=>document.getElementById(id);
 const TOOL_ID='circle-of-fifths';
 
-// ==== Woodshed drum engine (inline module — identical in target-tone-trainer.html & circle-of-fifths.html) ====
-// WebAudio kit on the shared ac() context. Lookahead scheduler (setInterval + audio-clock; no per-hit setTimeout).
-// Drums.start(bpm,pattern,bars,t0?) · Drums.stop() · Drums.setVol(v) · Drums.events(bpm,pattern,bars)
-const Drums=(function(){
-  const LOOK=0.12, TICK=25;                       // schedule 120ms ahead every 25ms
-  let master=null, timer=null, vol=0.25, running=false;
-  let bpm=100, pattern='straight', bars=1, barDur=0, t0=0, next=0;   // next = index into the virtual infinite event stream
-  function barEvents(pat){                          // one bar as beat-fractions (0..4) → drum; times never accumulated
-    const e=[];
-    if(pat==='swing'){                              // jazz: ride/hat swung 2:1, kick light 1&3, snare(brush) quiet 2&4
-      for(let b=0;b<4;b++){ e.push({beat:b,drum:'hat',vel:0.5}); e.push({beat:b+2/3,drum:'hat',vel:0.32}); } // "and" at 2/3 beat → 2:1
-      e.push({beat:0,drum:'kick',vel:0.7}); e.push({beat:2,drum:'kick',vel:0.6});
-      e.push({beat:1,drum:'snare',vel:0.28}); e.push({beat:3,drum:'snare',vel:0.28});
-      return e;
-    }
-    for(let b=0;b<4;b++){ e.push({beat:b,drum:'hat',vel:0.5}); e.push({beat:b+0.5,drum:'hat',vel:0.4}); } // even 8ths
-    e.push({beat:0,drum:'kick',vel:0.9}); e.push({beat:2,drum:'kick',vel:0.9});
-    e.push({beat:1,drum:'snare',vel:0.8}); e.push({beat:3,drum:'snare',vel:0.8});
-    return e;
-  }
-  function events(bpmv,pat,barsv){                  // pure: absolute times; bar N start = N*barDur (no drift)
-    const bd=60/bpmv, out=[], be=barEvents(pat).slice().sort((a,b)=>a.beat-b.beat);
-    for(let bar=0;bar<barsv;bar++){ const barStart=bar*4*bd; for(const ev of be) out.push({t:barStart+ev.beat*bd,drum:ev.drum,vel:ev.vel}); }
-    return out.sort((a,b)=>a.t-b.t);
-  }
-  function kick(a,t,vel){ const o=a.createOscillator(),g=a.createGain(); o.type='sine'; o.frequency.setValueAtTime(150,t); o.frequency.exponentialRampToValueAtTime(50,t+0.12); g.gain.setValueAtTime(vel,t); g.gain.exponentialRampToValueAtTime(0.001,t+0.16); o.connect(g).connect(master); o.start(t); o.stop(t+0.18); }
-  function noiseBuf(a,dur){ const n=Math.max(1,(a.sampleRate*dur)|0),b=a.createBuffer(1,n,a.sampleRate),d=b.getChannelData(0); for(let i=0;i<n;i++)d[i]=Math.random()*2-1; return b; }
-  function snare(a,t,vel){ const s=a.createBufferSource(); s.buffer=noiseBuf(a,0.2); const bp=a.createBiquadFilter(); bp.type='bandpass'; bp.frequency.value=1800; bp.Q.value=0.7; const g=a.createGain(); g.gain.setValueAtTime(vel,t); g.gain.exponentialRampToValueAtTime(0.001,t+0.14); s.connect(bp).connect(g).connect(master); s.start(t); s.stop(t+0.2);
-    const o=a.createOscillator(),og=a.createGain(); o.type='triangle'; o.frequency.value=180; og.gain.setValueAtTime(vel*0.3,t); og.gain.exponentialRampToValueAtTime(0.001,t+0.06); o.connect(og).connect(master); o.start(t); o.stop(t+0.08); }
-  function hat(a,t,vel){ const s=a.createBufferSource(); s.buffer=noiseBuf(a,0.05); const hp=a.createBiquadFilter(); hp.type='highpass'; hp.frequency.value=7000; const g=a.createGain(); g.gain.setValueAtTime(vel*0.5,t); g.gain.exponentialRampToValueAtTime(0.001,t+0.04); s.connect(hp).connect(g).connect(master); s.start(t); s.stop(t+0.06); }
-  const HIT={kick,snare,hat};
-  function scheduler(a){                             // emit each event exactly once via monotonic `next` (no window-boundary doubles)
-    const now=a.currentTime, horizon=now+LOOK, loopDur=bars*4*barDur, be=events(bpm,pattern,bars);
-    while(true){ const cycle=Math.floor(next/be.length), i=next%be.length, t=t0+cycle*loopDur+be[i].t;
-      if(t>=horizon) break;
-      if(t>=now-0.05) (HIT[be[i].drum]||hat)(a,Math.max(t,now),be[i].vel*vol);
-      next++;
-    }
-  }
-  function start(bpmv,pat,barsv,startAt){ stop(); const a=ac(); if(a.resume)a.resume();
-    bpm=bpmv; pattern=pat; bars=barsv||1; barDur=60/bpm; running=true;
-    master=a.createGain(); master.gain.value=1; master.connect(a.destination);
-    t0=(startAt!=null?startAt:a.currentTime+0.06); next=0;
-    scheduler(a); timer=setInterval(()=>{ if(running)scheduler(a); },TICK);
-  }
-  function stop(){ running=false; if(timer){clearInterval(timer);timer=null;} if(master){try{master.disconnect()}catch(e){}master=null;} }
-  function setVol(v){ vol=Math.max(0,Math.min(1,v)); }
-  return {start,stop,setVol,events,isRunning:()=>running};
-})();
 const N_SHARP=['C','C♯','D','D♯','E','F','F♯','G','G♯','A','A♯','B'];
 const N_FLAT =['C','D♭','D','E♭','E','F','G♭','G','A♭','A','B♭','B'];
 const SHARP_ORDER=['F♯','C♯','G♯','D♯','A♯','E♯','B♯'];
@@ -359,7 +295,7 @@ function savePrefs(){
   Stats.setPref(TOOL_ID,'selMode',selMode);
   Stats.setPref(TOOL_ID,'labelMode',labelMode);
   Stats.setPref(TOOL_ID,'tempo',tempo);
-  Stats.setPref(TOOL_ID,'loop',loop);
+  Stats.setPref(TOOL_ID,'goRound',loop);
   Stats.setPref(TOOL_ID,'prog',JSON.stringify(prog));
 }
 
@@ -532,49 +468,6 @@ function setActivePreset(i){
 function clearActivePreset(){ setActivePreset(-1); }
 
 function palHTML(arr){ return arr.map(([lbl,semis,q])=>`<button class="chip pal" data-semis="${semis}" data-q="${q}" data-lbl="${lbl}"><span class="rn">${lbl}</span> ${chordNameL((tonicPc()+semis)%12,q,lbl)}</button>`).join(''); }
-// forward roman-numeral namer for the input wheel (semis above tonic + quality)
-function romanOf(semis,q){
-  const s=((semis%12)+12)%12;
-  const NM={0:'I',1:'♭II',2:'II',3:'♭III',4:'III',5:'IV',6:'♯IV',7:'V',8:'♭VI',9:'VI',10:'♭VII',11:'VII'};
-  let base=NM[s]||'I';
-  if(q==='min'||q==='min7'||q==='dim'||q==='dim7'||q==='m7b5')base=base.replace(/[IV]+/,m=>m.toLowerCase());
-  const suf=q==='dom7'?'7':q==='maj7'?'maj7':q==='min7'?'7':q==='dim'?'°':q==='dim7'?'°7':q==='m7b5'?'ø7':'';
-  return base+suf;
-}
-// a compact clickable circle of fifths — its own input device; a click APPENDS
-// that key's chord to the progression (diatonic chords keep their true quality)
-function buildInputWheel(){
-  const host=$('inputWheel');
-  const CX=100,CY=100, OUT=[70,98,84], INN=[42,70,56];
-  const pol=(r,d)=>{const a=(d-90)*Math.PI/180;return [CX+r*Math.cos(a),CY+r*Math.sin(a)];};
-  const sec=(r0,r1,a0,a1)=>{const[x0,y0]=pol(r1,a0),[x1,y1]=pol(r1,a1),[x2,y2]=pol(r0,a1),[x3,y3]=pol(r0,a0);
-    const f=n=>n.toFixed(1);return `M${f(x0)} ${f(y0)} A${r1} ${r1} 0 0 1 ${f(x1)} ${f(y1)} L${f(x2)} ${f(y2)} A${r0} ${r0} 0 0 0 ${f(x3)} ${f(y3)} Z`;};
-  const dia=diatonic(selPos,selMode);
-  const diaByRoot={}; dia.forEach(c=>{ (diaByRoot[c.root]=diaByRoot[c.root]||[]).push(c); });
-  const MAJQ=['maj','maj7','dom7'], MINQ=['min','min7','dim','dim7','m7b5'];
-  let g=[OUT[1],INN[1],INN[0]].map((r,i)=>`<circle class="rim${i?'':' out'}" cx="${CX}" cy="${CY}" r="${r}"/>`).join('');
-  g+=`<path class="home" d="${sec(INN[0],OUT[1],-45,45)}"/><circle class="lit" cx="${CX}" cy="${CY-(selMode==='maj'?OUT:INN)[2]}" r="${selMode==='maj'?12:11}"/>`;
-  for(let i=0;i<12;i++){
-    const slot=((i-selPos)%12+12)%12, ai=slot*30, a0=ai-15, a1=ai+15;
-    [['maj',OUT,majRoot(i)],['min',INN,minRoot(i)]].forEach(([ring,R,pc])=>{
-      const hit=(diaByRoot[pc]||[]).find(c=>(ring==='maj'?MAJQ:MINQ).includes(c.q));
-      const isTonic=(pc===tonicPc()&&((selMode==='maj')===(ring==='maj')));
-      const [lx,ly]=pol(R[2],ai);
-      const lbl=hit?hit.name:pcName(pc,KEYS[selPos].sig<0)+(ring==='min'?'m':'');
-      g+=`<path class="iw-seg seg-hit" data-pc="${pc}" data-ring="${ring}" d="${sec(R[0],R[1],a0,a1)}"/>`;
-      g+=`<text class="iw-${ring}${isTonic?' tonic':''}" x="${lx.toFixed(1)}" y="${ly.toFixed(1)}">${lbl}</text>`;
-    });
-  }
-  g+=`<text class="iw-key" x="${CX}" y="${CY-4}">${selMode==='maj'?KEYS[selPos].maj:KEYS[selPos].min.slice(0,-1)}</text><text x="${CX}" y="${CY+15}">${selMode==='maj'?'major':'minor'}</text>`;
-  host.innerHTML=`<svg viewBox="0 0 200 200" role="group" aria-label="Tap a chord to add it">${g}</svg>`;
-  host.querySelectorAll('.iw-seg').forEach(el=>el.addEventListener('click',()=>{
-    const pc=+el.dataset.pc, ring=el.dataset.ring;
-    const hit=(diaByRoot[pc]||[]).find(c=>(ring==='maj'?MAJQ:MINQ).includes(c.q));
-    if(hit){ appendChord(hit.rn,((hit.root-tonicPc())%12+12)%12,hit.q); return; }
-    const q=ring==='maj'?'maj':'min', semis=((pc-tonicPc())%12+12)%12;
-    appendChord(romanOf(semis,q),semis,q);
-  }));
-}
 function renderPalettes(dia){
   $('palDia').innerHTML = palHTML(dia.map(c=>[c.rn,(c.root-tonicPc()+12)%12,c.q]));
   const ex=extras(selMode);
@@ -582,7 +475,6 @@ function renderPalettes(dia){
   $('palBor').innerHTML = palHTML(ex.bor);
   curPresets=presets(selMode);
   $('presets').innerHTML = curPresets.map((p,i)=>`<button class="chip preset" data-i="${i}" aria-pressed="false">${p.n}</button>`).join('');
-  buildInputWheel();
   // re-apply active state after re-render
   if(activePreset>=0 && activePreset<curPresets.length) setActivePreset(activePreset);
 }
@@ -591,6 +483,7 @@ function renderPalettes(dia){
 let prog=[];
 // restore progression from prefs
 try{ const saved=Stats.getPref(TOOL_ID,'prog',null); if(saved){ const arr=JSON.parse(saved); if(Array.isArray(arr))prog=arr; } }catch(e){}
+if(!prog.length) prog=[[0,'I'],[5,'IV'],[7,'V'],[0,'I']].map(([semis,rn])=>selMode==='maj'?{label:rn,semis,q:'maj',beats:4}:{label:rn.toLowerCase(),semis,q:'min',beats:4});
 
 // ---- per-chord durations: whole / half / quarter (+ a 2-bar hold) ----
 // beats per chord; blocks stretch with their length so the strip reads as rhythm
@@ -599,8 +492,8 @@ const beatsOf=c=>{const b=+c.beats;return Number.isFinite(b)&&b>=1&&b<=64?Math.r
 const durName=b=>b%4===0?(b/4)+(b===4?' bar':' bars'):b+(b===1?' beat':' beats');
 function renderProg(){
   $('progStrip').innerHTML = prog.length
-    ? prog.map((c,i)=>{const b=beatsOf(c),name=chordNameL((tonicPc()+c.semis)%12,c.q,c.label);return `<div class="pchip" data-i="${i}" style="flex-grow:${b}"><button class="pc-x" aria-label="Remove ${name}"><small>${c.label}</small>${name}</button><button class="pdur" data-i="${i}" aria-label="${name} lasts ${durName(b)}. Change it">${durName(b)}</button></div>`;}).join('')
-    : '<p>Tap a chord on the circle below to begin, or start from one you know.</p>';
+    ? prog.map((c,i)=>{const b=beatsOf(c),name=chordNameL((tonicPc()+c.semis)%12,c.q,c.label);return `<div class="pchip" data-i="${i}" style="flex-grow:${b}"><button class="pc-x" aria-label="Hear ${name}"><small>${c.label}</small>${name}</button><button class="pc-out" aria-label="Remove ${name}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg></button><button class="pdur" data-i="${i}" aria-label="${name} lasts ${durName(b)}. Change it">${durName(b)}</button></div>`;}).join('')
+    : '<p>Tap a chord below to begin, or start from one you know.</p>';
   $('progClear').hidden=!prog.length;
   $('progPlay').disabled=$('progMidi').disabled=!prog.length;
   buildLoopRing();
@@ -630,7 +523,7 @@ function nextChordHints(){
   const top=Object.values(counts).sort((a,b)=>b.n-a.n).slice(0,3);
   let picks, lead;
   if(hintMode==='spicy'){
-    // adventurous: the top target's own secondary dominant + borrowed colour
+    // adventurous: the top target's own secondary dominant + borrowed color
     picks=[]; const seen=new Set([key(last)]);
     if(top[0]){ const t=top[0].c, v7={label:'V7/'+t.label,semis:(t.semis+7)%12,q:'dom7'};
       if(!seen.has(key(v7))){picks.push(v7);seen.add(key(v7));} }
@@ -680,19 +573,19 @@ function scheduleClickTrack(a, startAbs, beatDur){
 }
 
 // progression playback
-let pPlaying=false, pRaf=0, pBus=null, pStart=0, tempo=Stats.getPref(TOOL_ID,'tempo',100), loop=Stats.getPref(TOOL_ID,'loop',false);
+let pPlaying=false, pRaf=0, pBus=null, pStart=0, tempo=Stats.getPref(TOOL_ID,'tempo',100), loop=Stats.getPref(TOOL_ID,'goRound',true);
 // restore tempo + loop + drum controls to the UI
-(function(){ $('progTempo').value=tempo; $('tempoVal').textContent=tempo;
-    const dp=Stats.getPref(TOOL_ID,'drPat',null); if(dp)$('drPat').value=dp;
+function showTempo(){ $('progTempo').value=tempo; $('tempoVal').textContent=tempo+' bpm'; }
+(function(){ showTempo();
   const dv=Stats.getPref(TOOL_ID,'drVol',null); if(dv!==null)$('drVol').value=dv;
 })();
-let drumsOn=Stats.getPref(TOOL_ID,'drums',false);
+let drumsOn=Stats.getPref(TOOL_ID,'drums',false), feel=Stats.getPref(TOOL_ID,'drPat','straight');
 function showTransport(){
-  $('progLoop').checked=!!loop; $('progDrums').checked=!!drumsOn;
-  document.querySelectorAll('.drum').forEach(el=>el.hidden=!drumsOn);
+  $('progLoop').checked=!!loop; $('drVol').disabled=!drumsOn;
+  $('drPat').querySelectorAll('button').forEach(b=>{ const on=b.dataset.v===(drumsOn?feel:''); b.classList.toggle('sel',on); b.setAttribute('aria-pressed',on); });
 }
 showTransport();
-function setPlayFace(){ $('progPlay').textContent=pPlaying?'Stop':'Play'; $('progPlay').classList.toggle('live',pPlaying); $('loopRing').classList.toggle('playing',pPlaying); }
+function setPlayFace(){ $('progPlay').textContent=pPlaying?'Stop':'Play'; $('progPlay').classList.toggle('live',pPlaying); }
 function stopProg(){ pPlaying=false; Drums.stop(); if(pBus){try{pBus.disconnect()}catch(e){}pBus=null;} cancelAnimationFrame(pRaf); document.querySelectorAll('#progStrip .pchip').forEach(e=>e.classList.remove('on')); restRing(); setPlayFace(); }
 const beatDurS=()=>60/tempo;
 const progBeats=()=>prog.reduce((a,c)=>a+beatsOf(c),0);   // total beats in the loop
@@ -729,7 +622,7 @@ function animateProg(a){ const bd=beatDurS(); const chips=[...document.querySele
     pRaf=requestAnimationFrame(tick); };
   pRaf=requestAnimationFrame(tick); }
 function playProg(){ if(!prog.length)return; stopProg(); const a=ac(); if(a.resume)a.resume(); pBus=a.createGain(); pBus.connect(a.destination); pPlaying=true; setPlayFace(); scheduleProg(a); // scheduleProg sets pStart on the shared audio clock
-  if(drumsOn){ Drums.setVol(+$('drVol').value/100); Drums.start(tempo,$('drPat').value,1,pStart); } // drums lock to pStart at the same tempo; loop with the internal pointer
+  if(drumsOn){ Drums.setVol(+$('drVol').value/100); Drums.start(tempo,feel,1,pStart); } // drums lock to pStart at the same tempo; loop with the internal pointer
   animateProg(a); Stats.activity(TOOL_ID); }
 
 // ---- MIDI export: the progression as a type-0 Standard MIDI File ----
@@ -784,24 +677,16 @@ function progAsText(){
 }
 const CW_PROMPTS={
   finish:()=>progAsText()+" Suggest 2-3 ways to FINISH or extend this progression. For each: the roman numerals + the actual chords in this key, WHY it works (function + voice-leading in one line), and which famous song makes the same move. Terse — this is a writing room, not a lecture.",
-  bridge:()=>progAsText()+" Write me a BRIDGE: a contrasting 4-8 bar section. Start away from the tonic, pull one borrowed or secondary-dominant colour, and land on a chord that sets up the return. Give romans + real chords + beats per chord so I can punch it straight into the builder. One alternative flavour after.",
+  bridge:()=>progAsText()+" Write me a BRIDGE: a contrasting 4-8 bar section. Start away from the tonic, pull one borrowed or secondary-dominant color, and land on a chord that sets up the return. Give romans + real chords + beats per chord so I can punch it straight into the builder. One alternative flavour after.",
   darker:()=>progAsText()+" Make it DARKER without changing key: minor-mixture swaps (iv, bVI, bIII...), a rotation that starts on the vi, or one substitution per chord. Show the altered progression with real chords, and say what each swap does emotionally in a few words.",
   jazz:()=>progAsText()+" JAZZ IT UP: extend triads to 7ths/9ths where they'll sit well on guitar, insert a secondary ii-V in front of one target, and offer one tritone substitution. Real chord names + which barre/drop shapes to grab. Keep it playable, not a theory flex.",
   melody:()=>progAsText()+" Give me 3 MELODY SEEDS over these changes: short motifs (4-8 notes each) described as scale degrees AND as frets on the B and high-E strings, each targeting a chord tone on the strong beats. Different character each (stepwise / arpeggiated / rhythmic hook).",
   feel:()=>progAsText()+" Prescribe the GROOVE: a strumming or picking pattern (with counting, e.g. 'D  D-U  -U-D'), the right feel (straight/swing/16ths), a tempo check, and how to voice the chords (open vs barre, where on the neck) for this style. One tightening drill if my rhythm wobbles.",
   vibe:()=>progAsText()+" NAME THE VIBE: which well-known songs share this progression or its bones, what genre conventions it implies (tone, tempo, dynamics), and ONE thing I could change to make it mine instead of theirs.",
 };
-document.querySelectorAll('.cw').forEach(b=>b.addEventListener('click',()=>{
-  const mk=CW_PROMPTS[b.dataset.p]; if(!mk)return;
-  $('cowriter').open=true;
-  if(window.WoodshedCoach&&WoodshedCoach.open)WoodshedCoach.open({prefill:mk(),autosend:true});
-}));
+document.querySelectorAll('.cw').forEach(b=>b.onclick=()=>WoodshedCoach.open({ask:{label:b.textContent,prompt:CW_PROMPTS[b.dataset.p]()}}));
 
-// ==== THE LOOP RING: the progression as a spinning wheel — arcs are holds,
-// a radar needle is "now", the center is the transport. Tap center to play,
-// tap an arc to hear that chord (or hot-swap the highlight while running),
-// scroll anywhere on the ring to nudge tempo. Beat ticks ring the outside;
-// bar ticks are heavier. The kick pulses the hub when drums groove. ====
+// ==== the loop ring: each arc is as long as its chord is held, the needle is now ====
 const LR={CX:130,CY:130,R0:78,R1:114,TICK:120};
 function lrArc(r0,r1,a0,a1){
   // degenerate/full-circle safe sector
@@ -831,7 +716,6 @@ function buildLoopRing(){
   // the needle (rotated per frame) + hub transport
   g+=`<g id="lrNeedle" style="visibility:hidden"><line x1="${LR.CX}" y1="${LR.CY-30}" x2="${LR.CX}" y2="${LR.CY-LR.R1-2}"/><circle cx="${LR.CX}" cy="${LR.CY-LR.R1-4}" r="3"/></g>`;
   g+=`<circle id="lrHub" cx="${LR.CX}" cy="${LR.CY}" r="30"/>`;
-  g+=`<polygon class="face f-play" points="${LR.CX-6},${LR.CY-10} ${LR.CX+11},${LR.CY} ${LR.CX-6},${LR.CY+10}"/><rect class="face f-stop" x="${LR.CX-8}" y="${LR.CY-8}" width="16" height="16" rx="2"/>`;
   host.innerHTML=`<svg viewBox="0 0 260 260" role="group" aria-label="The progression as a loop">${g}</svg>`;
   // arc gestures (Patterning/OP-Z school):
   //   tap        = hear the chord
@@ -862,13 +746,6 @@ function buildLoopRing(){
       if(pPlaying)playProg();
     });
   });
-  const hub=host.querySelector('#lrHub');
-  if(hub)hub.addEventListener('click',()=>{ pPlaying?stopProg():playProg(); });
-  host.querySelector('svg').addEventListener('wheel',e=>{ e.preventDefault();
-    tempo=Math.max(50,Math.min(170,tempo+(e.deltaY<0?2:-2)));
-    $('progTempo').value=tempo; $('tempoVal').textContent=tempo; savePrefs();
-    if(pPlaying)playProg();
-  },{passive:false});
 }
 // per-frame: rotate the needle, light the live arc, thump the hub on the beat
 function restRing(){ const n=$('lrNeedle'); if(!n)return; n.style.visibility='hidden'; $('loopRing').querySelectorAll('.live').forEach(e=>e.classList.remove('live')); }
@@ -973,7 +850,8 @@ function dmPlay(str,fret,q,root){
 function dmChipClick(ch){
   const rn=ch.dataset.rn;
   dmPlay(ch.dataset.str,ch.dataset.fret,ch.dataset.q,+ch.dataset.root);
-  if(!dmDrill||!dmDrill.target)return;
+  if(!dmDrill||!dmDrill.target||dmDrill.answered)return;
+  dmDrill.answered=true;
   const ok=rn===dmDrill.target;
   Stats.record(TOOL_ID,{correct:ok,key:'deg:'+(dmDrill.qMode||selMode)+':'+dmDrill.target});
   const judge=(el,k)=>{ el.classList.remove('ghost','tone','root'); el.classList.add(k); };
@@ -990,6 +868,7 @@ $('degMap').addEventListener('keydown',e=>{ const ch=e.target.closest('.dm-chip'
 function dmNextQuestion(){
   // mixed-mode: half the questions flip to the parallel-position minor (or major),
   // so the snugger minor lattice gets drilled even when the wheel sits on a major key
+  dmDrill.answered=false;
   dmDrill.qMode=Math.random()<0.5?'maj':'min';
   const dia=diatonic(selPos,dmDrill.qMode);
   const pool=dia.filter(c=>c.rn!==dia[0].rn);             // never ask the tonic — it's the anchor
@@ -1019,7 +898,7 @@ $('dmDrill').addEventListener('click',()=>{
   let v=Stats.getPref(TOOL_ID,'neckView','shapes');
   function apply(view){ v=view;
     $('shapes').hidden=view!=='shapes'; $('neckMap').hidden=view!=='map';
-    document.querySelectorAll('#neckView button').forEach(b=>b.classList.toggle('sel',b.dataset.v===view));
+    document.querySelectorAll('#neckView button').forEach(b=>{b.classList.toggle('sel',b.dataset.v===view);b.setAttribute('aria-pressed',b.dataset.v===view);});
     Stats.setPref(TOOL_ID,'neckView',view);
   }
   document.querySelectorAll('#neckView button').forEach(b=>b.addEventListener('click',()=>apply(b.dataset.v)));
@@ -1037,7 +916,7 @@ $('related').addEventListener('click',e=>{ const b=e.target.closest('button'); i
 ['palDia','palSec','palBor'].forEach(id=>$(id).addEventListener('click',e=>{ const b=e.target.closest('.pal'); if(!b)return; appendChord(b.dataset.lbl,+b.dataset.semis,b.dataset.q); }));
 $('presets').addEventListener('click',e=>{ const b=e.target.closest('.preset'); if(!b)return;
   const i=+b.dataset.i; prog=curPresets[i].c.map(([label,semis,q,beats])=>({label,semis,q,beats:beats||4}));
-  if(curPresets[i].bpm){ tempo=curPresets[i].bpm; $('progTempo').value=tempo; $('tempoVal').textContent=tempo; }
+  if(curPresets[i].bpm){ tempo=curPresets[i].bpm; showTempo(); }
   stopProg(); setActivePreset(i); renderProg(); });
 $('progStrip').addEventListener('click',e=>{ const b=e.target.closest('.pchip'); if(!b)return;
   const d=e.target.closest('.pdur');
@@ -1046,21 +925,20 @@ $('progStrip').addEventListener('click',e=>{ const b=e.target.closest('.pchip');
     c.beats=DUR_CYCLE[(DUR_CYCLE.indexOf(beatsOf(c))+1)%DUR_CYCLE.length];
     clearActivePreset(); renderProg(); if(pPlaying)playProg(); return;
   }
+  if(!e.target.closest('.pc-out')){ const c=prog[+b.dataset.i]; if(!pPlaying)playChord((tonicPc()+c.semis)%12,c.q); return; }
   prog.splice(+b.dataset.i,1); stopProg(); clearActivePreset(); renderProg(); });
 $('progPlay').onclick=()=>{ pPlaying?stopProg():playProg(); };
 function clearProg(){ prog=[]; stopProg(); clearActivePreset(); renderProg(); }
 $('progClear').onclick=clearProg;
 $('progLoop').onclick=()=>{ loop=!loop; showTransport(); savePrefs(); };
-$('progDrums').onclick=()=>{ drumsOn=!drumsOn; Stats.setPref(TOOL_ID,'drums',drumsOn);
-  if(!drumsOn){ Drums.stop(); }
-  else{ if(!loop){ loop=true; savePrefs(); } // drums imply a looping groove — default loop on
-        if(pPlaying){ Drums.setVol(+$('drVol').value/100); Drums.start(tempo,$('drPat').value,1,ac().currentTime+0.06); } }
-  showTransport(); };
-$('drPat').onchange=()=>{ Stats.setPref(TOOL_ID,'drPat',$('drPat').value); if(drumsOn&&pPlaying){ Drums.start(tempo,$('drPat').value,1,ac().currentTime+0.06); } };
+$('drPat').onclick=e=>{ const b=e.target.closest('button'); if(!b)return;
+  drumsOn=!!b.dataset.v; if(drumsOn)feel=b.dataset.v;
+  Stats.setPref(TOOL_ID,'drums',drumsOn); Stats.setPref(TOOL_ID,'drPat',feel); showTransport();
+  if(pPlaying)playProg(); };
 $('drVol').oninput=e=>{ Drums.setVol(+e.target.value/100); };
 $('drVol').onchange=e=>{ Stats.setPref(TOOL_ID,'drVol',+e.target.value); };
-$('progTempo').oninput=e=>{ $('tempoVal').textContent=+e.target.value; }; // display only while dragging
-$('progTempo').onchange=e=>{ tempo=+e.target.value; $('tempoVal').textContent=tempo; savePrefs(); if(pPlaying) playProg(); };
+$('progTempo').oninput=e=>{ $('tempoVal').textContent=e.target.value+' bpm'; }; // display only while dragging
+$('progTempo').onchange=e=>{ tempo=+e.target.value; showTempo(); savePrefs(); if(pPlaying) playProg(); };
 $('playTonic').onclick=playTonic; $('playCad').onclick=playCadence; $('playScale').onclick=playScale;
 document.querySelectorAll('#labels button').forEach(b=>b.onclick=()=>{
   document.querySelectorAll('#labels button').forEach(x=>x.classList.remove('sel'));

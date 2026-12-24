@@ -12,11 +12,12 @@
 <script src="audio.js"></script>
 <script src="stats.js"></script>
 <script src="neck.js"></script>
+<script src="triad-shapes.js"></script>
 <style>
   /* the chord's name, its three shapes on the neck, one key per shape */
   .modes{padding:6px var(--gut) 0}
-  .top{flex:1 0 auto;display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px 40px;padding:clamp(14px,2.4vw,32px) var(--gut) clamp(18px,2.2vw,30px)}
-  .top h2{margin:0;font-weight:var(--w-display);font-size:clamp(3rem,7.4vw,6.75rem);line-height:.98;letter-spacing:-.04em;word-spacing:.05em}
+  .top{flex:0 0 auto;display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px 40px;padding:clamp(14px,2.4*var(--vw),32px) var(--gut) clamp(18px,2.2*var(--vw),30px)}
+  .top h2{margin:0;font-weight:var(--w-display);font-size:clamp(3rem,7.4*var(--vw),6.75rem);line-height:.98;letter-spacing:-.04em;word-spacing:.05em}
   .top p{margin:12px 0 0;min-height:1.5em;font-size:1.1875rem;line-height:1.35}
   .top .go{min-height:58px;padding:0 34px;font-size:1.125rem}
   .top .btn{min-height:58px;padding:0 24px;border-radius:99px}
@@ -27,7 +28,7 @@
   .shape-name{fill:var(--ink);stroke:var(--bg);stroke-width:6;paint-order:stroke;font:500 16px var(--font-ui);text-anchor:middle;dominant-baseline:central}
   .shape-name.dim{opacity:.4}
   .reply{padding:18px var(--gut) 0}
-  .answers button{flex:1 1 0;min-height:84px;padding:10px;font-size:clamp(1.1875rem,2.2vw,1.75rem);line-height:1.1;word-spacing:.22em}
+  .answers button{flex:1 1 0;min-height:84px;padding:10px;font-size:clamp(1.1875rem,2.2*var(--vw),1.75rem);line-height:1.1;word-spacing:.22em}
   .answers button small{display:block;margin-top:7px;font-size:1rem;font-weight:480;letter-spacing:0;word-spacing:0}
   .answers.name button{word-spacing:0}
   .answers button:disabled:not(.right):not(.wrong){opacity:.5}
@@ -57,7 +58,7 @@
   </div>
   <div class="neck"><svg id="board" role="img" aria-label="Fretboard, high string on top"></svg></div>
   <div class="reply"><div class="answers" id="choices"></div></div>
-  <div class="dock">
+  <div class="dock" id="dock">
     <div class="ctl" id="rootWrap"><span>Root</span><div class="seg" id="root" role="group" aria-label="Root"></div></div>
     <div class="ctl" id="qualWrap"><span>Chord</span><div class="seg" id="quality" role="group" aria-label="Chord"></div></div>
     <div class="ctl" id="setWrap"><span>Strings</span><div class="seg" id="stringset" role="group" aria-label="Strings"></div></div>
@@ -66,12 +67,11 @@
       <div class="stat"><b id="sAcc">0%</b><span>Right</span></div>
       <div class="stat"><b id="sStreak">0</b><span>In a row</span></div>
     </div>
-    <label class="tog"><input type="checkbox" id="audio" checked> Sound</label>
-  </div>
+      </div>
 </section>
 <div class="page"><section class="cols">
-  <div class="note"><h2>What changes</h2><p>All three shapes hold the same three notes. Only the lowest one changes: the root, then the 3rd, then the 5th.</p><p><b>Practise it:</b> stay on one chord and slide between the shapes without stopping. Then pick two chords and move to the nearest shape of the next one.</p></div>
-  <div><h2>On the neck</h2><div class="legend"><span><i class="root"></i>R, root</span><span><i class="third"></i>3, third</span><span><i class="fifth"></i>5, fifth</span></div><p class="note" id="hist" style="margin-top:20px"></p></div>
+  <div class="note"><h2>What changes</h2><p>All three shapes hold the same three notes. Only the lowest one changes: the root, then the 3rd, then the 5th.</p><p><b>Practice it:</b> stay on one chord and slide between the shapes without stopping. Then pick two chords and move to the nearest shape of the next one.</p></div>
+  <p class="note" id="hist"></p>
 </section></div>
 </main>
 <script>
@@ -88,11 +88,6 @@ let mode='explore',rootPC=0,quality='maj',stringset='3,4,5',curInvs=[];
 function choices(id,items,onPick){$(id).innerHTML=items.map(([v,l])=>`<button data-v="${v}">${l}</button>`).join('');$(id).onclick=e=>{const b=e.target.closest('button');if(b)onPick(b.dataset.v);};}
 function mark(id,v){[...$(id).children].forEach(b=>{const on=b.dataset.v===String(v);b.classList.toggle('sel',on);b.setAttribute('aria-pressed',on);});}
 function degLabel(iv){return ({0:'R',3:'♭3',4:'3',6:'♭5',7:'5',8:'♯5'})[iv]||'?';}
-function lowestFret(str,pc,minF){for(let f=minF;f<=MAXF;f++)if((OPEN_SEMI[str]+f)%12===pc)return f;return -1;}
-function noteFret(str,pc,nearFret){let best=-1,bd=99;for(let f=0;f<=MAXF;f++){if((OPEN_SEMI[str]+f)%12===pc){const d=Math.abs(f-nearFret);if(d<bd){bd=d;best=f;}}}return best;}
-function voicing(strings,ints,inv,minF){const order=[[0,1,2],[1,2,0],[2,0,1]][inv];const pcs=order.map(o=>(rootPC+ints[o])%12);const lo=lowestFret(strings[0],pcs[0],minF);if(lo<0)return null;const mid=noteFret(strings[1],pcs[1],lo);const hi=noteFret(strings[2],pcs[2],mid);if(mid<0||hi<0)return null;return [{str:strings[0],fret:lo,iv:ints[order[0]]},{str:strings[1],fret:mid,iv:ints[order[1]]},{str:strings[2],fret:hi,iv:ints[order[2]]}];}
-function allInversions(strings,ints){const out=[];let minF=0;for(let inv=0;inv<3;inv++){const v=voicing(strings,ints,inv,minF);if(v){out.push({inv,notes:v});minF=Math.min(...v.map(n=>n.fret))+1;}}return out;}
-
 const neck=Neck.make({from:0,to:MAXF});
 $('board').setAttribute('viewBox',neck.viewBox);
 // groups: [{notes,tag}]; active: Set of 'string,fret' now sounding
@@ -104,89 +99,73 @@ function drawBoard(groups,showLabels,active){
     const on=lit(g),state=active?(on?' on':' dim'):'';
     under+=`<polygon class="hull${state}" points="${g.notes.map(n=>neck.x(n.fret)+','+neck.y(n.str)).join(' ')}"/>`;
     dots+=g.notes.map(n=>{const now=active&&active.has(n.str+','+n.fret);return neck.dot(n.str,n.fret,{kind:kind(n.iv),label:showLabels?degLabel(n.iv):'',r:now?21:18,cls:now?'ring playing':on?'':'dim'});}).join('');
-    if(g.tag){const low=g.notes[0].str,x=g.notes.reduce((a,n)=>a+neck.x(n.fret),0)/3,y=low>0?neck.y(low)+neck.gap*1.5:neck.y(g.notes[2].str)-neck.gap*1.5;tags+=`<text class="shape-name${on?'':' dim'}" x="${x}" y="${y}">${g.tag}</text>`;}
+    if(g.tag){const low=g.notes[0].str,x=Math.max(neck.x(1)+12,g.notes.reduce((a,n)=>a+neck.x(n.fret),0)/3),y=low>0?neck.y(low)+neck.gap*1.5:neck.y(g.notes[2].str)-neck.gap*1.5;tags+=`<text class="shape-name${on?'':' dim'}" x="${x}" y="${y}">${g.tag}</text>`;}
   });
   $('board').innerHTML=neck.board()+under+tags+dots;
 }
-function bringIntoView(notes){Neck.show($('board'),neck,notes[1].fret);}
+// centre on the whole shape, not on one of its notes
+function bringIntoView(notes){const f=notes.map(n=>n.fret);Neck.show($('board'),neck,Math.round((Math.min(...f)+Math.max(...f))/2));}
 let curGroups=[],curShowLabels=true;
 function show(groups,showLabels){curGroups=groups;curShowLabels=showLabels;drawBoard(groups,showLabels,null);}
+// everything still to sound; quiet() drops it, so two chords never play over each other
+let timers=[],running=false;const PLAY_TIME=2.5;
+function later(fn,s){timers.push(setTimeout(fn,s*1000));}
+function quiet(){timers.forEach(clearTimeout);timers=[];stopTones();running=false;hearLabel();drawBoard(curGroups,curShowLabels,null);}
 // play a voicing: arpeggiate low→high (each lights), then all together
 function playVoicing(notes){
   const sorted=[...notes].sort((a,b)=>(OPEN_MIDI[a.str]+a.fret)-(OPEN_MIDI[b.str]+b.fret));
   let t=0.05;const step=0.34;
   sorted.forEach((n,i)=>{tone(OPEN_MIDI[n.str]+n.fret,t,step*0.95,0.26);lightAfter(t,new Set([n.str+','+n.fret]),step*0.95);t+=step;});
   t+=0.12;const allSet=new Set(notes.map(n=>n.str+','+n.fret));sorted.forEach(n=>tone(OPEN_MIDI[n.str]+n.fret,t,1.3,0.2));lightAfter(t,allSet,1.3);
-  return t+1.3;
 }
-function lightAfter(start,set,hold){setTimeout(()=>{drawBoard(curGroups,curShowLabels,set);setTimeout(()=>drawBoard(curGroups,curShowLabels,null),hold*1000);},start*1000);}
+function lightAfter(start,set,hold){later(()=>drawBoard(curGroups,curShowLabels,set),start);later(()=>drawBoard(curGroups,curShowLabels,null),start+hold);}
 
-function title(text){$('chordName').textContent=NOTES[rootPC]+' '+QUALS[quality];$('hint').textContent=text;}
+const toneName=iv=>chordNames(rootPC,QUAL[quality])[QUAL[quality].indexOf(iv)];
+function title(text){$('chordName').textContent=toneName(0)+' '+QUALS[quality];$('hint').textContent=text;}
 function syncControls(){mark('root',rootPC);mark('quality',quality);mark('stringset',stringset);}
 function explore(){
   const strings=stringset.split(',').map(Number),ints=QUAL[quality];
-  curInvs=allInversions(strings,ints);
+  curInvs=triadShapes(rootPC,ints,strings);
   syncControls();
   show(curInvs.map(g=>({notes:g.notes,tag:INVNAMES[g.inv]})),true);
-  title('Three shapes on the '+SETS[stringset][1]);
+  title('Three shapes on the '+SETS[stringset][1]+'. R is the root, 3 the third, 5 the fifth.');
   $('choices').innerHTML='';$('choices').className='answers';
-  INVNAMES.forEach((n,i)=>{const g=curInvs[i],b=document.createElement('button');
-    b.innerHTML=(g?g.notes.map(x=>NOTES[(OPEN_SEMI[x.str]+x.fret)%12]).join(' '):'Past fret 15')+`<small>${n}</small>`;
-    b.disabled=!g;b.onclick=()=>hearInv(i);$('choices').appendChild(b);});
-  if(curInvs[0])bringIntoView(curInvs[0].notes);
-  Stats.activity(TOOL);
+  INVNAMES.forEach((n,i)=>{const g=curInvs.find(v=>v.inv===i),b=document.createElement('button');
+    b.innerHTML=g.notes.map(x=>toneName(x.iv)).join(' ')+`<small>${n}</small>`;
+    b.onclick=()=>hearInv(g);$('choices').appendChild(b);});
+  bringIntoView(curInvs[0].notes);
   savePrefs();
 }
-function hearInv(i){if(curInvs[i]){bringIntoView(curInvs[i].notes);playVoicing(curInvs[i].notes);}}
-function hearAll(){let i=0;(function next(){if(i>=curInvs.length)return;bringIntoView(curInvs[i].notes);const dur=playVoicing(curInvs[i++].notes);setTimeout(next,(dur+0.15)*1000);})();}
+function hearInv(g){quiet();Stats.activity(TOOL);bringIntoView(g.notes);playVoicing(g.notes);}
+function hearAll(){
+  if(running)return quiet();
+  quiet();Stats.activity(TOOL);running=true;hearLabel();
+  let at=0;curInvs.forEach(g=>{later(()=>{bringIntoView(g.notes);playVoicing(g.notes);},at);at+=PLAY_TIME+0.15;});
+  later(()=>{running=false;hearLabel();},at);
+}
+function hearLabel(){$('hearAll').textContent=running?'Stop':'Hear all three';$('hearAll').classList.toggle('live',running);}
 
 // --- quiz ---
 let cur=null,count=0,correct=0,streak=0,qStart=0;
 
-// Bounded newQuiz: try up to MAX_RETRY random combos; fall back to C maj / root pos / top-3 strings.
-const QUIZ_SETS=['3,4,5','2,3,4','1,2,3','0,1,2'];
-const QUIZ_QUALS=['maj','min','dim','aug'];
-const MAX_RETRY=24;
-const FALLBACK={rootPC:0,qk:'maj',ss:'3,4,5'};
-
+const pickOne=a=>a[Math.floor(Math.random()*a.length)];
+let asked=null; // from ?item=: the chord and inversion to ask about first
 function newQuiz(){
-  let foundRootPC=FALLBACK.rootPC,foundQk=FALLBACK.qk,foundSs=FALLBACK.ss,foundInvs=null;
-  // first try a random combo, bound retries so we never hang
-  for(let attempt=0;attempt<MAX_RETRY;attempt++){
-    const tryRoot=Math.floor(Math.random()*12);
-    const tryQk=QUIZ_QUALS[Math.floor(Math.random()*4)];
-    const trySs=QUIZ_SETS[Math.floor(Math.random()*QUIZ_SETS.length)];
-    // temporarily update rootPC to compute voicings
-    const savedRoot=rootPC; rootPC=tryRoot;
-    const tryStrings=trySs.split(',').map(Number);
-    const tryInts=QUAL[tryQk];
-    const tryInvs=allInversions(tryStrings,tryInts);
-    rootPC=savedRoot;
-    if(tryInvs.length>0){foundRootPC=tryRoot;foundQk=tryQk;foundSs=trySs;foundInvs=tryInvs;break;}
-  }
-  // if all retries failed, use fallback combo (C maj on top-3 strings always has voicings)
-  if(!foundInvs){
-    rootPC=FALLBACK.rootPC;
-    const fbStrings=FALLBACK.ss.split(',').map(Number);
-    rootPC=FALLBACK.rootPC;
-    foundInvs=allInversions(fbStrings,QUAL[FALLBACK.qk]);
-    foundRootPC=FALLBACK.rootPC;foundQk=FALLBACK.qk;foundSs=FALLBACK.ss;
-  }
-
-  rootPC=foundRootPC;
-  quality=foundQk;
-  stringset=foundSs;
-
-  const pick=foundInvs[Math.floor(Math.random()*foundInvs.length)];
-  cur={answer:INVNAMES[pick.inv],notes:pick.notes,qk:foundQk,inv:INVNAMES[pick.inv]};
+  quiet();
+  rootPC=Math.floor(Math.random()*12);
+  quality=asked?asked.quality:pickOne(Object.keys(QUALS));
+  stringset=pickOne(Object.keys(SETS));
+  const shapes=triadShapes(rootPC,QUAL[quality],stringset.split(',').map(Number));
+  const pick=asked?shapes.find(v=>v.inv===asked.inv):pickOne(shapes);
+  asked=null;
+  cur={answer:INVNAMES[pick.inv],notes:pick.notes,qk:quality,inv:INVNAMES[pick.inv]};
   show([{notes:pick.notes}],false);
   bringIntoView(pick.notes);
   title('Which inversion is it? It is on the '+SETS[stringset][1]+'.');
   $('newq').textContent='Skip';$('newq').className='btn';
   const ch=$('choices');ch.innerHTML='';ch.className='answers name';INVNAMES.forEach(n=>{const b=document.createElement('button');b.textContent=n;b.onclick=()=>ansQuiz(n,b);ch.appendChild(b);});
   qStart=Date.now();
-  setTimeout(()=>playVoicing(pick.notes),200);
-  Stats.setPref(TOOL,'mode',mode); // persist mode only — don't clobber Explore prefs with quiz-randomized values
+  playVoicing(pick.notes);
 }
 
 function ansQuiz(name,btn){
@@ -197,8 +176,8 @@ function ansQuiz(name,btn){
   $('hint').textContent=(ok?'Yes, ':'No, it is ')+cur.answer.toLowerCase()+'. The lowest note is the '+['root','3rd','5th'][INVNAMES.indexOf(cur.answer)]+'.';
   $('newq').textContent='Next chord';$('newq').className='go';
   count++;if(ok){correct++;streak++;}else streak=0;
-  $('sCount').textContent=count;$('sAcc').textContent=Math.round(correct/count*100)+'%';$('sStreak').textContent=streak;
-  show([{notes:cur.notes}],true);setTimeout(()=>playVoicing(cur.notes),250);
+  $('dock').hidden=$('quizStats').hidden=false;$('sCount').textContent=count;$('sAcc').textContent=Math.round(correct/count*100)+'%';$('sStreak').textContent=streak;
+  quiet();show([{notes:cur.notes}],true);playVoicing(cur.notes);
   // record to stats
   const ms=Date.now()-qStart;
   const statKey=cur.qk+':'+cur.inv;
@@ -213,7 +192,7 @@ function renderHist(){
   if(!t.answered){el.textContent='';return;}
   let html=`<b>Quiz, last 30 days:</b> ${t.answered} answered, ${Math.round(t.correct/t.answered*100)}% right, best run ${t.bestStreak}.`;
   const weak=Stats.weakKeys(TOOL,{min:4,worst:3,days:30});
-  if(weak.length)html+=' Weakest: '+weak.map(w=>{const [q,inv]=w.key.split(':');return `${QUALS[q]||q} in ${inv} (${Math.round(w.acc*100)}%)`;}).join(', ')+'.';
+  if(weak.length)html+=' Weakest: '+weak.map(w=>{const [q,inv]=w.key.split(':');return `${QUALS[q]||q} in ${String(inv).toLowerCase()} (${Math.round(w.acc*100)}%)`;}).join(', ')+'.';
   el.innerHTML=html;
 }
 
@@ -222,30 +201,28 @@ function savePrefs(){
   Stats.setPref(TOOL,'rootPC',rootPC);
   Stats.setPref(TOOL,'quality',quality);
   Stats.setPref(TOOL,'stringset',stringset);
-  Stats.setPref(TOOL,'mode',mode);
 }
 function loadPrefs(){
   rootPC=Stats.getPref(TOOL,'rootPC',0);
   quality=Stats.getPref(TOOL,'quality','maj');
   stringset=Stats.getPref(TOOL,'stringset','3,4,5');
-  const m=Stats.getPref(TOOL,'mode','explore');
-  // set mode button visual
-  document.querySelectorAll('#mode button').forEach(b=>{b.classList.toggle('sel',b.dataset.m===m);});
-  return m;
 }
 
-function showMode(){const quiz=mode==='quiz';$('quizBar').hidden=$('quizStats').hidden=!quiz;['exploreBar','rootWrap','qualWrap','setWrap'].forEach(id=>$(id).hidden=quiz);}
-function setMode(m){mode=m;showMode();Stats.setPref(TOOL,'mode',mode);if(m==='explore'){loadPrefs();explore();}else newQuiz();}
-document.querySelectorAll('#mode button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#mode button').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');setMode(b.dataset.m);});
-choices('root',NOTES.map((n,i)=>[i,n]),v=>{rootPC=+v;explore();});
-choices('quality',Object.entries(QUALS).map(([k,n])=>[k,n[0].toUpperCase()+n.slice(1)]),v=>{quality=v;explore();});
-choices('stringset',Object.entries(SETS).map(([k,n])=>[k,n[0]]),v=>{stringset=v;explore();});
-$('newq').onclick=newQuiz;$('replayQ').onclick=()=>cur&&playVoicing(cur.notes);
+function showMode(){const quiz=mode==='quiz';$('quizBar').hidden=!quiz;$('quizStats').hidden=!quiz||!count;$('dock').hidden=quiz&&!count;['exploreBar','rootWrap','qualWrap','setWrap'].forEach(id=>$(id).hidden=quiz);}
+function setMode(m){quiet();mode=m;document.querySelectorAll('#mode button').forEach(b=>{b.classList.toggle('sel',b.dataset.m===m);b.setAttribute('aria-pressed',b.dataset.m===m);});showMode();if(m==='explore'){loadPrefs();explore();}else newQuiz();}
+document.querySelectorAll('#mode button').forEach(b=>b.onclick=()=>setMode(b.dataset.m));
+choices('root',FLAT_NAMES.map((n,i)=>[i,i===6?'F♯':n]),v=>{rootPC=+v;quiet();explore();});
+choices('quality',Object.entries(QUALS).map(([k,n])=>[k,n[0].toUpperCase()+n.slice(1)]),v=>{quality=v;quiet();explore();});
+choices('stringset',Object.entries(SETS).map(([k,n])=>[k,n[0]]),v=>{stringset=v;quiet();explore();});
+$('newq').onclick=newQuiz;$('replayQ').onclick=()=>{if(cur){quiet();playVoicing(cur.notes);}};
 $('hearAll').onclick=hearAll;
 
-// init: restore prefs, then start in the saved mode
-mode=loadPrefs()==='quiz'?'quiz':'explore';showMode();renderHist();
-if(mode==='quiz')newQuiz();else explore();
+// opened from a list of what to work on: ?item=min:1st inversion
+const item=(new URLSearchParams(location.search).get('item')||'').split(':');
+if(QUALS[item[0]]&&INVNAMES.includes(item[1]))asked={quality:item[0],inv:INVNAMES.indexOf(item[1])};
+// the quiz plays a chord, so it waits for a press: every visit opens on Explore
+loadPrefs();renderHist();setMode('explore');Stats.open(TOOL);
+if(asked){quality=asked.quality;explore();$('hint').textContent='You are working on the '+INVNAMES[asked.inv]+'. Look at it here, then take the quiz.';$('hearAll').textContent='Start the quiz';$('hearAll').onclick=()=>{$('hearAll').onclick=hearAll;hearLabel();setMode('quiz');};}
 </script>
 </body>
 </html>

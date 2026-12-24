@@ -9,18 +9,19 @@
 <script>(function(){try{var t=localStorage.getItem('theme');if(t==='dark'||(!t&&matchMedia('(prefers-color-scheme:dark)').matches))document.documentElement.classList.add('dark');}catch(e){}})();</script>
 <script src="stats.js"></script>
 <script src="header.js" defer></script>
+<script src="theory.js"></script>
 <script src="pitch.js"></script>
 <style>
   /* the target is a lit band across the mist; your string is a line that climbs to it */
   .top{display:flex;align-items:flex-start;gap:12px 40px;flex-wrap:wrap;padding:10px var(--gut) 0}
-  .live{display:flex;gap:clamp(24px,4vw,64px)}
-  .read b{display:block;font-weight:var(--w-display);font-size:clamp(4rem,8vw,7rem);line-height:.95;letter-spacing:-.045em;min-width:2.3ch}
+  .live{display:flex;gap:clamp(24px,4*var(--vw),64px)}
+  .read b{display:block;font-weight:var(--w-display);font-size:clamp(4rem,8*var(--vw),7rem);line-height:.95;letter-spacing:-.045em;min-width:2.3ch}
   .read span{display:block;margin-top:8px;font-size:1.0625rem;color:var(--muted)}
   #liveCents{min-width:3.9ch}
-  .said{flex:1 1 300px;max-width:560px;padding-top:14px;min-height:112px}
-  .said h2{margin:0;font-weight:var(--w-display);font-size:clamp(1.75rem,3vw,2.5rem);line-height:1.05;letter-spacing:-.03em}
+  .said{flex:1 1 340px;max-width:640px;padding-top:10px;min-height:126px}
+  .said h2{margin:0;font-weight:var(--w-display);font-size:clamp(1.75rem,3*var(--vw),2.5rem);line-height:1.05;letter-spacing:-.03em}
   .said h2.close{color:var(--accent)}
-  .said p{margin:8px 0 0;font-size:1.0625rem;line-height:1.45}
+  .said p{margin:8px 0 0;font-size:1.3125rem;line-height:1.4;text-wrap:pretty}
   .said h2:empty{display:none}
   .top .go{margin:14px 0 0 auto;min-height:58px;padding:0 34px;font-size:1.125rem}
   .trace{flex:1;position:relative;min-height:300px;margin-top:12px}
@@ -115,11 +116,13 @@ window.BendAnalysis=(function(){
     var cents=samples.map(function(s){return s.cents;});
     var m=mean(cents),tSpan=samples[samples.length-1].t-samples[0].t;
     if(tSpan<=0)return null;
-    var crossings=0,prev=cents[0]-m;
-    for(var i=1;i<cents.length;i++){var cur=cents[i]-m;if((prev<0&&cur>=0)||(prev>0&&cur<=0))crossings++;prev=cur;}
+    var crossings=0,prev=cents[0]-m,at=[];
+    for(var i=1;i<cents.length;i++){var cur=cents[i]-m;if((prev<0&&cur>=0)||(prev>0&&cur<=0)){crossings++;at.push(samples[i].t);}prev=cur;}
+    // how regular the swings are: the spread of their lengths against their average
+    var gaps=at.slice(2).map(function(t,k){return t-at[k];}),even=gaps.length>1&&stddev(gaps)/mean(gaps)<.16;
     var cycles=crossings/2;
     if(cycles<minCycles)return{rateHz:cycles/tSpan,widthCents:ptp(cents),meanCents:m,cycles:cycles,weak:true};
-    return{rateHz:cycles/tSpan,widthCents:ptp(cents),meanCents:m,cycles:cycles,weak:false};
+    return{rateHz:cycles/tSpan,widthCents:ptp(cents),meanCents:m,cycles:cycles,even:even,weak:false};
   }
   return{gradeBend:gradeBend,analyzeVibrato:analyzeVibrato,mean:mean,stddev:stddev};
 })();
@@ -146,34 +149,31 @@ let targetFlashUntil=0;  // when >now, the target band is fully lit (you nailed 
 let inBend=false;        // currently above start note heading up
 let bendSamples=[];      // samples collected during a bend attempt
 
-// ---- populate start-note dropdown E2..E5 ----
-const START_MIN=40, START_MAX=76; // E2..E5
-(function(){
-  const sel=$('startSel');
-  for(let m=START_MIN;m<=START_MAX;m++){
-    const o=document.createElement('option');o.value=m;o.textContent=P.midiToNoteName(m);
-    if(m===55)o.selected=true; // default G3
-    sel.appendChild(o);
-  }
-})();
-let selectedStartMidi=55;
-$('startSel').onchange=e=>{selectedStartMidi=+e.target.value;invite();resetTrace();};
+// ---- where the bend begins: the frets people bend, by string ----
+const saved=Stats.getPref(TOOL,'setup',{});
+const midiOf=v=>{const [str,fret]=v.split(':').map(Number);return midiAt(str,fret);};
+[[3,'G string',5,14],[4,'B string',5,16],[5,'High E string',5,17],[2,'D string',5,12]].forEach(([str,label,lo,hi])=>{
+  const g=document.createElement('optgroup');g.label=label;
+  for(let f=lo;f<=hi;f++)g.append(new Option(label+', fret '+f,str+':'+f));
+  $('startSel').append(g);
+});
+$('startSel').value=saved.start||'3:7';
+let selectedStartMidi=midiOf($('startSel').value);
+function save(){Stats.setPref(TOOL,'setup',{start:$('startSel').value,mode:modeVal,cents:targetCents});}
+$('startSel').onchange=e=>{selectedStartMidi=midiOf(e.target.value);save();invite();resetTrace();};
 
 // ---- controls ----
-document.querySelectorAll('#mode button').forEach(b=>b.onclick=()=>{
-  document.querySelectorAll('#mode button').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');
-  modeVal=b.dataset.m;
-  const vib=modeVal==='vibrato';
+function press(id,on){document.querySelectorAll('#'+id+' button').forEach(b=>{b.classList.toggle('sel',on(b));b.setAttribute('aria-pressed',on(b));});}
+function setMode(m){
+  modeVal=m;const vib=m==='vibrato';press('mode',b=>b.dataset.m===m);
   $('bendWrap').hidden=$('liveBend').hidden=vib;$('liveVib').hidden=!vib;
-  $('rGrade').textContent='';invite();
-  resetTrace();
-});
-document.querySelectorAll('#bendAmt button').forEach(b=>b.onclick=()=>{
-  document.querySelectorAll('#bendAmt button').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');
-  targetCents=+b.dataset.c;invite();draw();
-});
+  $('rGrade').textContent='';invite();resetTrace();
+}
+document.querySelectorAll('#mode button').forEach(b=>b.onclick=()=>{setMode(b.dataset.m);save();});
+function setBend(c){targetCents=c;press('bendAmt',b=>+b.dataset.c===c);invite();draw();}
+document.querySelectorAll('#bendAmt button').forEach(b=>b.onclick=()=>{setBend(+b.dataset.c);save();});
 
-const name=m=>P.midiToNoteName(m);
+const name=m=>showNote(P.midiToNoteName(m).replace(/\d+$/,''));
 function goal(){return modeVal==='vibrato'?'Hold '+name(selectedStartMidi)+' and swing it evenly.':'Play '+name(selectedStartMidi)+', then bend up to '+name(selectedStartMidi+targetCents/100)+' and hold.';}
 function invite(){$('status').textContent=goal();$('status').className='status';}
 function bendLabel(){return targetCents===100?'half step':targetCents===300?'1.5 steps':'full step';}
@@ -235,14 +235,14 @@ function draw(){
 let rafDraw=null;
 function loopDraw(){draw();rafDraw=requestAnimationFrame(loopDraw);}
 
-function resetTrace(){trace=[];bendSamples=[];inBend=false;startMidi=null;draw();
+function resetTrace(){trace=[];saidAt=0;bendSamples=[];inBend=false;startMidi=null;draw();
   $('liveCents').textContent='0';heard();$('vibRate').textContent='0';$('vibWidth').textContent='0';}
 function heard(note){$('liveNote').textContent='cents above '+name(selectedStartMidi)+(note?', hearing '+note:'');}
 
 // ---- frame handler ----
 function onFrame(f){
   if(f.freq==null){return;}
-  heard(f.note);
+  heard(showNote(f.note));
   // lock the start note: first clean frame near the selected start note (within a semitone)
   if(startMidi===null){
     if(Math.abs(f.midi-selectedStartMidi)<=1){startMidi=selectedStartMidi;$('status').textContent=modeVal==='vibrato'?'Got '+name(startMidi)+'. Now swing it.':'Got '+name(startMidi)+'. Now bend up to '+name(startMidi+targetCents/100)+' and hold.';$('status').className='status';}
@@ -306,6 +306,7 @@ function showGrade(g){
   $('attempts').innerHTML=attempts.map(a=>'<li><span class="'+a.cls+'">'+a.said+'</span><span class="main">'+a.text+'</span><span class="muted">'+a.to+'</span></li>').join('');
 }
 
+let saidAt=0;
 // ---- vibrato: analyze the last ~1.2s of trace live ----
 function handleVibrato(){
   const t=trace.length?trace[trace.length-1].t:0;
@@ -315,6 +316,11 @@ function handleVibrato(){
   if(!v)return;
   $('vibRate').textContent=v.weak?'0':v.rateHz.toFixed(1);
   $('vibWidth').textContent=Math.round(v.widthCents);
+  if(v.weak||t-saidAt<.7)return;             // slow enough to read
+  saidAt=t;
+  const slow=v.rateHz<4.5,fast=v.rateHz>6.8,thin=v.widthCents<18,wide=v.widthCents>75;
+  $('rGrade').textContent=v.even?'Even':'Uneven';$('rGrade').className=v.even?'good':'close';
+  $('status').textContent=!v.even?'Let every swing take the same time.':slow?'A little slow. Try five or six swings a second.':fast?'A little fast. Relax the wrist.':thin?'Now make it wider.':wide?'Now make it narrower.':'Good speed, good width. Keep it there.';
 }
 
 // ---- start/stop ----
@@ -353,7 +359,7 @@ window.addEventListener('pagehide',()=>{ if(running)stop(); });
 document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='hidden'&&running)stop(); });
 
 // initial paint
-invite();heard();
+setBend(saved.cents||200);setMode(saved.mode||'bend');
 
 // surface the site-wide mic-input picker in the header (mic.js loads async via header.js)
 (function sp(){ if(window.WoodshedMic)WoodshedMic.showPicker(); else setTimeout(sp,150); })();

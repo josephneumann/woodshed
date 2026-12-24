@@ -9,15 +9,16 @@
 <script>(function(){try{var t=localStorage.getItem('theme');if(t==='dark'||(!t&&matchMedia('(prefers-color-scheme:dark)').matches))document.documentElement.classList.add('dark');}catch(e){}})();</script>
 <script src="header.js" defer></script>
 <script src="stats.js"></script>
+<script src="theory.js"></script>
 <script src="audio.js"></script>
 <script src="neck.js"></script>
 <style>
   /* the chord's name over the neck that makes it; the microphone answers on the right */
-  .top{flex:1 0 auto;display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:24px 48px;padding:clamp(20px,4vw,60px) var(--gut) clamp(18px,2.2vw,30px)}
+  .top{flex:none;display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:24px 48px;padding:clamp(14px,1.6*var(--vw),24px) var(--gut) clamp(18px,2.2*var(--vw),30px)}
   .named{flex:1 1 520px;min-width:0}
-  .chord-name{margin:0;font-weight:var(--w-display);font-size:clamp(4.5rem,11vw,10rem);line-height:.92;letter-spacing:-.045em;overflow-wrap:anywhere}
-  .chord-name.long{font-size:clamp(3.25rem,8vw,7rem)}
-  .chord-name.none{font-size:clamp(2.75rem,6vw,5rem);line-height:1}
+  .chord-name{margin:0;font-weight:var(--w-display);font-size:clamp(4.5rem,11*var(--vw),10rem);line-height:.92;letter-spacing:-.045em;overflow-wrap:anywhere}
+  .chord-name.long{font-size:clamp(3.25rem,8*var(--vw),7rem)}
+  .chord-name.none{font-size:clamp(2.75rem,6*var(--vw),5rem);line-height:1}
   /* every sounding string, low to high, over the part it plays in the chord */
   .parts{display:flex;flex-wrap:wrap;gap:8px 26px;margin:20px 0 0;padding:0;list-style:none}
   .parts:empty{display:none}
@@ -38,8 +39,8 @@
   .mute{stroke:var(--wood-ink);stroke-width:1.6;stroke-linecap:round;pointer-events:none}
   .cursor{fill:none;stroke:var(--ink);stroke-width:1.6;stroke-dasharray:5 4;pointer-events:none}
   .chips .chip{min-width:52px;min-height:46px;justify-content:center;font-size:1.0625rem}
-  @media(max-width:1020px){.named,.listen{flex:1 1 100%}.listen{justify-items:start;text-align:left}#heardExtra{justify-items:start}}
-  @media(max-width:760px){.top{flex:none;padding-top:14px}.listen .go{width:100%}}
+  @container(max-width:1020px){.named,.listen{flex:1 1 100%}.listen{justify-items:start;text-align:left}#heardExtra{justify-items:start}}
+  @media(max-width:760px){.top{padding-top:14px}.listen .go{width:100%}}
 </style>
 </head>
 <body>
@@ -71,7 +72,7 @@
   </div>
 </section>
 <div class="page"><section class="cols">
-  <div class="note"><h2>On the neck</h2><p>Tap a fret to put a finger there, and tap it again to lift it. Each string holds one note.</p><p>Left of the nut, tap a string to switch it between open and muted.</p><p><b>On a keyboard:</b> the arrow keys move, <kbd>Enter</kbd> frets a note and <kbd>Esc</kbd> clears the neck.</p></div>
+  <div class="note"><h2>On the neck</h2><p>Tap a fret to put a finger there, and tap it again to lift it. Each string holds one note.</p><p>Left of the nut, tap a string to switch it between open and muted.</p><p><b>On a keyboard:</b> the arrow keys move and <kbd>Enter</kbd> frets a note.</p></div>
   <div class="note"><h2>With your guitar</h2><p>Give it one clean strum and let it ring. The first time takes a moment, while a 900 KB listening model loads.</p><p>It hears pitches, not strings, so the fingering it shows on the neck is a guess.</p></div>
 </section></div>
 </main>
@@ -227,16 +228,23 @@ const $=id=>document.getElementById(id);
 const TOOL='chord-lab';
 const SHARP=window.ChordId.SHARP;
 
-// Strings low→high: 6th..1st. index 0 = low E. E2 A2 D3 G3 B3 E4.
-const OPEN_MIDI=[40,45,50,55,59,64];
+// OPEN_MIDI, midiAt(), chordNames(), showNote() come from theory.js; string 0 is the low E
 const MAXF=15;
 
 // per-string state: null = muted (X), -1 = open (O), 0..15 = fret number
 let strings=[null,null,null,null,null,null];
 let cursor={str:5,fret:0}; // keyboard cursor (starts high-e nut)
 
-function midiAt(str,fret){ return OPEN_MIDI[str]+fret; }
-function noteName(m){ return SHARP[((m%12)+12)%12]; }
+// how a chord is written: each note on its own letter, ♯ and ♭ as signs
+const sign=t=>String(t).replace(/b(?=\d)/g,'♭').replace(/#/g,'♯');
+function written(c){
+  const root=SHARP.indexOf(c.root), pcs=window.ChordId.TEMPLATES.find(t=>t.q===c.quality).pcs, names=chordNames(root,pcs);
+  const note=pc=>{ const i=pcs.findIndex(iv=>(root+iv)%12===pc); return i<0?showNote(SHARP[pc]):names[i]; };
+  return {name:names[0]+sign(c.quality)+(c.slash?'/'+note(SHARP.indexOf(c.bass)):''),note};
+}
+const noteName=(m,c)=>c?written(c).note(m%12):showNote(SHARP[m%12]);
+// another name is only worth giving if every note in it is being played
+const others=cands=>cands.slice(1).filter(c=>c.coverage===1).map(c=>written(c).name);
 
 // ---- the neck: every dot takes the colour of its part in the chord ----
 const neck=Neck.make({from:0,to:MAXF});
@@ -250,7 +258,7 @@ function drawBoard(){
   strings.forEach((st,s)=>{
     if(st===null){ const x=neck.x(0),y=neck.y(s); marks+=`<path class="mute" d="M${x-6} ${y-6}l12 12M${x+6} ${y-6}l-12 12"/>`; return; }
     const f=Math.max(0,st),m=midiAt(s,f);
-    marks+=neck.dot(s,f,{kind:KIND[partOf(m)]||'tone',label:noteName(m)});
+    marks+=neck.dot(s,f,{kind:KIND[partOf(m)]||'tone',label:noteName(m,chord)});
   });
   if(document.activeElement===$('board')&&$('board').matches(':focus-visible'))
     marks+=`<circle class="cursor" cx="${neck.x(cursor.fret)}" cy="${neck.y(cursor.str)}" r="22"/>`;
@@ -290,18 +298,19 @@ function onVoicingChange(changedStr){
   }
 }
 
-function partsHTML(midis){ return midis.map(m=>{ const p=partOf(m); return `<li${p==='R'?' class="root"':''}>${noteName(m)}${p?`<small>${p==='R'?'root':p}</small>`:''}</li>`; }).join(''); }
+const part=p=>p?`<small>${p==='R'?'root':sign(p)}</small>`:'';
+function partsHTML(midis){ return midis.map(m=>{ const p=partOf(m); return `<li${p==='R'?' class="root"':''}>${noteName(m,chord)}${part(p)}</li>`; }).join(''); }
 function update(){
   const ms=currentMidis();
   const cands=window.ChordId.identify(ms);
   const distinct=new Set(ms.map(m=>((m%12)+12)%12)).size;
   chord=cands[0]||null;
   drawBoard();
-  const name=chord?chord.name:distinct>=2?'No common name':distinct===1?'One note so far':'Fret a chord';
+  const name=chord?written(chord).name:distinct>=2?'No common name':distinct===1?'One note so far':'Fret a chord';
   $('chordName').textContent=name;
   $('chordName').className='chord-name'+(chord?(name.length>5?' long':''):' none');
   $('parts').innerHTML=partsHTML(ms);
-  const also=cands.slice(1,3).map(c=>c.name).join(' or ');
+  const also=others(cands).join(' or ');
   $('under').innerHTML=chord?`Frets ${tabString()}${also?`. Also reads as ${also}`:''}`
     :distinct>=2?'These notes don’t settle on a familiar chord. Try moving one of them.'
     :distinct===1?'Add a different note to make a chord.'
@@ -335,8 +344,6 @@ $('strumBtn').onclick=()=>playSpread(45);
 $('arpBtn').onclick=()=>playSpread(220);
 function clearBoard(){ if(typeof stopTones==='function')stopTones(); strings=[null,null,null,null,null,null]; update(); }
 $('clearBtn').onclick=clearBoard;
-// Esc clears the board from anywhere on the page
-document.addEventListener('keydown',e=>{ if(e.key==='Escape')clearBoard(); });
 
 // ---- quick-shape chips: classic open voicings, low→high (null=muted, -1=open, n=fret) ----
 const SHAPES=[
@@ -371,9 +378,10 @@ $('autoplay').onchange=()=>Stats.setPref(TOOL,'autoplay',$('autoplay').checked);
 
 // ================= MIC — polyphonic "Strum it" =================
 let recording=false, starting=false, recorder=null, recStream=null, recChunks=[], lastHeardMidis=[], recTimer=null;
-const REC_MS=1600;
+const REC_MS=1600, WAIT_MS=8000;       // how long to listen once it starts, and how long to wait for it
+let strumAt=0, watch=null;              // seconds into the recording, and the loop that listens for it
 
-$('micBtn').onclick=()=>{ if(recording||starting)return; startCapture(); };
+$('micBtn').onclick=()=>{ if(recording||starting){ teardownCapture(); setMicStatus('Play a chord on your guitar and see its name.'); } else startCapture(); };
 
 function setMicStatus(msg,cls){ const s=$('micStatus'); s.textContent=msg; s.className='status'+(cls?' '+cls:''); }
 
@@ -393,9 +401,9 @@ function startCapture(){
     recorder.start();
     recording=true;
     $('micBtn').classList.add('live');
-    $('micBtn').textContent='Listening';
-    setMicStatus('Strum once and let it ring.');
-    recTimer=setTimeout(()=>{ recTimer=null; if(recorder&&recorder.state!=='inactive'){ try{recorder.stop();}catch(e){} } }, REC_MS);
+    $('micBtn').textContent='Stop';
+    setMicStatus('Strum when you are ready, and let it ring.');
+    waitForStrum(stream);
   }).catch(e=>{
     starting=false;
     const name=(e&&e.name)||'';
@@ -404,11 +412,25 @@ function startCapture(){
     resetMicBtn();
   });
 }
-function stopStream(){ if(recStream){ try{recStream.getTracks().forEach(t=>t.stop());}catch(e){} recStream=null; } }
+// the hands go back to the guitar first: nothing is timed until a strum is heard
+function waitForStrum(stream){
+  const a=ac(), src=a.createMediaStreamSource(stream), an=a.createAnalyser(), buf=new Float32Array(2048), t0=performance.now();
+  an.fftSize=2048; src.connect(an); if(a.resume)a.resume(); let floor=.004;
+  const stopIn=ms=>{ recTimer=setTimeout(()=>{ recTimer=null; if(recorder&&recorder.state!=='inactive'){ try{recorder.stop();}catch(e){} } },ms); };
+  watch=setInterval(()=>{
+    an.getFloatTimeDomainData(buf); let sq=0; for(const v of buf)sq+=v*v;
+    const loud=Math.sqrt(sq/buf.length), waited=performance.now()-t0;
+    if(waited>250&&loud>Math.max(.012,floor*4)){ stopWatching(); strumAt=waited/1000; setMicStatus('Got it. Let it ring.'); stopIn(REC_MS); }
+    else if(waited>WAIT_MS){ teardownCapture(); setMicStatus('No strum heard. Try again, a little closer to the microphone.'); }
+    else floor=floor*.9+Math.min(loud,.02)*.1;
+  },40);
+}
+function stopWatching(){ clearInterval(watch); watch=null; }
+function stopStream(){ stopWatching(); if(recStream){ try{recStream.getTracks().forEach(t=>t.stop());}catch(e){} recStream=null; } }
 // release the recorder + mic if the page is torn down or hidden mid-capture
 function teardownCapture(){
   if(recTimer){ clearTimeout(recTimer); recTimer=null; }
-  if(recorder&&recorder.state!=='inactive'){ try{recorder.stop();}catch(e){} }
+  if(recorder&&recorder.state!=='inactive'){ recorder.onstop=null; try{recorder.stop();}catch(e){} }
   recorder=null; recChunks=[]; recording=false; starting=false;
   stopStream(); resetMicBtn();
 }
@@ -432,16 +454,16 @@ function onCaptureStopped(){
   });
 }
 function renderHeard(res){
-  const notes=(res&&res.notes)||[];
+  const notes=((res&&res.notes)||[]).filter(n=>n.start>strumAt-.3);    // not what was in the room before it
   const {midis}=window.clusterStrum(notes);
   lastHeardMidis=midis;
   $('heardExtra').hidden=!midis.length;
   if(!midis.length){ setMicStatus('No clear chord in that one. Give it one firm strum, close to the microphone.'); return; }
   const cands=window.ChordId.identify(midis);
-  $('heardName').textContent=cands.length?'You played '+cands[0].name:'No common name';
+  $('heardName').textContent=cands.length?'You played '+written(cands[0]).name:'No common name';
   const root=cands.length?SHARP.indexOf(cands[0].root):-1;
-  $('heardNotes').innerHTML=midis.map(m=>{ const p=root<0?'':window.ChordId.nameInterval(root,m%12); return `<li${p==='R'?' class="root"':''}>${noteName(m)}${Math.floor(m/12)-1}${p?`<small>${p==='R'?'root':p}</small>`:''}</li>`; }).join('');
-  setMicStatus('Heard '+midis.length+' different note'+(midis.length===1?'':'s')+(res.durationSec?' in '+res.durationSec.toFixed(1)+' seconds':'')+'.');
+  $('heardNotes').innerHTML=midis.map(m=>{ const p=root<0?'':window.ChordId.nameInterval(root,m%12); return `<li${p==='R'?' class="root"':''}>${noteName(m,cands[0])}${part(p)}</li>`; }).join('');
+  setMicStatus('Heard '+midis.length+' different note'+(midis.length===1?'':'s')+'.');
 }
 // map detected midis onto plausible string/fret positions, greedy from the low string
 $('showBoardBtn').onclick=()=>{
@@ -461,7 +483,7 @@ $('showBoardBtn').onclick=()=>{
 
 // ---- boot ----
 update();
-Stats.activity(TOOL);
+Stats.open(TOOL);
 
 // surface the site-wide mic-input picker in the header (mic.js loads async via header.js)
 (function sp(){ if(window.WoodshedMic)WoodshedMic.showPicker(); else setTimeout(sp,150); })();

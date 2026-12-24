@@ -89,7 +89,7 @@ test('days from before the clock have no minutes and are not compared', () => {
   assert.equal(days.find((d) => d.date === '2026-12-22').minutes, null);
   assert.equal(days.find((d) => d.date === '2026-12-22').active, true);
   assert.equal(days.at(-1).minutes, 20);
-  assert.equal(s.improvements(7).some((i) => i.kind === 'minutes'), false);
+  assert.equal(s.compare(7).minutes, null);
 });
 
 test('merging devices adds their time and keeps untimed days untimed', () => {
@@ -97,4 +97,23 @@ test('merging devices adds their time and keeps untimed days untimed', () => {
   assert.equal(merge({ activeMs: 5 }, { activeMs: 7 }).activeMs, 12);
   assert.equal(merge({ activeMs: 0 }, { events: 1 }).activeMs, 0);
   assert.equal('activeMs' in merge({ events: 1 }, { events: 1 }), false);
+});
+
+test('looking in on a tool is not practice until it has been used for two minutes', () => {
+  const b = browser(), s = b.tab();
+  s.open('chord-lab');
+  b.wait(MIN); s.use(); s.flush();
+  assert.deepEqual(b.today(), {});
+  b.wait(MIN); s.use(); s.flush();
+  assert.equal(b.today()['chord-lab'].activeMs, 2 * MIN);
+});
+
+test('only what was measured both then and now is compared', () => {
+  const day = (bpm, right, extra) => ({ metronome: { activeMs: MIN, tempos: [{ label: 'Spider', bpm, ts: bpm }, ...(extra || [])] }, 'ear-trainer': { activeMs: MIN, answered: 40, correct: right } });
+  const b = browser({ '2026-11-10': day(72, 28), '2026-12-20': day(84, 32, [{ label: 'Gallop', bpm: 90, ts: 1 }]) });
+  const c = JSON.parse(JSON.stringify(b.tab().compare(28)));
+  assert.deepEqual(c.tempos, [{ label: 'Spider', from: 72, to: 84 }]);
+  assert.deepEqual(c.accuracy, [{ tool: 'ear-trainer', from: 70, to: 80 }]);
+  assert.deepEqual(c.firsts, [{ label: 'Gallop', bpm: 90 }]);      // a first tempo is not a gain
+  assert.deepEqual([c.days, c.daysBefore, c.minutes], [1, 1, 2]);
 });

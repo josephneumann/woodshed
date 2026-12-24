@@ -14,7 +14,7 @@
   /* one signal path drawn in fine lines: guitar on the right, pedals, amp on the left, as on the owner's floor.
      Lamplight marks what is switched on. */
   .board{--draw:color-mix(in srgb,var(--ink) 62%,transparent);--glass:color-mix(in srgb,var(--bg) 74%,transparent);
-    position:relative;flex:1;display:grid;grid-template:"amp chain guitar" 1fr/384px minmax(0,1fr) 216px;gap:0 26px;align-items:end;padding:clamp(12px,2vh,30px) var(--gut) 0}
+    position:relative;flex:1;display:grid;grid-template:"amp chain guitar" 1fr "shelf shelf shelf" auto/384px minmax(0,1fr) 216px;gap:0 26px;align-items:end;padding:clamp(12px,2vh,30px) var(--gut) 0}
   .cable{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:-1}
   .cable path{fill:none;stroke:var(--draw);stroke-width:1.2}
   .cable .pulse{stroke:var(--accent);stroke-width:2;stroke-linecap:round;stroke-dasharray:.07 2;stroke-dashoffset:.08}
@@ -37,7 +37,7 @@
   .knob.dragging .body{fill:color-mix(in srgb,var(--ink) 20%,transparent)}
   .knob-val{font-size:.875rem;font-weight:560;cursor:text}
   .knob-val:hover{text-decoration:underline;text-underline-offset:3px}
-  .knob-name{font-size:12px;font-weight:500;letter-spacing:-.015em;white-space:nowrap}
+  .knob-name{font-size:13px;font-weight:500;letter-spacing:-.015em;white-space:nowrap}
   .knob-val-input[type=number]{width:46px;height:24px;padding:0;font-size:.875rem;appearance:textfield}
   .guitar .knob-bank{gap:22px}
   .guitar .seg{flex-wrap:nowrap}.guitar .seg button{padding:0 12px}
@@ -78,7 +78,8 @@
   .channel{margin-top:12px}
 
   /* the shelf, in the dock */
-  .dock{align-items:center;margin-top:18px;padding-block:14px 12px;gap:12px 20px}
+  .keep{margin-top:16px}
+  .dock{grid-area:shelf;align-items:center;width:100%;margin:18px 0 0;padding-block:14px 12px;gap:12px 20px}
   .shelf-search{flex:0 1 220px}
   .shelf{flex:1 1 100%;display:flex;gap:10px;margin:0 -20px;padding:2px 20px 6px;overflow-x:auto}
   .shelf>div{--draw:color-mix(in srgb,var(--ink) 50%,transparent);flex:none;display:flex;flex-direction:column;align-items:center;justify-content:space-between;width:96px;height:92px;padding:12px 6px 9px;border:1px solid var(--draw);border-radius:var(--r);font-size:.875rem;font-weight:500;line-height:1.15;text-align:center;cursor:grab}
@@ -90,14 +91,14 @@
   .chase{display:flex;flex-wrap:wrap;gap:12px;max-width:760px;margin:18px 0 12px}
   .chase input{flex:1 1 260px;height:52px}
   .chase .btn{min-height:52px}
-  #saveBar{position:fixed;z-index:70;left:50%;bottom:26px;translate:-50%;max-width:calc(100vw - 32px);padding:12px 20px;border-radius:var(--r);background:var(--ink);color:var(--bg)}
 
   /* narrower: the same path runs down the page, guitar first, amp last */
-  @media(max-width:1180px){
+  @container(max-width:1180px){
     .guitar::before{content:none}
-    .board{grid-template:"guitar" auto "chain" auto "amp" auto/minmax(0,1fr);gap:44px;justify-items:center}
+    .board{grid-template:"guitar" auto "shelf" auto "chain" auto "amp" auto/minmax(0,1fr);gap:36px;justify-items:center}
     .guitar{width:min(100%,520px);grid-template-columns:minmax(0,1fr) minmax(0,190px);gap:12px 20px;align-items:center}
-    .guitar figure{grid-row:1/6;height:340px;margin:0}
+    .guitar figure{grid-row:1/6;height:220px;margin:0}
+    .dock{margin-top:0}
     .chain{flex-wrap:wrap;width:100%;min-height:120px}
     .amp{width:min(100%,420px)}
   }
@@ -105,7 +106,6 @@
     .chain{gap:26px 18px}.pedal{width:148px}
     .shelf-search{flex:1 1 100%}.shelf{margin:0 -16px;padding-inline:16px}
     .guitar .seg button{padding:0 9px}
-    #critiqueBtn{white-space:normal;text-align:left}
     .shelf-filters{flex-wrap:nowrap;overflow-x:auto;margin-inline:-16px;padding-inline:16px;max-width:calc(100% + 32px);scrollbar-width:none}
     .shelf-filters .chip{flex:none}
   }
@@ -125,6 +125,12 @@
       <label class="tog" id="splitWrap" hidden><input type="checkbox" id="splitToggle">Split the coils</label>
       <div class="knob-bank" id="guitarKnobs"></div>
     </section>
+    <div class="dock" id="pedalBay">
+      <input class="shelf-search" id="shelfSearch" type="search" placeholder="Find a pedal" aria-label="Find a pedal">
+      <div class="chips shelf-filters" id="shelfFilters" role="group" aria-label="Type of pedal"></div>
+      <span class="muted" id="shelfCount" role="status"></span>
+      <div class="shelf" id="pedalShelf"></div>
+    </div>
     <section class="chain" id="chain" aria-label="Pedals, from the guitar to the amp"></section>
     <section class="amp" aria-label="Amp">
       <div class="amp-box" id="ampBox">
@@ -135,14 +141,8 @@
         <svg viewBox="0 0 360 176" aria-hidden="true"><rect x=".5" y=".5" width="359" height="175" rx="7"/><path class="weave" d="M1 9H359"/><path class="weave" d="M1 17H359"/><path class="weave" d="M1 25H359"/><path class="weave" d="M1 33H359"/><path class="weave" d="M1 41H359"/><path class="weave" d="M1 49H359"/><path class="weave" d="M1 57H359"/><path class="weave" d="M1 65H359"/><path class="weave" d="M1 73H359"/><path class="weave" d="M1 81H359"/><path class="weave" d="M1 89H359"/><path class="weave" d="M1 97H359"/><path class="weave" d="M1 105H359"/><path class="weave" d="M1 113H359"/><path class="weave" d="M1 121H359"/><path class="weave" d="M1 129H359"/><path class="weave" d="M1 137H359"/><path class="weave" d="M1 145H359"/><path class="weave" d="M1 153H359"/><path class="weave" d="M1 161H359"/><path class="weave" d="M1 169H359"/><circle cx="180" cy="88" r="74"/><circle cx="180" cy="88" r="66"/><circle cx="180" cy="88" r="24"/></svg>
       </div>
       <div class="seg channel" id="ampChannelChips" role="group" aria-label="Amp channel" hidden></div>
+      <div class="row keep"><button class="go sm" id="saveToggleBtn">Save this tone</button><button class="btn" id="critiqueBtn">Ask the Instructor</button></div>
     </section>
-  </div>
-  <div class="dock" id="pedalBay">
-    <input class="shelf-search" id="shelfSearch" type="search" placeholder="Find a pedal" aria-label="Find a pedal">
-    <div class="chips shelf-filters" id="shelfFilters" role="group" aria-label="Type of pedal"></div>
-    <span class="muted" id="shelfCount" role="status"></span>
-    <button class="go sm" id="saveToggleBtn">Save this tone</button>
-    <div class="shelf" id="pedalShelf"></div>
   </div>
 </section>
 <div class="page">
@@ -158,7 +158,6 @@
       <input type="text" id="guruInput" placeholder="Song, player or YouTube link" aria-label="Song, player or YouTube link" autocomplete="off">
       <button class="btn" id="chaseBtn">Chase this tone</button>
     </div>
-    <button class="btn plain" id="critiqueBtn" style="margin-left:-18px">Ask what the Instructor thinks of your board</button>
   </section>
 </div>
 <dialog id="saveForm" aria-labelledby="saveTitle">
@@ -166,10 +165,9 @@
   <div class="form">
     <label class="ctl"><span>Name</span><input type="text" id="saveName" placeholder="Cranked Blues Junior" autocomplete="off"></label>
     <label class="ctl"><span>What it is for</span><input type="text" id="saveDesc" placeholder="Slow blues leads, neck pickup" autocomplete="off"></label>
-    <div class="row"><button class="go" id="saveConfirmBtn">Save</button><button class="btn" id="saveCancelBtn">Cancel</button></div>
+    <div class="row"><button class="btn" id="saveCancelBtn">Cancel</button><button class="go sm" id="saveConfirmBtn">Save</button></div>
   </div>
 </dialog>
-<div id="saveBar" role="status" hidden></div>
 </main>
 <script>
 'use strict';
@@ -214,7 +212,7 @@ function makeKnob(opts) {
 
   const name = document.createElement('div');
   name.className = 'knob-name';
-  name.textContent = opts.name || '';
+  name.textContent = opts.name === 'Feedback' ? 'Repeats' : opts.name || '';
   const valEl = document.createElement('div');
   valEl.className = 'knob-val';
 
@@ -400,11 +398,6 @@ function scheduleSave() {
   clearTimeout(saveTimer);
   saveTimer = setTimeout(doSave, 500);
 }
-function showSave(msg) {
-  const bar = $('saveBar');
-  bar.textContent = msg; bar.hidden = false;
-  clearTimeout(showSave.t); showSave.t = setTimeout(() => { bar.hidden = true; }, 2600);
-}
 async function doSave() {
   if (!apiAvailable) return;
   try {
@@ -413,9 +406,8 @@ async function doSave() {
       body: JSON.stringify(Object.assign({}, presetDoc, { presets })),
     });
     if (!r.ok) throw new Error('HTTP ' + r.status);
-    showSave('Saved');
   } catch (e) {
-    showSave('Your tones were not saved (' + (e && e.message ? e.message : 'no connection') + '). Save again to retry.');
+    WoodshedPractice.say('Your tones were not saved (' + (e && e.message ? e.message : 'no connection') + '). Save again to retry.');
   }
 }
 
@@ -778,14 +770,20 @@ function applyPreset(p) {
     board.amp.fat = !!p.amp.fat;
     if (p.amp.channel) board.amp.channel = p.amp.channel;
   }
-  renderAll();
-  scrollTo({ top: 0 }); sendSignal();
 }
+function ampAsSet() {
+  const sp = amp && amp.specs || {};
+  for (const k of ['volume', 'treble', 'bass', 'middle', 'master', 'reverb']) if (sp[k] !== '' && Number.isFinite(+sp[k])) board.amp[k] = clamp10(+sp[k]);
+  board.amp.fat = !!sp.fat;
+}
+// the board is remembered as it is changed, so a reload finds it where it was
+let rememberTimer = null;
+function remember() { clearTimeout(rememberTimer); rememberTimer = setTimeout(() => Stats.setPref('tone', 'board', currentBoardState()), 300); }
+['click', 'pointerup', 'keyup', 'wheel', 'change', 'drop'].forEach(t => $('board').addEventListener(t, remember));
 
 // ---------- PRESETS ----------
 function uid() { return Math.random().toString(36).slice(2, 10); }
 function guitarName(id) { const g = guitars.find(x => x.id === id); return g ? g.name : id; }
-let confirmDel = null;
 function renderPresets() {
   const el = $('presetList');
   if (!presets.length) {
@@ -794,7 +792,6 @@ function renderPresets() {
   }
   el.innerHTML = '<ul class="rows">' + presets.map(p => {
     const chain = (p.chain || []).map(c => { const pe = pedalById(c.gearId); return pe ? shortName(pe) : c.gearId; });
-    const del = confirmDel === p.id;
     return `<li><div class="main">
         <h3>${esc(p.name)}${p.createdBy === 'coach' ? ' <span class="tag">From the Instructor</span>' : ''}</h3>
         ${p.desc ? `<p>${esc(p.desc)}</p>` : ''}
@@ -802,17 +799,19 @@ function renderPresets() {
       </div>
       <div class="acts">
         <button class="btn sm" data-pact="load" data-id="${esc(p.id)}">Set the board to this</button>
-        <button class="btn sm danger" data-pact="del" data-id="${esc(p.id)}">${del ? 'Really delete?' : 'Delete'}</button>
+        <button class="btn sm danger" data-pact="del" data-id="${esc(p.id)}">Delete</button>
       </div></li>`;
   }).join('') + '</ul>';
 }
 $('presetList').addEventListener('click', e => {
   const b = e.target.closest('[data-pact]'); if (!b) return;
   const id = b.dataset.id, act = b.dataset.pact;
-  if (act === 'load') { const p = presets.find(x => x.id === id); if (p) applyPreset(p); confirmDel = null; renderPresets(); }
+  if (act === 'load') { const p = presets.find(x => x.id === id); if (p) { applyPreset(p); renderAll(); remember(); scrollTo({ top: 0 }); sendSignal(); } }
   else if (act === 'del') {
-    if (confirmDel === id) { presets = presets.filter(x => x.id !== id); confirmDel = null; renderPresets(); scheduleSave(); }
-    else { confirmDel = id; renderPresets(); }
+    const p = presets.find(x => x.id === id);
+    WoodshedAsk('Delete ' + (p.name || 'this tone') + '?', 'Its pedals and settings go with it.', 'Delete tone').then(yes => {
+      if (yes) { presets = presets.filter(x => x.id !== id); renderPresets(); scheduleSave(); }
+    });
   }
 });
 
@@ -835,28 +834,22 @@ $('saveConfirmBtn').onclick = () => {
   $('saveCancelBtn').click();
   renderPresets();
   scheduleSave();
+  WoodshedPractice.say(name + ' is in your saved tones');
 };
 
 // ---------- TONE GURU ----------
-function openCoach(extra, fallbackPrefill) {
-  if (window.WoodshedCoach && typeof WoodshedCoach.open === 'function') {
-    WoodshedCoach.open(extra);
-  } else {
-    location.href = 'coach.html';
-  }
-}
 $('chaseBtn').onclick = () => {
   const v = $('guruInput').value.trim();
   if (!v) { $('guruInput').focus(); return; }
-  openCoach({
+  WoodshedCoach.open({
     tone: currentBoardState(),
-    prefill: 'Chase this tone: ' + v + ' — research the rig, then build it from MY gear (read student/gear.json + student/tone-presets.json) and propose exact settings for my board. Save as a preset only after I confirm.',
+    ask: { label: 'Help me get this tone: ' + v, prompt: 'Chase this tone: ' + v + ' — research the rig, then build it from MY gear (read student/gear.json + student/tone-presets.json) and propose exact settings for my board. Save as a preset only after I confirm.' },
   });
 };
 $('critiqueBtn').onclick = () => {
-  openCoach({
+  WoodshedCoach.open({
     tone: currentBoardState(),
-    prefill: 'Critique my current tone settings.',
+    ask: { label: 'What do you think of my board?', prompt: 'Critique my current tone settings.' },
   });
 };
 
@@ -874,9 +867,11 @@ function renderAll() {
   await loadGear();
   board.guitarId = gear.currentGuitarId && guitars.some(g => g.id === gear.currentGuitarId)
     ? gear.currentGuitarId : (guitars[0] && guitars[0].id) || '';
+  ampAsSet();
+  const left = Stats.getPref('tone', 'board', null); if (left) applyPreset(left);
   await loadPresets();
   renderAll();
-  Stats.activity('tone');
+  Stats.open('tone');
 })();
 </script>
 </body>

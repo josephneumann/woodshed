@@ -7,18 +7,20 @@
 <link rel="stylesheet" href="theme.css">
 <link rel="stylesheet" href="ui.css">
 <script>(function(){try{var t=localStorage.getItem('theme');if(t==='dark'||(!t&&matchMedia('(prefers-color-scheme:dark)').matches))document.documentElement.classList.add('dark');}catch(e){}})();</script>
+<script src="theory.js"></script>
 <script src="audio.js"></script>
 <script src="stats.js"></script>
 <script src="header.js" defer></script>
 <style>
   /* one lick is open on the stand, big enough to read from a chair; the phrasebook is below */
   .open{display:flex;justify-content:space-between;align-items:flex-start;gap:16px 32px;padding:clamp(20px,4vh,44px) var(--gut) 0}
-  .open h2{font-weight:var(--w-display);font-size:clamp(2.25rem,4.6vw,4rem);line-height:1.03;letter-spacing:-.035em;margin:0;text-wrap:balance}
+  .open h2{font-weight:var(--w-display);font-size:clamp(2.25rem,4.6*var(--vw),4rem);line-height:1.03;letter-spacing:-.035em;margin:0;text-wrap:balance}
   .open .where{margin:12px 0 0;font-size:1.1875rem}
   .open .where span+span{margin-left:1.4em}
   .open .facts{margin:4px 0 0}
   .open.none{margin:auto 0;max-width:46rem}.none .go{margin-top:28px}
-  .turn{display:flex;gap:6px;flex:none}
+  .turn{display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:6px;flex:none}
+  .turn span{min-width:4.5em;text-align:center}
 
   /* the phrase: one fine line per pitch, the notes sit on them like strings */
   .phrase{flex:1;min-height:300px;margin:clamp(12px,3vh,32px) 0 0;overflow:auto hidden;overscroll-behavior-x:contain}
@@ -32,7 +34,6 @@
   #dock{align-items:center;min-height:100px}
   .ask{flex:1 1 280px;margin:0;font-size:1.375rem;font-weight:var(--w-display);line-height:1.2;letter-spacing:-.015em}
   #dock .answers{flex:0 1 340px}
-  .said{padding:0 var(--gut);margin:10px 0 0}
   .reps{display:inline-flex;gap:5px;margin-right:9px}
   .reps i{width:9px;height:9px;border-radius:50%;background:var(--good)}
 
@@ -41,10 +42,12 @@
   #list .fp{flex:0 1 260px;min-width:120px;height:44px}
   #list .fp rect{fill:color-mix(in srgb,var(--ink) 62%,var(--bg))}
   #list [aria-current] .fp rect{fill:var(--accent)}
-  #list .tag{margin:8px 4px 0 0}
+  #list .tag{margin:8px 4px 0 0;border:0;font-family:inherit;cursor:pointer}
+  #list .tag:hover{text-decoration:underline;text-underline-offset:3px}
   #list .acts{min-width:144px;justify-content:flex-end}
   @media(max-width:560px){
-    .open{display:block}.turn{margin-top:14px}
+    .open{display:block}.turn{margin-top:8px;flex-wrap:nowrap;gap:4px;justify-content:space-between}.turn #edit{margin-left:-11px}.turn span{min-width:0}
+    .turn .btn{padding-inline:11px}.phrase{min-height:240px;margin-top:8px}
     #dock .answers{flex:1 1 100%}
     #list .fp{order:3;flex:1 1 100%}
     #list .acts{min-width:0}
@@ -56,7 +59,6 @@
 <section class="field">
   <h1 class="sr">Licks</h1>
   <div id="stand" style="display:contents"></div>
-  <p class="status said" id="saveBar" role="status" aria-live="polite"></p>
 </section>
 <div class="page" id="book" hidden>
   <div class="banner" id="readonlyNote" hidden>Changes cannot be saved right now. Start the app with <code>npm run dev</code>, then reload.</div>
@@ -79,7 +81,7 @@
       <label class="ctl"><span>Where it fits</span><input type="text" data-ef="context" autocomplete="off"></label>
     </div>
     <label class="ctl"><span>Tags, separated by commas</span><input type="text" data-ef="tags" autocomplete="off"></label>
-    <div class="row"><button class="go sm" type="submit">Save changes</button><button class="btn" type="button" id="editCancel">Cancel</button></div>
+    <div class="row"><button class="btn" type="button" id="editCancel">Cancel</button><button class="go sm" type="submit">Save</button></div>
   </form>
 </dialog>
 </main>
@@ -88,7 +90,6 @@
 'use strict';
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const NAMES = ['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
 
 // ---- state ----
 let data = { version: 1, updated: '', licks: [] };
@@ -97,9 +98,9 @@ let saveTimer = null;
 let query = '';
 let ctxFilter = 'all';
 let slowMode = typeof Stats !== 'undefined' && Stats.getPref('licks', 'slow', false);   // 0.75x playback
-let openId = null;                    // the lick on the stand
+let openId = new URLSearchParams(location.search).get('item');   // the lick on the stand
 
-if (typeof Stats !== 'undefined') Stats.activity('licks');   // boot activity
+Stats.open('licks');
 
 // ---- API ----
 async function loadFromApi() {
@@ -121,14 +122,6 @@ function scheduleSave() {
   clearTimeout(saveTimer);
   saveTimer = setTimeout(doSave, 800);
 }
-let saidTimer = null;
-function showSave(cls, msg) {
-  const bar = $('saveBar');
-  bar.className = 'status said ' + cls;
-  bar.textContent = msg;
-  clearTimeout(saidTimer);
-  saidTimer = setTimeout(() => { bar.textContent = ''; }, 2600);
-}
 async function doSave() {
   if (!apiAvailable) return;
   try {
@@ -137,9 +130,8 @@ async function doSave() {
       body: JSON.stringify(data),
     });
     if (!r.ok) throw new Error('HTTP ' + r.status);
-    showSave('good', 'Saved.');
   } catch (e) {
-    showSave('bad', 'Not saved: ' + (e && e.message ? e.message : 'no connection') + '. Change it again to retry.');
+    WoodshedPractice.say('Not saved: ' + (e && e.message ? e.message : 'no connection') + '. Change it again to retry.');
   }
 }
 
@@ -177,6 +169,7 @@ function drawPhrase() {
   const notes = lick.notes || [];
   if (!notes.length) { box.innerHTML = ''; return; }
   const { lo, span, maxT } = measure(notes);
+  const names = namesInKey(lick.key);
   const pad = parseFloat(getComputedStyle(document.querySelector('.open')).paddingLeft);
   const H = box.clientHeight, starts = [...new Set(notes.map(n => n.start))].sort((a, b) => a - b);
   // a busy phrase gets wider than the screen and scrolls instead of shrinking
@@ -184,10 +177,10 @@ function drawPhrase() {
   const W = Math.max(box.clientWidth, Math.min(box.clientWidth * 6, 30 * maxT / gap + pad * 2));
   const step = H / (span + 1), bh = Math.max(12, Math.min(50, step - 4)), size = Math.max(14, Math.min(28, bh * .62));
   const x = t => pad + t / maxT * (W - pad * 2), y = m => step / 2 + (1 - (m - lo) / span) * (H - step);
-  let s = `<svg class="roll" width="${W}" height="${H}" role="img" aria-label="${esc(notes.map(n => NAMES[n.midi % 12]).join(' '))}">`;
+  let s = `<svg class="roll" width="${W}" height="${H}" role="img" aria-label="${esc(notes.map(n => names[n.midi % 12]).join(' '))}">`;
   new Set(notes.map(n => n.midi)).forEach(m => { s += `<line x1="0" x2="${W}" y1="${y(m).toFixed(1)}" y2="${y(m).toFixed(1)}"/>`; });
   notes.forEach((n, i) => {
-    const bx = x(n.start), bw = Math.max(6, x(n.start + n.dur) - bx - 2), name = NAMES[((n.midi % 12) + 12) % 12];
+    const bx = x(n.start), bw = Math.max(6, x(n.start + n.dur) - bx - 2), name = names[((n.midi % 12) + 12) % 12];
     s += `<g data-n="${i}"><rect x="${bx.toFixed(1)}" y="${(y(n.midi) - bh / 2).toFixed(1)}" width="${bw.toFixed(1)}" height="${bh.toFixed(1)}" rx="${Math.min(8, bh / 4).toFixed(1)}"/>`
       + (bw >= size * .72 * name.length + 4 ? `<text x="${(bx + Math.min(14, (bw - size * .68 * name.length) / 2)).toFixed(1)}" y="${y(n.midi).toFixed(1)}" font-size="${size.toFixed(1)}">${name}</text>` : '') + '</g>';
   });
@@ -235,9 +228,8 @@ function playLick(lick) {
 }
 
 // ---- spaced-repetition drill (Stats.review contract) ----
-// Play the lick, then self-grade "was it clean?". Yes/No →
-// Stats.record('licks',{correct,key:lick.id}); on Yes also Stats.review.add so it
-// lands on Tomorrow's bench (never same-day complete: consolidation happens across sleep).
+// Play the lick, then say whether it was clean. A clean one comes back tomorrow; a clean one that
+// was due today is confirmed (pillar 3: it only counts for good once it survives a night).
 function openDrill(lick) {
   $('dock').innerHTML = `<p class="ask">Listen, then play it back. Was it clean?</p>
     <div class="answers"><button id="yes">Yes</button><button id="no">Not yet</button></div>
@@ -247,17 +239,18 @@ function openDrill(lick) {
   $('leave').onclick = () => { stopLick(); renderDock(lick); $('drill').focus(); };
   const grade = (correct) => {
     stopLick();
-    if (typeof Stats !== 'undefined') {
-      Stats.record('licks', { correct, key: lick.id });
-      if (correct && Stats.review && typeof Stats.review.add === 'function') {
-        Stats.review.add('licks', lick.id, { note: lick.name });
-      }
-    }
+    Stats.record('licks', { correct, key: lick.id });
+    const waiting = Stats.review.pending('licks', lick.id), due = waiting && Stats.review.due().includes(waiting);
+    if (due) Stats.review.complete('licks', lick.id, correct);
+    else if (correct) Stats.review.add('licks', lick.id, { note: lick.name });
     $('facts').innerHTML = facts(lick);
     renderList();
-    $('dock').innerHTML = `<p class="ask" role="status">${correct ? 'Logged. You get tested on it again tomorrow, once you have slept on it.' : 'Logged. Loop it slowly a few times, then try again another day.'}</p>`;
-    const dock = $('dock').firstChild;
-    setTimeout(() => { if (dock.isConnected) renderDock(lick); }, 2600);
+    const more = data.licks.length > 1;
+    $('dock').innerHTML = `<p class="ask" role="status">${!correct ? 'Not yet. Loop it slowly a few times first.' : due ? 'Clean again a day later. This one is yours.' : 'Clean. You get asked for it again tomorrow.'}</p>
+      <button class="btn" id="again">Play it again</button>${more ? '<button class="go" id="on">Next lick</button>' : '<button class="go" id="on">Done</button>'}`;
+    $('again').onclick = () => openDrill(lick);
+    $('on').onclick = () => { if (more) { turn(1); $('drill').focus(); } else renderDock(lick); };
+    $(correct ? 'on' : 'again').focus();
   };
   $('yes').onclick = () => grade(true);
   $('no').onclick = () => grade(false);
@@ -283,8 +276,8 @@ function openEdit(lick) {
   };
 }
 $('editCancel').onclick = () => $('editDlg').close();
-function deleteLick(lick) {
-  if (!confirm('Delete “' + lick.name + '” from your phrasebook?')) return;
+async function deleteLick(lick) {
+  if (!await WoodshedAsk('Delete ' + lick.name + '?', 'It leaves your phrasebook for good.', 'Delete lick')) return;
   data.licks = data.licks.filter(l => l.id !== lick.id);
   render();
   scheduleSave();
@@ -299,7 +292,7 @@ function cleanReps(lickId) {
   catch (e) { return 0; }
 }
 function repsHtml(count) {
-  return count ? `<span class="reps" aria-hidden="true">${'<i></i>'.repeat(Math.min(REP_CAP, count))}</span>${count} clean rep${count === 1 ? '' : 's'}` : '';
+  return !count ? 'No clean reps yet' : `<span class="reps" aria-hidden="true">${'<i></i>'.repeat(Math.min(REP_CAP, count))}</span>${count} clean rep${count === 1 ? '' : 's'}`;
 }
 function facts(lick) {
   const n = (lick.notes || []).length, dur = Math.round((lick.durationSec || 0) * 10) / 10;
@@ -309,7 +302,7 @@ function facts(lick) {
   if (day) parts.push('added ' + day);
   if (lick.source) parts.push('from: ' + lick.source);
   const reps = repsHtml(cleanReps(lick.id));
-  return esc(parts.join(', ')) + (reps ? '<br>' + reps : '');
+  return esc(parts.join(', ')) + '<br>' + reps;
 }
 const current = () => data.licks.find(l => l.id === openId);
 
@@ -333,12 +326,15 @@ function renderStand() {
       <div><h2>${esc(lick.name)}</h2>
         <p class="where">${[lick.key, lick.context].filter(Boolean).map(t => `<span>${esc(t)}</span>`).join('')}</p>
         <p class="facts" id="facts">${facts(lick)}</p></div>
-      ${data.licks.length > 1 ? '<div class="turn"><button class="btn" id="prev">Previous</button><button class="btn" id="next">Next lick</button></div>' : ''}
+      <div class="turn"><button class="btn plain" id="edit">Edit</button><button class="btn plain danger" id="del">Delete</button>
+        ${data.licks.length > 1 ? `<button class="btn" id="prev">Previous</button><span>${data.licks.indexOf(lick) + 1} of ${data.licks.length}</span><button class="btn" id="next">Next</button>` : ''}</div>
     </div>
     <div class="phrase" id="phrase" tabindex="0" aria-label="The notes of this lick"></div>
     <div class="dock" id="dock"></div>`;
   renderDock(lick);
   drawPhrase(); resized.disconnect(); resized.observe($('phrase'));
+  $('edit').onclick = () => openEdit(lick);
+  $('del').onclick = () => deleteLick(lick);
   if ($('next')) { $('next').onclick = () => turn(1); $('prev').onclick = () => turn(-1); }
 }
 function turn(by) {
@@ -351,14 +347,11 @@ function openLick(id) { openId = id; stopLick(); renderStand(); renderList(); }
 function renderDock(lick) {
   $('dock').innerHTML = `<button class="btn" id="play">Play</button>
     <label class="tog"><input type="checkbox" id="slow"${slowMode ? ' checked' : ''}>Three-quarter speed</label>
-    <button class="btn plain" id="edit">Edit</button><button class="btn plain danger" id="del">Delete</button>
     <button class="go" id="drill">Drill this lick</button>`;
   setPlayLabel(playingId === lick.id);
   $('play').onclick = () => playingId === lick.id ? stopLick() : playLick(lick);
   $('slow').onchange = () => { slowMode = $('slow').checked; if (typeof Stats !== 'undefined') Stats.setPref('licks', 'slow', slowMode); };
   $('drill').onclick = () => openDrill(lick);
-  $('edit').onclick = () => openEdit(lick);
-  $('del').onclick = () => deleteLick(lick);
 }
 
 function renderChips() {
@@ -381,15 +374,17 @@ function renderList() {
     : shown.length + ' of ' + data.licks.length;
   $('list').innerHTML = shown.map(l => {
     const here = l.id === openId;
+    const n = cleanReps(l.id);
     return `<li${here ? ' aria-current="true"' : ''}><div class="main"><h3>${esc(l.name)}</h3>
-      <p>${esc([l.key, l.context].filter(Boolean).join(', '))}</p>${(l.tags || []).map(t => `<span class="tag">${esc(t)}</span>`).join('')}</div>
-      <span class="muted">${repsHtml(cleanReps(l.id))}</span>${rollSvg(l.notes)}
+      <p>${esc([l.key, l.context].filter(Boolean).join(', '))}</p>${(l.tags || []).map(t => `<button class="tag" data-tag="${esc(t)}" title="Show everything tagged ${esc(t)}">${esc(t)}</button>`).join('')}</div>
+      <span class="muted">${n ? repsHtml(n) : ''}</span>${rollSvg(l.notes)}
       <div class="acts">${here ? '<span>On the stand</span>' : `<button class="btn sm" data-open="${esc(l.id)}">Put on the stand</button>`}</div></li>`;
   }).join('') || '<li>No licks match. Change the search or pick another filter.</li>';
   $('list').querySelectorAll('[data-open]').forEach(b => b.onclick = () => { openLick(b.dataset.open); scrollTo(0, 0); $('drill').focus({ preventScroll: true }); });
 }
 
 // ---- controls ----
+$('list').addEventListener('click', e => { const t = e.target.closest('[data-tag]'); if (!t) return; $('search').value = t.dataset.tag; query = t.dataset.tag.toLowerCase(); renderList(); $('search').focus(); });
 $('search').addEventListener('input', () => { query = $('search').value.trim().toLowerCase(); renderList(); });
 
 // stop any scheduled playback if the page is hidden or torn down mid-lick

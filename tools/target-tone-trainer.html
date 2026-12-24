@@ -10,35 +10,42 @@
 <script src="header.js" defer></script>
 <script src="theory.js"></script>
 <script src="audio.js"></script>
+<script src="drums.js"></script>
 <script src="stats.js"></script>
 <script src="neck.js"></script>
 <style>
   /* the changes run left to right, one column a bar: name, notes to land on, four beats */
-  .changes{flex:1 0 auto;display:flex;align-items:stretch;gap:clamp(6px,1vw,16px);padding:clamp(14px,1.6vw,24px) var(--gut) 0}
+  .changes{flex:1 0 auto;display:flex;align-items:stretch;gap:clamp(6px,1*var(--vw),16px);padding:clamp(14px,1.6*var(--vw),24px) var(--gut) 0}
   .bar{flex:1 1 0;min-width:0;display:flex;flex-direction:column;justify-content:flex-end;padding:0;border:0;background:none;color:var(--muted);text-align:left;cursor:pointer}
   .bar:hover{color:var(--ink)}
-  .bar b{font-weight:var(--w-display);font-size:clamp(1.25rem,3.6vw,3.25rem);line-height:1;letter-spacing:-.04em;white-space:nowrap}
-  .land{margin-top:12px;font-size:clamp(1rem,1.5vw,1.3125rem);line-height:1.25}
+  .bar b{font-weight:var(--w-display);font-size:clamp(1.25rem,3.6*var(--vw),3.25rem);line-height:1;letter-spacing:-.04em;white-space:nowrap}
+  .land{margin-top:12px;font-size:clamp(1rem,1.5*var(--vw),1.3125rem);line-height:1.25}
   .bar.now{color:var(--ink)}
-  .bar.now b{font-size:clamp(3.25rem,8vw,7.25rem);line-height:.95}
-  .bar.now .land{font-size:clamp(1.125rem,2vw,1.75rem)}
-  .beats{display:flex;gap:5px;margin-top:clamp(14px,1.8vw,24px)}
+  .bar.now b{font-size:clamp(3.25rem,8*var(--vw),7.25rem);line-height:.95}
+  .bar.now .land{font-size:clamp(1.125rem,2*var(--vw),1.75rem)}
+  .beats{display:flex;gap:5px;margin-top:clamp(14px,1.8*var(--vw),24px)}
   .beats i{flex:1;height:10px;border-radius:5px;background:color-mix(in srgb,var(--ink) 15%,transparent)}
   .bar.now .beats i{background:color-mix(in srgb,var(--ink) 30%,transparent)}
   .bar.now .beats i.on{background:var(--lamp)}
-  .transport{display:flex;flex-wrap:wrap;gap:12px;align-items:center;padding:clamp(16px,1.5vw,22px) var(--gut) clamp(14px,1.2vw,18px)}
+  .transport{display:flex;flex-wrap:wrap;gap:12px;align-items:center;padding:clamp(16px,1.5*var(--vw),22px) var(--gut) clamp(14px,1.2*var(--vw),18px)}
   .transport .go{min-height:58px;min-width:190px;padding:0 30px;font-size:1.125rem}
-  .dock{row-gap:8px;margin-top:clamp(12px,1.4vw,20px)}
-  .dock .slider{min-width:140px}
+  /* a longer form is written out in rows of four, like a chart */
+  .changes.form{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px clamp(8px,1.5*var(--vw),24px)}
+  .form .bar b,.form .bar.now b{font-size:clamp(1.375rem,2.6*var(--vw),2.25rem)}
+  .form .bar:not(.now) .land{display:none}
+  .form .bar{flex-direction:row;flex-wrap:wrap;align-items:baseline;justify-content:flex-start;align-content:flex-start;gap:0 12px}
+  .form .land,.form .bar.now .land{margin:0;font-size:1rem}
+  .form .beats{flex:1 0 100%;margin-top:8px}.form .beats i{height:6px}
+  .dock{row-gap:8px;margin-top:clamp(12px,1.4*var(--vw),20px)}
+  .dock .slider{min-width:150px}
+  .dock .slider output{min-width:4.2em}
   .nk-dot.ghost{color:var(--ink)}
   .legend .ghost{background:none;box-shadow:none;border:1px dashed currentColor}
-  @media(max-width:1020px){.transport .push{margin-left:0}}
   @media(max-width:760px){
     .changes{flex:none}
     .bar.now{flex-grow:2.4}
-    .transport{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-    .transport>*{margin:0;padding:0 8px}
-    #playProg,#playLine{grid-column:1/-1}
+    .transport{gap:4px 12px}
+    .form .land{display:none}
     .dock{row-gap:14px}
     .dock .slider{min-width:0}
   }
@@ -51,36 +58,30 @@
   <div class="changes" id="strip" role="group" aria-label="The changes"></div>
   <div class="transport">
     <button class="go" id="playProg">Play the changes</button>
-    <button class="btn" id="playLine">Hear the guide-tone line</button>
-    <button class="btn plain push" id="hearChord">Hear this chord</button>
-    <button class="btn plain" id="hearGuide">Just its guide tones</button>
-    <button class="btn plain" id="prev">Previous</button>
-    <button class="btn plain" id="next">Next</button>
+    <label class="tog"><input type="checkbox" id="grLoop" checked> Keep going round</label>
   </div>
   <div class="neck"><svg id="board" role="img" aria-label="Fretboard, high string on top"></svg></div>
   <div class="dock">
     <label class="ctl"><span>Changes</span>
       <select id="prog">
         <option value="ii-V-I">ii V I in C</option>
-        <option value="blues">Blues chords in A</option>
+        <option value="blues">12-bar blues in A</option>
         <option value="pop">I V vi IV in G</option>
         <option value="single">One chord</option>
       </select></label>
     <div class="ctl" id="singleWrap" hidden><span>Chord</span><div class="row">
       <select id="sroot" aria-label="Root"></select>
       <select id="squal" aria-label="Kind of chord"><option value="maj">major</option><option value="min">minor</option><option value="7">7</option><option value="maj7">major 7</option><option value="min7">minor 7</option></select></div></div>
-    <label class="ctl"><span>Beats a minute</span><span class="slider"><input type="range" id="grTempo" min="50" max="170" value="100"><output id="grTempoVal">100</output></span></label>
-    <label class="tog"><input type="checkbox" id="grooveBtn"> Drums</label>
-    <div class="ctl drum"><span>Feel</span><div class="seg" id="grPat" role="group" aria-label="Feel"><button data-v="straight">Straight</button><button data-v="swing">Swing</button></div></div>
-    <label class="ctl drum"><span>Drum volume</span><span class="slider"><input type="range" id="grVol" min="0" max="100" value="25"></span></label>
-    <label class="tog drum"><input type="checkbox" id="grLoop" checked> Keep going round</label>
+    <label class="ctl"><span>Tempo</span><span class="slider"><input type="range" id="grTempo" min="50" max="170" value="100"><output id="grTempoVal"></output></span></label>
+    <div class="ctl"><span>Drums</span><div class="seg" id="grPat" role="group" aria-label="Drums"><button data-v="">Off</button><button data-v="straight">Straight</button><button data-v="swing">Swing</button></div></div>
+    <label class="ctl"><span>Drum volume</span><span class="slider"><input type="range" id="grVol" min="0" max="100" value="25"></span></label>
+    <div class="ctl"><span>Hear</span><div class="row"><button class="btn" id="hearChord">This chord</button><button class="btn" id="hearGuide">Its 3rd and 7th</button><button class="btn" id="playLine">The guide-tone line</button></div></div>
     <label class="tog"><input type="checkbox" id="guideOnly"> Hide the 5th</label>
     <label class="tog"><input type="checkbox" id="lab" checked> Labels</label>
-    <label class="tog"><input type="checkbox" id="audio" checked> Sound</label>
   </div>
 </section>
 <div class="page"><section class="cols">
-  <div class="note"><h2>How to practise it</h2><p>Improvise, and <b>start and end each phrase on a lit note</b>. Aim for the 3rd or the 7th on beats 1 and 3.</p><p>From one chord to the next, those two notes move by a step or two, or stay where they are. That is the guide-tone line, and most good solos follow it.</p><p>Turn on the drums to keep the changes going round while you play over them.</p></div>
+  <div class="note"><h2>How to practice it</h2><p>Improvise, and <b>start and end each phrase on a lit note</b>. Aim for the 3rd or the 7th on beats 1 and 3.</p><p>From one chord to the next, those two notes move by a step or two, or stay where they are. That is the guide-tone line, and most good solos follow it.</p></div>
   <div><h2>On the neck</h2><div class="legend"><span><i class="root"></i>Root</span><span><i class="third"></i>3rd</span><span><i class="seventh"></i>7th</span><span><i class="fifth"></i>5th</span><span><i class="ghost"></i>3rd and 7th of the next chord</span></div><p class="note" style="margin-top:20px">While the changes play, the notes to land on next appear for the last two beats of each bar. A solid note with a ring around it belongs to both chords, so you can hold it.</p></div>
 </section></div>
 </main>
@@ -89,59 +90,10 @@ const $=id=>document.getElementById(id);
 // NOTES · OPEN_SEMI · OPEN_MIDI · STR_NAMES · QUAL come from theory.js · ac()/tone() from audio.js
 const TOOL='target-tone';
 
-// ==== Woodshed drum engine (inline module — identical in target-tone-trainer.html & circle-of-fifths.html) ====
-// WebAudio kit on the shared ac() context. Lookahead scheduler (setInterval + audio-clock; no per-hit setTimeout).
-// Drums.start(bpm,pattern,bars,t0?) · Drums.stop() · Drums.setVol(v) · Drums.events(bpm,pattern,bars)
-const Drums=(function(){
-  const LOOK=0.12, TICK=25;                       // schedule 120ms ahead every 25ms
-  let master=null, timer=null, vol=0.25, running=false;
-  let bpm=100, pattern='straight', bars=1, barDur=0, t0=0, next=0;   // next = index into the virtual infinite event stream
-  function barEvents(pat){                          // one bar as beat-fractions (0..4) → drum; times never accumulated
-    const e=[];
-    if(pat==='swing'){                              // jazz: ride/hat swung 2:1, kick light 1&3, snare(brush) quiet 2&4
-      for(let b=0;b<4;b++){ e.push({beat:b,drum:'hat',vel:0.5}); e.push({beat:b+2/3,drum:'hat',vel:0.32}); } // "and" at 2/3 beat → 2:1
-      e.push({beat:0,drum:'kick',vel:0.7}); e.push({beat:2,drum:'kick',vel:0.6});
-      e.push({beat:1,drum:'snare',vel:0.28}); e.push({beat:3,drum:'snare',vel:0.28});
-      return e;
-    }
-    for(let b=0;b<4;b++){ e.push({beat:b,drum:'hat',vel:0.5}); e.push({beat:b+0.5,drum:'hat',vel:0.4}); } // even 8ths
-    e.push({beat:0,drum:'kick',vel:0.9}); e.push({beat:2,drum:'kick',vel:0.9});
-    e.push({beat:1,drum:'snare',vel:0.8}); e.push({beat:3,drum:'snare',vel:0.8});
-    return e;
-  }
-  function events(bpmv,pat,barsv){                  // pure: absolute times; bar N start = N*barDur (no drift)
-    const bd=60/bpmv, out=[], be=barEvents(pat).slice().sort((a,b)=>a.beat-b.beat);
-    for(let bar=0;bar<barsv;bar++){ const barStart=bar*4*bd; for(const ev of be) out.push({t:barStart+ev.beat*bd,drum:ev.drum,vel:ev.vel}); }
-    return out.sort((a,b)=>a.t-b.t);
-  }
-  function kick(a,t,vel){ const o=a.createOscillator(),g=a.createGain(); o.type='sine'; o.frequency.setValueAtTime(150,t); o.frequency.exponentialRampToValueAtTime(50,t+0.12); g.gain.setValueAtTime(vel,t); g.gain.exponentialRampToValueAtTime(0.001,t+0.16); o.connect(g).connect(master); o.start(t); o.stop(t+0.18); }
-  function noiseBuf(a,dur){ const n=Math.max(1,(a.sampleRate*dur)|0),b=a.createBuffer(1,n,a.sampleRate),d=b.getChannelData(0); for(let i=0;i<n;i++)d[i]=Math.random()*2-1; return b; }
-  function snare(a,t,vel){ const s=a.createBufferSource(); s.buffer=noiseBuf(a,0.2); const bp=a.createBiquadFilter(); bp.type='bandpass'; bp.frequency.value=1800; bp.Q.value=0.7; const g=a.createGain(); g.gain.setValueAtTime(vel,t); g.gain.exponentialRampToValueAtTime(0.001,t+0.14); s.connect(bp).connect(g).connect(master); s.start(t); s.stop(t+0.2);
-    const o=a.createOscillator(),og=a.createGain(); o.type='triangle'; o.frequency.value=180; og.gain.setValueAtTime(vel*0.3,t); og.gain.exponentialRampToValueAtTime(0.001,t+0.06); o.connect(og).connect(master); o.start(t); o.stop(t+0.08); }
-  function hat(a,t,vel){ const s=a.createBufferSource(); s.buffer=noiseBuf(a,0.05); const hp=a.createBiquadFilter(); hp.type='highpass'; hp.frequency.value=7000; const g=a.createGain(); g.gain.setValueAtTime(vel*0.5,t); g.gain.exponentialRampToValueAtTime(0.001,t+0.04); s.connect(hp).connect(g).connect(master); s.start(t); s.stop(t+0.06); }
-  const HIT={kick,snare,hat};
-  function scheduler(a){                             // emit each event exactly once via monotonic `next` (no window-boundary doubles)
-    const now=a.currentTime, horizon=now+LOOK, loopDur=bars*4*barDur, be=events(bpm,pattern,bars);
-    while(true){ const cycle=Math.floor(next/be.length), i=next%be.length, t=t0+cycle*loopDur+be[i].t;
-      if(t>=horizon) break;
-      if(t>=now-0.05) (HIT[be[i].drum]||hat)(a,Math.max(t,now),be[i].vel*vol);
-      next++;
-    }
-  }
-  function start(bpmv,pat,barsv,startAt){ stop(); const a=ac(); if(a.resume)a.resume();
-    bpm=bpmv; pattern=pat; bars=barsv||1; barDur=60/bpm; running=true;
-    master=a.createGain(); master.gain.value=1; master.connect(a.destination);
-    t0=(startAt!=null?startAt:a.currentTime+0.06); next=0;
-    scheduler(a); timer=setInterval(()=>{ if(running)scheduler(a); },TICK);
-  }
-  function stop(){ running=false; if(timer){clearInterval(timer);timer=null;} if(master){try{master.disconnect()}catch(e){}master=null;} }
-  function setVol(v){ vol=Math.max(0,Math.min(1,v)); }
-  return {start,stop,setVol,events,isRunning:()=>running};
-})();
 
 const MAXF=15;
 const GUIDE=new Set([3,4,10,11]);
-const PROGS={'ii-V-I':[[2,'min7'],[7,'7'],[0,'maj7']],'blues':[[9,'7'],[2,'7'],[4,'7']],'pop':[[7,'maj'],[2,'maj'],[4,'min'],[0,'maj']]};
+const PROGS={'ii-V-I':[[2,'min7'],[7,'7'],[0,'maj7']],'blues':[9,9,9,9,2,2,9,9,4,2,9,4].map(root=>[root,'7']),'pop':[[7,'maj'],[2,'maj'],[4,'min'],[0,'maj']]};
 let chords=[],idx=0,timer=null,flashSet=null,lineTimers=[];
 let grooveOn=false, pStart=0, pBar=-1, pBeat=-1, pBarDur=0;   // audio-clock progression state
 const grBpm=()=>+$('grTempo').value;
@@ -149,17 +101,18 @@ const barDurFor=bpm=>4*60/bpm;                       // one chord = one 4/4 bar
 function stopPlayback(){if(timer){clearInterval(timer);timer=null;playFace(false);}lineTimers.forEach(clearTimeout);lineTimers=[];Drums.stop();stopTones();flashSet=null;pBar=-1;showBeat(-1);}
 function playFace(on){$('playProg').textContent=on?'Stop':'Play the changes';$('playProg').classList.toggle('live',on);}
 
-NOTES.forEach((n,i)=>{const o=document.createElement('option');o.value=i;o.textContent=n;$('sroot').appendChild(o);});
+FLAT_NAMES.forEach((n,i)=>$('sroot').add(new Option(i===6?'F♯':n,i)));
 function degLabel(iv){return ({0:'R',3:'♭3',4:'3',6:'♭5',7:'5',8:'♯5',10:'♭7',11:'7'})[iv]||'?';}
 function kindOf(iv){return iv===0?'root':iv===3||iv===4?'third':iv===10||iv===11?'seventh':'fifth';}
 function rootMidi(r){return 48+r;}                 // C3..B3 region
 function chordMidis(root,ints){return ints.map(iv=>rootMidi(root)+iv);}
 
 function buildChords(){stopPlayback();const p=$('prog').value;if(p==='single')chords=[[+$('sroot').value,$('squal').value]];else chords=PROGS[p].slice();idx=0;renderStrip();draw();}
-function chordName([r,q]){const m={maj:'',min:'m','7':'7',maj7:'maj7',min7:'m7'};return NOTES[r]+(m[q]||q);}
+function chordName([r,q]){const m={maj:'',min:'m','7':'7',maj7:'maj7',min7:'m7'};return chordNames(r,QUAL[q])[0]+(m[q]||q);}
 // the notes to land on: a chord's 3rd and 7th
-function landing([r,q]){return QUAL[q].filter(iv=>GUIDE.has(iv)).map(iv=>NOTES[(r+iv)%12]).join(' or ');}
+function landing([r,q]){const names=chordNames(r,QUAL[q]);return QUAL[q].map((iv,i)=>GUIDE.has(iv)?names[i]:'').filter(Boolean).join(' or ');}
 function renderStrip(){
+  $('strip').classList.toggle('form',chords.length>4);
   $('strip').innerHTML=chords.map((c,i)=>`<button class="bar${i===idx?' now':''}" data-i="${i}"${i===idx?' aria-current="true"':''}><b>${chordName(c)}</b><span class="land">${i===idx?'Land on ':''}${landing(c)}</span><span class="beats" aria-hidden="true">${'<i></i>'.repeat(4)}</span></button>`).join('');
 }
 $('strip').onclick=e=>{const b=e.target.closest('.bar');if(!b)return;idx=+b.dataset.i;renderStrip();draw();playChord();};
@@ -195,15 +148,16 @@ function playChord(){if(!chords.length)return;const [root,q]=chords[idx];const m
 // schedule chord i as a sustained bed (fills the bar in groove mode) at absolute audio time `at`
 function playChordAt(i,at,dur){const a=ac();const[root,q]=chords[i];const off=Math.max(0,at-a.currentTime);chordMidis(root,QUAL[q]).forEach(x=>tone(x,off,dur,grooveOn?0.14:0.18));}
 function playGuide(){if(!chords.length)return;const [root,q]=chords[idx];const gt=QUAL[q].filter(iv=>GUIDE.has(iv));gt.forEach(iv=>tone(rootMidi(root)+iv,0.03,1.4,0.24));flash(new Set(gt),1.2);}
-function step(n){if(!chords.length)return;idx=(idx+n+chords.length)%chords.length;renderStrip();draw();playChord();}
-function loopOn(){return grooveOn?$('grLoop').checked:false;}
+function loopOn(){return $('grLoop').checked;}
 // audio-clock progression: every chord bar-start is derived as t0 + bar*barDur (never t+=step → no drift)
-function togglePlay(){
-  if(timer){stopPlayback();draw();return;}
+function togglePlay(){if(timer){stopPlayback();draw();}else{idx=0;play(true);}}
+const replay=()=>{if(timer)play(false);};           // a setting changed while it plays: begin again at once
+function play(countIn){
   stopPlayback();draw();Stats.activity(TOOL);
   const a=ac(); if(a.resume)a.resume();
   playFace(true);
   pBarDur=barDurFor(grBpm()); pStart=a.currentTime+0.1; pBar=-1;
+  if(countIn){ for(let i=0;i<4;i++)tone(i?84:91,0.1+i*pBarDur/4,0.07,0.22); pStart+=pBarDur; } // a bar of clicks before the first chord
   const n=chords.length;
   if(grooveOn){ Drums.setVol(+$('grVol').value/100); Drums.start(grBpm(),feel,n,pStart); } // groove session (Stats.activity already recorded above)
   // schedule the first cycle's chord beds up front
@@ -212,7 +166,7 @@ function togglePlay(){
   timer=setInterval(()=>{
     const elapsed=a.currentTime-pStart;
     const b=Math.floor(elapsed/pBarDur);
-    if(b<0)return;
+    if(b<0){const lit=Math.floor((elapsed/pBarDur+1)*4);$('strip').querySelectorAll('.now .beats i').forEach((el,i)=>el.classList.toggle('on',i<=lit));return;}
     // UI highlight follows the audio clock
     const cur=((b%n)+n)%n;
     const beat=Math.min(3,Math.floor((elapsed/pBarDur-b)*4));
@@ -232,7 +186,8 @@ function playLine(){ // step through chords playing just the guide tones (3 & 7)
   stopPlayback();draw();Stats.activity(TOOL);let d=0;chords.forEach((c,i)=>{lineTimers.push(setTimeout(()=>{idx=i;renderStrip();draw();const gt=QUAL[c[1]].filter(iv=>GUIDE.has(iv));gt.forEach(iv=>tone(rootMidi(c[0])+iv,0.03,1.3,0.26));flash(new Set(gt),1.2);},d));d+=1500;});}
 
 let feel='straight';
-function markFeel(){$('grPat').querySelectorAll('button').forEach(b=>{b.classList.toggle('sel',b.dataset.v===feel);b.setAttribute('aria-pressed',b.dataset.v===feel);});}
+function markFeel(){$('grPat').querySelectorAll('button').forEach(b=>{const on=b.dataset.v===(grooveOn?feel:'');b.classList.toggle('sel',on);b.setAttribute('aria-pressed',on);});$('grVol').disabled=!grooveOn;}
+function showTempo(){$('grTempoVal').textContent=grBpm()+' bpm';}
 // restore persisted prefs before first render
 (function(){
   const p=Stats.getPref(TOOL,'prog',null);if(p){$('prog').value=p;}
@@ -243,22 +198,16 @@ function markFeel(){$('grPat').querySelectorAll('button').forEach(b=>{b.classLis
   }
   const go=Stats.getPref(TOOL,'guideOnly',null);if(go!==null)$('guideOnly').checked=go;
   // groove prefs
-  feel=Stats.getPref(TOOL,'grPat',null)||'straight';markFeel();
-  const gt=Stats.getPref(TOOL,'grTempo',null);if(gt!==null){$('grTempo').value=gt;$('grTempoVal').textContent=gt;}
+  feel=Stats.getPref(TOOL,'grPat',null)||'straight';grooveOn=!!Stats.getPref(TOOL,'groove',false);markFeel();
+  const gt=Stats.getPref(TOOL,'grTempo',null);if(gt!==null)$('grTempo').value=gt;showTempo();
   const gv=Stats.getPref(TOOL,'grVol',null);if(gv!==null)$('grVol').value=gv;
   const gl=Stats.getPref(TOOL,'grLoop',null);if(gl!==null)$('grLoop').checked=gl;
 })();
 // ---- groove / backing-track controls ----
-function showDrums(){ $('grooveBtn').checked=grooveOn; document.querySelectorAll('.drum').forEach(el=>el.hidden=!grooveOn); }
-function setGroove(on){ grooveOn=on; showDrums(); Stats.setPref(TOOL,'groove',on);
-  if(!on){ Drums.stop(); } else if(timer){ // turning groove on mid-play: restart cleanly so drums lock to the grid
-    togglePlay(); togglePlay();
-  }
-}
-$('grooveBtn').onchange=e=>setGroove(e.target.checked);
-$('grPat').onclick=e=>{ const b=e.target.closest('button'); if(!b||b.dataset.v===feel)return; feel=b.dataset.v; markFeel(); Stats.setPref(TOOL,'grPat',feel); if(grooveOn&&timer){togglePlay();togglePlay();} };
-$('grTempo').oninput=e=>{ $('grTempoVal').textContent=+e.target.value; };
-$('grTempo').onchange=e=>{ Stats.setPref(TOOL,'grTempo',+e.target.value); if(timer){togglePlay();togglePlay();} }; // re-anchor at new tempo
+$('grPat').onclick=e=>{ const b=e.target.closest('button'); if(!b)return;
+  grooveOn=!!b.dataset.v; if(grooveOn)feel=b.dataset.v; markFeel(); Stats.setPref(TOOL,'groove',grooveOn); Stats.setPref(TOOL,'grPat',feel); replay(); };
+$('grTempo').oninput=showTempo;
+$('grTempo').onchange=e=>{ Stats.setPref(TOOL,'grTempo',+e.target.value); replay(); };
 $('grVol').oninput=e=>{ Drums.setVol(+e.target.value/100); };
 $('grVol').onchange=e=>{ Stats.setPref(TOOL,'grVol',+e.target.value); };
 $('grLoop').onchange=()=>{ Stats.setPref(TOOL,'grLoop',$('grLoop').checked); };
@@ -267,17 +216,15 @@ $('sroot').onchange=()=>{Stats.setPref(TOOL,'sroot',+$('sroot').value);buildChor
 $('squal').onchange=()=>{Stats.setPref(TOOL,'squal',$('squal').value);buildChords();};
 $('guideOnly').onchange=()=>{Stats.setPref(TOOL,'guideOnly',$('guideOnly').checked);draw();};
 $('lab').onchange=draw;
-$('prev').onclick=()=>step(-1);$('next').onclick=()=>step(1);
 $('hearChord').onclick=playChord;$('hearGuide').onclick=playGuide;
 $('playProg').onclick=togglePlay;$('playLine').onclick=playLine;
 buildChords();
-{ const g=Stats.getPref(TOOL,'groove',null); if(g)grooveOn=true; showDrums(); } // restore groove toggle (no autoplay)
 // Audio lifecycle: stop the progression, drums, and any sustained beds when the tab
 // is hidden or the page unloads — no scheduled hits ring on into a backgrounded tab.
 function haltAudio(){ if(timer) stopPlayback(); else { Drums.stop(); stopTones(); } }
 document.addEventListener('visibilitychange',()=>{ if(document.hidden) haltAudio(); });
 window.addEventListener('pagehide',haltAudio);
-Stats.activity(TOOL); // count the visit toward practice minutes
+Stats.open(TOOL);
 </script>
 </body>
 </html>

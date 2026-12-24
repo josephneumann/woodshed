@@ -10,23 +10,31 @@
 <script src="stats.js"></script>
 <script src="header.js" defer></script>
 <style>
-  /* the chat fills the window and scrolls inside; coach.js builds it */
-  html,body{height:100%}
-  body{display:flex;flex-direction:column;overflow:hidden}
-  #coachFullPage{flex:1 1 auto;min-height:0}
-  /* the guided-session player floats over the bottom: keep a lane for it */
-  body.wsc-ps-live #coachFullPage{padding-bottom:calc(142px + env(safe-area-inset-bottom))}
-  /* a readable column, centred in whatever width is left */
-  #coachFullPage .wsc-main{--col:max(20px,calc((100% - 780px)/2))}
-  #coachFullPage .wsc-head{padding-inline:var(--col)}
-  #coachFullPage .wsc-title{font-size:clamp(1.0625rem,3vw,2.5rem)}
-  #coachFullPage .wsc-log{padding:36px var(--col)}
-  #coachFullPage .wsc-foot{padding-inline:var(--col)}
-  #coachFullPage .wsc-thumbrow{padding-inline:var(--col)}
+  /* the conversation fills the window and scrolls inside; coach.js builds it */
+  body{height:100dvh;display:flex;flex-direction:column;overflow:hidden}
+  body::before{content:"";position:fixed;inset:0;z-index:-1;background:var(--scene) var(--scene-at)/cover;opacity:calc(var(--scene-dim)*.45);mask-image:linear-gradient(#000,transparent 85%)}
+  #coachFullPage{position:relative;flex:1;min-height:0;--col:max(20px,(100% - 720px)/2)}
+  .coach-top{min-height:60px;padding-inline:var(--col)!important}
+  .coach-name{font-size:1.375rem;font-weight:var(--w-display);letter-spacing:-.02em}
+  .coach-log{border:0;padding:12px var(--col) 32px}
+  .coach-sees{display:none}
+  .coach-box{margin:0 var(--col) 24px}
+  .coach-jump{margin-right:var(--col)}
+  .coach-hello p{font-size:clamp(2rem,3.4*var(--vw),2.75rem);margin-top:9vh}
+  /* wide: past chats stand beside it, and everything in the menu is already in sight */
+  @media(min-width:900px){
+    .coach .coach-past{display:block;flex:none;width:300px;border:0;padding:12px 10px 24px calc(var(--gut) - 10px)}
+    .coach-new{margin:0 0 10px 10px}
+    .coach-top .coach-more,.coach-top .coach-back{display:none}
+  }
+  @media(max-width:899.98px){
+    .coach-new{display:none}
+    .coach-past{position:absolute;z-index:2;inset:60px 0 0;background:var(--bg);padding-inline:max(10px,var(--gut) - 10px)}
+    .coach-box{margin-bottom:calc(14px + env(safe-area-inset-bottom))}
+  }
 </style>
 </head>
 <body>
 <main id="coachFullPage"></main>
-<script src="coach.js" defer></script>
 </body>
 </html>

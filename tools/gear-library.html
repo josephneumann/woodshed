@@ -7,13 +7,14 @@
 <link rel="stylesheet" href="theme.css">
 <link rel="stylesheet" href="ui.css">
 <script>(function(){try{var t=localStorage.getItem('theme');if(t==='dark'||(!t&&matchMedia('(prefers-color-scheme:dark)').matches))document.documentElement.classList.add('dark');}catch(e){}})();</script>
+<script src="stats.js"></script>
 <script src="header.js" defer></script>
 <style>
   /* the guitars themselves, standing in the mist */
   .pic .ink{filter:url(#ink-small)}
   #saver:empty{display:none}
-  .now{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:16px 40px;padding:clamp(16px,2.6vw,36px) var(--gut) 0}
-  .now h2{margin:0;max-width:20ch;font-weight:var(--w-display);font-size:clamp(2rem,4.2vw,3.75rem);line-height:1.03;letter-spacing:-.03em}
+  .now{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:16px 40px;padding:clamp(16px,2.6*var(--vw),36px) var(--gut) 0}
+  .now h2{margin:0;max-width:20ch;font-weight:var(--w-display);font-size:clamp(2rem,4.2*var(--vw),3.75rem);line-height:1.03;letter-spacing:-.03em}
   .now p{margin:10px 0 0;font-size:1.0625rem;max-width:60ch}
   .lamp-dot{display:inline-block;width:9px;height:9px;margin-right:9px;border-radius:50%;background:var(--accent)}
   .lineup{flex:1;display:flex;justify-content:safe center;align-items:flex-end;padding:20px var(--gut) 0;overflow-x:auto;overflow-y:hidden;scrollbar-width:none}
@@ -31,17 +32,25 @@
   .find input{flex:1 1 260px}
   .item .pic{flex:none;width:72px;height:96px;padding:0;border:0;background:none;color:inherit;cursor:zoom-in}
   .item .pic img{display:block;width:100%;height:100%}
+  .item{position:relative}
+  .item .edit{padding:0;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
+  .item .edit::after{content:"";position:absolute;inset:0}
+  .item .edit:hover{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}
+  .item .edit:focus-visible{outline:0}.item .edit:focus-visible::after{outline:2px solid currentColor;outline-offset:-2px;border-radius:var(--r)}
+  .item .pic,.item .link,.item .acts,.item .full{position:relative;z-index:1}
+  .item .acts:empty{display:none}
   .item .set{flex:1 1 0;min-width:0}
   .item .tag{margin:8px 6px 0 0}
   .item .full{margin-top:10px;max-width:68ch;line-height:1.55;color:var(--ink)}
   .link{padding:4px 0;border:0;background:none;color:inherit;font:inherit;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px;cursor:pointer}
-  @media(max-width:760px){.item{align-items:flex-start}.item .set{flex-basis:100%;margin-left:92px}.item .acts{margin-left:92px}}
+  @media(max-width:760px){.rows>.item{display:grid;grid-template-columns:64px minmax(0,1fr);gap:4px 18px;align-items:start}.item .pic{width:64px;height:86px;grid-row:1/4}}
   @media(max-width:560px){.now .row{width:100%}.now .go{flex:1 1 100%}}
   .form h3{margin:8px 0 0}
+  .form-more summary{display:inline-flex;list-style:none}.form-more summary::-webkit-details-marker{display:none}
+  .form-more[open] summary{display:none}
   .form>.row{margin-top:4px}
-  #plate{width:min(660px,calc(100vw - 32px));padding:0;overflow:hidden;cursor:zoom-out}
+  #plate{width:min(660px,calc(100*var(--vw) - 32px));padding:0;overflow:hidden;cursor:zoom-out}
   #plate img{display:block;width:100%;max-height:calc(100dvh - 32px);object-fit:contain}
-  #toast{position:fixed;z-index:70;left:50%;bottom:26px;translate:-50%;max-width:calc(100vw - 32px);padding:12px 20px;border-radius:var(--r);background:var(--ink);color:var(--bg)}
 </style>
 </head>
 <body>
@@ -62,7 +71,7 @@
     <div class="find">
       <input type="search" id="search" placeholder="Search all your gear" aria-label="Search by name, brand, tuning, setting or tag">
       <div class="chips" id="chips"></div>
-      <label class="row muted">Sort by <select id="sort"><option value="kind">kind</option><option value="name">name</option><option value="brand">brand</option></select></label>
+      <label class="row muted" id="sortBox">Sort by <select id="sort"><option value="kind">kind</option><option value="name">name</option><option value="brand">brand</option></select></label>
       <button class="btn" id="dirBtn"></button>
     </div>
     <p class="muted" id="counts" role="status"></p>
@@ -81,11 +90,12 @@
   <h2 id="formTitle"></h2>
   <div class="form">
     <div class="two">
+      <label class="ctl"><span>Name</span><input type="text" id="f-name" placeholder="Main Strat" autofocus></label>
       <label class="ctl"><span>Kind</span><select id="f-kind"><option value="guitar">Guitar or bass</option><option value="amp">Amp</option><option value="pedal">Pedal</option></select></label>
-      <label class="ctl"><span>Name</span><input type="text" id="f-name" placeholder="Main Strat"></label>
       <label class="ctl"><span>Brand</span><input type="text" id="f-brand" placeholder="Fender"></label>
       <label class="ctl"><span>Model</span><input type="text" id="f-model" placeholder="Player Stratocaster"></label>
     </div>
+    <details class="form-more" id="formMore"><summary class="btn">More details</summary><div class="form">
     <div class="two specfields" data-kind="guitar">
       <label class="ctl"><span>Type</span><select id="g-type"><option value="electric">Electric</option><option value="acoustic">Acoustic</option><option value="classical">Classical</option><option value="bass">Bass</option></select></label>
       <label class="ctl"><span>Tuning</span><input type="text" id="g-tuning" placeholder="E standard, drop D, E♭"></label>
@@ -114,8 +124,9 @@
     <label class="ctl"><span>Tags, separated by commas</span><input type="text" id="f-tags" placeholder="blues, main, boost"></label>
     <label class="ctl"><span>In one line</span><input type="text" id="f-blurb" placeholder="What it is, in a breath"></label>
     <label class="ctl"><span>Notes for the Instructor</span><textarea id="f-notes" rows="4" placeholder="How it works, how it sounds, what you use it for"></textarea></label>
+    </div></details>
     <p class="bad" id="formErr" role="alert" hidden>Give it a name first.</p>
-    <div class="row"><button class="go" id="saveBtn">Save</button><button class="btn" id="cancelBtn">Cancel</button></div>
+    <div class="row"><button class="btn plain danger" id="deleteBtn" style="margin-right:auto">Delete</button><button class="btn" id="cancelBtn">Cancel</button><button class="go sm" id="saveBtn">Save</button></div>
   </div>
 </dialog>
 
@@ -125,11 +136,10 @@
     <label class="ctl"><span>One piece of gear per line</span><textarea id="bulkText" rows="8" placeholder="Strymon Timeline&#10;Klon KTR, overdrive&#10;Boss TU-3, tuner&#10;EHX Big Muff (fuzz)&#10;Fender Blues Junior, amp"></textarea></label>
     <p class="status" id="bulkPreview" role="status" style="margin:0"></p>
     <p class="note" style="margin:0">Put the type after a comma or in brackets, or leave it out and it is guessed from the name. A line counts as a pedal unless it names a guitar or an amp. Anything you already have is skipped.</p>
-    <div class="row"><button class="go" id="bulkAddBtn">Add them</button><button class="btn" id="bulkCancelBtn">Cancel</button></div>
+    <div class="row"><button class="btn" id="bulkCancelBtn">Cancel</button><button class="go sm" id="bulkAddBtn">Add them</button></div>
   </div>
 </dialog>
 <dialog id="plate" aria-label="Portrait"><img id="plateImg" alt=""></dialog>
-<div id="toast" role="status" hidden></div>
 </main>
 <script>
 const $=id=>document.getElementById(id);
@@ -146,10 +156,7 @@ let q='', kindFilter='all', sortKey='kind', sortDir=1;
 const API_URL='/api/gear';
 
 function setSaver(text,bad){ $('saver').textContent=text; $('saver').classList.toggle('bad',!!bad); }
-function toast(msg){
-  const t=$('toast');t.textContent=msg;t.hidden=false;
-  clearTimeout(toast._t);toast._t=setTimeout(()=>{t.hidden=true;},2600);
-}
+const toast=words=>WoodshedPractice.say(words);
 
 // ---- debounced PUT of the whole file ----
 let saveTimer=null, saveInFlight=false, saveAgain=false;
@@ -217,7 +224,7 @@ function visible(){
 function renderChips(){
   const counts={};gear.forEach(r=>counts[r.kind]=(counts[r.kind]||0)+1);
   $('chips').innerHTML=KINDS.map(([v,l])=>`<button class="chip" data-kind="${v}" aria-pressed="${kindFilter===v}">${v==='all'&&q?'All gear':l}${v==='all'?'':' '+(counts[v]||0)}</button>`).join('');
-  $('sort').value=sortKey; $('dirBtn').textContent=sortDir===1?'A to Z':'Z to A';
+  $('sortBox').hidden=$('dirBtn').hidden=gear.length<20; $('sort').value=sortKey; $('dirBtn').textContent=sortDir===1?'A to Z':'Z to A';
 }
 
 // ---- the line-up ----
@@ -233,11 +240,11 @@ function renderLineup(){
   }
   const cur=g.id===currentGuitarId, s=g.specs||{};
   $('now').innerHTML=`<div><h2>${esc(g.name||'Unnamed')}</h2><p>${cur?'<i class="lamp-dot"></i>In your hands now. ':''}${esc(brandModel(g))}</p></div>
-    <div class="row">${cur?'<button class="btn" data-act="cur">Put it down</button>':'<button class="go" data-act="cur">Play this one</button>'}<button class="btn" data-act="plate">See the portrait</button></div>`;
+    <div class="row">${cur?'':'<button class="go" data-act="cur">Play this one</button>'}<button class="btn" data-act="plate">See the portrait</button></div>`;
   const rows=[['Type',s.type],['Tuning',s.tuning],['Strings',s.strings],['Pickups',s.pickups],['Scale length',s.scaleLength],['Action',s.action],['Tags',(g.tags||[]).join(', ')]].filter(r=>r[1]);
   $('about').hidden=false;
   $('about').innerHTML=`<div><h2>About this guitar</h2><div class="note">${g.blurb?`<p><b>${esc(g.blurb)}</b></p>`:''}<p>${g.notes?esc(g.notes):g.blurb?'':'Nothing written yet. Edit it to say how it sounds and what you use it for: the Instructor reads this.'}</p></div></div>
-    <div><h2>How it is set up</h2>${rows.length?`<dl class="specs">${rows.map(([k,v])=>`<dt>${k}</dt><dd>${esc(v)}</dd>`).join('')}</dl>`:'<p class="note">No tuning or strings noted yet.</p>'}<div class="row" style="margin-top:24px"><button class="btn" data-act="edit">Edit</button><button class="btn danger" data-act="del">Delete</button></div></div>`;
+    <div><h2>How it is set up</h2>${rows.length?`<dl class="specs">${rows.map(([k,v])=>`<dt>${k}</dt><dd>${esc(v)}</dd>`).join('')}</dl>`:'<p class="note">No tuning or strings noted yet.</p>'}<div class="row" style="margin-top:24px"><button class="btn" data-act="edit">Edit</button></div></div>`;
 }
 function showViewed(){ const b=$('lineup').querySelector('[aria-pressed=true]'); if(b)$('lineup').scrollTo({left:b.offsetLeft-($('lineup').clientWidth-b.offsetWidth)/2}); }
 $('lineup').onclick=e=>{ const b=e.target.closest('[data-id]'); if(!b)return; const id=b.dataset.id, x=$('lineup').scrollLeft; viewId=id; renderLineup(); $('lineup').scrollLeft=x; showViewed(); $('lineup').querySelector('[aria-pressed=true]').focus({preventScroll:true}); };
@@ -245,9 +252,8 @@ $('now').onclick=$('about').onclick=e=>{ const b=e.target.closest('[data-act]');
 
 function act(what,r){
   if(what==='add')openForm(null);
-  else if(what==='cur')setCurrent(r.id===currentGuitarId?'':r.id);
+  else if(what==='cur')setCurrent(r.id);
   else if(what==='edit')openForm(r);
-  else if(what==='del'){if(confirm(`Delete “${r.name||'this item'}”?`))removeItem(r);}
   else if(what==='plate')openPlate(r);
 }
 
@@ -263,11 +269,11 @@ function render(){
     const cur=r.id===currentGuitarId;
     return `<li class="item" data-id="${esc(r.id)}">
       <button class="pic" data-act="plate" aria-label="See the portrait of ${esc(r.name||r.kind)}"><img class="ink" src="../assets/${r.kind==='guitar'?'guitars':'gear'}/${esc(r.id)}-thumb.png" alt="" loading="lazy"></button>
-      <div class="main"><h3>${cur?'<i class="lamp-dot"></i>':''}${esc(r.name||'Unnamed')}</h3><p>${esc(brandModel(r))}</p>
+      <div class="main"><h3>${cur?'<i class="lamp-dot"></i>':''}<button class="edit" data-act="edit" title="Edit">${esc(r.name||'Unnamed')}</button></h3><p>${esc(brandModel(r))}</p>
         ${r.blurb?`<p>${esc(r.blurb)}</p>`:r.notes?`<p>${esc(r.notes.slice(0,110))}${r.notes.length>110?'…':''}</p>`:''}
         ${r.notes&&(r.blurb||r.notes.length>110)?`<button class="link" data-act="notes" aria-expanded="false">Read the notes</button><p class="full" hidden>${esc(r.notes)}</p>`:''}</div>
-      <div class="set">${keySpecs(r).map((t,i)=>`<div${i?' class="muted"':''}>${esc(t==='eq'?'EQ':t[0].toUpperCase()+t.slice(1))}</div>`).join('')}${(r.tags||[]).map(t=>`<span class="tag">${esc(t)}</span>`).join('')}</div>
-      <div class="acts">${r.kind==='guitar'?`<button class="btn sm" data-act="cur">${cur?'Put it down':'Play this one'}</button>`:''}<button class="btn sm" data-act="edit" aria-label="Edit ${esc(r.name)}">Edit</button><button class="btn sm danger" data-act="del" aria-label="Delete ${esc(r.name)}">Delete</button></div></li>`;
+      <div class="set">${keySpecs(r).map((t,i)=>`<div${i?' class="muted"':''}>${esc(t==='eq'?'EQ':t[0].toUpperCase()+t.slice(1))}</div>`).join('')}${(r.tags||[]).filter(t=>t.toLowerCase()!==String((r.specs||{}).type||'').toLowerCase()).map(t=>`<span class="tag">${esc(t)}</span>`).join('')}</div>
+      <div class="acts">${r.kind==='guitar'&&!cur?`<button class="btn sm" data-act="cur">Play this one</button>`:''}</div></li>`;
   }).join('');
   // nothing engraved for this one: keep the column, drop the broken picture
   $('rows').querySelectorAll('.pic img').forEach(im=>im.onerror=()=>{ im.parentNode.style.visibility='hidden'; });
@@ -305,6 +311,7 @@ function openForm(r){
   const m=SPEC_IDS[kind],s=(r&&r.specs)||{};
   Object.entries(m).forEach(([k,id])=>{const el=$(id);if(!el||s[k]==null)return;if(el.tagName==='SELECT'&&![...el.options].some(o=>o.value===String(s[k])))el.add(new Option(s[k]));   // keep a value the list does not know
     if(el.type==='checkbox')el.checked=!!s[k]&&s[k]!=='false';else el.value=s[k];});
+  $('formMore').open=!!r; $('deleteBtn').hidden=!r;
   $('formPanel').showModal();
 }
 function readSpecs(kind){const m=SPEC_IDS[kind],out={};Object.entries(m).forEach(([k,id])=>{const el=$(id);if(!el)return;if(el.type==='checkbox'){if(el.checked)out[k]=true;return;}const v=el.value.trim();if(v)out[k]=v;});return out;}
@@ -436,6 +443,7 @@ function bulkAdd(){
 $('f-kind').onchange=e=>showSpecFields(e.target.value);
 $('addBtn').onclick=()=>openForm(null);
 $('saveBtn').onclick=saveForm;
+$('deleteBtn').onclick=()=>{ const r=gear.find(x=>x.id===editId); WoodshedAsk('Delete '+(r.name||'this item')+'?','It leaves your gear list for good.','Delete').then(yes=>{ if(yes){ $('formPanel').close(); removeItem(r); } }); };
 $('cancelBtn').onclick=()=>$('formPanel').close();
 $('bulkBtn').onclick=()=>{updateBulkPreview();$('bulkPanel').showModal();$('bulkText').focus();};
 $('bulkText').oninput=updateBulkPreview;

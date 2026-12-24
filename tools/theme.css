@@ -36,7 +36,10 @@
   --font-display:var(--font-ui);
   --w-display:460;
   --hdr:64px;                   /* header height, used to size the field */
-  --gut:clamp(16px,3.4vw,56px); /* page side margin */
+  --side:0px;                   /* taken on the right by the Instructor (.with-coach) */
+  --bar:0px;                    /* taken at the bottom by the practice bar (.with-bar) */
+  --vw:calc((100vw - var(--side))/100);   /* 1% of the width a page has; use it in place of vw */
+  --gut:clamp(16px,3.4*var(--vw),56px); /* page side margin */
   --r:10px;                     /* controls */
   --r-dock:18px;                /* the dock, dialogs */
 
@@ -64,6 +67,10 @@
 }
 /* Stage: the room goes black, everything that matters stays bright */
 .stage{font-size:112.5%;--bg:#000;--ink:#f3f1ea;--panel:#0d1010;--scene-dim:0;--n-tone:#242b2b}
+
+/* room for the two things that stay beside a page, set by header.js before the page is drawn */
+.with-bar{--bar:68px}
+@media(min-width:1180px){.with-coach{--side:420px}}
 
 /* ---- mixed from those ---- */
 :root{
@@ -99,11 +106,13 @@
    Base
    ============================================================ */
 *,*::before,*::after{box-sizing:border-box}
-html{-webkit-text-size-adjust:100%;scroll-padding-top:calc(var(--hdr) + 16px)}
+html{-webkit-text-size-adjust:100%;scroll-padding:calc(var(--hdr) + 16px) 0 calc(var(--bar) + 16px)}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font-ui);font-size:1rem;line-height:1.5;
-  font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased;overflow-x:clip}
+  font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased;overflow-x:clip;padding:0 var(--side) var(--bar) 0}
+/* pages ask how wide they are, not how wide the window is: @container, not @media, above 760px */
+.site-header,main{container-type:inline-size}
 h1,h2,h3,h4,p{text-wrap:pretty}
-h1{font-family:var(--font-display);font-weight:var(--w-display);font-size:clamp(2rem,4.2vw,3.75rem);line-height:1.03;letter-spacing:-.03em;margin:0}
+h1{font-family:var(--font-display);font-weight:var(--w-display);font-size:clamp(2rem,4.2*var(--vw),3.75rem);line-height:1.03;letter-spacing:-.03em;margin:0}
 h2{font-weight:560;font-size:1.375rem;line-height:1.15;letter-spacing:-.01em;margin:0 0 16px}
 h3{font-weight:580;font-size:1.0625rem;line-height:1.3;margin:0 0 6px}
 a{color:inherit;text-decoration-thickness:1px;text-underline-offset:3px}
@@ -124,7 +133,7 @@ svg.li{display:inline-block;width:1.15em;height:1.15em;min-width:0;max-width:non
 /* ============================================================
    Title block
    ============================================================ */
-.masthead{padding:clamp(16px,2.6vw,36px) var(--gut) clamp(12px,1.6vw,20px)}
+.masthead{padding:clamp(16px,2.6*var(--vw),36px) var(--gut) clamp(12px,1.6*var(--vw),20px)}
 .masthead .sub{margin:12px 0 0;max-width:62ch;font-size:1.0625rem;line-height:1.45}
 
 /* ============================================================
@@ -157,17 +166,23 @@ svg.li{display:inline-block;width:1.15em;height:1.15em;min-width:0;max-width:non
 .hdr-btn[aria-pressed=true]{background:color-mix(in srgb,var(--ink) 14%,transparent)}
 .hdr-find{padding:0 10px}.hdr-find kbd{font-size:.75rem}
 .hdr-coach{margin-left:6px;padding:0 14px 0 11px;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ink) 30%,transparent)}
+/* a dot on it: an answer is on its way, or waiting for you */
+.hdr-coach{position:relative}
+.hdr-coach[aria-expanded=true]{background:color-mix(in srgb,var(--ink) 11%,transparent)}
+.hdr-coach:is([data-state=replying],[data-state=ready])::after{content:"";position:absolute;top:7px;right:7px;width:8px;height:8px;border-radius:50%;background:var(--accent)}
+.hdr-coach[data-state=replying]::after{animation:breathe 1.6s ease-in-out infinite}
+@keyframes breathe{50%{opacity:.25}}
 .hdr-now{display:none}
 /* on stage the page grows, the header stays the size it was */
 .stage .hdr-btn{font-size:.8333rem}.stage .hdr-home{font-size:.9444rem}
 /* narrower: one button names the page and opens the list of all of them */
-@media(max-width:1400px){.hdr-home span,.hdr-find kbd{display:none}}
-@media(max-width:1200px){
+@container(max-width:1330px){.hdr-home span,.hdr-find kbd{display:none}}
+@container(max-width:1130px){
   .hdr-nav,.hdr-find{display:none}
   .hdr-now{display:inline-flex;flex:0 1 auto;font-weight:560}
   .hdr-now span{overflow:hidden;text-overflow:ellipsis}
 }
-@media(max-width:640px){.hdr-quick{display:none}}
+@container(max-width:640px){.hdr-quick{display:none}}
 @media(max-width:560px){
   :root{--hdr:58px}
   .hdr-coach span{display:none}
@@ -175,12 +190,12 @@ svg.li{display:inline-block;width:1.15em;height:1.15em;min-width:0;max-width:non
 }
 
 /* settings: lighting, voice, microphone */
-.setpop{position:fixed;inset:calc(var(--hdr) + 4px) var(--gut) auto auto;margin:0;width:min(340px,calc(100vw - 32px));padding:20px;border:0;border-radius:var(--r-dock);
+.setpop{position:fixed;inset:calc(var(--hdr) + 4px) calc(var(--gut) + var(--side)) auto auto;margin:0;width:min(340px,calc(100vw - 32px));padding:20px;border:0;border-radius:var(--r-dock);
   background:var(--panel);color:var(--ink);box-shadow:0 0 0 1px var(--line),0 18px 50px rgb(0 0 0/.3)}
 .setpop h2{font-size:1.0625rem;margin:0 0 14px}
 .setpop .set-row{display:grid;gap:6px;margin-top:16px}
 .setpop .set-row>span{font-size:.875rem;font-weight:550;color:var(--muted)}
-.setpop select{width:100%;height:46px;padding:0 12px;border-radius:var(--r);border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit}
+.setpop select{width:100%;height:46px;padding:0 12px;border-radius:var(--r);border:1px solid var(--line);background-color:var(--bg);color:var(--ink);font:inherit;padding-right:36px}
 .lamp{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
 .lamp button{display:grid;justify-items:center;gap:8px;padding:12px 4px 10px;border:1px solid var(--line);border-radius:var(--r);background:none;color:inherit;font-size:.9375rem;font-weight:550;cursor:pointer}
 .lamp i{width:100%;max-width:72px;height:42px;border-radius:6px;background:center/cover}
@@ -193,7 +208,8 @@ svg.li{display:inline-block;width:1.15em;height:1.15em;min-width:0;max-width:non
    The index: every tool by area, with its sleeve (art in sleeves.js)
    and what it is for. On the home page and on the wall.
    ============================================================ */
-.tool-index{columns:3 300px;column-gap:clamp(28px,4vw,64px);margin-bottom:-32px}
+h2+.tool-index{margin-top:24px}
+.tool-index{columns:3 300px;column-gap:clamp(28px,4*var(--vw),64px);margin-bottom:-32px}
 .tool-index section{break-inside:avoid;padding-bottom:32px}
 .tool-index h3{margin:0 0 6px;font-size:1.0625rem}
 .tool-index ul{list-style:none;margin:0;padding:0;border-top:1px solid var(--field-line)}
@@ -215,7 +231,7 @@ svg.li{display:inline-block;width:1.15em;height:1.15em;min-width:0;max-width:non
 .wall{width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;background:var(--bg);color:var(--ink);overflow-y:auto}
 .wall::backdrop{background:var(--bg)}
 .wall-top{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:12px;padding:14px var(--gut);background:var(--bg)}
-.wall-top input[type=search]{flex:1;min-width:0;height:56px;padding:0 4px;border:0;border-bottom:1px solid var(--ink);border-radius:0;background:none;color:inherit;font-weight:var(--w-display);font-size:clamp(1.25rem,2.4vw,1.75rem);letter-spacing:-.02em}
+.wall-top input[type=search]{flex:1;min-width:0;height:56px;padding:0 4px;border:0;border-bottom:1px solid var(--ink);border-radius:0;background:none;color:inherit;font-weight:var(--w-display);font-size:clamp(1.25rem,2.4*var(--vw),1.75rem);letter-spacing:-.02em}
 .wall-top input::placeholder{color:var(--muted);opacity:1}
 .wall-top input[type=search]:focus{outline:0}
 .wall-x{width:52px;height:52px;border:1px solid var(--line);border-radius:50%;background:none;color:inherit;cursor:pointer;display:grid;place-items:center;flex:none}

@@ -7,6 +7,8 @@
 <link rel="stylesheet" href="theme.css">
 <link rel="stylesheet" href="ui.css">
 <script>(function(){try{var t=localStorage.getItem('theme');if(t==='dark'||(!t&&matchMedia('(prefers-color-scheme:dark)').matches))document.documentElement.classList.add('dark');}catch(e){}})();</script>
+<script src="theory.js"></script>
+<script src="item-names.js"></script>
 <script src="stats.js"></script>
 <script src="sleeves.js"></script>
 <script src="header.js" defer></script>
@@ -15,15 +17,17 @@
   .home{justify-content:space-between;padding-bottom:0;--scene-dim:1}
   .home::before{-webkit-mask-image:linear-gradient(#000 82%,transparent);mask-image:linear-gradient(#000 82%,transparent)}
   .stage .home{--scene-dim:0}
-  @media(max-width:700px){.home::before{bottom:210px}}   /* on a phone the shed stands above the steps */
+  @media(max-width:700px){.home::before{bottom:210px}.dark:not(.stage) .home{--scene-dim:.6}}   /* on a phone the shed stands above the steps */
   /* by day the pines behind the words are thinned out with mist */
   html:not(.dark) .home::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(ellipse 30% 26% at 87% 17%,color-mix(in srgb,var(--bg) 82%,transparent),transparent),radial-gradient(ellipse 42% 24% at 16% 20%,color-mix(in srgb,var(--bg) 70%,transparent),transparent)}
   .home-top{display:grid;grid-template-columns:1fr auto;gap:20px 40px;align-items:end;padding:clamp(28px,8vh,84px) var(--gut) 0}
-  .home h1{font-size:clamp(2.6rem,5.7vw,5.25rem);line-height:1}
+  .home h1{font-size:clamp(2.6rem,5.7*var(--vw),5.25rem);line-height:1}
   .home .aim{margin:0 0 18px;max-width:36ch;font-size:1.0625rem;line-height:1.4;font-weight:460}
-  .home .sub-go{display:inline-block;margin:0 0 0 20px;padding:12px 0;font-weight:500}
-  @media(max-width:900px){.home-top{grid-template-columns:1fr}.home .aim{max-width:44ch}}
-  @media(max-width:560px){.home .go{width:100%}.home .sub-go{display:block;margin:6px 0 0;text-align:center}}
+  .home .acts{display:flex;flex-wrap:wrap;align-items:center;gap:6px 22px}
+  .home .also{min-height:44px;padding:0;border:0;background:none;color:inherit;font:inherit;font-weight:500;display:inline-flex;align-items:center;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px;cursor:pointer}
+  .home .also:hover{text-decoration-thickness:1.5px}
+  @container(max-width:900px){.home-top{grid-template-columns:1fr}.home .aim{max-width:44ch}}
+  @media(max-width:560px){.home .go{width:100%}.home .acts{justify-content:center}}
   .steps{list-style:none;margin:0;padding:0 var(--gut) 34px;display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:0 24px}
   .steps a{display:block;height:100%;padding:14px 0 6px;border-top:1px solid color-mix(in srgb,var(--ink) 30%,transparent);text-decoration:none;line-height:1.3}
   .steps b{display:block;font-weight:560;font-size:1.0625rem}
@@ -33,7 +37,7 @@
   .steps a.done{opacity:.72}
   .steps a.done b{text-decoration:line-through;text-decoration-thickness:1px}
   @media(max-width:700px){
-    .steps{display:block;padding-top:40vw}
+    .steps{display:block;padding-top:calc(40*var(--vw))}
     .steps a{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:12px 0}
     .steps a.next{padding-top:11px}.steps span{margin:0;white-space:nowrap}
   }
@@ -45,9 +49,10 @@
   .days i.off{background:var(--bg);box-shadow:inset 0 0 0 1px var(--field-line)}
   .days i.now{outline:1.5px solid var(--accent);outline-offset:3px}
   .day-ends{display:flex;justify-content:space-between;font-size:.9375rem;color:var(--muted)}
-  .better{list-style:none;margin:20px 0 0;padding:0;font-size:1.0625rem}
+  #betterH{margin:24px 0 4px;font-size:1.0625rem}
+  .better{list-style:none;margin:0;padding:0;font-size:1.0625rem}
   .better li{display:flex;justify-content:space-between;gap:16px;padding:7px 0}
-  .better b{white-space:nowrap}
+  .better b{white-space:nowrap;font-weight:560}.better i{font-style:normal;font-weight:400;color:var(--muted)}
   .guitar{display:grid;grid-template-columns:minmax(110px,150px) 1fr;gap:20px;align-items:center}
   .guitar figure{margin:0;aspect-ratio:3/4;overflow:hidden;display:grid;place-items:center}
   .guitar img{width:100%;height:100%;object-fit:contain}
@@ -55,8 +60,6 @@
   .guitar p{margin:8px 0 14px;color:var(--muted)}
   .guitar select{width:100%}
 
-  .foot{padding:0 var(--gut) 56px;display:flex;flex-wrap:wrap;gap:8px 28px}
-  .foot span{color:var(--muted)}
 </style>
 </head>
 <body>
@@ -66,8 +69,7 @@
     <h1 id="headline">The Woodshed</h1>
     <div>
       <p class="aim" id="aim"></p>
-      <a class="go" href="session.html?autostart=1" id="startBtn">Start session</a>
-      <a class="sub-go" href="session.html">Open today’s plan</a>
+      <div class="acts" id="acts"></div>
     </div>
   </div>
   <ol class="steps" id="steps" aria-label="Today’s steps"></ol>
@@ -83,6 +85,7 @@
       <h2>Last two weeks</h2>
       <div class="days" id="days"></div>
       <div class="day-ends"><span>Two weeks ago</span><span>Today</span></div>
+      <h3 id="betterH" hidden>Against the month before</h3>
       <ul class="better" id="better"></ul>
       <p style="margin:14px 0 0"><a href="dashboard.html">See all progress</a></p>
     </section>
@@ -105,49 +108,42 @@
   </section>
 </div>
 
-<footer class="foot">
-  <span>Files the Instructor keeps:</span>
-  <a href="../student/PROFILE.md">Your profile</a>
-  <a href="../student/PROGRESS-LOG.md">Progress log</a>
-  <a href="../student/REPERTOIRE.md">Song pool</a>
-  <a href="../curriculum/MASTER-CURRICULUM.md">Curriculum</a>
-</footer>
 </main>
 
 <script>
 const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 
-/* ---- today's plan ---- check-offs share the session page's keys: plan-<date>-<id> */
-let plan={items:[]};
-const isDone=it=>localStorage.getItem('plan-'+Stats.today()+'-'+it.id)==='1';
-function headline(){
-  const items=plan.items||[], left=items.filter(it=>!isDone(it));
-  const mins=left.reduce((s,it)=>s+(+it.minutes||0),0);
-  if(!items.length){
-    $('headline').textContent='Pick up a guitar';
-    $('aim').textContent='No plan yet. Start a session and the Instructor will build one with you.';
-  }else if(!left.length){
-    $('headline').textContent='Done for today';
-    $('aim').textContent='All '+items.length+' steps are ticked off. Rest is when it sinks in.';
-    $('startBtn').textContent='Play some more';
-  }else{
-    $('headline').textContent=(mins||plan.totalMinutes||20)+' minutes today';
-    $('aim').textContent=plan.target||plan.phase||'';
-    if(left.length<items.length)$('startBtn').textContent='Carry on';
+/* ---- today, in whichever form the day has ---- practice.js holds the plan, the ticks and a running session */
+const count=(n,one)=>n+' '+one+(n===1?'':'s');
+let plan=null, records=[];
+function say(h,p,go,also){           // go, also: [label, what it does (a function) or where it leads]
+  $('headline').textContent=h; $('aim').textContent=p||'';
+  $('acts').innerHTML=''; [go,also].forEach((x,i)=>{ if(!x)return;
+    const el=document.createElement(typeof x[1]==='string'?'a':'button'); el.className=i?'also':'go'; el.textContent=x[0];
+    if(typeof x[1]==='string')el.href=x[1]; else el.onclick=x[1]; $('acts').append(el); });
+}
+function today(){
+  const P=WoodshedPractice, run=P.now(), items=plan?plan.items:[], done=it=>P.isDone(it.id,records), left=items.filter(it=>!done(it));
+  const sum=a=>a.reduce((t,x)=>t+(+x.minutes||0),0), played=sum(records.filter(r=>r.date===Stats.today()));
+  const start=(list,min)=>()=>{ const now=min?P.fit(list,min):list; P.start(now,{plan:plan}); P.open(now[0].tool); };
+  const seen=Stats.recentDays(120).filter(d=>Object.keys(d.data).length).map(d=>d.date).concat(records.map(r=>r.date)).sort().pop();
+  const away=seen?Math.round((new Date(Stats.today()+'T12:00')-new Date(seen+'T12:00'))/86400000):0;
+  if(run){
+    const n=P.nameOf(run.step.tool);
+    say(run.step.title,'Step '+(run.cur+1)+' of '+run.steps.length+(run.paused||run.away?', paused at ':', ')+run.time+(run.due?' over':' left')+'.',[n?'Back to '+n:'Carry on',()=>P.open(run.step.tool)],['See the session','session.html']);
   }
-}
+  else if(!items.length)say('Pick up a guitar','No plan yet. Tell the Instructor what you want to play and it makes one with you.',['Make a plan','session.html']);
+  else if(!left.length)say('Done for today',(played?count(played,'minute')+'. ':'')+'Rest is when it sinks in.',['Look back at it','session.html'],['Play it again',start(items)]);
+  else if(away>=10)say('Welcome back','Ten minutes is enough today. Start with something you know, and leave the rest for tomorrow.',['Start with 10 minutes',start(left,10)],['See the plan','session.html']);
+  else if(left.length<items.length)say(count(sum(left)||plan.totalMinutes||20,'minute')+' left',plan.target||plan.phase,['Carry on',start(left)],['See the plan','session.html']);
+  else say((sum(left)||plan.totalMinutes||20)+' minutes today',plan.target||plan.phase,['Start session',start(left)],sum(left)>13?['I only have ten',start(left,10)]:['See the plan','session.html']);
 
-function steps(){
-  const items=(plan.items||[]).slice(0,7), next=items.findIndex(it=>!isDone(it));
-  $('steps').style.setProperty('--n',items.length||1);
-  $('steps').innerHTML=items.map((it,i)=>`<li><a class="${isDone(it)?'done':i===next?'next':''}" href="${esc(it.tool||'session.html')}"><b>${esc(it.name)}</b><span>${isDone(it)?'Done':it.minutes?it.minutes+(+it.minutes===1?' minute':' minutes'):''}</span></a></li>`).join('');
+  const rows=run?run.steps.map((x,i)=>({name:x.title,min:x.minutes,tool:x.tool,done:x.done&&i!==run.cur,next:i===run.cur,go:()=>P.go(i)}))
+    :items.map(it=>({name:it.name,min:it.minutes,tool:it.tool,done:done(it),next:it===left[0]}));
+  $('steps').style.setProperty('--n',Math.min(7,rows.length)||1);
+  $('steps').innerHTML=rows.slice(0,7).map(x=>`<li><a class="${x.done?'done':x.next?'next':''}"${x.next&&run?' aria-current="step"':''} href="${esc(P.file(x.tool)||'session.html')}"><b>${esc(x.name)}</b><span>${x.done?'Done':x.min?count(+x.min,'minute'):''}</span></a></li>`).join('');
 }
-
-fetch('../student/current-plan.json').then(r=>r.ok?r.json():Promise.reject()).then(p=>{ plan=p&&Array.isArray(p.items)&&p.status!=='pending-intake'?p:{items:[]}; }).catch(()=>{})
-  .then(()=>{ headline(); steps(); });
-// coming back from the session page with steps ticked off
-addEventListener('pageshow',e=>{ if(e.persisted){ headline(); steps(); } });
 
 /* ---- re-tests, the last two weeks, every tool ---- */
 const TOOL={}; // stats key → {name, href}
@@ -156,22 +152,29 @@ function renderStats(){
   nav.areas.forEach(a=>a.tools.forEach(t=>{ if(t[4])TOOL[t[4]]={name:t[2],href:t[1]}; }));
 
   const due=Stats.review.due();
-  $('due').innerHTML=due.length?due.slice(0,5).map(it=>{ const m=TOOL[it.tool]||{name:it.tool,href:it.tool+'.html'};
-      return `<li><div class="main"><h3>${esc(it.note||it.key)}</h3><p>${esc(m.name)}</p></div><a class="btn" href="${esc(m.href)}">Test</a></li>`; }).join('')
+  $('due').innerHTML=due.length?due.slice(0,5).map(it=>`<li><div class="main"><h3>${esc(itemName(it.tool,it.key,it.note))}</h3><p>${esc((TOOL[it.tool]||{name:it.tool}).name)}</p></div><a class="btn" href="${esc(itemLink(it.tool,it.key))}">Test</a></li>`).join('')
     :'<li><p style="margin:0">Nothing is due. What you pass today comes back here tomorrow, because it only counts once you have slept on it.</p></li>';
 
-  const days=Stats.patternDays(14), most=Math.max(20,...days.map(d=>d.minutes));
+  const days=Stats.patternDays(14), most=Math.max(20,...days.map(d=>d.minutes||0));
   $('days').innerHTML=days.map((d,i)=>{ const label=new Date(d.date+'T12:00').toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long'})+(!d.active?', no practice':d.minutes==null?', practiced, time not recorded':', '+d.minutes+' minutes');
-    return `<i role="img" class="${d.active?'':'off'}${i===13?' now':''}" style="--s:${d.active?Math.round(10+14*Math.sqrt(d.minutes/most)):10}px" title="${label}" aria-label="${label}"></i>`; }).join('');
-  $('better').innerHTML=Stats.improvements(7).filter(e=>e.kind!=='minutes').slice(0,3).map(e=>{
-    const v=(e.delta>0?'+':'−')+Math.abs(e.delta)+(e.kind==='accuracy'?' points':e.kind==='cleanTempo'?' bpm':'');
-    return `<li><span>${esc(e.label.replace(' — ',', '))}</span><b>${v}</b></li>`; }).join('');
+    return `<i role="img" class="${d.active?'':'off'}${i===13?' now':''}" style="--s:${d.active?Math.round(10+14*Math.sqrt((d.minutes||0)/most)):10}px" title="${label}" aria-label="${label}"></i>`; }).join('');
+  const c=Stats.compare(28), up=c.tempos.map(t=>[t.label.replace(' \u2014 ',', '),t.from,t.to+' bpm']).concat(c.accuracy.map(x=>[(TOOL[x.tool]||{name:x.tool}).name+', right',x.from,x.to+'%'])).slice(0,3);
+  $('better').innerHTML=up.map(([k,from,to])=>`<li><span>${esc(k)}</span><b>${from} <i>to</i> ${to}</b></li>`).join('');
+  $('betterH').hidden=!up.length;
 
-  const today=(Stats.recentDays(1)[0]||{}).data||{};
-  $('tools').innerHTML=nav.index(nav.areas,t=>t[4]&&today[t[4]]?'<em>Today</em>':'');
+  const used=(Stats.recentDays(1)[0]||{}).data||{};
+  $('tools').innerHTML=nav.index(nav.areas,t=>t[4]&&used[t[4]]?'<em>Today</em>':'');
 }
-document.addEventListener('DOMContentLoaded',renderStats);
-Stats.onSync(renderStats);
+document.addEventListener('DOMContentLoaded',()=>{
+  renderStats(); Stats.onSync(renderStats);
+  const ready=()=>{ if(!window.WoodshedPractice)return setTimeout(ready,20);
+    const load=()=>Promise.all([WoodshedPractice.plan().catch(()=>null),WoodshedPractice.records()]).then(([p,r])=>{ plan=p; records=r; today(); });
+    load();
+    document.addEventListener('wsc:practice',today); document.addEventListener('wsc:sessionrecorded',load);
+    document.addEventListener('wsc:filechanged',e=>{ if(/current-plan\.json$/.test(e.detail.path))load(); });
+    addEventListener('pageshow',e=>{ if(e.persisted)load(); });
+    setInterval(()=>{ if(WoodshedPractice.now())today(); },1000);
+  }; ready(); });
 
 /* ---- current guitar: student/gear.json is the record, localStorage the offline fallback ---- */
 fetch('../student/gear.json').then(r=>r.ok?r.json():Promise.reject()).then(d=>{

@@ -181,17 +181,19 @@ const Stats=(function(){
      Practice time is time in use, not time a tab was open. A press, key, scroll, a note
      the app plays, a backing track or any recorded answer is a sign of use; the time
      between two signs counts unless it is longer than IDLE, when the player had gone.
-     It belongs to the first tool that records something on the page. */
-  const IDLE=5*60000, SAVE_EVERY=30000;
-  let clockTool=null, lastUse=0, unsavedMs=0;
-  function use(){ if(!clockTool)return;
-    const now=Date.now(), gap=now-lastUse; lastUse=now;
-    if(gap>0&&gap<=IDLE)unsavedMs+=gap; }
-  function bank(){ if(!unsavedMs)return; const r=rec(clockTool); stamp(r,clockTool); save(); }
+     It belongs to the tool the page opened for, or the first that records something.
+     Looking in is not practising: until something is played or answered, a visit counts
+     only once it has been used for two minutes. */
+  const IDLE=5*60000, SAVE_EVERY=30000, VISIT=2*60000;
+  let clockTool=null, played=false, lastUse=0, unsavedMs=0;
+  function use(){ const now=Date.now(), gap=now-lastUse; lastUse=now;
+    if(clockTool&&gap>0&&gap<=IDLE)unsavedMs+=gap; }
+  function bank(){ if(!unsavedMs||(!played&&unsavedMs<VISIT))return; played=true; const r=rec(clockTool); stamp(r,clockTool); save(); }
   function stamp(r,tool){ if(!r.firstTs)r.firstTs=lastUse; r.lastTs=lastUse;
     r.activeMs=r.activeMs||0;
     if(tool===clockTool){ r.activeMs+=unsavedMs; unsavedMs=0; } }
-  function tick(r,tool){ if(!clockTool){ clockTool=tool; lastUse=Date.now(); }
+  function open(tool){ clockTool=tool; lastUse=Date.now(); }
+  function tick(r,tool){ if(!clockTool)open(tool); played=true;
     use(); stamp(r,tool); }
   const minutesOf=ms=>Math.round(ms/60000);
   // Minutes for one day of {tool:rec}, or null when that day was never timed.
@@ -212,6 +214,10 @@ const Stats=(function(){
     flush(){ if(Date.now()-lastUse<=IDLE)use(); bank(); if(pushTimer){ clearTimeout(pushTimer); pushTimer=null; } pushNow(); },
     deviceId(){ return deviceId(); },
 
+    /* The page is open on this tool: start its clock without calling it practice yet. */
+    open,
+    /* When the player last pressed, played or answered anything on this page (0 = not yet). */
+    lastUse(){ return lastUse; },
     /* A sign that the player is still here; see the practice clock. */
     use(){ use(); if(unsavedMs>=SAVE_EVERY)bank(); },
 
@@ -371,55 +377,26 @@ const Stats=(function(){
         if(r&&r.confirms) r.confirms.forEach(c=>out.push({tool:tool,key:c.key,ts:c.ts})); } });
       return out; },
 
-    /* The "what improved this week" engine (pillar 4, law 4): compares the last
-       nDays window against the prior window of equal length and returns an array of
-       {kind, label, delta}. Only movements past a meaningful threshold are included,
-       so the headline stays honest — no noise dressed up as progress.
-         kind 'cleanTempo'    — max clean tempo per label (bpm), threshold |Δ|≥2
-         kind 'accuracy'      — per tool, needs ≥10 answered in BOTH windows (pts), ≥3
-         kind 'confirmations' — count earned this window (any is worth showing)
-         kind 'minutes'       — practice minutes delta, threshold |Δ|≥15 */
-    improvements(nDays){ nDays=nDays||7;
-      const win=this.recentDays(nDays*2), recent=win.slice(nDays), prior=win.slice(0,nDays);
-      // Best clean tempo per label within a window (confirmed-or-gate tempos).
-      const tempoMax=days=>{ const m={};
-        days.forEach(({data})=>{ for(const tool in data){ const r=data[tool]; if(!r||!r.tempos)continue;
-          r.tempos.forEach(t=>{ const lab=t.label||''; m[lab]=Math.max(m[lab]||0,t.bpm||0); }); } });
-        return m; };
-      // Answered/correct totals per tool within a window.
-      const acc=days=>{ const m={};
-        days.forEach(({data})=>{ for(const tool in data){ const r=data[tool]; if(!r)continue;
-          m[tool]=m[tool]||{a:0,c:0}; m[tool].a+=r.answered||0; m[tool].c+=r.correct||0; } });
-        return m; };
-      // null when a practiced day in the window was never timed: no fair comparison then.
-      const mins=days=>{ const m=days.filter(d=>Object.keys(d.data).length).map(d=>dayMinutes(d.data));
-        return m.includes(null)?null:m.reduce((t,x)=>t+x,0); };
-      // Friendly names — sentence-case, no jargon, tool ids mapped to human labels.
-      const TOOL_LABEL={'ear-trainer':'Ear trainer accuracy','fretboard-trainer':'Fretboard accuracy',
-        'scale-trainer':'Scale trainer accuracy','triad-trainer':'Triad accuracy',
-        'metronome':'Metronome accuracy','target-tone':'Target-tone accuracy',
-        'technique-drills':'Technique drills accuracy','transcribe':'Transcribe accuracy',
-        'tone':'Tone studio accuracy','circle-of-fifths':'Circle of fifths accuracy'};
-      const toolLabel=t=>TOOL_LABEL[t]||(t.charAt(0).toUpperCase()+t.slice(1)+' accuracy');
-      const out=[];
-      // Clean tempo, per label.
-      const tr=tempoMax(recent), tp=tempoMax(prior);
-      Object.keys(tr).forEach(lab=>{ const delta=tr[lab]-(tp[lab]||0);
-        if(Math.abs(delta)>=2) out.push({kind:'cleanTempo',
-          label:'Clean tempo'+(lab?' — '+lab:''),delta:delta}); });
-      // Accuracy, per tool (needs a real sample in BOTH windows).
-      const ar=acc(recent), ap=acc(prior);
-      Object.keys(ar).forEach(tool=>{ const R=ar[tool], P=ap[tool];
-        if(!P||R.a<10||P.a<10) return;
-        const delta=Math.round((R.c/R.a-P.c/P.a)*100);
-        if(Math.abs(delta)>=3) out.push({kind:'accuracy',label:toolLabel(tool),delta:delta}); });
-      // Confirmations earned this window (any count is worth surfacing).
-      const conf=this.confirmations(nDays).length;
-      if(conf>0) out.push({kind:'confirmations',label:'Re-tests confirmed',delta:conf});
-      // Minutes delta.
-      const now=mins(recent), before=mins(prior), md=now-before;
-      if(now!=null&&before!=null&&Math.abs(md)>=15) out.push({kind:'minutes',label:'Practice minutes',delta:md});
-      return out; },
+    /* Then and now: the last nDays against the nDays before. Only things measured in BOTH
+       windows are compared, so a first tempo is never a gain, and small wobbles are left out.
+         tempos    [{label,from,to}]               best clean bpm of each drill, moved by 2 or more
+         accuracy  [{tool,from,to}]                percent right, 20 answers or more in each window, moved by 3 or more
+         firsts    [{label,bpm}]                   drills whose first clean tempo came in this window
+         confirmed how many things were passed again on a later day
+         minutes, minutesBefore                    null when a practiced day was never timed
+         days, daysBefore                          days with any practice */
+    compare(nDays){ const win=this.recentDays(nDays*2), now=win.slice(nDays), before=win.slice(0,nDays);
+      const best=days=>{ const m={}; days.forEach(({data})=>{ for(const tool in data)(data[tool].tempos||[]).forEach(t=>{ if(t.label)m[t.label]=Math.max(m[t.label]||0,t.bpm); }); }); return m; };
+      const score=days=>{ const m={}; days.forEach(({data})=>{ for(const tool in data){ const r=data[tool], x=m[tool]=m[tool]||{a:0,c:0}; x.a+=r.answered||0; x.c+=r.correct||0; } }); return m; };
+      const used=days=>days.filter(d=>Object.keys(d.data).length);
+      const mins=days=>{ const m=used(days).map(d=>dayMinutes(d.data)); return m.includes(null)?null:m.reduce((t,x)=>t+x,0); };
+      const tn=best(now), tb=best(before), an=score(now), ab=score(before), pct=x=>Math.round(x.c/x.a*100);
+      return {
+        tempos:Object.keys(tn).filter(k=>tb[k]&&Math.abs(tn[k]-tb[k])>=2).map(k=>({label:k,from:tb[k],to:tn[k]})).sort((x,y)=>(y.to-y.from)-(x.to-x.from)),
+        accuracy:Object.keys(an).filter(k=>ab[k]&&an[k].a>=20&&ab[k].a>=20&&Math.abs(pct(an[k])-pct(ab[k]))>=3).map(k=>({tool:k,from:pct(ab[k]),to:pct(an[k])})).sort((x,y)=>(y.to-y.from)-(x.to-x.from)),
+        firsts:Object.keys(tn).filter(k=>!tb[k]).map(k=>({label:k,bpm:tn[k]})),
+        confirmed:this.confirmations(nDays).length,
+        minutes:mins(now),minutesBefore:mins(before),days:used(now).length,daysBefore:used(before).length }; },
 
     /* Thin calendar wrapper: [{date, active, minutes}] for the last n days
        (oldest→newest), for the neutral practice-pattern grid (law 4, no flame).

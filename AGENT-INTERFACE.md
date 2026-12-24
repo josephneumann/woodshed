@@ -73,7 +73,7 @@ drawer applies them through `Stats` and they persist in localStorage:
 | Practice stats | localStorage `practiceStats` (this device's live branch) — ALSO file-visible at student/practice-stats.json | read-only by design — stats are EVIDENCE; the agent never fabricates them | — |
 | Take archive | IndexedDB `woodshedTakes` | read via debrief context (`coach:open` passes the take report); no agent writes | — |
 | Coach model choice | localStorage `coachModel` | user-owned (the amp knob); sent per request, whitelist-validated server-side | — |
-| **Guided practice session** (bottom strip with countdown that follows the student across pages) | localStorage `wscPracticeSession` | start_practice_session({steps:[{tool,title,minutes,note}]}) ≤5 steps, 1–60 min each | coach.js renders + runs the strip |
+| **Guided practice session** (practice bar with countdown that follows the student across pages) | localStorage `wscPracticeSession` | start_practice_session({steps:[{tool,title,minutes,note}]}) ≤20 steps, 1–60 min each | practice.js renders + runs the bar |
 | **Take data** (structured transcription: {source,durationSec,bpmGuess?,noteCount,notes[≤400],report}) | arrives per-message | read via context.take (transcribe.html attaches it) | — |
 
 Bridge caveat: client writes apply in the page that sent the message. If the coach

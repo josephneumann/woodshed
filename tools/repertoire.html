@@ -7,25 +7,27 @@
 <link rel="stylesheet" href="theme.css">
 <link rel="stylesheet" href="ui.css">
 <script>(function(){try{var t=localStorage.getItem('theme');if(t==='dark'||(!t&&matchMedia('(prefers-color-scheme:dark)').matches))document.documentElement.classList.add('dark');}catch(e){}})();</script>
+<script src="audio.js"></script>
 <script src="stats.js"></script>
 <script src="header.js" defer></script>
 <style>
   /* the song you are learning stands over the shed, laid out left to right as one line */
   html{scroll-behavior:smooth}
   .hero{min-height:min(80svh,820px);justify-content:space-between;gap:48px;padding-bottom:30px;--scene-dim:.8;--scene-at:68% 100%}
+  @media(max-width:700px){.dark:not(.stage) .hero{--scene-dim:.55}}
   .hero::before{-webkit-mask-image:linear-gradient(#000 80%,transparent);mask-image:linear-gradient(#000 80%,transparent)}
   .stage .hero{--scene-dim:0;min-height:0}
   .hero .acts .btn{background:color-mix(in srgb,var(--bg) 62%,transparent)}
   .hero-top{display:grid;grid-template-columns:1fr minmax(0,36ch);gap:24px 48px;align-items:end;padding:clamp(24px,7vh,72px) var(--gut) 0}
-  .hero-title{margin:0;font-weight:var(--w-display);font-size:clamp(2.5rem,5.2vw,4.75rem);line-height:1;letter-spacing:-.03em;max-width:16ch}
+  .hero-title{margin:0;font-weight:var(--w-display);font-size:clamp(2.5rem,5.2*var(--vw),4.75rem);line-height:1;letter-spacing:-.03em;max-width:16ch}
   .hero .by{margin:14px 0 0;font-size:1.0625rem;max-width:44ch}
   .hero .by span{display:block}
   .hero .next-text{margin:0 0 18px;font-size:1.0625rem}
   .hero .strip{padding:0 var(--gut)}
   .hero .banner{margin:16px var(--gut) 0}
-  @media(max-width:860px){.hero{min-height:0}.hero-top{grid-template-columns:minmax(0,1fr)}}
+  @container(max-width:860px){.hero{min-height:0}.hero-top{grid-template-columns:minmax(0,1fr)}}
   @media(max-width:560px){.hero .acts .go{width:100%}.hero .acts .btn{flex:1}
-    .hero{gap:40vw}.hero::before{bottom:140px}.strip li:has(.addsec){grid-column:1/-1}}
+    .hero{gap:calc(40*var(--vw))}.hero::before{bottom:140px}.strip li:has(.addsec){grid-column:1/-1}}
   .next-text{line-height:1.45}
   .next-text b{font-weight:560;color:var(--ink)}
   .go,.btn{white-space:normal}
@@ -51,28 +53,28 @@
   .songbar input{width:240px}
   .group{display:grid;grid-template-columns:minmax(120px,170px) minmax(0,1fr);gap:20px 32px}
   .group>h2{margin:18px 0 0;font-size:1.0625rem}
-  @media(max-width:860px){.group{grid-template-columns:minmax(0,1fr);gap:10px}.group>h2{margin:28px 0 0}}
+  @container(max-width:860px){.group{grid-template-columns:minmax(0,1fr);gap:10px}.group>h2{margin:28px 0 0}}
   .rows>.song{display:block}
   .song-row{display:flex;align-items:center;gap:14px 28px}
   .song-row .main p{max-width:64ch}
-  .song-row select{width:142px}
+  .song-row select{width:auto;min-width:142px}
   .song.lead{padding:26px 0 24px}
   .song.lead .song-row{align-items:flex-end}
-  .song.lead h3{font-weight:var(--w-display);font-size:clamp(1.5rem,2.3vw,2rem);line-height:1.1;letter-spacing:-.025em}
+  .song.lead h3{font-weight:var(--w-display);font-size:clamp(1.5rem,2.3*var(--vw),2rem);line-height:1.1;letter-spacing:-.025em}
   .song.lead .next-text{flex:1;margin:0;max-width:40ch}
   .song.lead .strip{margin-top:26px}
   .song:not(.lead) .strip{margin-top:20px}
-  @media(max-width:860px){.song.lead .song-row,.song-row{flex-wrap:wrap}.song-row .main,.song.lead .next-text{flex:1 1 100%}.song-row .acts{flex:1 1 100%;flex-wrap:wrap}.song-row .acts select{flex:1}}
+  @container(max-width:860px){.song.lead .song-row,.song-row{flex-wrap:wrap}.song-row .main,.song.lead .next-text{flex:1 1 100%}.song-row .acts{flex:1 1 100%;flex-wrap:wrap}.song-row .acts select{flex:1}}
 
   /* one section, opened to work on */
-  .bench{padding:clamp(24px,3vw,40px) 0 clamp(28px,3vw,44px);scroll-margin-top:calc(var(--hdr) + 130px)}
+  .bench{padding:clamp(24px,3*var(--vw),40px) 0 clamp(28px,3*var(--vw),44px);scroll-margin-top:calc(var(--hdr) + 130px)}
   #lead .bench{padding-top:0}
   .bench-head{margin-bottom:28px}
-  .bench-head h2{margin:0;font-weight:var(--w-display);font-size:clamp(1.625rem,2.6vw,2.25rem);letter-spacing:-.025em}
+  .bench-head h2{margin:0;font-weight:var(--w-display);font-size:clamp(1.625rem,2.6*var(--vw),2.25rem);letter-spacing:-.025em}
   .bench-head p{margin:8px 0 0;max-width:60ch}
   .bench h3,.sheet h3{margin:0 0 14px;font-size:1.0625rem}
   .clean{display:flex;align-items:flex-end;gap:14px;margin:0;line-height:1.3}
-  .clean b{font-size:clamp(3.5rem,6vw,5.25rem);line-height:.86}
+  .clean b{font-size:clamp(3.5rem,6*var(--vw),5.25rem);line-height:.86}
   .clean.hit b{animation:hit .9s ease-out}
   @keyframes hit{0%,40%{color:var(--accent)}}
   /* every clean pass is a rung; the top line is the target */
@@ -109,8 +111,6 @@
   .file:focus-within{outline:2px solid currentColor;outline-offset:3px}
   .file:has(input:disabled){opacity:.42}
 
-  .toast{position:fixed;z-index:70;left:50%;bottom:24px;max-width:calc(100vw - 32px);transform:translateX(-50%);padding:12px 20px;border-radius:var(--r);background:var(--ink);color:var(--bg);font-weight:500;visibility:hidden}
-  .toast.show{visibility:visible}
   dialog .row{justify-content:flex-end}
 </style>
 </head>
@@ -157,14 +157,6 @@
     <div class="row"><button type="button" class="btn" data-close>Cancel</button><button class="go sm">Save</button></div>
   </form>
 </dialog>
-
-<dialog id="askDlg" aria-labelledby="askText">
-  <h2 id="askText"></h2>
-  <p class="note" id="askNote"></p>
-  <form method="dialog" class="row"><button class="btn" value="">Keep it</button><button class="btn danger" value="yes" id="askYes"></button></form>
-</dialog>
-
-<div class="toast" id="saveBar" role="status" aria-live="polite"></div>
 
 <script>
 'use strict';
@@ -226,14 +218,7 @@ function scheduleSave() {
   saveTimer = setTimeout(doSave, 800);
 }
 
-let toastTimer = null;
-function showSave(cls, msg) {
-  const bar = $('saveBar');
-  bar.textContent = msg;
-  bar.classList.add('show');
-  clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => bar.classList.remove('show'), cls === 'save-err' ? 5000 : 2800);
-}
+const say = (words, undo) => WoodshedPractice.say(words, undo);
 
 async function doSave() {
   if (!apiAvailable) return false;
@@ -250,10 +235,9 @@ async function doSave() {
     }
     if (j._rev) data._rev = j._rev;
     if (j.updated) data.updated = j.updated;
-    showSave('save-ok', 'Saved');
     return true;
   } catch (e) {
-    showSave('save-err', e && e.conflict
+    say(e && e.conflict
       ? 'Not saved. Your songs changed somewhere else, so reload before you edit.'
       : 'Not saved: ' + (e && e.message ? e.message : 'no connection') + '. Your next change will try again.');
     return false;
@@ -450,6 +434,7 @@ function benchHtml(item, sec) {
         <div class="row" style="align-items:flex-end">
           <label class="ctl"><span>Target bpm</span><input type="number" data-role="target" ${d} min="20" max="320" value="${esc(sec.targetBpm || '')}"></label>
           <label class="ctl"><span>Played at</span><input type="number" data-role="pass" ${d} min="20" max="320" value="${esc(suggestedPass(sec))}"></label>
+          <button class="btn" data-action="click" ${d} data-main>${clickTimer ? 'Stop the click' : 'Start the click'}</button>
           <button class="go sm" data-action="wbLogClean" ${d}>Log a clean pass</button>
         </div>
       </div>
@@ -486,7 +471,7 @@ function playerHtml(item, sec, d) {
   const link = isHttp(backing) ? `<a class="btn" href="${esc(backing)}" target="_blank" rel="noopener">Open the backing track</a>` : '';
   if (!item.audio) return `<p class="note">${link ? 'The backing track opens in its own tab. To loop one passage or slow it down, attach the recording as a file.' : 'Attach a recording to loop this section and slow it down without changing the pitch.'}</p>
     <div class="row">${link}<label class="btn file">Attach audio<input type="file" data-role="audiofile" data-id="${esc(item.id)}" accept="audio/mpeg,audio/wav,audio/webm,audio/ogg,audio/mp4,audio/x-m4a,audio/aac,audio/flac,audio/*"></label></div>`;
-  return `<div class="row"><button class="btn play" data-action="wbPlay" ${d} data-role="play">${IC.play}Play</button><button class="btn" data-action="wbCountin" ${d} data-role="countin" aria-pressed="false">Count-in</button><span data-role="time"></span></div>
+  return `<div class="row"><button class="btn play" data-action="wbPlay" ${d} data-role="play">${IC.play}Play</button><button class="btn" data-action="wbCountin" ${d}>Count me in</button><span data-role="time"></span></div>
     <div class="track"><i data-role="band" hidden></i><input type="range" data-role="seek" min="0" max="100" step="0.1" value="0" aria-label="Position in the track"></div>
     <div class="row"><button class="btn sm" data-action="wbSetA" ${d}>Loop from here</button><button class="btn sm" data-action="wbSetB" ${d}>Loop to here</button><button class="btn sm plain" data-action="wbClearLoop" ${d}>Clear loop</button></div>
     <p class="loopinfo" data-role="loopinfo"></p>
@@ -525,6 +510,7 @@ document.querySelector('main').addEventListener('click', e => {
   else if (action === 'wbSetB') wbSetLoop(sec, 'B');
   else if (action === 'wbClearLoop') { delete sec.loopA; delete sec.loopB; drawPlayer(); scheduleSave(); }
   else if (action === 'wbCountin') wbToggleCountin();
+  else if (action === 'click') { toggleClick(); el.textContent = clickTimer ? 'Stop the click' : 'Start the click'; }
   else if (action === 'wbLogClean') wbLogClean(item, sec);
   else if (action === 'wbRecordTake') wbRecordTake(item, sec, si);
 });
@@ -584,7 +570,7 @@ function toggleSong(item) {
   render();
 }
 async function deleteItem(item) {
-  if (!await ask('Remove ' + item.title + '?', 'Its sections, tempos and notes go with it.', 'Remove song')) return;
+  if (!await WoodshedAsk('Remove ' + item.title + '?', 'Its sections, tempos and notes go with it.', 'Remove song')) return;
   data.items.splice(data.items.indexOf(item), 1);
   render();
   scheduleSave();
@@ -623,7 +609,7 @@ function moveSection(item, si, dir) {
 }
 async function deleteSection(item, si) {
   const sec = item.sections[si];
-  if (!await ask('Remove ' + sec.name + '?', 'Its loop, target, tempo history and notes go with it.', 'Remove section')) return;
+  if (!await WoodshedAsk('Remove ' + sec.name + '?', 'Its loop, target, tempo history and notes go with it.', 'Remove section')) return;
   item.sections.splice(item.sections.indexOf(sec), 1);
   render();
   scheduleSave();
@@ -647,17 +633,9 @@ $('secForm').onsubmit = e => {
 
 // ---- dialogs ----
 document.querySelectorAll('[data-close]').forEach(b => { b.onclick = () => b.closest('dialog').close(); });
-function ask(question, note, yes) {
-  const dlg = $('askDlg');
-  $('askText').textContent = question; $('askNote').textContent = note; $('askYes').textContent = yes;
-  dlg.returnValue = '';
-  dlg.showModal();
-  return new Promise(res => dlg.addEventListener('close', () => res(dlg.returnValue === 'yes'), { once: true }));
-}
 
 // ==================== THE OPEN SECTION ====================
-let wbCtx = null;   // { itemId, sec, audio, countin, seeking }: outlives redraws, so logging a pass never stops the track
-let wbAudioCtx = null;
+let wbCtx = null;   // { itemId, sec, audio, seeking }: outlives redraws, so logging a pass never stops the track
 
 function openBench(item, sec) {
   closeBench();
@@ -667,6 +645,7 @@ function openBench(item, sec) {
   $('bench').scrollIntoView({ block: 'start' });
 }
 function closeBench() {
+  if (clickTimer) toggleClick();
   if (wbCtx) { try { wbCtx.audio.pause(); } catch (e) {} }
   wbCtx = null;
   bench = { itemId: null, sec: null };
@@ -685,7 +664,7 @@ function initBench() {
     audio.preload = 'metadata';
     audio.preservesPitch = true;
     audio.webkitPreservesPitch = true;
-    wbCtx = { itemId: item.id, sec, audio, countin: false, seeking: false };
+    wbCtx = { itemId: item.id, sec, audio, seeking: false };
     audio.addEventListener('timeupdate', () => {
       const jump = loopClamp(audio.currentTime, sec.loopA, sec.loopB);
       if (jump != null && Math.abs(audio.currentTime - jump) > 0.02) audio.currentTime = jump;
@@ -703,7 +682,6 @@ function drawPlayer() {
   const { audio, sec } = wbCtx, el = r => box.querySelector('[data-role=' + r + ']'), dur = audio.duration || 0;
   const label = audio.paused ? IC.play + 'Play' : IC.pause + 'Pause';
   if (el('play').dataset.src !== String(audio.paused)) { el('play').dataset.src = audio.paused; el('play').innerHTML = label; }
-  el('countin').setAttribute('aria-pressed', wbCtx.countin);
   el('time').textContent = fmtT(audio.currentTime) + ' of ' + fmtT(dur);
   el('seek').max = dur || 100;
   if (!wbCtx.seeking) el('seek').value = audio.currentTime || 0;
@@ -730,8 +708,8 @@ function wbSetLoop(sec, which) {
   else sec.loopB = t;
   // guard ordering both ways: A must sit before B on the timeline, else drop the offending edge
   if (typeof sec.loopA === 'number' && typeof sec.loopB === 'number' && sec.loopB <= sec.loopA) {
-    if (which === 'B') { showSave('save-err', 'The loop has to end after it starts. Move further on and try again.'); delete sec.loopB; }
-    else { showSave('save-err', 'The loop has to start before it ends. Move further back and try again.'); delete sec.loopA; }
+    if (which === 'B') { say('The loop has to end after it starts. Move further on and try again.'); delete sec.loopB; }
+    else { say('The loop has to start before it ends. Move further back and try again.'); delete sec.loopA; }
     drawPlayer(); return;
   }
   drawPlayer();
@@ -741,37 +719,45 @@ function wbSetLoop(sec, which) {
 // ---- count-in: 4 WebAudio clicks, then start the loop from A ----
 function wbToggleCountin() {
   if (!wbCtx) return;
-  wbCtx.countin = !wbCtx.countin;
-  drawPlayer();
-  if (wbCtx.countin) playCountInThenLoop();
+  playCountInThenLoop();
 }
-function ensureAudioCtx() {
-  if (!wbAudioCtx) wbAudioCtx = new (window.AudioContext || window.webkitAudioContext)();
-  if (wbAudioCtx.state === 'suspended') wbAudioCtx.resume();
-  return wbAudioCtx;
+function tick(at, strong) {
+  if (getMuted()) return;
+  const a = ac(), osc = a.createOscillator(), g = a.createGain();
+  osc.frequency.value = strong ? 1320 : 880;
+  g.gain.setValueAtTime(0.0001, at);
+  g.gain.exponentialRampToValueAtTime(0.4, at + 0.005);
+  g.gain.exponentialRampToValueAtTime(0.0001, at + 0.09);
+  osc.connect(g).connect(a.destination);
+  osc.start(at); osc.stop(at + 0.1);
+}
+// ---- a click at the tempo in "Played at", which it follows as the number changes ----
+let clickTimer = null;
+function toggleClick() {
+  if (clickTimer) { clearInterval(clickTimer); clickTimer = null; return; }
+  const a = ac();
+  let next = a.currentTime + 0.1, bpm = 60;
+  clickTimer = setInterval(() => {
+    const field = document.querySelector('#bench [data-role=pass]'), v = field && +field.value;
+    if (v >= 20 && v <= 320) bpm = v;
+    if (next < a.currentTime) next = a.currentTime + 0.05;   // the tab was asleep: start again, do not catch up
+    for (; next < a.currentTime + 0.15; next += 60 / bpm) { tick(next, false); Stats.use(); }
+  }, 25);
 }
 function playCountInThenLoop() {
   const sec = currentSection();
   const audio = wbCtx.audio;
-  const ac = ensureAudioCtx();
+  const a = ac();
   const startAt = (sec && typeof sec.loopA === 'number') ? sec.loopA : 0;
   const bpm = (sec && latestCleanBpm(sec.ladder)) || (sec && sec.targetBpm) || 90;
   const beat = 60 / Math.max(40, Math.min(240, bpm));
   audio.pause();
-  const t0 = ac.currentTime + 0.08;
-  for (let i = 0; i < 4; i++) {
-    const osc = ac.createOscillator(), g = ac.createGain();
-    osc.frequency.value = i === 0 ? 1320 : 880;   // accent the downbeat
-    g.gain.setValueAtTime(0.0001, t0 + i * beat);
-    g.gain.exponentialRampToValueAtTime(0.4, t0 + i * beat + 0.005);
-    g.gain.exponentialRampToValueAtTime(0.0001, t0 + i * beat + 0.09);
-    osc.connect(g).connect(ac.destination);
-    osc.start(t0 + i * beat); osc.stop(t0 + i * beat + 0.1);
-  }
+  const t0 = a.currentTime + 0.08;
+  for (let i = 0; i < 4; i++) tick(t0 + i * beat, i === 0);
   setTimeout(() => {
     if (!wbCtx || wbCtx.audio !== audio) return;
     try { audio.currentTime = startAt; audio.play(); } catch (e) {}
-  }, Math.round((t0 - ac.currentTime + 4 * beat) * 1000));
+  }, Math.round((t0 - a.currentTime + 4 * beat) * 1000));
 }
 
 // next rung suggestion: latest clean +4 BPM (capped at target), else ~60% of target
@@ -785,20 +771,33 @@ function suggestedPass(sec) {
 function wbLogClean(item, sec) {
   const passIn = document.querySelector('#bench [data-role=pass]');
   const bpm = Number(passIn && passIn.value) || Number(sec.targetBpm) || 0;
-  if (!bpm) { showSave('save-err', 'Enter the tempo you played it at first.'); passIn.focus(); return; }
+  if (!bpm) { say('Enter the tempo you played it at first.'); passIn.focus(); return; }
   if (!Array.isArray(sec.ladder)) sec.ladder = [];
   const d = new Date(), p = n => String(n).padStart(2, '0');
   const date = d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate());
-  sec.ladder.push({ bpm, date, clean: true });
-  if (typeof Stats !== 'undefined' && Stats.tempo) {
-    Stats.tempo('repertoire', { bpm, label: item.title + ' — ' + sec.name });
-  }
+  const pass = { bpm, date, clean: true };
+  sec.ladder.push(pass);
+  countPass();
+  // it reaches Progress once the moment to undo it has gone
+  passToCount = { bpm, label: item.title + ' — ' + sec.name, timer: setTimeout(countPass, 7000) };
   const reachedTarget = Number(sec.targetBpm) > 0 && bpm >= Number(sec.targetBpm);
   render();
   if (reachedTarget) document.querySelector('#bench .clean').classList.add('hit');
   scheduleSave();
-  showSave('save-ok', reachedTarget ? 'Clean at the target, ' + bpm + ' bpm' : 'Clean pass logged at ' + bpm + ' bpm');
+  say(reachedTarget ? 'Clean at the target, ' + bpm + ' bpm' : 'Clean pass logged at ' + bpm + ' bpm', () => {
+    clearTimeout(passToCount && passToCount.timer); passToCount = null;
+    sec.ladder.splice(sec.ladder.indexOf(pass), 1);
+    render(); scheduleSave();
+  });
 }
+let passToCount = null;
+function countPass() {
+  if (!passToCount) return;
+  clearTimeout(passToCount.timer);
+  Stats.tempo('repertoire', { bpm: passToCount.bpm, label: passToCount.label });
+  passToCount = null;
+}
+window.addEventListener('pagehide', countPass);
 
 // ---- uploads (audio + charts) ----
 function readFileB64(file) {
@@ -822,19 +821,19 @@ async function uploadFile(file) {
 async function attach(item, input, put, done) {
   if (!input.files[0]) return;
   input.disabled = true;
-  showSave('save-ok', 'Uploading ' + input.files[0].name);
+  say('Uploading ' + input.files[0].name);
   try {
     put(await uploadFile(input.files[0]));
     if (!(await doSave())) throw new Error('the song could not be saved');
     render();
-    showSave('save-ok', done);
+    say(done);
   } catch (e) {
-    showSave('save-err', 'The file was not attached: ' + (e.message || 'upload failed'));
+    say('The file was not attached: ' + (e.message || 'upload failed'));
   } finally { input.disabled = false; input.value = ''; }
 }
 async function wbDeleteChart(item, ci) {
   const chart = item.charts && item.charts[ci];
-  if (!chart || !await ask('Remove this chart?', 'It leaves the song. The file stays in student/charts.', 'Remove chart')) return;
+  if (!chart || !await WoodshedAsk('Remove this chart?', 'It leaves the song. The file stays in student/charts.', 'Remove chart')) return;
   item.charts.splice(item.charts.indexOf(chart), 1);
   render();
   scheduleSave();
@@ -1065,17 +1064,7 @@ async function loadTakes(item, section) {
 }
 
 // ---- coach button ----
-$('coachBtn').onclick = () => {
-  const prefill = "Research 3 song candidates for my queue: my level, my current block, my taste (check my files). Propose, don't add yet.";
-  if (window.WoodshedCoach && typeof WoodshedCoach.open === 'function') {
-    WoodshedCoach.open();
-    // dispatch prefill event — coach.js may ignore detail.prefill today, but drawer opens
-    document.dispatchEvent(new CustomEvent('coach:open', { detail: { prefill } }));
-  } else {
-    // fallback: go to coach page
-    location.href = 'coach.html';
-  }
-};
+$('coachBtn').onclick = () => WoodshedCoach.open({ ask: { label: 'Find me three songs to learn next', prompt: "Research 3 song candidates for my queue: my level, my current block, my taste (check my files). Propose, don't add yet." } });
 
 // ---- audio lifecycle ----
 // Pause the workbench player and suspend the count-in context when the tab is hidden

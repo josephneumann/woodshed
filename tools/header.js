@@ -2,7 +2,8 @@
    links that end a tool page.
    Classic script; load with `defer` after theme.css. Also wires lighting, the
    instrument-voice and microphone settings, mute, the installable-app plumbing and
-   opt-in collapsible sections, and injects mic.js + coach.js.
+   opt-in collapsible sections, and loads what every page shares: the microphone, the
+   running practice session (practice.js) and the Instructor (coach.js).
    The inline script in each <head> applies the saved lighting before first paint. */
 (function(){
   // ---- the catalogue ----
@@ -12,31 +13,31 @@
   // [id, file, name, what it does, stats key (null = records nothing)]
   var AREAS=[
     {id:'time',name:'Tune and time',tools:[
-      ['tuner','tuner.html','Tuner','Tune by ear or by eye, any tuning','tuner'],
-      ['metronome','metronome.html','Metronome','Click, speed gate and timing check','metronome']]},
+      ['tuner','tuner.html','Tuner','Standard tuning, by ear or by eye','tuner','tune pitch strings drop d'],
+      ['metronome','metronome.html','Metronome','Click, speed gate and timing check','metronome','bpm tempo click speed beat timing groove']]},
     {id:'neck',name:'Neck',tools:[
-      ['fretboard','fretboard-trainer.html','Fretboard','Name and find every note','fretboard-trainer'],
-      ['scales','scale-trainer.html','Scales','Shapes by heart, and how they join','scale-trainer'],
-      ['triads','triad-trainer.html','Triads','Three-note chords up the neck','triad-trainer'],
-      ['chord-lab','chord-lab.html','Chord lab','Get the name of any chord you play','chord-lab'],
-      ['circle','circle-of-fifths.html','Circle of fifths','Keys, their chords and progressions','circle-of-fifths']]},
+      ['fretboard','fretboard-trainer.html','Fretboard','Name and find every note','fretboard-trainer','notes neck names'],
+      ['scales','scale-trainer.html','Scales','Shapes by heart, and how they join','scale-trainer','pentatonic modes major minor blues boxes shapes positions'],
+      ['triads','triad-trainer.html','Triads','Three-note chords up the neck','triad-trainer','chords inversions major minor diminished augmented'],
+      ['chord-lab','chord-lab.html','Chord lab','Get the name of any chord you play','chord-lab','chords voicing name identify'],
+      ['circle','circle-of-fifths.html','Circle of fifths','Keys, their chords and progressions','circle-of-fifths','keys chords progression relative']]},
     {id:'ear',name:'Ear',tools:[
-      ['ear','ear-trainer.html','Ear trainer','Name what you hear','ear-trainer'],
-      ['intervals','intervals-reference.html','Interval chart','All twelve, each with a song',null],
-      ['transcribe','transcribe.html','Transcribe','Turn a recording into notes and tab','transcribe']]},
+      ['ear','ear-trainer.html','Ear trainer','Name what you hear','ear-trainer','intervals chords degrees listen'],
+      ['intervals','intervals-reference.html','Interval chart','All twelve, each with a song',null,'songs steps thirds fifths'],
+      ['transcribe','transcribe.html','Transcribe','Turn a recording into notes and tab','transcribe','record recording take tab notes mic']]},
     {id:'hands',name:'Hands',tools:[
-      ['drills','technique-drills.html','Drills','Exercises for both hands','technique-drills'],
-      ['bends','bend-lab.html','Bends','See whether a bend lands in tune','bend-lab'],
-      ['target-tones','target-tone-trainer.html','Target tones','Solo over changes, chord by chord','target-tone'],
-      ['licks','licks.html','Licks','Phrases you keep and drill','licks']]},
+      ['drills','technique-drills.html','Drills','Exercises for both hands','technique-drills','exercises warm-up technique spider legato picking'],
+      ['bends','bend-lab.html','Bends','See whether a bend lands in tune','bend-lab','vibrato pitch bending'],
+      ['target-tones','target-tone-trainer.html','Target tones','Solo over changes, chord by chord','target-tone','solo improvise chord tones backing guide'],
+      ['licks','licks.html','Licks','Phrases you keep and drill','licks','phrases riffs vocabulary']]},
     {id:'songs',name:'Songs',tools:[
-      ['repertoire','repertoire.html','Repertoire','Songs you are learning, in sections',null],
-      ['recital','recital.html','Recital','The songs that are ready, to share',null],
-      ['resources','resource-library.html','Resources','Lessons, tabs and backing tracks',null]]},
+      ['repertoire','repertoire.html','Repertoire','Songs you are learning, in sections',null,'songs setlist pieces'],
+      ['recital','recital.html','Recital','The songs that are ready, to share',null,'print programme share pdf'],
+      ['resources','resource-library.html','Resources','Lessons, tabs and backing tracks',null,'youtube videos courses lessons backing tracks books']]},
     {id:'sound',name:'Sound',tools:[
-      ['tone-studio','tone-studio.html','Tone studio','Build a tone on your own rig','tone'],
-      ['gear','gear-library.html','Gear','Your guitars, amps and pedals',null],
-      ['my-sound','identity.html','My sound','The tone you are after, in words','identity']]}
+      ['tone-studio','tone-studio.html','Tone studio','Build a tone on your own rig','tone','amp pedals settings presets sound'],
+      ['gear','gear-library.html','Gear','Your guitars, amps and pedals',null,'guitars amps pedals strings'],
+      ['my-sound','identity.html','My sound','The tone you are after, in words','identity','influences players identity tone']]}
   ];
   // what a player would want after each tool: [tool id, why]
   var NEXT={
@@ -107,7 +108,12 @@
     syncLamp(); document.dispatchEvent(new CustomEvent('lighting',{detail:l}));
   }
   function syncLamp(){ var l=lighting(); document.querySelectorAll('.lamp button').forEach(function(b){ b.setAttribute('aria-pressed',String(b.dataset.lamp===l)); }); }
-  try{ if(localStorage.getItem('stageMode')==='1'&&root.classList.contains('dark'))root.classList.add('stage'); }catch(e){}
+  try{
+    if(localStorage.getItem('stageMode')==='1'&&root.classList.contains('dark'))root.classList.add('stage');
+    // keep room for what will stand beside the page, so nothing moves when it arrives
+    if(localStorage.getItem('coachOpen')&&page!=='coach.html')root.classList.add('with-coach');
+    if(localStorage.getItem('wscPracticeSession')&&page!=='session.html'&&page!=='index.html')root.classList.add('with-bar');
+  }catch(e){}
 
   // ---- header ----
   var header=null,pop=null;
@@ -119,7 +125,7 @@
       return '<button type="button" class="hdr-btn hdr-area" popovertarget="menu-'+a.id+'"'+(a===area?' data-here':'')+'>'+a.name+(a===area?' <b>'+here[2]+'</b>':'')+svg('down')+'</button>'
         +'<div class="hdr-menu" id="menu-'+a.id+'" popover>'+a.tools.map(function(t){ return '<a href="'+t[1]+'"'+current(t[1])+'><b>'+t[2]+'</b><span>'+t[3]+'</span></a>'; }).join('')+'</div>';
     }).join('');
-    // the chat opens over a tool; on the session page it is already there, so go to the full page
+    // the Instructor opens beside the page; on its own page there is nothing to open
     var chat=svg('chat')+'<span>Instructor</span>';
     header=document.createElement('header'); header.className='site-header';
     header.innerHTML='<a class="hdr-home" href="index.html" aria-label="The Woodshed, home">'+PICK+'<span>The Woodshed</span></a>'
@@ -129,8 +135,8 @@
       +'<div class="hdr-actions">'+link('tuner.html',' hdr-quick')+link('metronome.html',' hdr-quick')
       +'<button type="button" class="hdr-btn hdr-find" data-wall aria-haspopup="dialog" aria-label="Find a tool" aria-keyshortcuts="/" title="Find a tool, or press /">'+svg('find')+'<kbd>/</kbd></button>'
       +'<button type="button" class="hdr-btn icon hdr-set" popovertarget="setpop" aria-label="Lighting and sound settings" title="Lighting and sound">'+svg('set')+'</button></div>'
-      +(page==='coach.html'||page==='session.html'?'<a class="hdr-btn hdr-coach" href="coach.html" aria-label="The Instructor"'+current('coach.html')+'>'+chat+'</a>'
-        :'<button type="button" class="hdr-btn hdr-coach" aria-label="Ask the Instructor">'+chat+'</button>');
+      +(page==='coach.html'?'<a class="hdr-btn hdr-coach" href="coach.html" aria-label="Instructor" aria-current="page">'+chat+'</a>'
+        :'<button type="button" class="hdr-btn hdr-coach" aria-label="Instructor" aria-expanded="false">'+chat+'</button>');
     // a menu hangs under its own button
     header.querySelectorAll('.hdr-menu').forEach(function(m){ m.addEventListener('beforetoggle',function(e){
       if(e.newState==='open')m.style.left=header.querySelector('[popovertarget="'+m.id+'"]').getBoundingClientRect().left+'px'; }); });
@@ -147,7 +153,7 @@
     pop.querySelectorAll('.lamp button').forEach(function(b){ b.addEventListener('click',function(){ setLighting(b.dataset.lamp); }); });
     header.querySelectorAll('[data-wall]').forEach(function(b){ b.addEventListener('click',openWall); });
     var coach=header.querySelector('button.hdr-coach');
-    if(coach)coach.addEventListener('click',function(){ if(window.WoodshedCoach)WoodshedCoach.open(); });
+    if(coach)coach.addEventListener('click',function(){ if(window.WoodshedCoach)WoodshedCoach.toggle(); });
     syncLamp(); adopt();
   }
   // audio.js adds a voice picker to the page; it lives in settings, with mute beside it
@@ -182,6 +188,7 @@
         var q=wall.querySelector('input');
         q.addEventListener('input',function(){ fill(q.value); });
         q.addEventListener('keydown',function(e){ if(e.key==='Enter'){ var a=wall.querySelector('.wall-body a'); if(a&&q.value.trim())location.href=a.href; } });
+        wall.addEventListener('click',function(e){ if(e.target.closest('[data-settings]')){ wall.close(); pop.showPopover(); } });
         wall.querySelector('.wall-x').addEventListener('click',function(){ wall.close(); });
       }
       wall.querySelector('input').value=''; fill(''); wall.showModal(); wall.scrollTop=0;
@@ -191,16 +198,44 @@
   }
   function fill(text){
     var q=text.trim().toLowerCase();
+    var settings='';
     function hit(s){ return !q||s.toLowerCase().indexOf(q)>=0; }
+    if(q&&'settings lighting dark light day night stage theme voice sound mute'.indexOf(q)>=0&&q.length>2)settings='<button type="button" class="btn" data-settings>Lighting and sound settings</button>';
     var lead=PLACES.filter(function(p){ return hit(p[1]); }).map(function(p){ return '<a href="'+p[0]+'"'+current(p[0])+'>'+p[1]+'</a>'; }).join('');
-    var body=index(AREAS.map(function(a){ return {id:a.id,name:a.name,tools:a.tools.filter(function(t){ return hit(t[2]+' '+t[3]+' '+a.name); })}; }).filter(function(a){ return a.tools.length; }));
-    wall.querySelector('.wall-body').innerHTML=(lead?'<nav class="wall-lead" aria-label="Main pages">'+lead+'</nav>':'')+(body?'<nav class="tool-index" aria-label="Tools">'+body+'</nav>':lead?'':'<p class="wall-none">No tool matches that. Try “chords”, “time” or “song”.</p>');
+    var body=index(AREAS.map(function(a){ return {id:a.id,name:a.name,tools:a.tools.filter(function(t){ return hit(t[2]+' '+t[3]+' '+a.name+' '+t[5]); })}; }).filter(function(a){ return a.tools.length; }));
+    wall.querySelector('.wall-body').innerHTML=settings+(lead?'<nav class="wall-lead" aria-label="Main pages">'+lead+'</nav>':'')+(body?'<nav class="tool-index" aria-label="Tools">'+body+'</nav>':lead||settings?'':'<p class="wall-none">No tool matches that. Try “chords”, “time” or “song”.</p>');
   }
   document.addEventListener('keydown',function(e){
     if(e.key!=='/'||e.metaKey||e.ctrlKey||e.altKey||(wall&&wall.open))return;
     if(e.target.closest&&e.target.closest('input,textarea,select,[contenteditable]'))return;
     e.preventDefault(); openWall();
   });
+
+  // ---- keys for a hand that is holding a guitar ----
+  // Space presses the page's main button, 1 to 9 the answers in the order they stand.
+  document.addEventListener('keydown',function(e){
+    if(e.defaultPrevented||e.metaKey||e.ctrlKey||e.altKey||e.repeat)return;
+    var t=e.target.closest?e.target:document.body;
+    if(t.closest('input:not([type=checkbox]):not([type=range]),select,textarea,[contenteditable],dialog,[popover],.coach')||document.querySelector('dialog[open],[popover]:popover-open'))return;
+    function live(b){ return b&&!b.disabled&&b.offsetParent; }
+    if(e.key===' '){
+      if(t.closest('button,a,summary,[role=button],input'))return;
+      var go=[].slice.call(document.querySelectorAll('.field .go,[data-main]')).filter(live)[0];
+      if(go){ e.preventDefault(); go.click(); }
+    }else if(/^[1-9]$/.test(e.key)){
+      var answers=[].slice.call(document.querySelectorAll('.answers button')).filter(live), b=answers.some(function(x){ return /^\d$/.test(x.dataset.o||''); })?answers.filter(function(x){ return x.dataset.o===e.key; })[0]:answers[e.key-1];
+      if(b){ e.preventDefault(); b.click(); }
+    }
+  });
+
+  // ---- the one question before something is deleted: WoodshedAsk(question,note,yes) → promise of true or false ----
+  window.WoodshedAsk=function(question,note,yes){
+    var d=document.createElement('dialog'); d.className='ask'; d.setAttribute('aria-label',question);
+    d.innerHTML='<h2></h2><p class="note"></p><form method="dialog" class="row"><button class="btn" value="">Keep it</button><button class="btn danger" value="yes"></button></form>';
+    d.querySelector('h2').textContent=question; d.querySelector('p').textContent=note; d.querySelector('.danger').textContent=yes;
+    document.body.appendChild(d); d.showModal();
+    return new Promise(function(done){ d.addEventListener('close',function(){ done(d.returnValue==='yes'); d.remove(); }); });
+  };
 
   // ---- where next: the last thing on a tool page ----
   function onward(){
@@ -212,7 +247,9 @@
   // ---- shared scripts every page gets ----
   function inject(){
     if(!window.WoodshedMic&&!document.querySelector('script[data-mic]')){ var m=document.createElement('script'); m.src='mic.js'; m.setAttribute('data-mic',''); document.head.appendChild(m); }
-    if(!window.__coachInit&&!document.querySelector('script[data-coach]')){ var s=document.createElement('script'); s.src='coach.js'; s.defer=true; s.setAttribute('data-coach',''); document.head.appendChild(s); }
+    // in this order: each uses the one before (async=false keeps it)
+    [function(s){ s.src='markdown.js'; },function(s){ s.src='practice.js'; },function(s){ s.src='coach.js'; }].forEach(function(name){
+      var s=document.createElement('script'); name(s); s.async=false; document.head.appendChild(s); });
   }
 
   // ---- collapsible sections ----

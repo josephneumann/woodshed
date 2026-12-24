@@ -19,7 +19,8 @@ async function coach(replies, seed) {
     req.on('data', (c) => { raw += c })
     req.on('end', () => {
       asked.push(JSON.parse(raw))
-      const { content, stop_reason } = replies.shift()
+      const { content, stop_reason, status } = replies.shift()
+      if (status) { res.writeHead(status, { 'Content-Type': 'application/json', 'x-should-retry': 'false' }); res.end(JSON.stringify({ type: 'error', error: { type: 'overloaded_error', message: 'Overloaded' } })); return }
       const send = (type, o) => res.write(`event: ${type}\ndata: ${JSON.stringify({ type, ...o })}\n\n`)
       res.writeHead(200, { 'Content-Type': 'text/event-stream' })
       send('message_start', { message: { id: 'm', type: 'message', role: 'assistant', model: 'x', content: [], stop_reason: null, usage: { input_tokens: 1, output_tokens: 1 } } })
@@ -44,6 +45,8 @@ async function coach(replies, seed) {
   const app = await listen((req, res) => mw(req, res, () => res.end()))
   return {
     asked,
+    get: async (path) => (await fetch(app.url + '/api/coach' + path)).json(),
+    ask: (body, signal) => fetch(app.url + '/api/coach', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), signal }),
     say: async (body) => (await (await fetch(app.url + '/api/coach', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })).text()),
     saved: () => JSON.parse(readFileSync(join(dir, readdirSync(dir).find((f) => /^[a-z0-9-]+\.json$/.test(f))), 'utf8')).messages,
     close: () => { app.s.close(); api.s.close() },
@@ -95,7 +98,49 @@ test('a long conversation keeps one window for the whole turn and never starts o
 test('a declined answer is reported and kept out of the transcript', async () => {
   const c = await coach([{ content: [think('a'), read('t1')], stop_reason: 'refusal' }])
   try {
-    assert.match(await c.say({ message: 'Hm' }), /declined to answer/)
+    assert.match(await c.say({ message: 'Hm' }), /"code":"declined"/)
     assert.deepEqual(c.saved().map((m) => m.role), ['user'])
+  } finally { c.close() }
+})
+
+test('a busy service is named as such and the question is not kept twice', async () => {
+  const c = await coach([{ status: 529 }, { content: [say('Slow down.')], stop_reason: 'end_turn' }])
+  try {
+    const first = await c.say({ message: 'Why do I rush?' })
+    assert.match(first, /"code":"busy"/)
+    const sessionId = first.match(/"id":"([a-z0-9-]+)"/)[1]
+    await c.say({ message: 'Why do I rush?', sessionId })
+    assert.deepEqual(c.saved().map((m) => m.role), ['user', 'assistant'])
+  } finally { c.close() }
+})
+
+test('a button’s question shows its label, and the model gets the whole of it', async () => {
+  const c = await coach([{ content: [say('Done.')], stop_reason: 'end_turn' }])
+  try {
+    await c.say({ message: 'Write student/briefing.md from my log.', label: 'Ask for a new focus' })
+    assert.match(c.asked[0].messages[0].content, /briefing\.md/)
+    assert.equal(JSON.stringify(c.asked).includes('"label"'), false)
+    const [s] = (await c.get('/sessions')).sessions
+    assert.equal(s.title, 'Ask for a new focus')
+    assert.equal(typeof s.updated, 'number')
+    assert.equal((await c.get('/sessions/' + s.id)).messages[0].text, 'Ask for a new focus')
+  } finally { c.close() }
+})
+
+test('an answer carries on after the page that asked has gone', async () => {
+  const steps = { type: 'tool_use', id: 't2', name: 'start_practice_session', input: { steps: [{ tool: 'metronome.html', title: 'Clean at 66', minutes: 6 }] } }
+  const c = await coach([{ content: [think('a'), read('t1')], stop_reason: 'tool_use' }, { content: [steps, { type: 'tool_use', id: 't3', name: 'schedule_review', input: { tool: 'metronome', key: 'tempo:66' } }], stop_reason: 'tool_use' }, { content: [say('Still here.')], stop_reason: 'end_turn' }])
+  try {
+    const leave = new AbortController()
+    const res = await c.ask({ message: 'Look at my profile' }, leave.signal)
+    await res.body.getReader().read(); leave.abort()
+    for (let i = 0; i < 50 && c.asked.length < 3; i++) await new Promise((r) => setTimeout(r, 20))
+    await new Promise((r) => setTimeout(r, 100))
+    const [{ id }] = (await c.get('/sessions')).sessions
+    const seen = await c.get('/sessions/' + id)
+    assert.equal(seen.answering, false)
+    assert.deepEqual(seen.messages.map((m) => m.text || m.steps[0].title), ['Look at my profile', 'Clean at 66', 'Still here.'])
+    assert.ok(seen.missed.some((e) => e.action === 'scheduleReview'))      // done on the next page instead
+    assert.deepEqual((await c.get('/sessions/' + id)).missed, [])
   } finally { c.close() }
 })

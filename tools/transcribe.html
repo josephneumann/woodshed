@@ -9,6 +9,7 @@
 <script>(function(){try{var t=localStorage.getItem('theme');if(t==='dark'||(!t&&matchMedia('(prefers-color-scheme:dark)').matches))document.documentElement.classList.add('dark');}catch(e){}})();</script>
 <script src="header.js" defer></script>
 <script src="stats.js"></script>
+<script src="theory.js"></script>
 <script src="neck.js"></script>
 <style>
   /* the recording is laid across the mist: pitch up, time to the right, and under it the
@@ -16,7 +17,7 @@
   .take{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:16px 40px;padding:clamp(16px,3vh,36px) var(--gut) 0}
   .take .what{flex:1 1 340px;min-width:0}
   .what p{margin:0}
-  .big{font-weight:var(--w-display);font-size:clamp(2.25rem,4.6vw,4rem);line-height:1.03;letter-spacing:-.035em;text-wrap:balance}
+  .big{font-weight:var(--w-display);font-size:clamp(2.25rem,4.6*var(--vw),4rem);line-height:1.03;letter-spacing:-.035em;text-wrap:balance}
   .what .alt{margin-top:10px;font-size:1.1875rem;max-width:56ch}
   .what .status{margin-top:12px;max-width:64ch;color:var(--ink)}
   .what .status.bad{font-weight:560}
@@ -36,12 +37,16 @@
 
   .transport{align-items:center}
   .transport .go{margin-left:0}
-  #setupSlot .dock{margin:0 0 32px}
+  .cols .slider output{white-space:nowrap;min-width:3.6em}
+  #lickDlg .status:empty{display:none}
+  .inputs{display:flex;flex-wrap:wrap;align-items:flex-end;gap:12px;padding:0 var(--gut)}
+  .inputs select{background-color:color-mix(in srgb,var(--bg) 62%,transparent)}
+  #setupSlot .inputs{padding:0;margin:0 0 32px}
   .transport .slider{flex:0 1 270px}
   .transport #play{min-width:132px}
   .mic{flex:0 1 340px}
-  .tab{margin:0;padding-block:4px 14px;font:500 clamp(1.0625rem,1.5vw,1.25rem)/1.55 ui-monospace,Menlo,Consolas,monospace}
-  .every{list-style:none;margin:0;padding:0;columns:250px auto;column-gap:clamp(32px,4vw,64px)}
+  .tab{margin:0;padding-block:4px 14px;font:500 clamp(1.0625rem,1.5*var(--vw),1.25rem)/1.55 ui-monospace,Menlo,Consolas,monospace}
+  .every{list-style:none;margin:0;padding:0;columns:250px auto;column-gap:clamp(32px,4*var(--vw),64px)}
   .every li{display:grid;grid-template-columns:4ch 1fr auto;gap:12px;padding:7px 0;border-bottom:1px solid var(--line);break-inside:avoid}
   .every b{font-weight:560}
   .every span{color:var(--muted)}
@@ -83,9 +88,8 @@
     <button class="btn push" id="saveLick" disabled>Save as a lick</button>
     <button class="btn" id="debrief" disabled>Ask the Instructor</button>
   </div>
-  <div id="inputSlot"><div class="dock" id="inputDock">
+  <div id="inputSlot"><div class="inputs" id="inputDock">
     <label class="ctl mic"><span>Microphone</span><select id="micSelect"><option value="">Default microphone</option></select></label>
-    <button class="btn" id="refreshDev">Look for microphones again</button>
     <button class="btn" id="checkMic">Check the level</button>
   </div></div>
 </section>
@@ -110,9 +114,9 @@
     <h2>How it listens</h2>
     <div id="setupSlot"></div>
     <div class="cols">
-      <label class="ctl"><span>Attack</span><input type="range" id="onset" min="0.05" max="0.9" step="0.05" value="0.5"><p>Lower it if soft notes are missed. Raise it if one note is split into several.</p></label>
-      <label class="ctl"><span>Certainty</span><input type="range" id="frame" min="0.05" max="0.9" step="0.05" value="0.3"><p>Raise it if you see notes you never played.</p></label>
-      <label class="ctl"><span>Shortest note</span><input type="range" id="minlen" min="3" max="30" step="1" value="11"><p>Lower it for fast runs. Raise it to drop string noise.</p></label>
+      <label class="ctl"><span>Attack</span><span class="slider"><input type="range" id="onset" min="0.05" max="0.9" step="0.05" value="0.5"><output></output></span><p>Lower it if soft notes are missed. Raise it if one note is split into several.</p></label>
+      <label class="ctl"><span>Certainty</span><span class="slider"><input type="range" id="frame" min="0.05" max="0.9" step="0.05" value="0.3"><output></output></span><p>Raise it if you see notes you never played.</p></label>
+      <label class="ctl"><span>Shortest note</span><span class="slider"><input type="range" id="minlen" min="3" max="30" step="1" value="11"><output></output></span><p>Lower it for fast runs. Raise it to drop string noise.</p></label>
     </div>
     <p class="note" style="margin-top:24px">These apply to the next take. To check that everything works without a guitar, let it listen to a sound it makes itself.</p>
     <div class="row"><button class="btn" id="testTone">Test with one note, A4</button><button class="btn" id="testChord">Test with a C major chord</button></div>
@@ -134,7 +138,7 @@ const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({'&':'&amp;
 const NAMES = ['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
 const noteName = m => NAMES[((m%12)+12)%12] + (Math.floor(m/12)-1);
 const SR = 22050;
-const OPEN_SEMI = [4,9,2,7,11,4], OPEN_MIDI = [40,45,50,55,59,64], STRN = ['E','A','D','G','B','e'];   // standard tuning, low E … high e
+// OPEN_SEMI, OPEN_MIDI, SHARP_NAMES come from theory.js
 const MAX_FRET = 15;                                   // playable range: open E (40) … high-e + 15 (79)
 const playable = midi => midi >= OPEN_MIDI[0] && midi <= OPEN_MIDI[5] + MAX_FRET;
 
@@ -196,15 +200,13 @@ function chordVoicings(noteNames){
     return strings;
   });
 }
-// place an event's notes onto a voicing's strings — match EXACT pitch first (so octaves are right), then fall back to pitch class
+// place an event's notes onto a voicing's strings, each at the pitch that was heard, or not at all
 function placeOn(eventNotes, strings){
   const used = new Set(), placement = [];
   for (const n of eventNotes){
-    const midi = n.pitchMidi, pc = ((midi%12)+12)%12;
-    let hit = strings.find(d => OPEN_MIDI[d.s]+d.f === midi && !used.has(d.s))
-           || strings.find(d => OPEN_MIDI[d.s]+d.f === midi)
-           || strings.find(d => d.pc === pc && !used.has(d.s))
-           || strings.find(d => d.pc === pc);
+    const midi = n.pitchMidi;
+    const hit = strings.find(d => OPEN_MIDI[d.s]+d.f === midi && !used.has(d.s))
+           || strings.find(d => OPEN_MIDI[d.s]+d.f === midi);
     if (!hit || hit.f > MAX_FRET) return null;
     used.add(hit.s); placement.push({ note:n, s:hit.s, f:hit.f });
   }
@@ -278,7 +280,7 @@ function drawFret(active){
   (lastNotes||[]).forEach((n,i) => { if (!n.pos) return; const key = n.pos.s+','+n.pos.f, act = !!(active && active.has(i));
     const cur = cells.get(key); if (cur) cur.active = cur.active || act; else cells.set(key, { s:n.pos.s, f:n.pos.f, pc:((n.pitchMidi%12)+12)%12, active:act }); });
   $('neck').innerHTML = neck.board() + [...cells.values()].sort((a,b) => a.active-b.active).map(c =>
-    neck.dot(c.s, c.f, { kind: c.pc===lastRootPc ? 'root' : c.active ? 'ask' : 'tone', label:NAMES[c.pc], r:15, cls: c.active ? 'ring' : active ? 'dim' : '' })).join('');
+    neck.dot(c.s, c.f, { kind: c.pc===lastRootPc ? 'root' : c.active ? 'ask' : 'tone', label:spelled[c.pc], r:15, cls: c.active ? 'ring' : active ? 'dim' : '' })).join('');
   const box = $('neck').parentNode, at = [...cells.values()].filter(c => c.active || !active).map(c => c.f);
   if (at.length && box.scrollWidth > box.clientWidth){   // phone: keep the hand in view
     const f = Math.min(...at), x = neck.x(f)/neck.width*box.scrollWidth - box.scrollLeft;
@@ -479,9 +481,10 @@ async function transcribe(float32){
 }
 // keep the source audio around so Play can re-play it; then transcribe the 22050 mono version
 const MAX_CLIP_SECONDS = 120;   // Basic Pitch runs on the main thread; a long clip freezes the page
-async function runOnBuffer(buffer){
-  lastBuffer = buffer;
+async function runOnBuffer(buffer, blob, name){
+  if (busy) return;
   if (buffer.duration > MAX_CLIP_SECONDS){ status('That recording is '+Math.round(buffer.duration)+' seconds long. Cut it to under '+MAX_CLIP_SECONDS+' seconds and open it again.', true); return; }
+  lastBuffer = buffer; setAudioBlob(blob, name);
   await transcribe(await resampleTo22050(buffer));
 }
 function runOnFloat(float){ lastBuffer = floatToBuffer(float, SR); transcribe(float); }
@@ -506,18 +509,21 @@ function render(notes){
   const ordered = [], seen = new Set();
   [...notes].sort((a,b)=>a.pitchMidi-b.pitchMidi).forEach(n => { const nm = NAMES[((n.pitchMidi%12)+12)%12]; if (!seen.has(nm)){ seen.add(nm); ordered.push(nm); } });
   const cands = Chord.detect(ordered);
-  lastRootPc = pcs[0];
+  lastRootPc = pcs[0]; spelled = SHARP_NAMES;
+  const signs = t => String(t).replace(/([A-G])b/g, '$1♭').replace(/([A-G])#/g, '$1♯');
   if (cands.length){
     const c = Chord.get(cands[0]);
     if (c.tonic){ const ch = Note.chroma(c.tonic); if (ch != null) lastRootPc = ch; }
     const alts = cands.slice(1,3).map(x => Chord.get(x).symbol || x).filter(Boolean);
     const names = c.notes || [];
+    spelled = SHARP_NAMES.map((n,pc) => signs(names.find(x => Note.chroma(x) === pc) || n));
+    const others = alts.filter(x => !/[\/#]|b[56]/.test(x.slice(1)));   // not the same notes under a stranger name
     chordText = `${c.name || cands[0]} ${names.join(' · ')}${alts.length ? ' · or ' + alts.join(', ') : ''}`;
-    $('chordReadout').innerHTML = `<p class="big">${c.name || cands[0]}</p><p class="alt">${names.join(', ')}${alts.length ? '. Could also be ' + alts.join(' or ') : ''}</p>`;
+    $('chordReadout').innerHTML = `<p class="big">${signs(c.name || cands[0])}</p><p class="alt">${signs(names.join(', '))}${others.length ? '. Could also be ' + others.map(signs).join(' or ') : ''}</p>`;
   } else {
     const names = pcs.map(p=>NAMES[p]).join(' ');
     chordText = names + ' no clear chord match';
-    $('chordReadout').innerHTML = `<p class="big">${names}</p><p class="alt">${pcs.length === 1 ? 'One note, no chord.' : 'These notes do not make one clear chord.'}</p>`;
+    $('chordReadout').innerHTML = `<p class="big">${signs(names)}</p><p class="alt">${pcs.length === 1 ? 'One note, no chord.' : 'These notes do not make one clear chord.'}</p>`;
   }
   const noteEnd = Math.max(...notes.map(n=>n.startTimeSeconds+n.durationSeconds), 0);
   const maxT = Math.max(lastBuffer ? lastBuffer.duration : 0, noteEnd, 1);   // span the WHOLE recording, not just the notes
@@ -528,7 +534,7 @@ function render(notes){
   playNoteWindows = notes.map((n,i)=>({ i, start:n.startTimeSeconds, end:n.startTimeSeconds+n.durationSeconds })).sort((a,b)=>a.start-b.start);
   drawFret(null); drawRoll(null, null);
   $('tab').textContent = generateTab(notes);
-  $('tableWrap').innerHTML = `<ul class="every">${notes.slice(0,40).map(n=>`<li><b>${noteName(n.pitchMidi)}</b><span>${n.startTimeSeconds.toFixed(2)}s, for ${n.durationSeconds.toFixed(2)}s</span><span>${Math.round(n.amplitude*100)}% sure</span></li>`).join('')}</ul>` + (notes.length>40?`<p class="note">And ${notes.length-40} more.</p>`:'');
+  $('tableWrap').innerHTML = `<ul class="every">${notes.slice(0,40).map(n=>`<li><b>${shown(n.pitchMidi)}</b><span>${n.startTimeSeconds.toFixed(2)}s, for ${n.durationSeconds.toFixed(2)}s</span><span>${Math.round(n.amplitude*100)}% sure</span></li>`).join('')}</ul>` + (notes.length>40?`<p class="note">And ${notes.length-40} more.</p>`:'');
   $('play').disabled = false; $('midi').disabled = false;
 }
 // loudness of the recording, one value per slice, for the faint waveform behind the notes
@@ -538,6 +544,8 @@ function peaksOf(buffer){
   const top = Math.max(...out, 0.01); return out.map(p => p/top);
 }
 let rollPeaks = null;
+let spelled = SHARP_NAMES;                              // the twelve names as this take's chord writes them
+const shown = m => spelled[((m%12)+12)%12] + (Math.floor(m/12)-1);
 const token = name => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
 // the canvas in real pixels: { ctx, W, H, x(t), y(midi), h }
 function rollView(){
@@ -563,7 +571,7 @@ function noteBar(ctx, v, n, c, live){
   if (tall && !live){ ctx.globalAlpha = sure; ctx.strokeStyle = c.ink; ctx.lineWidth = 1; ctx.stroke(); }
   if (tall && w >= 26){
     ctx.globalAlpha = 1; ctx.fillStyle = live ? c.onLamp : c.ink; ctx.font = `560 ${Math.max(12, Math.min(16, Math.round(v.h*.7)))}px "Instrument Sans",sans-serif`; ctx.textBaseline = 'middle';
-    ctx.fillText(NAMES[((n.pitchMidi%12)+12)%12], x+7, y+.5);
+    ctx.fillText(spelled[((n.pitchMidi%12)+12)%12], x+7, y+.5);
   }
 }
 const rollColours = () => ({ ink:token('--ink'), panel:token('--panel'), lamp:token('--lamp'), onLamp:token(document.documentElement.classList.contains('dark') ? '--bg' : '--ink') });
@@ -765,9 +773,7 @@ function buildReport(){
 }
 
 
-// ---- debrief: hand the take's report to the coach drawer (coach.js listens for coach:open) ----
-// Client contract: set window.__coachTake, then dispatch coach:open with detail.take — the drawer
-// folds the take object into the coach context payload's `take` field.
+// ---- debrief: hand the take to the Instructor (coach.js), which sends it as context.take ----
 // We attach BOTH the human report (text) AND structured note data so the Instructor can
 // genuinely analyse note choices/timing/range: context.take = {source, durationSec, bpmGuess?,
 // notes:[{t, midi, name, durSec}] (first 400), noteCount, report}.
@@ -798,8 +804,7 @@ function debrief(take){
   const bpmGuess = take ? (take.meta && take.meta.tempoEstimate) : tempoEstimate(lastNotes || []);
   const data = packTakeData(source, durationSec, bpmGuess, rawNotes || []);
   const detail = Object.assign({ report: report, ts: ts }, data);
-  window.__coachTake = detail;
-  document.dispatchEvent(new CustomEvent('coach:open', { detail: { take: detail } }));
+  WoodshedCoach.open({ take: detail });
 }
 $('debrief').onclick = () => debrief();
 
@@ -856,6 +861,19 @@ async function saveLickToApi(lick) {
   }
 }
 
+// the key the notes lean towards: how long each pitch sounds, held against the shape of every major and minor key
+const KEY_SHAPE = { major:[6.35,2.23,3.48,2.33,4.38,4.09,2.52,5.19,2.39,3.66,2.29,2.88], minor:[6.33,2.68,3.52,5.38,2.60,3.53,2.54,4.75,3.98,2.69,3.34,3.17] };
+function guessKey(notes){
+  const w = Array(12).fill(0); notes.forEach(n => { w[n.midi%12] += n.dur; });
+  if (w.filter(Boolean).length < 4) return '';          // too few notes to lean anywhere
+  const centred = a => { const m = a.reduce((x,y)=>x+y,0)/12; return a.map(x => x-m); }, W = centred(w);
+  let best = '', top = -Infinity;
+  for (const mode in KEY_SHAPE) { const K = centred(KEY_SHAPE[mode]), len = Math.hypot(...K);
+    for (let t=0;t<12;t++){ const fit = W.reduce((sum,x,pc) => sum + x*K[(pc-t+12)%12], 0)/len;
+      if (fit > top){ top = fit; best = (mode === 'major' ? ['C','D♭','D','E♭','E','F','F♯','G','A♭','A','B♭','B'] : ['C','C♯','D','E♭','E','F','F♯','G','G♯','A','B♭','B'])[t] + ' ' + mode; } } }
+  return best;
+}
+
 // The capture form, in a dialog. `ctx` carries the take being captured:
 // { notes (raw), fullDur, source, bpmGuess }.
 function openLickForm(ctx) {
@@ -863,9 +881,9 @@ function openLickForm(ctx) {
   const uid = () => Math.random().toString(36).slice(2, 10);
   host.innerHTML = `<form class="form">
       <h2 id="lickTitle" style="margin:0">Save this as a lick</h2>
-      <label class="ctl"><span>Name</span><input type="text" data-lf="name" placeholder="Bluesy A minor pull-off" autocomplete="off"></label>
+      <label class="ctl"><span>Name</span><input type="text" data-lf="name" value="Lick, ${new Date().toLocaleDateString(undefined, { day:'numeric', month:'long' })}" autocomplete="off"></label>
       <div class="two">
-        <label class="ctl"><span>Key</span><input type="text" data-lf="key" placeholder="A minor" autocomplete="off"></label>
+        <label class="ctl"><span>Key</span><input type="text" data-lf="key" value="${guessKey(sliceLickNotes(ctx.notes, 0, Infinity).notes)}" placeholder="A minor" autocomplete="off"></label>
         <label class="ctl"><span>Where it fits</span><input type="text" data-lf="context" placeholder="Over a blues turnaround" autocomplete="off"></label>
       </div>
       <label class="ctl"><span>Tags, separated by commas</span><input type="text" data-lf="tags" placeholder="bend, chromatic" autocomplete="off"></label>
@@ -873,14 +891,14 @@ function openLickForm(ctx) {
         <input type="number" data-lf="start" min="0" step="0.05" value="0" aria-label="Start, in seconds"><span>to</span>
         <input type="number" data-lf="end" min="0" step="0.05" value="${fullDur}" aria-label="End, in seconds"></div></div>
       <p class="note" style="margin:0">The whole take is ${fullDur} seconds. Narrow it to keep only the phrase.</p>
-      <div class="row"><button class="go sm lf-save" type="submit">Save the lick</button><button class="btn lf-cancel" type="button">Cancel</button></div>
+      <div class="row"><button class="btn lf-cancel" type="button">Cancel</button><button class="go sm lf-save" type="submit">Save the lick</button></div>
       <p class="status" data-lf="msg" role="status" style="margin:0"></p>
     </form>`;
   host.showModal();
   const q = sel => host.querySelector(sel);
   const msg = q('[data-lf="msg"]');
   const nameEl = q('[data-lf="name"]');
-  nameEl.focus();
+  nameEl.select();
   const say = (cls, text) => { msg.className = 'status ' + cls; msg.textContent = text; };
   q('.lf-cancel').onclick = () => host.close();
   q('form').onsubmit = async (e) => {
@@ -1025,13 +1043,12 @@ async function startMonitor(){
 }
 $('checkMic').onclick = startMonitor;
 $('stopCheck').onclick = () => { stopMonitor(); status(''); };
-$('refreshDev').onclick = populateDevices;
 $('micSelect').onchange = async () => { curDeviceId = $('micSelect').value; saveMic(); if (monitorStream) { stopMonitor(); await startMonitor(); } };
 navigator.mediaDevices.addEventListener?.('devicechange', populateDevices);
 populateDevices();
 
 // ---- recording ----
-let mediaRec = null, chunks = [];
+let mediaRec = null, chunks = [], longStop = null;
 async function startRec(){
   try{
     takeSource = 'mic';
@@ -1044,27 +1061,29 @@ async function startRec(){
     chunks = []; mediaRec = new MediaRecorder(stream);
     mediaRec.ondataavailable = e => chunks.push(e.data);
     mediaRec.onstop = async () => {
+      clearTimeout(longStop);
       detachMeter();
       stream.getTracks().forEach(t=>t.stop());
       sync();
       if (!chunks.length){ status('Nothing was recorded. Let it run a little longer before you stop.', true); return; }
       try{
         const blob = new Blob(chunks, {type: chunks[0]?.type || 'audio/webm'});
-        setAudioBlob(blob, 'take.' + ((blob.type||'').includes('ogg')?'ogg':'webm'));
-        runOnBuffer(await decode(await blob.arrayBuffer()));
+        runOnBuffer(await decode(await blob.arrayBuffer()), blob, 'take.' + ((blob.type||'').includes('ogg')?'ogg':'webm'));
       }catch(err){ status('That recording could not be read. Try another take. ('+esc(err.message)+')', true); }
     };
     mediaRec.start();
-    listening('Recording', `Play, then stop. Listening on ${esc(label)}.`);
+    longStop = setTimeout(() => mediaRec.stop(), (MAX_CLIP_SECONDS-1)*1000);   // longer than this cannot be read
+    listening('Recording', `Play, then stop. It stops by itself at two minutes. Listening on ${esc(label)}.`);
   }catch(e){ micErr(e); }
 }
+for (const id of ['onset','frame','minlen']){ const el = $(id), show = () => { el.nextElementSibling.textContent = id === 'minlen' ? Math.round(el.value*256/22.05) + ' ms' : Math.round(el.value*100) + '%'; }; el.oninput = show; show(); }
 $('rec').onclick = () => (mediaRec && mediaRec.state==='recording') ? mediaRec.stop() : startRec();
 $('file').onclick = () => $('fileInput').click();
 $('fileInput').onchange = async e => {
-  const f=e.target.files[0]; if(!f) return;
+  const f=e.target.files[0]; if(!f) return; e.target.value='';
   try {
-    takeSource='file'; setAudioBlob(f, f.name); status('Opening '+esc(f.name)+'.');
-    runOnBuffer(await decode(await f.arrayBuffer()));
+    takeSource='file'; status('Opening '+esc(f.name)+'.');
+    runOnBuffer(await decode(await f.arrayBuffer()), f, f.name);
   } catch(err) {
     status(esc(f.name)+' could not be read. Try an MP3, WAV or M4A file.', true);
   }
@@ -1108,7 +1127,7 @@ async function refreshTakes(){
   });
   list.querySelectorAll('.take-del').forEach(b => b.onclick = async () => {
     const id = +b.dataset.id;
-    if (!confirm('Delete this take? You cannot get it back.')) return;
+    if (!await WoodshedAsk('Delete this take?', 'You cannot get it back.', 'Delete take')) return;
     await deleteTake(id);
     if (currentTakeId === id) currentTakeId = null;
     refreshTakes();

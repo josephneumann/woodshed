@@ -16,11 +16,10 @@
 <style>
   /* question, neck, answer: nothing else above the fold */
   .modes{padding:6px var(--gut) 0}
-  .ask{display:flex;align-items:flex-end;gap:16px 32px;flex-wrap:wrap;padding:clamp(14px,2.4vw,32px) var(--gut) clamp(16px,2vw,26px)}
-  .ask h2{flex:1 1 420px;min-height:1.9em;display:flex;align-items:flex-end;margin:0;font-weight:var(--w-display);font-size:clamp(1.75rem,3vw,2.75rem);line-height:1.08;letter-spacing:-.03em}
+  .ask{display:flex;align-items:flex-end;gap:16px 32px;flex-wrap:wrap;padding:clamp(14px,2.4*var(--vw),32px) var(--gut) clamp(16px,2*var(--vw),26px)}
+  .ask h2{flex:1 1 420px;min-height:1.9em;display:flex;align-items:flex-end;margin:0;font-weight:var(--w-display);font-size:clamp(1.75rem,3*var(--vw),2.75rem);line-height:1.08;letter-spacing:-.03em}
   .ask .go,.ask #start{min-height:58px;padding:0 34px;font-size:1.125rem;border-radius:99px}
-  .timerbar{height:3px;background:color-mix(in srgb,var(--ink) 14%,transparent)}
-  .timerbar>div{height:100%;background:var(--accent)}
+  @media(max-width:560px){.ask .btn{flex:1}}
   .reply{padding:18px var(--gut) 0;min-height:98px}
   .answers button{min-height:68px;font-size:1.5rem}
   .play-row{display:flex;gap:18px 32px;align-items:center;flex-wrap:wrap}
@@ -43,7 +42,6 @@
     <button class="go" id="continue" hidden>Continue</button>
     <button class="go" id="start">Start</button>
   </div>
-  <div class="timerbar" id="tb"><div style="width:0"></div></div>
   <div class="neck"><svg id="board" role="group" aria-label="Fretboard, high string on top"></svg></div>
   <div class="reply">
     <div class="answers" id="choices"></div>
@@ -59,7 +57,6 @@
     <label class="tog"><input type="checkbox" id="naturals"> Naturals only</label>
     <label class="tog"><input type="checkbox" id="octaves" checked> Show octaves after</label>
     <label class="tog"><input type="checkbox" id="autoadv"> Go on by itself</label>
-    <label class="tog"><input type="checkbox" id="audio" checked> Sound</label>
     <label class="tog" id="exactOctWrap" hidden><input type="checkbox" id="exactOct"> Exact octave</label>
   </div>
 </section>
@@ -120,22 +117,13 @@ const $=id=>document.getElementById(id);
 const TOOL='fretboard-trainer';
 const STR_LABELS=['Low E','A','D','G','B','High E']; // verbose string names for question prompts
 
-// --- load persisted settings ---
-// backward-compat: seed autoadv pref from old fbAutoAdv key once
-(function migrateLegacy(){
-  if(Stats.getPref(TOOL,'_migrated',false))return;
-  const old=localStorage.getItem('fbAutoAdv');
-  if(old==='1')Stats.setPref(TOOL,'autoadv',true);
-  Stats.setPref(TOOL,'_migrated',true);
-})();
-
-let mode=Stats.getPref(TOOL,'mode','name');
+let mode=new URLSearchParams(location.search).has('item')?'name':Stats.getPref(TOOL,'mode','name');
 let stringSel=Stats.getPref(TOOL,'strings','all');
 let fretSelVal=Stats.getPref(TOOL,'frets','0-12');
 let naturalsOnly=Stats.getPref(TOOL,'naturals',false);
 let exactOctave=Stats.getPref(TOOL,'exactOct',false);
 let fretRange=[0,12],fretList=null;
-let cur=null,t0=0,rafTimer=null,answered=true,count=0,correct=0,totalTime=0,streak=0,best=0;
+let cur=null,t0=0,answered=true,count=0,correct=0,totalTime=0,streak=0,best=0;
 // guided-session continuity: resume this encounter's tally after a refresh/nav
 // (streak restarts — it's a run; count + accuracy carry over). Runs at boot AND
 // on Stats.onSync — the baseline is snapped against the merged device view.
@@ -163,13 +151,13 @@ const PLAY_WRONG_HOLD_MS=2000; // a wrong note must persist this long to count a
 const INTRO={name:'Which note is it?',find:'Find the note on the neck',hear:'Find the note you hear',play:'Play the note on your guitar',explore:'Tap any note to hear it'};
 function idle(){
   $('question').textContent=INTRO[mode]; $('start').textContent='Start'; $('start').className='go'; $('start').hidden=mode==='explore';
-  $('continue').hidden=$('replay').hidden=$('playPanel').hidden=true; $('statsPanel').hidden=mode==='explore';
-  $('choices').innerHTML=''; $('tb').firstElementChild.style.width='0';
+  $('continue').hidden=$('replay').hidden=$('playPanel').hidden=true; $('statsPanel').hidden=!count;
+  $('choices').innerHTML='';
 }
 // apply loaded settings to controls
 (function applyPrefs(){
   // mode
-  document.querySelectorAll('#mode button').forEach(b=>{b.classList.toggle('sel',b.dataset.m===mode);});
+  document.querySelectorAll('#mode button').forEach(b=>{b.classList.toggle('sel',b.dataset.m===mode);b.setAttribute('aria-pressed',b.dataset.m===mode);});
   // strings
   const sEl=$('strings'); if(sEl)sEl.value=stringSel;
   // frets
@@ -191,6 +179,7 @@ function activeFrets(){if(fretList)return fretList.slice();const a=[];for(let f=
 function rnd(a){return a[Math.floor(Math.random()*a.length)];}
 
 // --- adaptive note selection: due reviews first (60%), then weak keys (40% of remainder) ---
+let asked=NOTES.find(n=>n===new URLSearchParams(location.search).get('item')); // opened to work on one note: it comes first
 function pickNote(){
   const strs=activeStrings(),frs=activeFrets();
   // build candidate positions inside current filter
@@ -201,6 +190,8 @@ function pickNote(){
     allCandidates.push({s,f,n});
   }));
   if(!allCandidates.length)return null;
+  const first=asked&&allCandidates.filter(c=>c.n===asked); asked=null;
+  if(first&&first.length){const c=rnd(first);return{str:c.s,fret:c.f,note:c.n};}
   // 1. due review notes (scheduler, pillar 3): prefer these first at 60%
   const dueItems=Stats.review.due().filter(it=>it.tool===TOOL); // items due today for THIS tool
   const dueNotes=new Set(dueItems.map(it=>it.key));
@@ -233,7 +224,7 @@ function drawBoard(marks,clickable){
   $('board').onclick=clickable?e=>{const t=e.target.closest('[data-s]');if(t)clickable(+t.dataset.s,+t.dataset.f);}:null;
   $('board').onkeydown=clickable?e=>{if(e.key==='Enter'&&e.target.dataset.s){e.stopPropagation();clickable(+e.target.dataset.s,+e.target.dataset.f);}}:null;
 }
-function octaveMarks(pc,exceptStr,exceptFret){const m=[];activeStrings().forEach(s=>activeFrets().forEach(f=>{if((OPEN_SEMI[s]+f)%12===pc&&!(s===exceptStr&&f===exceptFret))m.push({str:s,fret:f,kind:'fifth',label:NOTES[pc],r:15});}));return m;}
+function octaveMarks(pc,exceptStr,exceptFret){const m=[];activeStrings().forEach(s=>activeFrets().forEach(f=>{if((OPEN_SEMI[s]+f)%12===pc&&!(s===exceptStr&&f===exceptFret))m.push({str:s,fret:f,kind:'fifth',label:showNote(NOTES[pc]),r:15});}));return m;}
 
 function nextQ(){
   answered=false;$('replay').hidden=$('continue').hidden=true;$('start').hidden=false;$('start').textContent='Skip';$('start').className='btn';
@@ -242,13 +233,12 @@ function nextQ(){
   cur=picked;
   const{str,fret,note}=cur;
   if(mode!=='play')$('playPanel').hidden=true;
-  if(mode==='name'){drawBoard([{str,fret,label:'?',kind:'ask',cls:'ring',r:20}]);Neck.show($('board'),neck,fret);$('question').innerHTML='Which note is it?';buildChoices(note);startTimer();}
-  else if(mode==='find'){drawBoard([],(s,f)=>answerFind(s,f));$('question').innerHTML=`${note} on the ${STR_LABELS[str]} string`;$('choices').innerHTML='';startTimer();}
-  else if(mode==='hear'){drawBoard([],(s,f)=>answerHear(s,f));$('question').innerHTML='Find the note you hear';$('choices').innerHTML='';$('replay').hidden=false;tone(midiAt(str,fret));startTimer();}
+  if(mode==='name'){drawBoard([{str,fret,label:'?',kind:'ask',cls:'ring',r:20}]);Neck.show($('board'),neck,fret);$('question').innerHTML='Which note is it?';buildChoices(note);t0=performance.now();}
+  else if(mode==='find'){drawBoard([],(s,f)=>answerFind(s,f));$('question').innerHTML=`${showNote(note)} on the ${STR_LABELS[str]} string`;$('choices').innerHTML='';t0=performance.now();}
+  else if(mode==='hear'){drawBoard([],(s,f)=>answerHear(s,f));$('question').innerHTML='Find the note you hear';$('choices').innerHTML='';$('replay').hidden=false;tone(midiAt(str,fret));t0=performance.now();}
   else if(mode==='play'){startPlayQuestion();}
 }
-function buildChoices(note){const ch=$('choices');ch.innerHTML='';let opts=new Set([note]);while(opts.size<5){let n=rnd(NOTES);if(!(naturalsOnly&&n.includes('#')))opts.add(n);}[...opts].sort(()=>Math.random()-0.5).forEach(n=>{const b=document.createElement('button');b.textContent=n;b.onclick=()=>answerName(n,b);ch.appendChild(b);});}
-function startTimer(){t0=performance.now();const bar=$('tb').firstElementChild;cancelAnimationFrame(rafTimer);const LIMIT=8000;(function tick(){const el=performance.now()-t0;bar.style.width=Math.max(0,100-(el/LIMIT*100))+'%';if(!answered)rafTimer=requestAnimationFrame(tick);})();}
+function buildChoices(note){const ch=$('choices');ch.innerHTML='';let opts=new Set([note]);while(opts.size<5){let n=rnd(NOTES);if(!(naturalsOnly&&n.includes('#')))opts.add(n);}NOTES.filter(n=>opts.has(n)).forEach(n=>{const b=document.createElement('button');b.dataset.n=n;b.textContent=showNote(n);b.onclick=()=>answerName(n,b);ch.appendChild(b);});}
 
 function recordAnswer(ok){
   const ms=Math.round(performance.now()-t0);
@@ -259,7 +249,7 @@ function recordAnswer(ok){
   // scheduler: resolve due item or check if note should be enqueued / completed
   schedulerCheck(cur.note,ok);
   // update session UI
-  $('sCount').textContent=count;
+  $('statsPanel').hidden=false;$('sCount').textContent=count;
   const acc=Math.round(correct/count*100);
   $('sAcc').textContent=acc+'%';
   const avg=totalTime/count;
@@ -309,7 +299,7 @@ function updateReviewBanner(){
   if(!fretDue.length){$('reviewBanner').hidden=true;return;}
   // build note list (unique, up to 6 shown)
   const notes=[...new Set(fretDue.map(it=>it.key))].slice(0,6);
-  $('reviewNotes').textContent=notes.join(', ');
+  $('reviewNotes').textContent=notes.map(showNote).join(', ');
   $('reviewBanner').hidden=false;
 }
 $('reviewDismiss').onclick=()=>{bannerDismissed=true;$('reviewBanner').hidden=true;};
@@ -317,7 +307,7 @@ $('reviewDismiss').onclick=()=>{bannerDismissed=true;$('reviewBanner').hidden=tr
 function updateHistLine(){
   const t=Stats.totals(TOOL,30);
   const weak=Stats.weakKeys(TOOL,{min:4,worst:3});
-  let html='<b>Last 30 days</b> ';
+  let html='<b>Last 30 days:</b> ';
   if(!t.answered){html+='Nothing yet.';$('histLine').innerHTML=html;return;}
   const acc30=t.answered?Math.round(t.correct/t.answered*100):0;
   // msSum/msCount live on each day's rec — totals() doesn't aggregate them, so read recentDays
@@ -326,14 +316,14 @@ function updateHistLine(){
   const avgMs=msCount?Math.round(msSum/msCount):0;
   html+=`${t.answered} answered, ${acc30}% right`;
   if(avgMs)html+=`, ${(avgMs/1000).toFixed(1)} seconds on average`;
-  if(weak.length){html+='. Weakest: '+weak.map(w=>`${w.key} (${Math.round(w.acc*100)}%)`).join(', ');}
+  if(weak.length){html+='. Weakest: '+weak.map(w=>`${showNote(w.key)} (${Math.round(w.acc*100)}%)`).join(', ');}
   $('histLine').innerHTML=html;
 }
 
 function doSkip(){
   if(answered)return;
   answered=true;
-  cancelAnimationFrame(rafTimer);
+  
   Stats.skip(TOOL);
   nextQ();
 }
@@ -341,19 +331,19 @@ function doSkip(){
 function afterAnswer(ok){ if($('autoadv').checked){setTimeout(nextQ,ok?700:1400);} else {$('start').hidden=true;$('continue').hidden=false;$('continue').focus({preventScroll:true});} }
 function reveal(ok,clickedStr,clickedFret){
   const pc=(OPEN_SEMI[cur.str]+cur.fret)%12;
-  const marks=[{str:cur.str,fret:cur.fret,label:cur.note,kind:ok?'good':'root',r:20}];
+  const marks=[{str:cur.str,fret:cur.fret,label:showNote(cur.note),kind:ok?'good':'root',r:20}];
   if($('octaves').checked)marks.push(...octaveMarks(pc,cur.str,cur.fret));
-  if(clickedStr!=null&&!(clickedStr===cur.str&&clickedFret===cur.fret))marks.push({str:clickedStr,fret:clickedFret,label:noteAt(clickedStr,clickedFret),kind:'bad'});
+  if(clickedStr!=null&&!(clickedStr===cur.str&&clickedFret===cur.fret))marks.push({str:clickedStr,fret:clickedFret,label:showNote(noteAt(clickedStr,clickedFret)),kind:'bad'});
   drawBoard(marks);if(clickedFret==null)Neck.show($('board'),neck,cur.fret);tone(midiAt(cur.str,cur.fret));
 }
-function answerName(n,btn){if(answered)return;answered=true;cancelAnimationFrame(rafTimer);const ok=n===cur.note;btn.classList.add(ok?'right':'wrong');if(!ok)[...$('choices').children].find(b=>b.textContent===cur.note)?.classList.add('right');$('question').textContent=ok?`Yes, ${cur.note}`:`No, it is ${cur.note}`;reveal(ok);recordAnswer(ok);afterAnswer(ok);}
-function answerFind(s,f){if(answered)return;const ok=noteAt(s,f)===cur.note&&s===cur.str;answered=true;cancelAnimationFrame(rafTimer);$('question').textContent=ok?`Yes, ${cur.note}`:`No, ${cur.note} is here`;reveal(ok,s,f);recordAnswer(ok);afterAnswer(ok);}
-function answerHear(s,f){if(answered)return;const ok=(OPEN_SEMI[s]+f)%12===(OPEN_SEMI[cur.str]+cur.fret)%12;answered=true;cancelAnimationFrame(rafTimer);
+function answerName(n,btn){if(answered)return;answered=true;const ok=n===cur.note;btn.classList.add(ok?'right':'wrong');if(!ok)[...$('choices').children].find(b=>b.dataset.n===cur.note)?.classList.add('right');$('question').textContent=ok?`Yes, ${showNote(cur.note)}`:`No, it is ${showNote(cur.note)}`;reveal(ok);recordAnswer(ok);afterAnswer(ok);}
+function answerFind(s,f){if(answered)return;const ok=noteAt(s,f)===cur.note&&s===cur.str;answered=true;$('question').textContent=ok?`Yes, ${showNote(cur.note)}`:`No, ${showNote(cur.note)} is here`;reveal(ok,s,f);recordAnswer(ok);afterAnswer(ok);}
+function answerHear(s,f){if(answered)return;const ok=(OPEN_SEMI[s]+f)%12===(OPEN_SEMI[cur.str]+cur.fret)%12;answered=true;
   // accept any location of the same pitch class
-  const marks=[{str:cur.str,fret:cur.fret,label:cur.note,kind:'good',r:20}];
-  if(!ok)marks.push({str:s,fret:f,label:noteAt(s,f),kind:'bad'});
+  const marks=[{str:cur.str,fret:cur.fret,label:showNote(cur.note),kind:'good',r:20}];
+  if(!ok)marks.push({str:s,fret:f,label:showNote(noteAt(s,f)),kind:'bad'});
   if($('octaves').checked)marks.push(...octaveMarks((OPEN_SEMI[cur.str]+cur.fret)%12,cur.str,cur.fret));
-  drawBoard(marks);tone(midiAt(cur.str,cur.fret));$('question').innerHTML=ok?`Yes, ${cur.note}`:`No, that was ${cur.note}`;recordAnswer(ok);afterAnswer(ok);}
+  drawBoard(marks);tone(midiAt(cur.str,cur.fret));$('question').innerHTML=ok?`Yes, ${showNote(cur.note)}`:`No, that was ${showNote(cur.note)}`;recordAnswer(ok);afterAnswer(ok);}
 
 // --- play-it (mic) mode ---
 function startPlayQuestion(){
@@ -361,19 +351,18 @@ function startPlayQuestion(){
   // reset per-question judging state
   playFrames=[];playJudged=false;wrongSinceT=null;
   $('choices').innerHTML='';$('playPanel').hidden=false;
-  drawBoard([{str,fret,label:note,kind:'ask',cls:'ring',r:20}]);Neck.show($('board'),neck,fret);
+  drawBoard([{str,fret,label:showNote(note),kind:'ask',cls:'ring',r:20}]);Neck.show($('board'),neck,fret);
   const where=exactOctave?` on the ${STR_LABELS[str]} string, fret ${fret}`:'';
-  $('question').innerHTML=`Play ${note}${where}`;
+  $('question').innerHTML=`Play ${showNote(note)}${where}`;
   $('plNote').textContent='';$('plCents').textContent='';
   if(playMic){
     $('playStatus').textContent='Listening';$('playStatus').className='';
     $('micStart').hidden=true;
-    startTimer();
+    t0=performance.now();
   }else{
     $('playStatus').textContent='';$('playStatus').className='';
     $('micStart').hidden=false;
-    
-    // timer starts when the mic actually begins (see startPlayMic)
+    // the clock starts when the mic actually begins (see startPlayMic)
   }
 }
 
@@ -386,7 +375,7 @@ function startPlayMic(){
   });
   $('micStart').hidden=true;
   if(cur){$('playStatus').textContent='Listening';}
-  startTimer(); // begin response timer once we're actually listening
+  t0=performance.now(); // begin response timer once we're actually listening
 }
 function playMicFailed(){
   if(playMic){try{playMic.stop();}catch(e){}playMic=null;}
@@ -403,7 +392,7 @@ function onPlayFrame(f){
   if(mode!=='play'||answered)return;
   // live readout
   if(f.freq==null){ $('plNote').textContent='';$('plCents').textContent=''; return; }
-  $('plNote').textContent=f.note;
+  $('plNote').textContent=showNote(f.note);
   const c=Math.round(f.cents);
   $('plCents').textContent=(c>0?'+':'')+c+' cents';
   // collect voiced frames; keep enough to span the stability window (last ~1.5s)
@@ -427,7 +416,7 @@ function judgePlay(nowT){
   }else if(r.verdict==='wrong'){
     // require a sustained wrong note (~2s) before punishing — ignore transients/harmonics
     if(wrongSinceT===null)wrongSinceT=nowT;
-    $('playStatus').textContent='That is '+r.note+'. Keep looking.';$('playStatus').className='';
+    $('playStatus').textContent='That is '+showNote(r.note)+'. Keep looking.';$('playStatus').className='';
     if((nowT-wrongSinceT)*1000>=PLAY_WRONG_HOLD_MS){
       playJudged=true;
       answerPlay(false,r);
@@ -438,22 +427,22 @@ function judgePlay(nowT){
   }
 }
 function answerPlay(ok,r){
-  if(answered)return;answered=true;cancelAnimationFrame(rafTimer);
+  if(answered)return;answered=true;
   const heard=r&&r.note?r.note:'';
   // reveal on the board (same path as other modes), then narrate what we heard
   reveal(ok);
   $('question').innerHTML=ok
-    ?`Yes, ${cur.note}`
-    :`No, you played ${heard.replace(/\d+$/,'')}`;
+    ?`Yes, ${showNote(cur.note)}`
+    :`No, you played ${showNote(heard.replace(/\d+$/,''))}`;
   $('playStatus').textContent='';
   recordAnswer(ok);
   afterAnswer(ok);
 }
 
 function explore(){
-  const all=[];activeStrings().forEach(s=>activeFrets().forEach(f=>{if(!(naturalsOnly&&noteAt(s,f).includes('#')))all.push({str:s,fret:f,label:noteAt(s,f)});}));
+  const all=[];activeStrings().forEach(s=>activeFrets().forEach(f=>{if(!(naturalsOnly&&noteAt(s,f).includes('#')))all.push({str:s,fret:f,label:showNote(noteAt(s,f))});}));
   function pick(s,f){
-    const pc=pcAt(s,f); $('question').textContent=noteAt(s,f)+', '+STR_LABELS[s]+' string';
+    const pc=pcAt(s,f); $('question').textContent=showNote(noteAt(s,f))+', '+STR_LABELS[s]+' string';
     drawBoard(all.map(m=>m.str===s&&m.fret===f?{...m,kind:'root',r:20}:pcAt(m.str,m.fret)===pc?{...m,kind:'fifth'}:{...m,cls:'dim'}),pick);
     tone(midiAt(s,f));
   }
@@ -463,18 +452,17 @@ function explore(){
 function start(){if(!answered){doSkip();return;}nextQ();}
 $('start').onclick=start;
 $('continue').onclick=nextQ;
-document.addEventListener('keydown',e=>{ if((e.code==='Space'||e.code==='Enter')&&!$('continue').hidden){e.preventDefault();$('continue').click();} });
 
 // autoadv — pref-backed (already migrated above)
 $('autoadv').onchange=e=>{Stats.setPref(TOOL,'autoadv',e.target.checked); if(e.target.checked&&!$('continue').hidden)$('continue').click();};
 $('replay').onclick=()=>{if(cur)tone(midiAt(cur.str,cur.fret));};
-$('restart').onclick=()=>{count=correct=totalTime=streak=best=0;['sCount','sStreak','sBest'].forEach(i=>$(i).textContent='0');$('sAcc').textContent='0%';$('sAvg').textContent='0.0s';answered=true;cancelAnimationFrame(rafTimer);idle();drawBoard([]);};
+$('restart').onclick=()=>{count=correct=totalTime=streak=best=0;['sCount','sStreak','sBest'].forEach(i=>$(i).textContent='0');$('sAcc').textContent='0%';$('sAvg').textContent='0.0s';answered=true;idle();drawBoard([]);};
 document.querySelectorAll('#mode button').forEach(b=>b.onclick=()=>{
-  document.querySelectorAll('#mode button').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');
+  document.querySelectorAll('#mode button').forEach(x=>{x.classList.toggle('sel',x===b);x.setAttribute('aria-pressed',x===b);});
   const prevMode=mode;
   mode=b.dataset.m;Stats.setPref(TOOL,'mode',mode);
   if(prevMode==='play'&&mode!=='play')stopPlayMic(); // release the mic when leaving play mode
-  answered=true;cancelAnimationFrame(rafTimer);idle();
+  answered=true;idle();
   $('exactOctWrap').hidden=mode!=='play';
   if(mode==='explore')explore();else drawBoard([]);});
 $('strings').onchange=e=>{stringSel=e.target.value;Stats.setPref(TOOL,'strings',stringSel);if(mode==='explore')explore();};
@@ -486,7 +474,7 @@ parseFrets();if(mode==='explore')explore();else drawBoard([]);
 // populate 30-day line and review banner on load
 updateHistLine();
 updateReviewBanner();
-Stats.activity(TOOL); // count the visit toward practice minutes
+Stats.open(TOOL);
 
 // surface the site-wide mic-input picker in the header (mic.js loads async via header.js)
 (function sp(){ if(window.WoodshedMic)WoodshedMic.showPicker(); else setTimeout(sp,150); })();

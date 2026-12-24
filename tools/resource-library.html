@@ -7,6 +7,7 @@
 <link rel="stylesheet" href="theme.css">
 <link rel="stylesheet" href="ui.css">
 <script>(function(){try{var t=localStorage.getItem('theme');if(t==='dark'||(!t&&matchMedia('(prefers-color-scheme:dark)').matches))document.documentElement.classList.add('dark');}catch(e){}})();</script>
+<script src="stats.js"></script>
 <script src="header.js" defer></script>
 <style>
   /* a bookshelf: the search line over the woods, then plain shelves of links */
@@ -14,12 +15,15 @@
   .masthead .btn{background:color-mix(in srgb,var(--bg) 62%,transparent)}
   .find{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;padding:0 var(--gut)}
   .find input[type=search]{flex:1 1 300px;max-width:560px}
+  .sift{display:contents}.sift-btn{display:none}
+  @media(max-width:560px){.find input[type=search]{flex:1 1 0}.sift-btn{display:inline-flex}.sift:not(.open){display:none}.sift.open{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;flex:1 1 100%}
+    .field .chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.field .chips .chip{flex:none}}
   .field .chips{padding:0 var(--gut)}
   .page{max-width:none;padding-top:28px}
   .counts{margin:0 0 28px;color:var(--muted)}
   .group{display:grid;grid-template-columns:minmax(120px,210px) minmax(0,1fr);gap:20px 32px}
   .group>h2{margin:18px 0 0;font-size:1.0625rem;line-height:1.35}
-  @media(max-width:860px){.group{grid-template-columns:minmax(0,1fr);gap:10px}.group+.group>h2{margin:28px 0 0}.group:first-child>h2{margin:0}}
+  @container(max-width:860px){.group{grid-template-columns:minmax(0,1fr);gap:10px}.group+.group>h2{margin:28px 0 0}.group:first-child>h2{margin:0}}
   .rows>li{align-items:flex-start;padding:20px 0}
   .rows h3{font-size:1.1875rem;font-weight:540;overflow-wrap:anywhere}
   .rows h3 a{text-decoration:none}
@@ -47,6 +51,8 @@
   </div>
   <div class="find" id="filters">
     <input type="search" id="search" placeholder="Search titles, tags and notes" aria-label="Search titles, tags and notes" autocomplete="off">
+    <button class="btn sift-btn" id="siftBtn" aria-expanded="false" aria-controls="sift">Filter</button>
+    <div class="sift" id="sift">
     <select id="typeFilter" aria-label="Kind of link">
       <option value="all">Every kind</option>
       <option value="course">Courses</option>
@@ -61,6 +67,7 @@
     </select>
     <label class="tog"><input type="checkbox" id="favOnly">Favorites</label>
     <label class="tog"><input type="checkbox" id="mineOnly">Added by me</label>
+    </div>
   </div>
   <div class="chips" id="cats" role="group" aria-label="Subject"></div>
 </section>
@@ -85,8 +92,8 @@
 <dialog id="linkDlg" aria-labelledby="linkDlgTitle">
   <h2 id="linkDlgTitle"></h2>
   <form class="form" id="linkForm">
-    <label class="ctl"><span>Title</span><input type="text" id="f-title" required autocomplete="off"></label>
     <label class="ctl"><span>Link</span><input type="url" id="f-url" required placeholder="https://" autocomplete="off"></label>
+    <label class="ctl"><span>Title</span><input type="text" id="f-title" required autocomplete="off"></label>
     <div class="two">
       <label class="ctl"><span>Subject</span><select id="f-cat"></select></label>
       <label class="ctl"><span>Kind</span><select id="f-type">
@@ -101,12 +108,6 @@
     <p class="note" style="margin:0">Tag a song’s tab, lesson and backing track with its name, and one search brings up all three.</p>
     <div class="row"><button type="button" class="btn" id="cancelBtn">Cancel</button><button class="go sm">Save link</button></div>
   </form>
-</dialog>
-
-<dialog id="askDlg" aria-labelledby="askText">
-  <h2 id="askText"></h2>
-  <p class="note">It is only stored in this browser, so it cannot be brought back.</p>
-  <form method="dialog" class="row"><button class="btn" value="">Keep it</button><button class="btn danger" value="yes">Remove link</button></form>
 </dialog>
 
 <script>
@@ -137,27 +138,28 @@ const count=(n,w)=>n+' '+w+(n===1?'':'s');
 const host=u=>{try{return new URL(u).hostname.replace(/^www\./,'');}catch(e){return u;}};
 function render(){
   const at=document.activeElement.closest('[data-act],[data-cat]')?.dataset;
-  const everything=all(),fv=favs(),list=visible(),own=mine().length;
+  const everything=all(),fv=favs(),list=visible(),own=mine().length,mixed=own&&own<everything.length;
+  $('mineOnly').closest('label').hidden=!mixed;
   // nothing to sift through yet, so no sieve
   $('addBtn').hidden=$('filters').hidden=$('cats').hidden=!everything.length;
   const present=new Set(everything.map(r=>r.category));
   $('cats').innerHTML=['all',...CATS.filter(c=>present.has(c))].map(c=>`<button class="chip" data-cat="${esc(c)}" aria-pressed="${catFilter===c}">${c==='all'?'Everything':esc(c)}</button>`).join('');
   $('exportBtn').disabled=!own;
   $('counts').textContent=(seedFailed?'The shared list did not load. Open the app through its local server to see it. ':'')
-    +(!everything.length?'':(list.length===everything.length?count(list.length,'link'):list.length+' of '+count(everything.length,'link'))+(own?', '+own+' added by you':''));
+    +(!everything.length?'':(list.length===everything.length?count(list.length,'link'):list.length+' of '+count(everything.length,'link'))+(mixed?', '+own+' added by you':''));
   $('counts').hidden=!$('counts').textContent;
   $('library').innerHTML=!everything.length
     ?'<div class="empty"><b>Nothing saved yet</b>Add the lesson, tab or backing track you are using now. The Instructor can add good ones too: ask for a lesson on whatever you are stuck on.<br><button class="go" data-act="add">Add a link</button></div>'
     :!list.length?'<div class="empty"><b>Nothing matches</b>Try fewer words, or start again from the full list.<br><button class="btn" data-act="clear">Show everything</button></div>'
     :CATS.map(cat=>{const rows=list.filter(r=>r.category===cat);
-      return rows.length?`<section class="group"><h2>${esc(cat)}</h2><ul class="rows">${rows.map(r=>row(r,fv.has(r.id))).join('')}</ul></section>`:'';}).join('');
+      return rows.length?`<section class="group"><h2>${esc(cat)}</h2><ul class="rows">${rows.map(r=>row(r,fv.has(r.id),mixed)).join('')}</ul></section>`:'';}).join('');
   if(at){const el=[...document.querySelectorAll(at.cat?'[data-cat]':'[data-act]')].find(e=>e.dataset.cat===at.cat&&e.dataset.act===at.act&&e.dataset.id===at.id);if(el)el.focus({preventScroll:true});}
 }
-function row(r,fav){
+function row(r,fav,mixed){
   const id=escAttr(r.id),by=[r.type==='other'?'':KIND[r.type],r.source,host(r.url)].filter(Boolean);
   return `<li><div class="main">
       <h3><a href="${escAttr(r.url)}" target="_blank" rel="noopener" title="${escAttr(r.url)}">${esc(r.title)}</a></h3>
-      <p class="by">${by.map(esc).join(', ')}${r._mine?'. Added by you':''}</p>
+      <p class="by">${by.map(esc).join(', ')}${mixed&&r._mine?'. Added by you':''}</p>
       ${r.note?`<p class="why">${esc(r.note)}</p>`:''}
       ${(r.tags||[]).length?`<div class="tags">${r.tags.map(t=>`<button class="tag" data-act="tag" data-id="${escAttr(t)}" title="Show everything tagged ${escAttr(t)}">${esc(t)}</button>`).join('')}</div>`:''}
     </div>
@@ -179,9 +181,7 @@ $('library').onclick=e=>{
   if(act==='fav'){const s=favs();s.has(id)?s.delete(id):s.add(id);saveFavs(s);render();}
   if(act==='edit')openForm(all().find(r=>r._mine&&String(r.id)===id));
   if(act==='del'){
-    const dlg=$('askDlg');$('askText').textContent='Remove '+mine().find(x=>String(x.id)===id).title+'?';
-    dlg.returnValue='';dlg.showModal();
-    dlg.onclose=()=>{if(dlg.returnValue==='yes'){saveMine(mine().filter(x=>String(x.id)!==id));render();}};
+    WoodshedAsk('Delete '+mine().find(x=>String(x.id)===id).title+'?','It is only stored in this browser, so it cannot be brought back.','Delete link').then(yes=>{if(yes){saveMine(mine().filter(x=>String(x.id)!==id));render();}});
   }
 };
 $('cats').onclick=e=>{const c=e.target.closest('[data-cat]');if(c){catFilter=c.dataset.cat;render();}};
@@ -207,6 +207,7 @@ $('cancelBtn').onclick=()=>$('linkDlg').close();
 $('search').oninput=e=>{q=e.target.value.toLowerCase().trim();render();};
 $('typeFilter').onchange=e=>{typeFilter=e.target.value;render();};
 $('favOnly').onchange=e=>{favOnly=e.target.checked;render();};
+$('siftBtn').onclick=()=>$('siftBtn').setAttribute('aria-expanded',$('sift').classList.toggle('open'));
 $('mineOnly').onchange=e=>{mineOnly=e.target.checked;render();};
 $('exportBtn').onclick=()=>{const blob=new Blob([JSON.stringify({resources:mine()},null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='my-resources.json';a.click();};
 $('importBtn').onclick=()=>$('importFile').click();

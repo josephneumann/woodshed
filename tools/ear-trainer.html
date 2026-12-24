@@ -16,9 +16,9 @@
   /* one string in the mist. It moves when a note sounds and says nothing about which;
      after the answer the neck takes its place and shows where the notes live */
   .modes{padding:6px var(--gut) 0}
-  .ask{display:flex;align-items:center;gap:14px 12px;flex-wrap:wrap;padding:clamp(14px,2.2vw,30px) var(--gut) clamp(12px,1.6vw,22px)}
+  .ask{display:flex;align-items:center;gap:14px 12px;flex-wrap:wrap;padding:clamp(14px,2.2*var(--vw),30px) var(--gut) clamp(12px,1.6*var(--vw),22px)}
   .ask-text{flex:1 1 420px;min-height:92px;align-content:end}
-  .ask h2{margin:0;font-weight:var(--w-display);font-size:clamp(1.75rem,3vw,2.75rem);line-height:1.08;letter-spacing:-.03em}
+  .ask h2{margin:0;font-weight:var(--w-display);font-size:clamp(1.75rem,3*var(--vw),2.75rem);line-height:1.08;letter-spacing:-.03em}
   .ask p{margin:8px 0 0;font-size:1.125rem;line-height:1.4;min-height:1.4em}
   .ask button{min-height:58px;padding:0 30px;font-size:1.125rem;border-radius:99px}
   .sound{flex:1;display:grid;align-items:center;min-height:180px;overflow:hidden}
@@ -43,11 +43,12 @@
   .answers button:not(:has(i)){padding-bottom:8px}
   .answers.waiting{opacity:.5}
   .helps{gap:4px;margin-inline:-18px}
+  .helps.off{visibility:hidden}
   .count{margin:16px 0;color:var(--muted)}
   #ivGrid{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
   #ivGrid .chip{min-height:52px;padding:0;justify-content:center;border-radius:var(--r);font-size:1.125rem}
   dialog .chips{margin-bottom:22px}
-  @media(max-width:1100px){.answers small{display:none}.answers button{min-height:72px;padding-bottom:10px}}
+  @container(max-width:1100px){.answers small{display:none}.answers button{min-height:72px;padding-bottom:10px}}
   @media(max-width:560px){
     .ask-text{flex-basis:100%;min-height:0}.ask button{flex:1 1 auto;padding:0 18px}
     .answers button{flex-basis:28%}.helps{gap:0;margin-inline:-8px}.helps .btn{padding:0 6px;flex:1 1 auto;font-size:.9375rem}
@@ -98,8 +99,8 @@
     <div class="cols" id="mnem"></div>
   </section>
   <section>
-    <h2>This round</h2>
-    <div class="stats">
+    <h2 id="roundTitle"></h2>
+    <div class="stats" id="round">
       <div class="stat"><b id="sCount">0</b><span>Answered</span></div>
       <div class="stat"><b id="sAcc">0%</b><span>Right</span></div>
       <div class="stat"><b id="sStreak">0</b><span>In a row</span></div>
@@ -115,7 +116,7 @@
   <div class="chips" id="ivPresets"></div>
   <div id="ivGrid"></div>
   <p class="count" id="ivCount"></p>
-  <form method="dialog"><button class="btn">Done</button></form>
+  <form method="dialog" class="row"><button class="go">Done</button></form>
 </dialog>
 <script>
 const $=id=>document.getElementById(id);
@@ -125,7 +126,6 @@ const TOOL='ear-trainer';
 const INT_SETS={'Easy (P4 P5 P8)':['P4','P5','P8'],'Thirds & fifths':['m3','M3','P5','P8'],'Common':['m2','M2','m3','M3','P4','P5','M6','m7','P8'],'All 12':INTERVALS.map(i=>i[0])};
 // consonance class + whole/half-step formula per interval (semitone-keyed) — from the Intervals-for-Guitar packet
 const IV_INFO={1:['Sharp dissonance','half step'],2:['Soft dissonance','whole step'],3:['Imperfect consonance','whole and a half'],4:['Imperfect consonance','2 whole steps'],5:['Perfect consonance','2 whole steps and a half'],6:['Sharp dissonance','3 whole steps'],7:['Perfect consonance','3 whole steps and a half'],8:['Imperfect consonance','4 whole steps'],9:['Imperfect consonance','4 whole steps and a half'],10:['Soft dissonance','5 whole steps'],11:['Sharp dissonance','5 whole steps and a half'],12:['Perfect consonance','6 whole steps']};
-const REFSONGS={1:['the “Jaws” theme','“Joy to the World”'],2:['the first two notes of “Happy Birthday”','“Mary Had a Little Lamb”'],3:['“Smoke on the Water” or “Greensleeves”','the na-na of “Hey Jude”'],4:['“When the Saints Go Marching In”','“Swing Low, Sweet Chariot”'],5:['“Here Comes the Bride” or “Amazing Grace”','“O Come All Ye Faithful”'],6:['“The Simpsons” theme or “Maria”','the “Black Sabbath” riff'],7:['“Twinkle Twinkle” or the “Star Wars” theme','“The Flintstones”'],8:['“The Entertainer”','the “Love Story” theme'],9:['“My Bonnie Lies Over the Ocean” or the NBC chimes','“Nobody Knows the Trouble I\'ve Seen”'],10:['“Somewhere” from West Side Story, or “Star Trek”','“An American in Paris”'],11:['the chorus leap in “Take On Me”','“I Love You”'],12:['“Somewhere Over the Rainbow”','“Willow Weep for Me”']};
 const CHORDS={'Triads':{'Major':[0,4,7],'Minor':[0,3,7],'Diminished':[0,3,6],'Augmented':[0,4,8]},'7th chords':{'Maj7':[0,4,7,11],'Dominant 7':[0,4,7,10],'Min7':[0,3,7,10],'Min7♭5':[0,3,6,10],'Dim7':[0,3,6,9]},'Triads + 7ths':{'Major':[0,4,7],'Minor':[0,3,7],'Maj7':[0,4,7,11],'Dom7':[0,4,7,10],'Min7':[0,3,7,10],'Dim':[0,3,6]}};
 const CHORD_RECIPE={'Major':'1, 3, 5','Minor':'1, ♭3, 5','Diminished':'1, ♭3, ♭5','Augmented':'1, 3, ♯5','Maj7':'1, 3, 5, 7','Dominant 7':'1, 3, 5, ♭7','Dom7':'1, 3, 5, ♭7','Min7':'1, ♭3, 5, ♭7','Min7♭5':'1, ♭3, ♭5, ♭7','Dim7':'1, ♭3, ♭5, ♭♭7','Dim':'1, ♭3, ♭5'};
 const MAJOR_DEG=[['1',0],['2',2],['3',4],['4',5],['5',7],['6',9],['7',11]];
@@ -136,15 +136,13 @@ function orderIv(a){return INTERVALS.map(i=>i[0]).filter(n=>a.includes(n));} // 
 let intervalSel=(function(){
   const saved=Stats.getPref(TOOL,'intervalSel',null);
   if(Array.isArray(saved)){const clean=orderIv(saved.filter(n=>INT_SETS['All 12'].includes(n)));if(clean.length)return clean;}
-  const legacy=Stats.getPref(TOOL,'diff_interval',null); // migrate the old preset-name pref
-  if(legacy&&INT_SETS[legacy])return INT_SETS[legacy].slice();
   return INT_SETS['Common'].slice();
 })();
 function activeIntervalSet(){return intervalSel.length?intervalSel:INT_SETS['Common'];}
 function intervalPresetMatch(){for(const k in INT_SETS){const p=INT_SETS[k];if(p.length===intervalSel.length&&p.every(n=>intervalSel.includes(n)))return k;}return null;}
 
 const MAXF=15, neck=Neck.make({from:0,to:MAXF});
-const midiOf=p=>OPEN_MIDI[p.s]+p.f, posName=p=>NOTES[midiOf(p)%12]; // {string,fret} → MIDI / note name
+const midiOf=p=>OPEN_MIDI[p.s]+p.f, posName=p=>showNote(NOTES[midiOf(p)%12]); // {string,fret} → MIDI / note name
 
 // ---- stat key helpers ----
 // mode prefixes: iv: = interval, ch: = chord, deg: = scale degree
@@ -161,10 +159,19 @@ let mode=Stats.getPref(TOOL,'mode','interval');
 let dir=Stats.getPref(TOOL,'dir','both');
 let layout=Stats.getPref(TOOL,'layout','voicing');
 let study=Stats.getPref(TOOL,'study',false);
+// opened from a list of what to work on: ?item=iv:m7 asks that one first, in a set that has it
+let asked=null, askedSet=null;
+{ const [kind,name]=(new URLSearchParams(location.search).get('item')||'').split(':');
+  const m={iv:'interval',ch:'chord',deg:'degree'}[kind], holds=(sets,has)=>Object.keys(sets).find(k=>has(sets[k]));
+  if(m==='interval'&&INT_SETS['All 12'].includes(name)){if(!intervalSel.includes(name))intervalSel=orderIv(intervalSel.concat(name));}
+  else if(m==='chord')askedSet=holds(CHORDS,v=>name in v);
+  else if(m==='degree')askedSet=holds(DEG_SETS,v=>v.includes(name));
+  if(m&&(m==='interval'||askedSet)){mode=m;asked=name;} }
 
 let cur=null,count=0,correct=0,streak=0,best=0;
 let activeIdx=[]; // for fretboard highlight
 function showRound(){
+  $('round').hidden=!count;$('roundTitle').textContent=count?'This round':'How this works';
   $('sCount').textContent=count;$('sAcc').textContent=(count?Math.round(correct/count*100):0)+'%';
   $('sStreak').textContent=streak;$('sBest').textContent=best;
 }
@@ -182,7 +189,7 @@ function hydrateSessionTally(){ try{
     showRound();
   }
 }catch(e){} }
-hydrateSessionTally();
+showRound();hydrateSessionTally();
 Stats.onSync(hydrateSessionTally);
 
 // ---- per-key in-session answer tally for recovery detection ----
@@ -253,6 +260,7 @@ function modePrefix(){return mode==='interval'?'iv:':mode==='chord'?'ch:':'deg:'
 
 function pickAdaptiveItem(pool){
   // pool is an array of item strings (interval names / chord names / degree names)
+  if(asked&&pool.includes(asked)){const first=asked;asked=null;return first;}
   if(pool.length===1)return pool[0];
   const prefix=modePrefix();
   // 1. due-review keys first (highest priority, 50% chance if any due keys in pool)
@@ -273,7 +281,7 @@ function pickAdaptiveItem(pool){
 
 function fillDifficulty(){
   const sel=$('difficulty');
-  const saved=Stats.getPref(TOOL,'diff_'+mode,null);
+  const saved=askedSet||Stats.getPref(TOOL,'diff_'+mode,null);askedSet=null;
   sel.innerHTML='';
   let keys=mode==='interval'?Object.keys(INT_SETS):mode==='chord'?Object.keys(CHORDS):Object.keys(DEG_SETS);
   keys.forEach((k,i)=>{
@@ -285,7 +293,7 @@ function fillDifficulty(){
 }
 function modeHint(){
   const iv=mode==='interval';
-  $('modehint').textContent=iv?'First judge whether it is smooth or tense, then how wide it is, then check it against a song. Intervals you miss come up more often, and come back tomorrow.':mode==='chord'?'The notes play one at a time, then together. Listen to the overall colour before you count notes.':'Four chords set the key, then one note plays. Hear how far it wants to move to get home.';
+  $('modehint').textContent=iv?'First judge whether it is smooth or tense, then how wide it is, then check it against a song. Intervals you miss come up more often, and come back tomorrow.':mode==='chord'?'The notes play one at a time, then together. Listen to the overall color before you count notes.':'Four chords set the key, then one note plays. Hear how far it wants to move to get home.';
   $('setWrap').hidden=$('dirWrap').hidden=$('layoutWrap').hidden=$('hint').hidden=!iv;
   $('diffWrap').hidden=iv;
   $('chordWrap').hidden=!(iv&&layout==='chord');
@@ -298,7 +306,7 @@ function phase(){
   const again=live&&!study;                      // the main action while you listen is hearing it again
   $('replay').hidden=!cur; $('replay').className=again?'go':'btn';
   $('newq').hidden=again; $('newq').textContent=cur?'Next question':'Play a question';
-  $('helps').querySelectorAll('button').forEach(b=>b.disabled=!cur);
+  $('helps').classList.toggle('off',!cur);
   $('skipbtn').disabled=!live; $('hint').disabled=!live||told;
   $('choices').classList.toggle('waiting',!cur);
 }
@@ -482,15 +490,15 @@ function schedulerCheck(key,ok){
 
 function answerReveal(ok){
   $('room').classList.add('told');
-  const said=ok===null?'':ok?'<span class="good">Right.</span> ':'<span class="bad">Not quite.</span> ', names=cur.pos.map(posName);
+  const said=ok===null?'':ok?'<span class="good">Right.</span> ':'<span class="bad">Not quite.</span> ', names=chordNames(midiOf(cur.pos[0])%12,cur.type==='chord'?cur.ints:[0,cur.semi]);
   let what,about=[];
   if(cur.type==='interval'){
-    const [L,H]=cur.pos, info=IV_INFO[cur.semi], long=INTERVAL_LONG[cur.name], up=REFSONGS[cur.semi][0], down=REFSONGS[cur.semi][1];
+    const [L,H]=cur.pos, info=IV_INFO[cur.semi], long=INTERVAL_LONG[cur.name], up=INTERVAL_SONGS[cur.semi][0], down=INTERVAL_SONGS[cur.semi][1];
     what=`${ok===false?'It was':'It is'} ${cur.semi===12?'an':'a'} ${long}`;
     $('feedtext').textContent=`${names[0]} up to ${names[1]}. Sounds like ${up}.`;
     $('aboutName').textContent=long[0].toUpperCase()+long.slice(1);
     about=[['In songs',`Going up: ${up}. Going down: ${down}.`],
-      ['Colour',`${info[0]}, ${info[1]}. Judge smooth or tense first, then the size, then check it against the song.`],
+      ['Color',`${info[0]}, ${info[1]}. Judge smooth or tense first, then the size, then check it against the song.`],
       [cur.chordName?`Inside ${cur.chordName}`:'On the neck',shapeDesc(L,H,cur.semi)+'.'+(cur.chordName?' Fret the whole chord, then play just those two strings.':'')]];
   }else if(cur.type==='chord'){
     const name=/\d/.test(cur.name)&&cur.name[0]!=='D'?cur.name:cur.name.toLowerCase();
@@ -561,16 +569,16 @@ $('setPop').onclick=e=>{if(e.target===$('setPop'))$('setPop').close();};
 
 // controls
 document.querySelectorAll('#mode button').forEach(b=>b.onclick=()=>{
-  document.querySelectorAll('#mode button').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');
+  document.querySelectorAll('#mode button').forEach(x=>{x.classList.toggle('sel',x===b);x.setAttribute('aria-pressed',x===b);});
   mode=b.dataset.m;Stats.setPref(TOOL,'mode',mode);
   fillDifficulty();modeHint();idle();
 });
 document.querySelectorAll('#dir button').forEach(b=>b.onclick=()=>{
-  document.querySelectorAll('#dir button').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');
+  document.querySelectorAll('#dir button').forEach(x=>{x.classList.toggle('sel',x===b);x.setAttribute('aria-pressed',x===b);});
   dir=b.dataset.d;Stats.setPref(TOOL,'dir',dir);
 });
 document.querySelectorAll('#layout button').forEach(b=>b.onclick=()=>{
-  document.querySelectorAll('#layout button').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');
+  document.querySelectorAll('#layout button').forEach(x=>{x.classList.toggle('sel',x===b);x.setAttribute('aria-pressed',x===b);});
   layout=b.dataset.l;Stats.setPref(TOOL,'layout',layout);
   modeHint();idle();
 });
@@ -587,8 +595,7 @@ $('wire').onclick=()=>cur?playQuestion():newQuestion(); // pluck the string to h
 $('replayHarm').onclick=()=>{if(!cur)return;const viz=told();if(cur.type==='chord')playChord(cur.pos,viz);else playInterval(cur.pos,'harm',viz);};
 $('replaySlow').onclick=()=>{if(!cur)return;clearCues();stopTones();const viz=told();let t=ac().currentTime+0.08;const idx=cur.type==='interval'?(dir==='desc'?[1,0]:[0,1]):cur.pos.map((_,i)=>i);idx.forEach(i=>{tone(midiOf(cur.pos[i]),t-ac().currentTime,0.85,0.3);show(viz,t,[i],0.85);t+=1.0;});};
 $('ref').onclick=()=>{if(cur){clearCues();stopTones();tone(midiOf(cur.pos[0]),0.05,0.9,0.3);show(told(),ac().currentTime+0.05,[0],0.9);}};
-$('hint').onclick=()=>{if(cur&&cur.type==='interval'){$('feedtext').textContent=`Going up, it sounds like ${REFSONGS[cur.semi][0]}.`;}};
-document.addEventListener('keydown',e=>{if(e.target instanceof Element && e.target.closest('input,select,textarea,button,[role=button],label'))return;if(e.code==='Space'){e.preventDefault();cur&&!cur.answered&&!study?playQuestion():newQuestion();}});
+$('hint').onclick=()=>{if(cur&&cur.type==='interval'){$('feedtext').textContent=`Going up, it sounds like ${INTERVAL_SONGS[cur.semi][0]}.`;}};
 
 ['Any',...GRIPS.map(g=>g.name)].forEach(n=>{const o=document.createElement('option');o.value=n;o.textContent=n==='Any'?'Any chord':n;$('chordSel').appendChild(o);});
 
@@ -596,7 +603,7 @@ document.addEventListener('keydown',e=>{if(e.target instanceof Element && e.targ
 (function restorePrefs(){
   // mode
   document.querySelectorAll('#mode button').forEach(b=>{
-    b.classList.toggle('sel',b.dataset.m===mode);
+    b.classList.toggle('sel',b.dataset.m===mode);b.setAttribute('aria-pressed',b.dataset.m===mode);
   });
   // dir
   document.querySelectorAll('#dir button').forEach(b=>{
@@ -612,7 +619,7 @@ document.addEventListener('keydown',e=>{if(e.target instanceof Element && e.targ
 
 $('board').setAttribute('viewBox',neck.viewBox);
 buildIvSelector();fillDifficulty();modeHint();idle();renderHist30();
-Stats.activity(TOOL); // count the visit toward practice minutes
+Stats.open(TOOL);
 </script>
 </body>
 </html>

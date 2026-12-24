@@ -7,6 +7,7 @@
 <link rel="stylesheet" href="theme.css">
 <link rel="stylesheet" href="ui.css">
 <script>(function(){try{var t=localStorage.getItem('theme');if(t==='dark'||(!t&&matchMedia('(prefers-color-scheme:dark)').matches))document.documentElement.classList.add('dark');}catch(e){}})();</script>
+<script src="stats.js"></script>
 <script src="header.js" defer></script>
 <script src="theory.js"></script>
 <script src="audio.js"></script>
@@ -17,7 +18,9 @@
   .slope{position:relative;flex:1;display:flex;flex-direction:column;margin:0 var(--gut);padding-top:14px}
   .lines{--run:56cqw;position:relative;flex:1;display:flex;flex-direction:column;padding-top:32px;container-type:inline-size}
   .frets span{position:absolute;top:30px;bottom:0;left:calc(var(--run)*var(--n)/12);border-left:1px solid color-mix(in srgb,var(--ink) 13%,transparent)}
-  .frets b{position:absolute;top:-30px;left:0;translate:-50% 0;font-size:.9375rem;font-weight:500;color:var(--muted)}
+  .frets span:first-child b{translate:-5px 0}
+  .frets b{position:absolute;top:-30px;left:0;font-size:.9375rem;font-weight:500;color:var(--muted)}
+  .frets span+span b{translate:-50% 0}
   .iv{position:relative;flex:1 0 52px;display:flex;align-items:center;width:fit-content;padding:0;border:0;background:none;color:inherit;text-align:left;cursor:pointer}
   .iv::before{content:"";position:absolute;inset:2px -14px;border-radius:var(--r)}
   .iv:hover::before{background:color-mix(in srgb,var(--ink) 7%,transparent)}
@@ -39,7 +42,7 @@
   @keyframes sound{from{scale:1.45}}
 
   .told{position:absolute;right:0;top:34px;width:min(32%,440px);pointer-events:none}
-  .told h1,.told h2{margin:0;font-weight:var(--w-display);font-size:clamp(2rem,4vw,3.5rem);line-height:1.03;letter-spacing:-.03em}
+  .told h1,.told h2{margin:0;font-weight:var(--w-display);font-size:clamp(2rem,4*var(--vw),3.5rem);line-height:1.03;letter-spacing:-.03em}
   .told p{margin:14px 0 0;font-size:1.125rem;line-height:1.45}
   /* the octave cut in two: the interval, and what is left */
   .split{display:flex;gap:3px;margin-top:24px}
@@ -54,11 +57,12 @@
   .neck{margin-top:22px}
   .neck .nk-dot{cursor:pointer}
   .wide{margin-inline:calc(var(--gut)*-1)}
-  @media(max-width:1100px){.told{position:static;width:auto;min-height:15.5em;padding-bottom:20px}.split{max-width:440px}}
+  @container(max-width:1100px){.told{position:static;width:auto;min-height:15.5em;padding-bottom:20px}.split{max-width:440px}}
   @media(max-width:760px){
+    .told{min-height:12.5em}
     .lines{--run:calc(100cqw - 26px);padding:0}
     .iv{flex-basis:80px;width:100%;align-items:flex-start}.iv svg,.iv i,.end{top:56px}.end{width:36px;height:36px;font-size:.875rem}
-    .say{margin:6px 0 0;overflow:hidden;text-overflow:ellipsis}.say b{display:inline;margin-right:8px}.say span{font-size:.9375rem}
+    .say{margin:6px 0 0;white-space:normal}.say b{display:inline;margin-right:8px}.say span{font-size:.9375rem}
     .frets span{top:0}.frets b{display:none}
     .foot .btn{width:100%}
   }
@@ -76,7 +80,7 @@
   </div>
   <div class="foot">
     <div class="keys" id="keys"></div>
-    <a class="btn push" href="ear-trainer.html">Practice them by ear</a>
+    <a class="go push" href="ear-trainer.html">Practice them by ear</a>
   </div>
 </section>
 
@@ -120,26 +124,26 @@ const ROOT=57; // A3
 // how smooth the sound is, drawn as how smooth the line is
 const COLOR={'Perfect consonance':['perfect','Perfect, open and still'],'Imperfect consonance':['sweet','Sweet'],'Soft dissonance':['soft','A little tense'],'Sharp dissonance':['sharp','Tense, wants to move']};
 const IVS=[
-  {n:'m2',long:'Minor 2nd',semi:1,riff:'Miserlou (Dick Dale) or “Jaws”',cls:'Sharp dissonance',form:'a half step',inv:'Major 7th'},
-  {n:'M2',long:'Major 2nd',semi:2,riff:'You Really Got Me (The Kinks)',cls:'Soft dissonance',form:'a whole step',inv:'Minor 7th'},
-  {n:'m3',long:'Minor 3rd',semi:3,riff:'Smoke on the Water (Deep Purple)',cls:'Imperfect consonance',form:'a whole step and a half',inv:'Major 6th'},
-  {n:'M3',long:'Major 3rd',semi:4,riff:'Ob-La-Di bass riff (The Beatles)',cls:'Imperfect consonance',form:'2 whole steps',inv:'Minor 6th'},
-  {n:'P4',long:'Perfect 4th',semi:5,riff:'Smells Like Teen Spirit (Nirvana)',cls:'Perfect consonance',form:'2 whole steps and a half',inv:'Perfect 5th'},
-  {n:'TT',long:'Tritone',semi:6,riff:'YYZ (Rush)',cls:'Sharp dissonance',form:'3 whole steps',inv:'Tritone'},
-  {n:'P5',long:'Perfect 5th',semi:7,riff:'Crazy Train (Ozzy), power chords',cls:'Perfect consonance',form:'3 whole steps and a half',inv:'Perfect 4th'},
-  {n:'m6',long:'Minor 6th',semi:8,riff:'In My Life (The Beatles)',cls:'Imperfect consonance',form:'4 whole steps',inv:'Major 3rd'},
-  {n:'M6',long:'Major 6th',semi:9,riff:'Two of Us (The Beatles)',cls:'Imperfect consonance',form:'4 whole steps and a half',inv:'Minor 3rd'},
-  {n:'m7',long:'Minor 7th',semi:10,riff:"Can't Stop (Red Hot Chili Peppers)",cls:'Soft dissonance',form:'5 whole steps',inv:'Major 2nd'},
-  {n:'M7',long:'Major 7th',semi:11,riff:'Take on Me, chorus leap (a-ha)',cls:'Sharp dissonance',form:'5 whole steps and a half',inv:'Minor 2nd'},
-  {n:'P8',long:'Octave',semi:12,riff:'My Sharona (The Knack)',cls:'Perfect consonance',form:'6 whole steps',inv:'Unison'}
+  {n:'m2',long:'Minor 2nd',semi:1,cls:'Sharp dissonance',form:'a half step',inv:'Major 7th'},
+  {n:'M2',long:'Major 2nd',semi:2,cls:'Soft dissonance',form:'a whole step',inv:'Minor 7th'},
+  {n:'m3',long:'Minor 3rd',semi:3,cls:'Imperfect consonance',form:'a whole step and a half',inv:'Major 6th'},
+  {n:'M3',long:'Major 3rd',semi:4,cls:'Imperfect consonance',form:'2 whole steps',inv:'Minor 6th'},
+  {n:'P4',long:'Perfect 4th',semi:5,cls:'Perfect consonance',form:'2 whole steps and a half',inv:'Perfect 5th'},
+  {n:'TT',long:'Tritone',semi:6,cls:'Sharp dissonance',form:'3 whole steps',inv:'Tritone'},
+  {n:'P5',long:'Perfect 5th',semi:7,cls:'Perfect consonance',form:'3 whole steps and a half',inv:'Perfect 4th'},
+  {n:'m6',long:'Minor 6th',semi:8,cls:'Imperfect consonance',form:'4 whole steps',inv:'Major 3rd'},
+  {n:'M6',long:'Major 6th',semi:9,cls:'Imperfect consonance',form:'4 whole steps and a half',inv:'Minor 3rd'},
+  {n:'m7',long:'Minor 7th',semi:10,cls:'Soft dissonance',form:'5 whole steps',inv:'Major 2nd'},
+  {n:'M7',long:'Major 7th',semi:11,cls:'Sharp dissonance',form:'5 whole steps and a half',inv:'Minor 2nd'},
+  {n:'P8',long:'Octave',semi:12,cls:'Perfect consonance',form:'6 whole steps',inv:'Unison'}
 ];
 let picked=null, rootStr=0, cues=[];
 
 // ---- the slope ----
 const LINE='<svg aria-hidden="true"><line x1="0" y1="2" x2="100%" y2="2"/></svg>';
-$('frets').innerHTML=Array.from({length:13},(_,n)=>`<span style="--n:${n}">${n?`<b>${n}</b>`:''}</span>`).join('');
+$('frets').innerHTML=Array.from({length:13},(_,n)=>`<span style="--n:${n}"><b>${n?n:'Frets'}</b></span>`).join('');
 $('lines').insertAdjacentHTML('beforeend',IVS.map(v=>
-  `<button class="iv ${COLOR[v.cls][0]}" data-semi="${v.semi}" aria-pressed="false" style="--n:${v.semi}">${LINE}<i></i><span class="end">${v.n}</span><span class="say"><b>${v.long}</b><span>${v.riff}</span></span></button>`).join(''));
+  `<button class="iv ${COLOR[v.cls][0]}" data-semi="${v.semi}" aria-pressed="false" style="--n:${v.semi}">${LINE}<i></i><span class="end">${v.n}</span><span class="say"><b>${v.long}</b><span>${INTERVAL_SONGS[v.semi][0]}</span></span></button>`).join(''));
 $('keys').innerHTML=Object.values(COLOR).map(([c,label])=>`<span class="key ${c}">${LINE}${label}</span>`).join('');
 
 function flash(els,ms){cues.push(setTimeout(()=>els.forEach(e=>{if(!e)return;e.classList.remove('sounding','playing');void e.getBoundingClientRect();e.classList.add(e.closest('#board')?'playing':'sounding');}),ms));}

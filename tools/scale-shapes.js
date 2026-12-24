@@ -99,8 +99,6 @@ function diatonicChords(scaleId,rootPC,size){
 }
 
 // note names spelled for the key: flat keys get flats, and the blue note is always a flat
-const FLAT_NAMES=['C','D♭','D','E♭','E','F','G♭','G','A♭','A','B♭','B'];
-const SHARP_NAMES=['C','C♯','D','D♯','E','F','F♯','G','G♯','A','A♯','B'];
 function spell(pc,scaleId,rootPC){
   const major=SCALES[scaleId].family==='major'?rootPC:mod12(rootPC+3);
   const flat=[1,3,5,8,10].includes(major)||pc===mod12(major+3);
