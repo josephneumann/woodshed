@@ -5,7 +5,7 @@
 
    Anatomy of a practice page
      <main>
-       <section class="field">            painted, fills the screen
+       <section class="field">            the scene, fills the screen
          <div class="masthead">h1 + .sub</div>
          <div class="field-main">…the instrument…</div>
          <div class="dock">…controls…</div>
@@ -16,7 +16,10 @@
    ============================================================ */
 
 /* ---- layout ---- */
-.field{background:var(--field);color:var(--field-ink);min-height:calc(100svh - var(--hdr));display:flex;flex-direction:column;padding-bottom:clamp(20px,3vw,40px)}
+/* the field starts under the clear header and shows the scene, fading into the page below */
+.field{position:relative;isolation:isolate;margin-top:calc(var(--hdr)*-1);padding-top:var(--hdr);min-height:100svh;display:flex;flex-direction:column;padding-bottom:clamp(20px,3vw,40px)}
+.field::before,.scene::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:var(--scene) var(--scene-at)/cover;opacity:var(--scene-dim);
+  -webkit-mask-image:linear-gradient(#000 45%,transparent 98%);mask-image:linear-gradient(#000 45%,transparent 98%)}
 .field.short{min-height:0}
 .field-main{flex:1;display:flex;flex-direction:column;justify-content:center;padding:0 var(--gut);min-width:0}
 .field-main.bleed{padding:0}
@@ -29,11 +32,11 @@
 .between{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
 .push{margin-left:auto}
 .muted{color:var(--muted)}
-.field .muted,.dock .muted{color:inherit;opacity:.82}
+
 .good{color:var(--good)}.bad{color:var(--bad)}
-.num-lg{font-family:var(--font-display);font-weight:400;letter-spacing:-.03em;line-height:.9}
+.num-lg{font-weight:var(--w-display);letter-spacing:-.03em;line-height:1}
 .note{max-width:68ch;line-height:1.55;color:var(--muted)}
-.note b,.note strong{color:var(--ink);font-weight:650}
+.note b,.note strong{color:var(--ink);font-weight:600}
 .note p{margin:0 0 .8em}
 .note ul,.note ol{margin:0;padding-left:1.2em}
 .note li{margin-bottom:.5em}
@@ -41,11 +44,10 @@
 .collapse::after{content:"";display:inline-block;width:.42em;height:.42em;margin-left:.5em;border:solid currentColor;border-width:0 .13em .13em 0;transform:rotate(45deg) translate(-.1em,-.1em);transition:transform .15s}
 .collapse[aria-expanded=false]::after{transform:rotate(-45deg)}
 
-/* ---- the dock: the one framed object on a page, edged like a three-ply pickguard ---- */
-.dock{margin:clamp(16px,2.4vw,32px) var(--gut) 0;padding:18px 20px;border-radius:var(--r-dock);background:var(--panel);color:var(--ink);
-  box-shadow:0 0 0 2px var(--ink),0 0 0 5px var(--panel),0 0 0 6.5px var(--ink);
+/* ---- the dock: the one framed object on a page, a pane of clear glass over the mist ---- */
+.dock{margin:clamp(16px,2.4vw,32px) var(--gut) 0;padding:18px 20px;border-radius:var(--r-dock);background:color-mix(in srgb,var(--panel) 82%,transparent);color:var(--ink);
+  box-shadow:0 0 0 1px color-mix(in srgb,var(--ink) 14%,transparent);
   display:flex;flex-wrap:wrap;gap:16px 24px;align-items:flex-end}
-.stage .dock{box-shadow:0 0 0 2px var(--field-line)}
 .dock>.go,.dock>.push{margin-left:auto}
 
 /* a labelled control */
@@ -53,52 +55,45 @@
 .ctl>span:first-child,.ctl-label{color:var(--muted);line-height:1.2;font-size:.875rem;font-weight:550}
 
 /* ---- buttons ---- */
-.btn,.go{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:46px;padding:0 18px;border-radius:var(--r);border:1.5px solid var(--line);background:none;color:inherit;
-  font-size:1rem;font-weight:600;line-height:1.15;text-decoration:none;cursor:pointer;white-space:nowrap}
+.btn,.go{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:46px;padding:0 18px;border-radius:var(--r);border:1px solid var(--field-line);background:none;color:inherit;
+  font-size:1rem;font-weight:520;line-height:1.15;text-decoration:none;cursor:pointer;white-space:nowrap}
 .btn:hover{border-color:currentColor;text-decoration:none}
 .btn:active,.go:active{transform:translateY(1px)}
-.btn[aria-pressed=true],.btn.on{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.btn[aria-pressed=true],.btn.on{background:color-mix(in srgb,var(--ink) 18%,transparent);border-color:transparent}
 .btn:disabled,.go:disabled{opacity:.42;cursor:default;pointer-events:none}
-.field .btn{border-color:var(--field-line)}
-.dock .btn,.field .banner .btn{border-color:var(--line)}
-.field .btn:hover,.dock .btn:hover{border-color:currentColor}
 .btn.sm{min-height:38px;padding:0 13px;font-size:.9375rem}
 .btn.icon{width:46px;padding:0}.btn.icon.sm{width:38px}
 .btn.plain{border-color:transparent}
 .btn.plain:hover{background:color-mix(in srgb,currentColor 10%,transparent)}
 .btn.danger{color:var(--bad)}
 /* the one main action */
-.go{min-height:58px;padding:0 30px;border-color:transparent;background:var(--spark);color:var(--spark-ink);font-size:1.1875rem;font-weight:650;border-radius:99px}
+.go{min-height:52px;padding:0 28px;border-color:transparent;background:var(--spark);color:var(--spark-ink);font-size:1.0625rem;font-weight:560;border-radius:99px}
 .go:hover{background:color-mix(in srgb,var(--spark) 88%,var(--spark-ink));text-decoration:none}
-.go.live{background:var(--ink);color:var(--bg)}
-.go.sm{min-height:46px;padding:0 22px;font-size:1rem}
+.go.live{background:none;border-color:var(--field-line);color:var(--ink)}
+.go.sm{min-height:46px;padding:0 20px;font-size:1rem}
 
 /* ---- choices ---- */
 .seg{display:inline-flex;flex-wrap:wrap;gap:3px;padding:3px;border-radius:calc(var(--r) + 3px);background:color-mix(in srgb,currentColor 11%,transparent)}
-.seg button{min-height:42px;padding:0 15px;border:0;border-radius:var(--r);background:none;color:inherit;font-size:.9688rem;font-weight:550;cursor:pointer;white-space:nowrap}
+.seg button{min-height:42px;padding:0 15px;border:0;border-radius:var(--r);background:none;color:inherit;font-size:.9688rem;font-weight:480;cursor:pointer;white-space:nowrap}
 .seg button:hover{background:color-mix(in srgb,currentColor 10%,transparent)}
-.seg button.sel,.seg button.on,.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
-.field .seg button.sel,.field .seg button[aria-pressed=true]{background:var(--field-ink);color:var(--field)}
-.dock .seg button.sel,.dock .seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.seg button.sel,.seg button.on,.seg button[aria-pressed=true]{background:light-dark(var(--panel),color-mix(in srgb,var(--ink) 24%,var(--bg)));font-weight:560;box-shadow:0 0 0 1px light-dark(var(--line),transparent)}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
-.chip{display:inline-flex;align-items:center;gap:7px;min-height:38px;padding:0 14px;border-radius:99px;border:1.5px solid var(--line);background:none;color:inherit;font-size:.9375rem;font-weight:550;text-decoration:none;cursor:pointer}
-.field .chip{border-color:var(--field-line)}
-.dock .chip{border-color:var(--line)}
+.chip{display:inline-flex;align-items:center;gap:7px;min-height:38px;padding:0 14px;border-radius:99px;border:1px solid var(--field-line);background:none;color:inherit;font-size:.9375rem;font-weight:480;text-decoration:none;cursor:pointer}
 .chip:hover{border-color:currentColor}
-.chip.sel,.chip.on,.chip[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
-.tag{display:inline-block;padding:2px 9px;border-radius:99px;background:var(--panel2);color:var(--ink);font-size:.8125rem;font-weight:550;line-height:1.5;white-space:nowrap}
+.chip.sel,.chip.on,.chip[aria-pressed=true]{background:color-mix(in srgb,var(--ink) 18%,transparent);border-color:transparent;font-weight:560}
+.tag{display:inline-block;padding:2px 9px;border-radius:99px;background:var(--panel2);color:var(--ink);font-size:.8125rem;font-weight:500;line-height:1.5;white-space:nowrap}
 
 /* answers: large targets for a hand that is holding a guitar */
 .answers{display:flex;flex-wrap:wrap;gap:8px}
-.answers button{flex:1 1 56px;min-height:64px;min-width:56px;padding:6px 10px;border:0;border-radius:var(--r);background:var(--field-2);color:inherit;font-family:var(--font-display);font-size:1.25rem;letter-spacing:-.01em;cursor:pointer}
-.answers button:hover{background:var(--field-line)}
+.answers button{flex:1 1 56px;min-height:64px;min-width:56px;padding:6px 10px;border:0;border-radius:var(--r);background:color-mix(in srgb,var(--ink) 13%,transparent);color:inherit;font-size:1.375rem;font-weight:var(--w-display);letter-spacing:-.01em;cursor:pointer}
+.answers button:hover{background:color-mix(in srgb,var(--ink) 22%,transparent)}
 .answers button.right,.answers button.good,.answers button.correct{background:var(--good);color:var(--bg)}
 .answers button.wrong,.answers button.bad{background:var(--bad);color:var(--bg)}
 .answers button:disabled{cursor:default}
 
 /* ---- form controls ---- */
 select,textarea,input[type=text],input[type=search],input[type=number],input[type=url],input[type=date],.input{
-  height:46px;padding:0 13px;border-radius:var(--r);border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font-family:var(--font-ui);font-size:1rem;font-weight:500;min-width:0;max-width:100%}
+  height:46px;padding:0 13px;border-radius:var(--r);border:1px solid var(--field-line);background:var(--bg);color:var(--ink);font-family:var(--font-ui);font-size:1rem;font-weight:460;min-width:0;max-width:100%}
 textarea{height:auto;padding:11px 13px;line-height:1.5;resize:vertical}
 select{appearance:none;padding-right:36px;cursor:pointer;
   background-image:linear-gradient(45deg,transparent 50%,currentColor 50%),linear-gradient(-45deg,transparent 50%,currentColor 50%);background-size:6px 6px;background-position:calc(100% - 19px) 55%,calc(100% - 13px) 55%;background-repeat:no-repeat}
@@ -106,46 +101,45 @@ select:hover,textarea:hover,input:hover{border-color:currentColor}
 select:focus,textarea:focus,input:focus{border-color:var(--ink)}
 ::placeholder{color:var(--muted);opacity:1}
 input[type=number]{width:76px;text-align:center;padding:0 6px}
-.field.short input[type=search],.field.short input[type=text],.field.short select{background-color:var(--bg);border-color:transparent;height:54px}
+.field.short input[type=search],.field.short input[type=text],.field.short select{background-color:color-mix(in srgb,var(--panel) 84%,transparent);height:52px}
 /* a checkbox is a two-way switch */
-input[type=checkbox]{appearance:none;color:inherit;flex:none;width:48px;height:28px;margin:0;border-radius:99px;border:1.5px solid currentColor;background:radial-gradient(circle at 13px 50%,currentColor 8px,transparent 8.700px);cursor:pointer;vertical-align:middle}
+input[type=checkbox]{appearance:none;color:inherit;flex:none;width:48px;height:28px;margin:0;border-radius:99px;border:1px solid currentColor;background:radial-gradient(circle at 13px 50%,currentColor 8px,transparent 8.700px);cursor:pointer;vertical-align:middle}
 input[type=checkbox]:checked{background:radial-gradient(circle at calc(100% - 13px) 50%,var(--bg) 8px,transparent 8.700px),currentColor}
-.tog{display:inline-flex;align-items:center;gap:10px;min-height:46px;font-size:.9688rem;font-weight:550;cursor:pointer}
+.tog{display:inline-flex;align-items:center;gap:10px;min-height:46px;font-size:.9688rem;font-weight:500;cursor:pointer}
 input[type=checkbox]:disabled{opacity:.45}
 input[type=radio]{accent-color:currentColor;width:20px;height:20px}
 input[type=range]{appearance:none;width:100%;height:44px;margin:0;background:none;color:inherit;cursor:pointer}
-input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:color-mix(in srgb,currentColor 32%,transparent)}
-input[type=range]::-moz-range-track{height:6px;border-radius:3px;background:color-mix(in srgb,currentColor 32%,transparent)}
-input[type=range]::-webkit-slider-thumb{appearance:none;width:26px;height:26px;margin-top:-10px;border-radius:50%;border:0;background:currentColor}
-input[type=range]::-moz-range-thumb{width:26px;height:26px;border-radius:50%;border:0;background:currentColor}
+input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:color-mix(in srgb,currentColor 32%,transparent)}
+input[type=range]::-moz-range-track{height:4px;border-radius:2px;background:color-mix(in srgb,currentColor 32%,transparent)}
+input[type=range]::-webkit-slider-thumb{appearance:none;width:22px;height:22px;margin-top:-9px;border-radius:50%;border:0;background:currentColor}
+input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;border:0;background:currentColor}
 .slider{display:flex;align-items:center;gap:12px;min-width:190px}
-.slider output,.slider b{min-width:3.2ch;text-align:right;font-weight:650}
+.slider output,.slider b{min-width:3.2ch;text-align:right;font-weight:560}
 input[type=file]{font:inherit}
 
 /* ---- numbers ---- */
 .stats{display:flex;flex-wrap:wrap;gap:20px clamp(28px,4vw,64px)}
-.stat b,.stat .v{display:block;font-family:var(--font-display);font-weight:400;font-size:clamp(2rem,4vw,3.25rem);line-height:1;letter-spacing:-.03em}
+.stat b,.stat .v{display:block;font-family:var(--font-display);font-weight:var(--w-display);font-size:clamp(1.75rem,3.2vw,2.5rem);line-height:1.05;letter-spacing:-.03em}
 .stat span,.stat .k{display:block;margin-top:7px;font-size:.9375rem;color:var(--muted)}
-.field .stat span,.field .stat .k{color:inherit}
-.meterbar{height:12px;border-radius:99px;background:var(--panel2);overflow:hidden}
+.meterbar{height:6px;border-radius:99px;background:var(--panel2);overflow:hidden}
 .meterbar>div,.meterbar>i{display:block;height:100%;border-radius:99px;background:var(--ink);transition:width .35s ease-out}
 
 /* ---- rows: every list in the app ---- */
-.rows{list-style:none;margin:0;padding:0;border-top:2px solid var(--ink)}
+.rows{list-style:none;margin:0;padding:0;border-top:1px solid var(--field-line)}
 .rows>*{display:flex;align-items:center;gap:14px 20px;padding:16px 0;border-bottom:1px solid var(--line)}
-.rows h3{margin:0;font-size:1.1875rem}
+.rows h3{margin:0;font-size:1.125rem}
 .rows p{margin:3px 0 0;color:var(--muted)}
 .rows .main{flex:1;min-width:0}
 .rows .acts{display:flex;gap:6px;flex:none}
 @media(max-width:560px){.rows>*{flex-wrap:wrap}.rows .main{flex-basis:60%}}
 .scroll-x{overflow-x:auto;margin-inline:calc(var(--gut)*-1);padding-inline:var(--gut)}
 table{border-collapse:collapse;width:100%}
-th{text-align:left;font-size:.875rem;font-weight:600;color:var(--muted);padding:0 16px 10px 0;border-bottom:2px solid var(--ink);white-space:nowrap}
+th{text-align:left;font-size:.875rem;font-weight:600;color:var(--muted);padding:0 16px 10px 0;border-bottom:1px solid var(--field-line);white-space:nowrap}
 td{padding:14px 16px 14px 0;border-bottom:1px solid var(--line);vertical-align:middle}
 
 /* ---- messages ---- */
 .empty{padding:clamp(28px,5vw,56px) 0;max-width:52ch;font-size:1.1875rem;line-height:1.45}
-.empty b{display:block;font-family:var(--font-display);font-weight:400;font-size:1.75rem;line-height:1;letter-spacing:-.02em;margin-bottom:12px}
+.empty b{display:block;font-weight:var(--w-display);font-size:1.625rem;line-height:1.1;letter-spacing:-.02em;margin-bottom:12px}
 .empty .btn,.empty .go{margin-top:18px}
 .banner{display:flex;flex-wrap:wrap;align-items:center;gap:12px 18px;padding:16px 20px;border-radius:var(--r);background:var(--panel2);color:var(--ink);line-height:1.4}
 .banner.good{background:var(--good);color:var(--bg)}
@@ -153,7 +147,7 @@ td{padding:14px 16px 14px 0;border-bottom:1px solid var(--line);vertical-align:m
 .status{min-height:1.5em}
 
 /* dialogs */
-dialog:not(.wall){width:min(620px,calc(100vw - 32px));max-height:calc(100dvh - 32px);padding:clamp(20px,3vw,32px);border:0;border-radius:var(--r-dock);background:var(--panel);color:var(--ink);box-shadow:0 0 0 2px var(--ink)}
+dialog:not(.wall){width:min(620px,calc(100vw - 32px));max-height:calc(100dvh - 32px);padding:clamp(20px,3vw,32px);border:0;border-radius:var(--r-dock);background:var(--panel);color:var(--ink);box-shadow:0 0 0 1px var(--line),0 24px 70px rgb(0 0 0/.35)}
 dialog:not(.wall)::backdrop{background:rgb(0 0 0/.6)}
 .form{display:grid;gap:16px}
 .form .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:16px}
@@ -162,32 +156,30 @@ dialog:not(.wall)::backdrop{background:rgb(0 0 0/.6)}
 /* ============================================================
    The neck (markup from neck.js)
    ============================================================ */
-/* full-bleed wood; scrolls sideways when the screen is too narrow for the frets */
-.neck{background:var(--wood);color:var(--wood-ink);overflow-x:auto;overscroll-behavior-x:contain;box-shadow:inset 0 5px 0 var(--wood-edge),inset 0 -5px 0 var(--wood-edge)}
-.stage .neck{box-shadow:inset 0 1px 0 var(--fret),inset 0 -1px 0 var(--fret)}
+/* full-bleed; scrolls sideways when the screen is too narrow for the frets */
+.neck{background:var(--wood);color:var(--wood-ink);overflow-x:auto;overscroll-behavior-x:contain;box-shadow:inset 0 1px 0 var(--wood-edge),inset 0 -1px 0 var(--wood-edge)}
 .neck svg{display:block;width:100%;height:auto;min-width:860px;max-height:52vh;margin:0 auto;user-select:none}
 .neck.short svg{min-width:0}
-.nk-fret{stroke:var(--fret);stroke-width:3}
+.nk-fret{stroke:var(--fret);stroke-width:1.4}
 .nk-nut{fill:var(--inlay)}
 .nk-str{stroke:var(--string)}
-.nk-inlay{fill:var(--inlay);opacity:.9}
-.dark .nk-inlay{opacity:.32}
-.nk-num,.nk-name{fill:var(--wood-ink);font:600 15px var(--font-ui);text-anchor:middle;dominant-baseline:central}
+.nk-inlay{fill:var(--inlay);opacity:.18}
+.nk-num,.nk-name{fill:var(--wood-ink);font:500 15px var(--font-ui);text-anchor:middle;dominant-baseline:central}
 .nk-name{font-size:17px}
 .nk-hit{fill:transparent;cursor:pointer}
-.nk-hit:hover{fill:color-mix(in srgb,var(--inlay) 20%,transparent)}
-.nk-dot circle{fill:var(--n-tone);stroke:var(--wood);stroke-width:2.500}
-.nk-dot text{fill:var(--n-tone-ink);font:400 14.500px var(--font-display);text-anchor:middle;dominant-baseline:central;letter-spacing:-.04em;pointer-events:none}
+.nk-hit:hover{fill:color-mix(in srgb,var(--ink) 14%,transparent)}
+.nk-dot circle{fill:var(--n-tone);stroke:var(--bg);stroke-width:2}
+.nk-dot text{fill:var(--n-tone-ink);font:560 14.500px var(--font-ui);text-anchor:middle;dominant-baseline:central;letter-spacing:-.02em;pointer-events:none}
 .nk-dot.root circle{fill:var(--n-root)}.nk-dot.root text{fill:var(--n-root-ink)}
 .nk-dot.third circle{fill:var(--n-third)}.nk-dot.third text{fill:var(--n-third-ink)}
 .nk-dot.fifth circle{fill:var(--n-fifth)}.nk-dot.fifth text{fill:var(--n-fifth-ink)}
 .nk-dot.seventh circle{fill:var(--n-seventh)}.nk-dot.seventh text{fill:var(--n-seventh-ink)}
 .nk-dot.good circle{fill:var(--good)}.nk-dot.good text{fill:var(--bg)}
 .nk-dot.bad circle{fill:var(--bad)}.nk-dot.bad text{fill:var(--bg)}
-.nk-dot.ask circle{fill:var(--inlay)}.nk-dot.ask text{fill:var(--wood)}
-.nk-dot.ghost circle{fill:var(--wood);stroke:currentColor;stroke-dasharray:4 4}.nk-dot.ghost text{fill:currentColor}
+.nk-dot.ask circle{fill:var(--inlay)}.nk-dot.ask text{fill:var(--bg)}
+.nk-dot.ghost circle{fill:var(--bg);stroke:currentColor;stroke-dasharray:4 4}.nk-dot.ghost text{fill:currentColor}
 .nk-dot.dim{opacity:.32}
-.nk-dot.ring circle{stroke:currentColor;stroke-width:4}
+.nk-dot.ring circle{stroke:var(--ink);stroke-width:2.500}
 .nk-dot.playing{transform-box:fill-box;transform-origin:center;animation:nk-ring .28s ease-out}
 @keyframes nk-ring{from{transform:scale(1.4)}}
 .legend{display:flex;flex-wrap:wrap;gap:8px 20px;font-size:.9375rem;font-weight:550;align-items:center}

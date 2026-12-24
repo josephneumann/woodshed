@@ -5,7 +5,7 @@
 //   · /api/*, student/*, anything non-GET, SSE → network ONLY, never cached
 //     (practice data must never be stale; the coach stream must never be intercepted)
 // Bump CACHE_V to invalidate everything after a big release.
-const CACHE_V = 'woodshed-v1'
+const CACHE_V = 'woodshed-v2'
 
 self.addEventListener('install', (e) => { self.skipWaiting() })
 self.addEventListener('activate', (e) => {

@@ -13,63 +13,63 @@
   /* the number and the beat blocks are the metronome: readable from across the room */
   .tempo{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:8px clamp(12px,3vw,48px);padding:clamp(4px,1vw,16px) var(--gut) 0}
   .bpm{display:flex;align-items:center;gap:clamp(10px,2vw,32px)}
-  .bpm-val{font-family:var(--font-display);font-size:clamp(6.5rem,21vw,19rem);line-height:.8;letter-spacing:-.055em;min-width:2.05ch;text-align:center}
-  .round{width:clamp(60px,7vw,96px);aspect-ratio:1;border-radius:50%;border:3px solid var(--field-ink);background:none;color:inherit;cursor:pointer;display:grid;place-items:center}
-  .round:hover{background:var(--field-2)}
+  .bpm-val{font-family:var(--font-display);font-weight:var(--w-display);font-size:clamp(6rem,14vw,13rem);line-height:.92;letter-spacing:-.045em;min-width:2.05ch;text-align:center}
+  .round{width:clamp(60px,7vw,96px);aspect-ratio:1;border-radius:50%;border:1.25px solid currentColor;background:none;color:inherit;cursor:pointer;display:grid;place-items:center}
+  .round:hover{background:color-mix(in srgb,var(--ink) 12%,transparent)}
   .round:active{background:var(--field-ink);color:var(--field)}
-  .round svg{width:40%;height:40%;stroke:currentColor;stroke-width:3;stroke-linecap:round}
+  .round svg{width:40%;height:40%;stroke:currentColor;stroke-width:1.6;stroke-linecap:round}
   .bpm-side{justify-self:end;display:grid;gap:14px;justify-items:stretch;min-width:220px}
-  .bpm-side .go{min-height:88px;font-size:1.75rem}
-  .session-timer{min-height:1.4em;text-align:center;font-weight:600;font-size:1.125rem}
+  .bpm-side .go{min-height:64px;font-size:1.25rem}
+  .session-timer{min-height:1.4em;text-align:center;font-weight:500;font-size:1.0625rem}
   .bpm-val.bumped{animation:bump .5s ease-out}
-  @keyframes bump{from{color:var(--spark);transform:scale(1.06)}}
+  @keyframes bump{from{color:var(--accent);transform:scale(1.06)}}
   .slide{padding:4px var(--gut) 0}
   .beats{flex:1 1 150px;min-height:130px;display:flex;gap:6px;padding:14px var(--gut) 0}
-  .dot{flex:1;background:var(--field-2);border-radius:var(--r);align-self:flex-end;height:72%}
+  .dot{flex:1;background:color-mix(in srgb,var(--ink) 13%,transparent);border-radius:var(--r);align-self:flex-end;height:72%}
   .dot.accent{height:100%}
-  .dot.on{background:var(--field-ink)}
-  .dot.accent.on{background:var(--spark)}
+  .dot.on{background:color-mix(in srgb,var(--ink) 72%,transparent)}
+  .dot.accent.on{background:var(--lamp)}
   .dot.flash{animation:hit .2s ease-out}
   @keyframes hit{from{transform:scaleY(1.05)}}
   .dot{transform-origin:bottom}
   .subrow{display:flex;gap:6px;padding:8px var(--gut) 0}
-  .subcell{flex:1;text-align:center;padding:5px 0;border-radius:var(--r);font-weight:600}
+  .subcell{flex:1;text-align:center;padding:5px 0;border-radius:var(--r);font-weight:500}
   .subcell.on{background:var(--field-ink);color:var(--field)}
   .subrow:has(.subcell:only-child){display:none}
-  .ramp{display:flex;align-items:center;gap:10px;min-height:46px;flex-wrap:wrap;font-weight:550}
+  .ramp{display:flex;align-items:center;gap:10px;min-height:46px;flex-wrap:wrap;font-weight:480}
   .ramp input[type=number]{width:62px}
-  @media(max-width:760px){.tempo{grid-template-columns:1fr}.bpm{justify-content:space-between}.bpm-side{justify-self:stretch;min-width:0}.bpm-side .go{min-height:72px}.session-timer:empty{display:none}}
+  @media(max-width:760px){.tempo{grid-template-columns:1fr}.bpm{justify-content:space-between}.bpm-side{justify-self:stretch;min-width:0}.bpm-side .go{min-height:60px}.session-timer:empty{display:none}}
 
   #confirmBannerArea{padding:0 var(--gut)}
   .confirm-banner{margin-top:14px}
   /* speed gate */
   .gate{display:flex;align-items:center;gap:20px clamp(28px,5vw,80px);flex-wrap:wrap}
-  .gate .big{font-size:clamp(5rem,11vw,9rem)}
+  .gate .big{font-size:clamp(4rem,8vw,6.5rem)}
   .gate .big span+span{opacity:.55}
   .pips{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}
-  .pip{width:30px;height:30px;border-radius:50%;border:2.500px solid var(--ink)}
-  .pip.filled{background:var(--ink)}
+  .pip{width:24px;height:24px;border-radius:50%;border:1.25px solid var(--ink)}
+  .pip.filled{background:var(--accent);border-color:var(--accent)}
   .pip.popping{animation:pop .22s ease-out}
   @keyframes pop{50%{transform:scale(1.3)}}
   .reps{flex:1 1 320px;display:grid;grid-template-columns:2fr 1fr;gap:10px}
-  .reps button{min-height:104px;font-size:1.375rem}
-  .reps #cleanRep{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+  .reps button{min-height:88px;font-size:1.1875rem}
+  .reps #cleanRep{background:var(--panel2);border-color:var(--field-line)}
   /* timing */
   .meter{position:relative;height:76px;margin:20px 0 10px;border-radius:var(--r);background:var(--panel2);overflow:hidden}
   .meter .zone{position:absolute;left:37.500%;width:25%;top:0;bottom:0;background:color-mix(in srgb,var(--good) 24%,transparent)}
-  .meter .needle{position:absolute;top:0;bottom:0;width:8px;background:var(--ink);left:50%;transform:translateX(-50%);transition:left .08s}
-  .meter-ends{display:flex;justify-content:space-between;color:var(--muted);font-weight:550}
-  .page{--early:light-dark(#1d56c9,#ffc53d);--late:light-dark(#b3200f,#ff8f7a)}
-  .gstatus{min-height:1.5em;margin:18px 0;font-size:1.1875rem;font-weight:550}
+  .meter .needle{position:absolute;top:0;bottom:0;width:4px;background:var(--ink);left:50%;transform:translateX(-50%);transition:left .08s}
+  .meter-ends{display:flex;justify-content:space-between;color:var(--muted)}
+  .page{--early:var(--n-third);--late:var(--bad)}
+  .gstatus{min-height:1.5em;margin:18px 0;font-size:1.125rem;font-weight:500}
   .gstatus.err{color:var(--bad)}.gstatus.gpocket{color:var(--good)}
-  .gstrip{display:flex;gap:4px;align-items:flex-end;height:72px;border-bottom:2px solid var(--ink)}
+  .gstrip{display:flex;gap:4px;align-items:flex-end;height:72px;border-bottom:1px solid var(--field-line)}
   .gstrip:empty{display:none}
   .gbar{flex:1;max-width:26px;background:var(--muted)}
   .gbar.early{background:var(--early)}.gbar.late{background:var(--late)}.gbar.tight{background:var(--good)}
   .gstrip.pocket{animation:pocket .9s ease-out}
   @keyframes pocket{from{background:var(--good)}}
   .gbeats{display:flex;gap:28px;flex-wrap:wrap;margin-top:20px}
-  .gb-v{font-weight:650;font-size:1.1875rem}
+  .gb-v{font-weight:560;font-size:1.1875rem}
   .gbeat.rush .gb-v{color:var(--early)}.gbeat.drag .gb-v{color:var(--late)}.gbeat.tight .gb-v{color:var(--good)}
 </style>
 </head>

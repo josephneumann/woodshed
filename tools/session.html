@@ -18,22 +18,21 @@
   /* a running guided session floats its player over the bottom; keep a lane for it
      (coach.js sets body.wsc-ps-live) */
   body.wsc-ps-live main{padding-bottom:calc(150px + env(safe-area-inset-bottom))}
-  body.wsc-ps-live{background:var(--field)}
   .benches{height:100%;display:grid;grid-template-columns:minmax(360px,var(--plan-w,50%)) minmax(380px,1fr);grid-template-rows:minmax(0,1fr);position:relative}
   .benches.plan-full{grid-template-columns:1fr}
   .benches.plan-full #coachFullPage,.benches.plan-full .split-bar{display:none}
   .benches.plan-full .plan-in{max-width:1120px}
-  .plan-pane{min-width:0;overflow-y:auto;background:var(--field);color:var(--field-ink)}
-  .plan-in{padding:clamp(12px,2vw,28px) clamp(20px,3vw,48px) 64px var(--gut);--bg:var(--field);--line:var(--field-line);--muted:var(--field-ink);--panel2:var(--field-2)}
+  .plan-pane{min-width:0;overflow-y:auto;background:linear-gradient(color-mix(in srgb,var(--bg) 58%,transparent),color-mix(in srgb,var(--bg) 70%,transparent) 40%,var(--bg) 96%),var(--scene) var(--scene-at)/cover}
+  .stage .plan-pane{background:var(--bg)}
+  .plan-in{padding:clamp(12px,2vw,28px) clamp(20px,3vw,48px) 64px var(--gut);--line:var(--field-line);--muted:var(--ink)}
   .plan-top{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap}
-  .plan-top h1{font-size:clamp(2.6rem,5vw,4.75rem)}
+  .plan-top h1{font-size:clamp(2.2rem,3.6vw,3.25rem)}
   .lay{display:flex;gap:2px;margin-right:-11px}
   #coachFullPage{min-width:0}
-  /* on this page the plan is the painted half, so the chat keeps a plain head */
-  #coachFullPage .wsc-head{background:var(--bg);color:var(--ink);--field-line:var(--line);padding-top:22px}
+  #coachFullPage .wsc-head{padding-top:22px}
   /* drag to share the width */
   .split-bar{position:absolute;z-index:7;top:0;bottom:0;left:var(--plan-w,50%);width:18px;margin-left:-9px;cursor:col-resize;touch-action:none}
-  .split-bar::after{content:"";position:absolute;left:6px;top:50%;width:6px;height:72px;margin-top:-36px;border-radius:3px;background:var(--ink)}
+  .split-bar::after{content:"";position:absolute;left:7px;top:50%;width:4px;height:72px;margin-top:-36px;border-radius:3px;background:var(--field-line)}
   .split-bar:hover::after,.split-bar.dragging::after{height:120px;margin-top:-60px}
   body.splitting{user-select:none;cursor:col-resize}
   @media(max-width:900px){
@@ -45,49 +44,49 @@
     #coachFullPage{height:calc(100svh - var(--hdr))}
   }
 
-  .live-head{display:flex;align-items:center;gap:10px;margin:18px 0 0;font-weight:650;font-size:1.0625rem}
-  .live-head::before{content:"";width:12px;height:12px;border-radius:50%;background:var(--spark)}
-  .plan-target{margin:16px 0 0;max-width:44ch;font-size:1.1875rem;line-height:1.35;font-weight:500}
+  .live-head{display:flex;align-items:center;gap:10px;margin:18px 0 0;font-weight:560;font-size:1.0625rem}
+  .live-head::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--lamp)}
+  .plan-target{margin:16px 0 0;max-width:44ch;font-size:1.125rem;line-height:1.4}
   .pbar{display:flex;gap:4px;margin:24px 0 0}
-  .pbar i{flex:var(--m) 1 0;height:12px;background:var(--field-2)}
+  .pbar i{flex:var(--m) 1 0;height:5px;background:color-mix(in srgb,var(--ink) 20%,transparent)}
   .pbar i:first-child{border-radius:99px 0 0 99px}.pbar i:last-child{border-radius:0 99px 99px 0}
-  .pbar i.on{background:var(--field-ink)}
-  .plan-count{margin:8px 0 0;font-weight:550}
+  .pbar i.on{background:var(--accent)}
+  .plan-count{margin:10px 0 0;font-weight:500}
 
-  .step{display:grid;grid-template-columns:52px 1fr auto;gap:4px 18px;align-items:start;padding:20px 0;border-bottom:1px solid var(--field-line)}
+  .step{display:grid;grid-template-columns:44px 1fr auto;gap:4px 18px;align-items:start;padding:20px 0;border-bottom:1px solid var(--field-line)}
   .plan-in #startGuidedBtn{margin-top:20px}
-  .steps-list{margin-top:26px;border-top:2px solid var(--field-ink)}
-  .step .tick{width:52px;height:52px;padding:0;border:2.500px solid currentColor;border-radius:50%;background:none;color:inherit;cursor:pointer;display:grid;place-items:center;font-family:var(--font-display);font-size:1.125rem;letter-spacing:-.03em}
-  .step .tick svg{width:24px;height:24px;stroke:currentColor;stroke-width:3.500;fill:none;stroke-linecap:round;stroke-linejoin:round}
+  .steps-list{margin-top:26px;border-top:1px solid var(--field-line)}
+  .step .tick{width:44px;height:44px;padding:0;border:1px solid currentColor;border-radius:50%;background:none;color:inherit;cursor:pointer;display:grid;place-items:center;font-size:1rem;font-weight:500}
+  .step .tick svg{width:20px;height:20px;stroke:currentColor;stroke-width:2.200;fill:none;stroke-linecap:round;stroke-linejoin:round}
   .step .tick:hover{background:var(--field-2)}
   .step.done .tick{background:var(--field-ink);color:var(--field)}
   .step .tick.just{animation:tick .3s cubic-bezier(.3,1.6,.6,1)}
   @keyframes tick{from{transform:scale(.6)}}
-  .s-name{margin:2px 0 0;font-size:1.3125rem;font-weight:650;line-height:1.2}
-  .step.done .s-name{text-decoration:line-through;text-decoration-thickness:2px}
-  .s-meta{font-size:.9688rem;font-weight:550;margin-top:4px}
+  .s-name{margin:2px 0 0;font-size:1.1875rem;font-weight:560;line-height:1.25}
+  .step.done .s-name{text-decoration:line-through;text-decoration-thickness:1px}
+  .s-meta{font-size:.9688rem;font-weight:480;margin-top:4px}
   .s-how{margin:10px 0 0;line-height:1.5;max-width:60ch}
   .s-success{margin:8px 0 0;line-height:1.5;max-width:60ch}
   .step.done .s-how,.step.done .s-success{display:none}
   .plan-pane.session-live .step{cursor:pointer}
   .plan-pane.session-live .step:hover .s-name{text-decoration:underline;text-underline-offset:4px}
-  .step.now-playing{background:var(--field-2);margin-inline:-18px;padding-inline:18px;border-radius:var(--r)}
-  .now-tag{display:inline-block;margin-left:10px;padding:2px 10px;border-radius:99px;background:var(--spark);color:var(--spark-ink);font-size:.8125rem;vertical-align:3px}
-  @media(max-width:560px){.step{grid-template-columns:52px 1fr}.step .s-open{grid-column:2;justify-self:start;margin-top:12px}}
+  .step.now-playing{background:color-mix(in srgb,var(--ink) 9%,transparent);margin-inline:-18px;padding-inline:18px;border-radius:var(--r)}
+  .now-tag{display:inline-block;margin-left:10px;padding:2px 10px;border-radius:99px;background:var(--lamp);color:#2a1f0e;font-weight:560;font-size:.8125rem;vertical-align:3px}
+  @media(max-width:560px){.step{grid-template-columns:44px 1fr}.step .s-open{grid-column:2;justify-self:start;margin-top:12px}}
   .plan-foot{margin-top:24px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
-  .logged-line{font-weight:650;font-size:1.0625rem;flex-basis:100%}
+  .logged-line{font-weight:560;font-size:1.0625rem;flex-basis:100%}
   .plan-empty{padding:24px 0;font-size:1.1875rem;max-width:40ch}
 
   .week-block{margin-top:64px}
   .wk-strip{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
-  .wk-day{height:76px;padding:0;border:0;border-radius:var(--r);background:none;color:inherit;font:inherit;font-weight:550;cursor:pointer}
-  .wk-day:hover{background:var(--field-2)}
-  .wk-day .dd{font-family:var(--font-display);font-size:1.375rem;line-height:1.2}
+  .wk-day{height:76px;padding:0;border:0;border-radius:var(--r);background:none;color:inherit;font:inherit;font-weight:480;cursor:pointer}
+  .wk-day:hover{background:color-mix(in srgb,var(--ink) 9%,transparent)}
+  .wk-day .dd{font-size:1.25rem;font-weight:500;line-height:1.2}
   .wk-day .dn{font-size:.875rem}
-  .wk-day .dn::after{content:"";display:block;width:8px;height:8px;margin:5px auto 0;border-radius:50%}
-  .wk-day.on .dn::after{background:currentColor}
-  .wk-day.now{box-shadow:inset 0 0 0 2px var(--field-ink)}
-  .wk-day.sel{background:var(--field-ink);color:var(--field)}
+  .wk-day .dn::after{content:"";display:block;width:6px;height:6px;margin:6px auto 0;border-radius:50%}
+  .wk-day.on .dn::after{background:var(--accent)}
+  .wk-day.now{box-shadow:inset 0 0 0 1px var(--field-line)}
+  .wk-day.sel{background:color-mix(in srgb,var(--ink) 16%,transparent)}
   .day-panel{margin:24px 0}
   .sess-card{padding:16px 0;border-top:1px solid var(--field-line)}
   .sc-head{display:flex;align-items:baseline;gap:6px 14px;flex-wrap:wrap}
@@ -96,7 +95,7 @@
   .sc-steps li{display:flex;gap:10px;align-items:baseline}
   .sc-steps .no{opacity:.85;text-decoration:line-through}
   .sc-chips{margin-top:8px}
-  .sc-note{margin:8px 0 0;font-weight:550}
+  .sc-note{margin:8px 0 0;font-weight:500}
   .sess-card .btn{margin-top:12px}
   .wk-focus{margin:0 0 28px;line-height:1.55;font-size:1.0625rem}
   .wk-sessions button{display:flex;justify-content:space-between;gap:12px;width:100%;min-height:50px;align-items:center;padding:0;border:0;border-bottom:1px solid var(--field-line);background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}

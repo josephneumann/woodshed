@@ -8,7 +8,7 @@
   // [id, file, name, what it does, stats key (null = records nothing)]
   var AREAS=[
     {id:'time',name:'Tune and time',tools:[
-      ['tuner','tuner.html','Tuner','Hear each string and tune it','tuner'],
+      ['tuner','tuner.html','Tuner','Tune by ear or by eye, any tuning','tuner'],
       ['metronome','metronome.html','Metronome','Click, speed gate and timing check','metronome']]},
     {id:'neck',name:'The neck',tools:[
       ['fretboard','fretboard-trainer.html','Fretboard','Name and find every note','fretboard-trainer'],
@@ -41,12 +41,9 @@
   var area=null,here=null;
   AREAS.forEach(function(a){ a.tools.forEach(function(t){ if(t[1]===page){ area=a; here=t; } }); });
 
-  // The scale trainer has not moved to the new page structure yet (see theme.css).
-  if(!root.dataset.area){ root.dataset.area=area?area.id:'today'; if(area)root.classList.add('unported'); }
-
   window.WoodshedNav={areas:AREAS,page:page};
 
-  var PICK='<svg viewBox="0 0 46 52" aria-hidden="true"><path d="M23 51C17 51 3.500 34 1.500 22-.5 9 8 1 23 1s23.500 8 21.500 21C42.500 34 29 51 23 51Z"/></svg>';
+  var PICK='<svg viewBox="0 0 46 52" aria-hidden="true"><path fill-rule="evenodd" d="M23 51C17 51 3.500 34 1.500 22-.5 9 8 1 23 1s23.500 8 21.500 21C42.500 34 29 51 23 51ZM16 14v6h6v-6ZM24 14v6h6v-6ZM16 22v6h6v-6ZM24 22v6h6v-6Z"/></svg>';
   var IC={
     sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.900 4.900l1.400 1.400M17.700 17.700l1.400 1.400M2 12h2M20 12h2M4.900 19.100l1.400-1.400M17.700 6.300l1.400-1.400"/>',
     moon:'<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>',
@@ -104,8 +101,9 @@
       +[['day','Day'],['night','Night'],['stage','Stage']].map(function(l){ return '<button type="button" data-lamp="'+l[0]+'"><i></i>'+l[1]+'</button>'; }).join('')+'</div>'
       +'<label class="set-row" data-slot="voice" hidden><span>Instrument voice</span></label>'
       +'<label class="set-row" data-slot="mic" hidden><span>Microphone</span></label>';
-    // the scale trainer's flex body needs the header inside its first row
     document.body.insertBefore(header,document.body.firstChild); document.body.appendChild(pop);
+    var over=function(){ header.classList.toggle('over',scrollY>8); };
+    addEventListener('scroll',over,{passive:true}); over();
     pop.querySelectorAll('.lamp button').forEach(function(b){ b.addEventListener('click',function(){ setLighting(b.dataset.lamp); }); });
     header.querySelectorAll('[data-wall]').forEach(function(b){ b.addEventListener('click',openWall); });
     var coach=header.querySelector('.hdr-coach');

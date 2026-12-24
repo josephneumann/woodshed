@@ -1,16 +1,17 @@
 /* ============================================================
-   The Woodshed: Custom Color.
-   theme.css = paint (tokens), type, the header and the tool wall.
+   The Woodshed: Lamplight.
+   A shed in the pines with one window lit. Night is the scene after
+   dark, Day is the same place in white mist, Stage is black.
+   theme.css = tokens, type, the scene, the header and the tool wall.
    ui.css    = every shared component a page is built from.
    Link both, in that order. See BRAND.md for the reasoning.
 
-   Each practice area has one finish. <html data-area="neck"> paints
-   the page; data-area on any element re-paints just that element
-   (that is how the sleeve wall shows every finish at once).
+   One palette everywhere. <html data-area="neck"> only chooses which
+   part of the woods stands behind the page (public/scenes/, drawn by
+   scripts/draw-scenes.html).
    ============================================================ */
 
-@font-face{font-family:'Special Gothic';src:url('/fonts/special-gothic-latin-standard-normal.woff2') format('woff2');font-weight:400 700;font-stretch:75% 125%;font-display:swap}
-@font-face{font-family:'Special Gothic Expanded One';src:url('/fonts/special-gothic-expanded-one-latin-400-normal.woff2') format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:'Instrument Sans';src:url('/fonts/instrument-sans-latin-standard-normal.woff2') format('woff2');font-weight:400 700;font-stretch:75% 100%;font-display:swap}
 
 /* Registered so canvas code can read a resolved colour with getPropertyValue(). */
 @property --field{syntax:'<color>';inherits:true;initial-value:#fff}
@@ -31,91 +32,68 @@
 
 :root{
   color-scheme:light;
-  --font-ui:'Special Gothic','Helvetica Neue',Arial,'Apple Symbols','Segoe UI Symbol',sans-serif;
-  --font-display:'Special Gothic Expanded One','Special Gothic','Arial Black','Apple Symbols','Segoe UI Symbol',sans-serif;
-  --hdr:64px;                 /* header height, used to size the field */
+  --font-ui:'Instrument Sans','Helvetica Neue',Arial,'Apple Symbols','Segoe UI Symbol',sans-serif;
+  --font-display:var(--font-ui);
+  --w-display:460;
+  --hdr:64px;                   /* header height, used to size the field */
   --gut:clamp(16px,3.4vw,56px); /* page side margin */
-  --r:10px;                   /* controls */
-  --r-dock:22px;              /* the dock plate */
-  /* triplet kept for the scale trainer, which still writes hsl(var(--brand)) */
-  --brand:7 66% 44%;
+  --r:10px;                     /* controls */
+  --r-dock:18px;                /* the dock, dialogs */
 
-  /* the neck: maple by day */
-  --wood:#efcf95; --wood-edge:#d9b16c; --fret:#9c7c48; --string:#5d4a2c; --inlay:#2c1d0d; --wood-ink:#4b3512;
-  /* note colours, fixed across every page */
-  --n-root:#c92a17; --n-root-ink:#fff;
-  --n-third:#1d56c9; --n-third-ink:#fff;
-  --n-fifth:#14594c; --n-fifth-ink:#fff;
-  --n-seventh:#6a35a8; --n-seventh-ink:#fff;
-  --n-tone:#fffaf0; --n-tone-ink:#2c1d0d;
+  /* Day: white mist */
+  --bg:#e9ece9; --ink:#1f2b2a; --panel:#f6f7f5; --lamp:#e2a94f;
+  --spark:#2c4441; --spark-ink:#ffffff;   /* the one main action */
+  --accent:#8a4f0c;                       /* lamplight as text or a small mark */
+  --good:#356b4d; --bad:#a04434;
+  --scene-dim:.8;                         /* how much of the scene shows behind a tool */
+  /* notes, fixed across every page */
+  --n-root:#a35f12;--n-root-ink:#fff; --n-third:#3b657f;--n-third-ink:#fff;
+  --n-fifth:#5a6b2c;--n-fifth-ink:#fff; --n-seventh:#77516f;--n-seventh-ink:#fff;
+  --n-tone:#f6f7f5;--n-tone-ink:#1f2b2a;
 }
 .dark{
   color-scheme:dark;
-  --brand:12 100% 71%;
-  /* ebony by night */
-  --wood:#1a1413; --wood-edge:#0d0a09; --fret:#75706b; --string:#cfc7ba; --inlay:#e9e3d6; --wood-ink:#b9b0a4;
-  --n-root:#ff7355; --n-root-ink:#2a0906;
-  --n-third:#ffc53d; --n-third-ink:#2a1a02;
-  --n-fifth:#74d8ae; --n-fifth-ink:#06302a;
-  --n-seventh:#c6b4f0; --n-seventh-ink:#231246;
-  --n-tone:#ece5d9; --n-tone-ink:#1a1413;
+  /* Night: after dark, one window lit */
+  --bg:#12191a; --ink:#e6e8e2; --panel:#1b2425; --lamp:#efc98c;
+  --spark:#efc98c; --spark-ink:#2a1f0e; --accent:#efc98c;
+  --good:#8cc4a6; --bad:#e09a86;
+  --scene-dim:.62;
+  --n-root:#efc98c;--n-root-ink:#2a1f0e; --n-third:#a3c4d8;--n-third-ink:#13212b;
+  --n-fifth:#bccb96;--n-fifth-ink:#1d2410; --n-seventh:#d3b0c9;--n-seventh-ink:#2b1826;
+  --n-tone:#2f3b3b;--n-tone-ink:#e6e8e2;
 }
+/* Stage: the room goes black, everything that matters stays bright */
+.stage{font-size:112.5%;--bg:#000;--ink:#f3f1ea;--panel:#0d1010;--scene-dim:0;--n-tone:#242b2b}
 
-/* ---- the paint chart ---- */
-:root,[data-area=today]{
-  --paint-day:#f2543d;--paint-day-ink:#2a0906;--spark-day:#fff3e2;--spark-day-ink:#2a0906;
-  --paint-night:#a92317;--paint-night-ink:#ffefe3;--spark-night:#ffd15c;--spark-night-ink:#2a0906}
-[data-area=time]{
-  --paint-day:#57c4c8;--paint-day-ink:#04282e;--spark-day:#c92a17;--spark-day-ink:#fff;
-  --paint-night:#07474f;--paint-night-ink:#d3f5f2;--spark-night:#ff7a59;--spark-night-ink:#2a0906}
-[data-area=ear]{
-  --paint-day:#86b6ee;--paint-day-ink:#0a1f44;--spark-day:#c92a17;--spark-day-ink:#fff;
-  --paint-night:#133a78;--paint-night-ink:#dce9ff;--spark-night:#ffc53d;--spark-night-ink:#0a1f44}
-[data-area=neck]{
-  --paint-day:#93d6b8;--paint-day-ink:#06302a;--spark-day:#c92a17;--spark-day-ink:#fff;
-  --paint-night:#0e4234;--paint-night-ink:#d5f5e5;--spark-night:#ff8a6b;--spark-night-ink:#2a0906}
-[data-area=hands]{
-  --paint-day:#c6b4f0;--paint-day-ink:#231246;--spark-day:#c92a17;--spark-day-ink:#fff;
-  --paint-night:#3b2672;--paint-night-ink:#ebe2ff;--spark-night:#ffd84a;--spark-night-ink:#231246}
-[data-area=songs]{
-  --paint-day:#f7b7ac;--paint-day-ink:#4a0b1f;--spark-day:#14594c;--spark-day-ink:#fff;
-  --paint-night:#6a1534;--paint-night-ink:#ffe1dc;--spark-night:#8fe0c0;--spark-night-ink:#06302a}
-[data-area=progress]{
-  --paint-day:#dce0da;--paint-day-ink:#151c24;--spark-day:#1d56c9;--spark-day-ink:#fff;
-  --paint-night:#2a333d;--paint-night-ink:#e9eef0;--spark-night:#8fbbff;--spark-night-ink:#0a1f44}
-
-/* ---- mixed from the paint ---- */
-:root,[data-area]{
-  --field:light-dark(var(--paint-day),var(--paint-night));
-  --field-ink:light-dark(var(--paint-day-ink),var(--paint-night-ink));
-  --field-2:color-mix(in srgb,var(--field-ink) 13%,var(--field));
-  --field-line:color-mix(in srgb,var(--field-ink) 26%,var(--field));
-  --spark:light-dark(var(--spark-day),var(--spark-night));
-  --spark-ink:light-dark(var(--spark-day-ink),var(--spark-night-ink));
-  /* page neutrals: the same paint, thinned with white or black */
-  --bg:light-dark(color-mix(in srgb,var(--paint-day) 13%,#fff),color-mix(in srgb,var(--paint-night) 34%,#050505));
-  --panel:light-dark(color-mix(in srgb,var(--paint-day) 4%,#fff),color-mix(in srgb,var(--paint-night) 52%,#070707));
-  --panel2:light-dark(color-mix(in srgb,var(--paint-day) 30%,#fff),color-mix(in srgb,var(--paint-night) 78%,#0a0a0a));
-  --ink:var(--field-ink);
-  --muted:color-mix(in srgb,var(--field-ink) 74%,var(--bg));
-  --line:color-mix(in srgb,var(--field-ink) 20%,var(--bg));
-  --accent:light-dark(color-mix(in srgb,var(--spark-day) 100%,#000 0%),var(--spark-night));
-  --good:light-dark(#14663f,#74d8ae);
-  --bad:light-dark(#b3200f,#ff8f7a);
+/* ---- mixed from those ---- */
+:root{
+  --panel2:color-mix(in srgb,var(--ink) 9%,var(--bg));
+  --muted:color-mix(in srgb,var(--ink) 76%,var(--bg));
+  --line:color-mix(in srgb,var(--ink) 18%,var(--bg));
+  /* the same four on top of the scene */
+  --field:var(--bg);
+  --field-ink:var(--ink);
+  --field-2:color-mix(in srgb,var(--ink) 13%,var(--bg));
+  --field-line:color-mix(in srgb,var(--ink) 30%,var(--bg));
+  /* the neck: strings and wires over the mist, no slab of wood */
+  --wood:color-mix(in srgb,var(--panel) 58%,transparent);
+  --wood-edge:color-mix(in srgb,var(--ink) 16%,transparent);
+  --fret:color-mix(in srgb,var(--ink) 30%,transparent);
+  --string:color-mix(in srgb,var(--ink) 62%,var(--bg));
+  --inlay:var(--ink);
+  --wood-ink:var(--muted);
 }
-/* the red area's spark is ivory by day, which cannot be text on a pale page */
-:root:not([data-area]),[data-area=today]{--accent:light-dark(#b3200f,#ffd15c)}
+.dark{--wood:color-mix(in srgb,var(--bg) 58%,transparent)}
 
-/* ---- stage lighting: the room goes black and the finish becomes the ink ---- */
-.stage,.stage [data-area]{
-  --field:#000;
-  --field-ink:color-mix(in srgb,var(--paint-day) 82%,#fff);
-  --field-2:color-mix(in srgb,var(--paint-day) 13%,#000);
-  --field-line:color-mix(in srgb,var(--paint-day) 40%,#000);
-  --bg:#000;--panel:#0b0b0b;--panel2:color-mix(in srgb,var(--paint-day) 15%,#000);
-  --line:color-mix(in srgb,var(--paint-day) 30%,#000);
-}
-.stage{font-size:112.5%;--wood:#000;--wood-edge:#000;--fret:#4a4743;--string:#8d867c;--inlay:#5d574e}
+/* ---- which part of the woods ---- */
+:root{--scene:url('/scenes/shed-day.webp');--scene-at:68% 50%}
+.dark{--scene:url('/scenes/shed-night.webp')}
+:root:is([data-area=neck],[data-area=hands]){--scene:url('/scenes/pines-day.webp');--scene-at:50% 100%}
+.dark:is([data-area=neck],[data-area=hands]){--scene:url('/scenes/pines-night.webp')}
+:root[data-area=time]{--scene:url('/scenes/trunks-day.webp');--scene-at:50% 50%}
+.dark[data-area=time]{--scene:url('/scenes/trunks-night.webp')}
+:root:is([data-area=ear],[data-area=progress]){--scene:url('/scenes/ridges-day.webp');--scene-at:50% 50%}
+.dark:is([data-area=ear],[data-area=progress]){--scene:url('/scenes/ridges-night.webp')}
 
 /* ============================================================
    Base
@@ -125,11 +103,11 @@ html{-webkit-text-size-adjust:100%;scroll-padding-top:calc(var(--hdr) + 16px)}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font-ui);font-size:1rem;line-height:1.5;
   font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased;overflow-x:clip}
 h1,h2,h3,h4,p{text-wrap:pretty}
-h1{font-family:var(--font-display);font-weight:400;font-size:clamp(2.1rem,5.2vw,4.75rem);line-height:.94;letter-spacing:-.02em;margin:0}
-h2{font-weight:650;font-stretch:112%;font-size:1.5rem;line-height:1.15;letter-spacing:-.01em;margin:0 0 16px}
-h3{font-weight:650;font-size:1.0625rem;line-height:1.3;margin:0 0 6px}
+h1{font-family:var(--font-display);font-weight:var(--w-display);font-size:clamp(2rem,4.2vw,3.75rem);line-height:1.03;letter-spacing:-.03em;margin:0}
+h2{font-weight:560;font-size:1.375rem;line-height:1.15;letter-spacing:-.01em;margin:0 0 16px}
+h3{font-weight:580;font-size:1.0625rem;line-height:1.3;margin:0 0 6px}
 a{color:inherit;text-decoration-thickness:1px;text-underline-offset:3px}
-a:hover{text-decoration-thickness:2px}
+a:hover{text-decoration-thickness:1.5px}
 img,svg{max-width:100%}
 button{font:inherit}
 hr{border:0;border-top:1px solid var(--line);margin:32px 0}
@@ -137,42 +115,39 @@ code,kbd,.mono{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.9em}
 kbd{font-family:var(--font-ui);font-weight:600;padding:1px 7px;border-radius:5px;border:1px solid currentColor}
 [hidden]{display:none!important}
 ::selection{background:var(--spark);color:var(--spark-ink)}
-:focus-visible{outline:3px solid currentColor;outline-offset:3px;border-radius:4px}
+:focus-visible{outline:2px solid currentColor;outline-offset:3px;border-radius:4px}
 *{scrollbar-width:thin;scrollbar-color:color-mix(in srgb,currentColor 35%,transparent) transparent}
-svg.li{display:inline-block;width:1.15em;height:1.15em;min-width:0;max-width:none;flex:none;vertical-align:-.2em;stroke:currentColor;stroke-width:2.1;fill:none;stroke-linecap:round;stroke-linejoin:round}
+svg.li{display:inline-block;width:1.15em;height:1.15em;min-width:0;max-width:none;flex:none;vertical-align:-.2em;stroke:currentColor;stroke-width:1.8;fill:none;stroke-linecap:round;stroke-linejoin:round}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
 
 /* ============================================================
-   Title block and the string divider
+   Title block
    ============================================================ */
 .masthead{padding:clamp(16px,2.6vw,36px) var(--gut) clamp(12px,1.6vw,20px)}
 .masthead .sub{margin:12px 0 0;max-width:62ch;font-size:1.0625rem;line-height:1.45}
-.masthead .kicker,.masthead-plate{display:none}
-/* three strings, light to heavy */
-.fretline{border:0;height:13px;margin:32px 0;color:var(--line);
-  background:linear-gradient(currentColor,currentColor) 0 0/100% 1px no-repeat,linear-gradient(currentColor,currentColor) 0 5px/100% 2px no-repeat,linear-gradient(currentColor,currentColor) 0 10px/100% 3px no-repeat}
 
 /* ============================================================
    Header (built by header.js on every page)
    ============================================================ */
 .site-header{flex:none;position:sticky;top:0;z-index:60;height:var(--hdr);display:flex;align-items:center;gap:6px;
-  padding:0 calc(var(--gut) - 8px);background:var(--field);color:var(--field-ink);font-size:.9375rem}
-.site-header svg{display:block;width:20px;height:20px;min-width:0;max-width:none;flex:none;stroke:currentColor;stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round}
-.hdr-home{display:flex;align-items:center;gap:10px;height:44px;padding:0 10px 0 6px;border-radius:var(--r);text-decoration:none;font-family:var(--font-display);font-size:1rem;letter-spacing:-.01em;white-space:nowrap}
+  padding:0 calc(var(--gut) - 8px);color:var(--ink);font-size:.9375rem;transition:background-color .2s}
+/* clear over the scene, solid once the page scrolls under it (header.js) */
+.site-header.over{background:color-mix(in srgb,var(--bg) 86%,transparent);backdrop-filter:blur(14px)}
+.site-header svg{display:block;width:20px;height:20px;min-width:0;max-width:none;flex:none;stroke:currentColor;stroke-width:1.7;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.hdr-home{display:flex;align-items:center;gap:10px;height:44px;padding:0 10px 0 6px;border-radius:var(--r);text-decoration:none;font-weight:500;font-size:1.0625rem;letter-spacing:-.015em;white-space:nowrap}
 .hdr-home svg{width:26px;height:30px;stroke:none;fill:currentColor}
 .hdr-tabs{display:flex;align-items:center;gap:2px;min-width:0;margin-left:10px}
 .hdr-tabs a,.hdr-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:44px;min-width:44px;padding:0 13px;border:0;border-radius:var(--r);
-  background:none;color:inherit;font:inherit;font-size:.9375rem;font-weight:550;text-decoration:none;white-space:nowrap;cursor:pointer}
-.hdr-tabs a:hover,.hdr-btn:hover,.hdr-home:hover{background:var(--field-2)}
-.hdr-tabs a[aria-current]{background:var(--field-ink);color:var(--field)}
+  background:none;color:inherit;font:inherit;font-size:.9375rem;font-weight:480;text-decoration:none;white-space:nowrap;cursor:pointer}
+.hdr-tabs a:hover,.hdr-btn:hover,.hdr-home:hover{background:color-mix(in srgb,var(--ink) 9%,transparent)}
+.hdr-tabs a[aria-current]{background:color-mix(in srgb,var(--ink) 14%,transparent)}
 .hdr-gap{flex:1 1 auto}
 .hdr-actions{display:flex;align-items:center;gap:2px}
 .hdr-btn.icon{padding:0}
-.hdr-btn[aria-pressed=true]{background:var(--field-2)}
+.hdr-btn[aria-pressed=true]{background:color-mix(in srgb,var(--ink) 14%,transparent)}
 .hdr-wall kbd{font-size:.75rem;opacity:.75}
-.hdr-coach{background:var(--field-ink);color:var(--field);margin-left:6px;padding:0 16px 0 12px}
-.hdr-coach:hover{background:color-mix(in srgb,var(--field-ink) 86%,var(--field))}
+.hdr-coach{margin-left:6px;padding:0 16px 0 12px;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ink) 30%,transparent)}
 .hdr-coach svg{width:18px;height:21px;stroke:none;fill:currentColor}
 .hdr-now{display:none}
 @media(max-width:1180px){.hdr-quick{display:none!important}}
@@ -186,63 +161,59 @@ svg.li{display:inline-block;width:1.15em;height:1.15em;min-width:0;max-width:non
   :root{--hdr:58px}
   .hdr-coach span{display:none}
   .hdr-coach{padding:0;width:44px}
-  .hdr-now{font-weight:650;padding:0 8px}
+  .hdr-now{font-weight:560;padding:0 8px}
 }
 
 /* settings: lighting, voice, microphone */
 .setpop{position:fixed;inset:calc(var(--hdr) + 4px) var(--gut) auto auto;margin:0;width:min(340px,calc(100vw - 32px));padding:20px;border:0;border-radius:var(--r-dock);
-  background:var(--panel);color:var(--ink);box-shadow:0 0 0 2px var(--ink),0 18px 50px rgb(0 0 0/.35)}
+  background:var(--panel);color:var(--ink);box-shadow:0 0 0 1px var(--line),0 18px 50px rgb(0 0 0/.3)}
 .setpop h2{font-size:1.0625rem;margin:0 0 14px}
 .setpop .set-row{display:grid;gap:6px;margin-top:16px}
 .setpop .set-row>span{font-size:.875rem;font-weight:550;color:var(--muted)}
-.setpop select{width:100%;height:46px;padding:0 12px;border-radius:var(--r);border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font:inherit}
+.setpop select{width:100%;height:46px;padding:0 12px;border-radius:var(--r);border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit}
 .lamp{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
-.lamp button{display:grid;justify-items:center;gap:8px;padding:12px 4px 10px;border:1.5px solid var(--line);border-radius:var(--r);background:none;color:inherit;font-size:.9375rem;font-weight:550;cursor:pointer}
-.lamp i{width:34px;height:34px;border-radius:50%;border:1.5px solid var(--ink)}
-.lamp [data-lamp=day] i{background:#fff}
-.lamp [data-lamp=night] i{background:linear-gradient(90deg,#fff 50%,#16110f 50%)}
-.lamp [data-lamp=stage] i{background:radial-gradient(circle,var(--paint-day) 0 5px,#000 6px)}
-.lamp button[aria-pressed=true]{border-color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--ink)}
+.lamp button{display:grid;justify-items:center;gap:8px;padding:12px 4px 10px;border:1px solid var(--line);border-radius:var(--r);background:none;color:inherit;font-size:.9375rem;font-weight:550;cursor:pointer}
+.lamp i{width:100%;max-width:72px;height:42px;border-radius:6px;background:center/cover}
+.lamp [data-lamp=day] i{background-image:url('/scenes/ridges-day.webp')}
+.lamp [data-lamp=night] i{background-image:url('/scenes/ridges-night.webp')}
+.lamp [data-lamp=stage] i{background:#000}
+.lamp button[aria-pressed=true]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
 
 /* ============================================================
-   Sleeves: one record cover per tool (art in sleeves.js)
+   Sleeves: one cover per tool (art in sleeves.js). Each area stands
+   at its own depth in the fog, so a wall of them fades like the woods.
    ============================================================ */
-.sleeve{position:relative;display:block;aspect-ratio:1;overflow:hidden;background:var(--field);color:var(--field-ink);text-decoration:none;container-type:inline-size}
+.sleeve{position:relative;display:block;aspect-ratio:1;overflow:hidden;color:var(--ink);text-decoration:none;container-type:inline-size;
+  --tone:color-mix(in srgb,var(--far) var(--depth,0%),var(--bg));--tint:color-mix(in srgb,var(--ink) 15%,var(--tone));background:var(--tone);
+  --far:light-dark(#b3c1bb,#5c6966)}
+.sleeve[data-area=time]{--depth:20%}.sleeve[data-area=neck]{--depth:38%}.sleeve[data-area=ear]{--depth:54%}
+.sleeve[data-area=hands]{--depth:68%}.sleeve[data-area=songs]{--depth:82%}.sleeve[data-area=progress]{--depth:96%}
+.stage .sleeve{--far:#1c2323}
 .sleeve>svg{position:absolute;inset:0;width:100%;height:100%;display:block}
-.sleeve .f{fill:var(--field-ink)}.sleeve .s{fill:var(--spark)}.sleeve .t{fill:var(--field-2)}
-.sleeve .fl{stroke:var(--field-ink);fill:none}.sleeve .sl{stroke:var(--spark);fill:none}.sleeve .tl{stroke:var(--field-2);fill:none}
-.sleeve b{position:absolute;left:7cqw;right:5cqw;top:6.5cqw;font-family:var(--font-display);font-weight:400;font-size:12.2cqw;line-height:.95;letter-spacing:-.02em}
-.sleeve.low b{top:auto;bottom:7cqw}
-.sleeve em{position:absolute;right:6cqw;bottom:6cqw;font-style:normal;font-size:max(12px,6cqw);font-weight:600;padding:.25em .7em;border-radius:99px;background:var(--field-ink);color:var(--field)}
-.sleeve::after{content:"";position:absolute;inset:0;box-shadow:inset 0 0 0 0 var(--field-ink);transition:box-shadow .12s}
-.sleeve:hover::after{box-shadow:inset 0 0 0 5px var(--field-ink)}
+.sleeve .f{fill:color-mix(in srgb,var(--ink) 80%,var(--tone))}.sleeve .s{fill:var(--lamp)}.sleeve .t{fill:var(--tint)}
+.sleeve .fl{stroke:color-mix(in srgb,var(--ink) 80%,var(--tone));fill:none}.sleeve .sl{stroke:var(--lamp);fill:none}.sleeve .tl{stroke:var(--tint);fill:none}
+.sleeve b{position:absolute;left:7cqw;right:5cqw;top:6.5cqw;font-weight:500;font-size:max(14px,9.4cqw);line-height:1.05;letter-spacing:-.02em}
+.sleeve em{position:absolute;right:6cqw;bottom:6cqw;font-style:normal;font-size:max(12px,5.6cqw);font-weight:560;padding:.25em .7em;border-radius:99px;background:var(--ink);color:var(--bg)}
+.sleeve::after{content:"";position:absolute;inset:0;transition:background-color .15s}
+.sleeve:hover::after{background:color-mix(in srgb,var(--ink) 9%,transparent)}
 .sleeve:focus-visible{outline:0}
-.sleeve:focus-visible::after{box-shadow:inset 0 0 0 6px var(--field-ink),inset 0 0 0 10px var(--field)}
-.stage .sleeve{box-shadow:inset 0 0 0 1px var(--field-line)}
+.sleeve:focus-visible::after{box-shadow:inset 0 0 0 3px var(--ink)}
 
 /* the wall: all tools, full screen */
 .wall{width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;background:var(--bg);color:var(--ink);overflow-y:auto}
 .wall::backdrop{background:var(--bg)}
 .wall-top{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:12px;padding:14px var(--gut);background:var(--bg)}
-.wall-top input[type=search]{flex:1;min-width:0;height:56px;padding:0 4px;border:0;border-bottom:3px solid var(--ink);border-radius:0;background:none;color:inherit;font-family:var(--font-display);font-size:clamp(1.25rem,3vw,2rem);letter-spacing:-.02em}
+.wall-top input[type=search]{flex:1;min-width:0;height:56px;padding:0 4px;border:0;border-bottom:1px solid var(--ink);border-radius:0;background:none;color:inherit;font-weight:var(--w-display);font-size:clamp(1.25rem,2.4vw,1.75rem);letter-spacing:-.02em}
 .wall-top input::placeholder{color:var(--muted);opacity:1}
 .wall-top input[type=search]:focus{outline:0}
-.wall-x{width:52px;height:52px;border:0;border-radius:50%;background:var(--ink);color:var(--bg);cursor:pointer;display:grid;place-items:center;flex:none}
-.wall-x svg{width:22px;height:22px;stroke:currentColor;stroke-width:2.6;fill:none;stroke-linecap:round}
+.wall-x{width:52px;height:52px;border:1px solid var(--line);border-radius:50%;background:none;color:inherit;cursor:pointer;display:grid;place-items:center;flex:none}
+.wall-x svg{width:22px;height:22px;stroke:currentColor;stroke-width:1.8;fill:none;stroke-linecap:round}
 .wall-body{padding:12px var(--gut) 48px}
 .wall-lead{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 26px}
-.wall-lead a{display:inline-flex;align-items:center;height:52px;padding:0 22px;background:var(--field);color:var(--field-ink);border-radius:var(--r);font-weight:650;font-size:1.0625rem;text-decoration:none}
-.stage .wall-lead a{box-shadow:inset 0 0 0 1px var(--field-line)}
-.wall-lead a:hover{text-decoration:underline}
+.wall-lead a{display:inline-flex;align-items:center;height:52px;padding:0 22px;border:1px solid var(--line);border-radius:99px;font-weight:520;text-decoration:none}
+.wall-lead a:hover{border-color:currentColor}
 .wall-area{display:grid;grid-template-columns:minmax(120px,190px) 1fr;gap:20px;margin-bottom:28px;align-items:start}
 .wall-area h2{margin:2px 0 0}
 .wall-area div{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:0;max-width:1120px}
 .wall-none{font-size:1.125rem;color:var(--muted)}
 @media(max-width:760px){.wall-area{grid-template-columns:minmax(0,1fr);gap:10px}.wall-area div{grid-template-columns:repeat(3,minmax(0,1fr))}}
-
-/* The scale trainer still carries its own page styles (max-width column, flex body).
-   header.js marks it .unported; delete this block once it moves over. */
-.unported body{flex-wrap:wrap}
-.unported .site-header{flex:0 0 calc(100% + 48px);margin:-24px -24px 20px}
-.unported .masthead{padding:0}
-.unported .wrap{max-width:1180px!important}

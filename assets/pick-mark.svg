@@ -1,9 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 72">
-  <!-- The Woodshed mark: a plectrum, point down, with the serif W.
-       Used as favicon, header logo, coach chip, and chat avatar. -->
-  <path d="M32 69 C 19 57, 6 39, 6 24 C 6 10, 16 4, 32 4 C 48 4, 58 10, 58 24 C 58 39, 45 57, 32 69 Z"
-        fill="#241b12" stroke="#f0a52a" stroke-width="3.5" stroke-linejoin="round"/>
-  <text x="32" y="34" text-anchor="middle" dominant-baseline="central"
-        font-family="Georgia,'Times New Roman',serif" font-weight="600" font-size="30"
-        fill="#f2e7cf">W</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- The Woodshed mark: a plectrum after dark with one window lit.
+       The favicon; public/icon-*.png are the same mark on its night square. -->
+  <path d="M32 62C24.500 62 7.500 40.500 5 25.500 2.500 9.500 13 2 32 2s29.500 7.500 27 23.500C56.500 40.500 39.500 62 32 62Z" fill="#1d2829" stroke="#7f8a85" stroke-width="2.500"/>
+  <path d="M21.500 15h9.300v9.300h-9.300ZM33.200 15h9.300v9.300h-9.300ZM21.500 26.700h9.300V36h-9.300ZM33.200 26.700h9.300V36h-9.300Z" fill="#f4cd8e"/>
 </svg>

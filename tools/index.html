@@ -8,68 +8,49 @@
 <link rel="stylesheet" href="ui.css">
 <script>(function(){try{var t=localStorage.getItem('theme');if(t==='dark'||(!t&&matchMedia('(prefers-color-scheme:dark)').matches))document.documentElement.classList.add('dark');}catch(e){}})();</script>
 <script src="stats.js"></script>
-<script src="audio.js"></script>
 <script src="sleeves.js"></script>
 <script src="header.js" defer></script>
 <style>
-  /* the front door: headline, then a neck that runs off both sides of the screen */
-  .home{padding-bottom:0;min-height:min(calc(100svh - var(--hdr)),940px)}
-  .home-top{display:grid;grid-template-columns:1fr auto;gap:20px 40px;align-items:end;padding:clamp(20px,4vh,52px) var(--gut) clamp(22px,4vh,44px)}
-  .home h1{font-size:clamp(2.9rem,9.4vw,8.75rem);line-height:.84;letter-spacing:-.035em}
-  .home .aim{margin:0 0 18px;max-width:30ch;font-size:1.1875rem;line-height:1.35;font-weight:500}
-  .home .go{min-height:72px;padding:0 38px;font-size:1.375rem}
-  .home .sub-go{display:inline-block;margin:0 0 0 20px;padding:12px 0;font-weight:600}
+  /* the front door: today's practice, said over the shed */
+  .home{justify-content:space-between;padding-bottom:0;--scene-dim:1}
+  .home::before{-webkit-mask-image:linear-gradient(#000 82%,transparent);mask-image:linear-gradient(#000 82%,transparent)}
+  /* by day the pines behind the words are thinned out with mist */
+  html:not(.dark) .home::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(ellipse 30% 26% at 87% 17%,color-mix(in srgb,var(--bg) 82%,transparent),transparent),radial-gradient(ellipse 42% 24% at 16% 20%,color-mix(in srgb,var(--bg) 70%,transparent),transparent)}
+  .home-top{display:grid;grid-template-columns:1fr auto;gap:20px 40px;align-items:end;padding:clamp(28px,8vh,84px) var(--gut) 0}
+  .home h1{font-size:clamp(2.6rem,5.7vw,5.25rem);line-height:1}
+  .home .aim{margin:0 0 18px;max-width:36ch;font-size:1.0625rem;line-height:1.4;font-weight:460}
+  .home .sub-go{display:inline-block;margin:0 0 0 20px;padding:12px 0;font-weight:500}
   @media(max-width:900px){.home-top{grid-template-columns:1fr}.home .aim{max-width:44ch}}
   @media(max-width:560px){.home .go{width:100%}.home .sub-go{display:block;margin:6px 0 0;text-align:center}}
-
-  .bigneck{position:relative;flex:1 1 300px;min-height:300px;max-height:440px;touch-action:pan-y;cursor:crosshair;background:var(--wood);box-shadow:inset 0 7px 0 var(--wood-edge),inset 0 -7px 0 var(--wood-edge);overflow:hidden}
-  .stage .bigneck{box-shadow:inset 0 1px 0 var(--fret),inset 0 -1px 0 var(--fret)}
-  .bigneck>svg{position:absolute;inset:0;width:100%;height:100%;display:block}
-  .bigneck path{fill:none;stroke:var(--string);stroke-linecap:round}
-  .bigneck .wire{stroke:var(--fret);stroke-width:5}
-  .bigneck .nut{fill:var(--inlay)}
-  .bigneck .pearl{fill:var(--inlay);opacity:.14}
-  /* today's steps: a note in each fret, its name underneath like a fret number */
-  .steps{list-style:none;margin:0;padding:0;position:relative}
-  .steps a{position:absolute;text-decoration:none;color:inherit}
-  .notes a{display:grid;place-items:center;width:var(--d);height:var(--d);margin:calc(var(--d)/-2) 0 0 calc(var(--d)/-2);border-radius:50%;background:var(--n-tone);color:var(--n-tone-ink);
-    font-family:var(--font-display);font-size:calc(var(--d)*.36);letter-spacing:-.04em;box-shadow:0 0 0 4px var(--wood)}
-  .notes a.next{background:var(--n-root);color:var(--n-root-ink);transform:scale(1.22)}
-  .notes a.done{background:var(--n-fifth);color:var(--n-fifth-ink)}
-  .notes svg{width:40%;height:40%;stroke:currentColor;stroke-width:4;fill:none;stroke-linecap:round;stroke-linejoin:round}
-  .notes{position:absolute;inset:0}
-  .names{height:128px;flex:none}
-  .names a{padding:16px 18px 0 0;line-height:1.2}
-  .names b{display:block;font-size:clamp(1rem,1.35vw,1.25rem);font-weight:650}
-  .names span{display:block;margin-top:5px;font-size:.9375rem;font-weight:500}
-  .names a:hover b{text-decoration:underline;text-underline-offset:3px}
-  .names a.done b{text-decoration:line-through;text-decoration-thickness:2px}
-  .noplan{padding:18px var(--gut) 24px;font-size:1.0625rem;margin:0;max-width:70ch}
-  /* phones: the neck stands up, as it does in a chord box */
-  .upright{display:flex;flex-direction:row}
+  .steps{list-style:none;margin:0;padding:0 var(--gut) 34px;display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:0 24px}
+  .steps a{display:block;height:100%;padding:14px 0 6px;border-top:1px solid color-mix(in srgb,var(--ink) 30%,transparent);text-decoration:none;line-height:1.3}
+  .steps b{display:block;font-weight:560;font-size:1.0625rem}
+  .steps span{display:block;margin-top:3px;font-size:.9375rem}
+  .steps a:hover b{text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px}
+  .steps a.next{border-top:2px solid var(--accent);padding-top:13px}
+  .steps a.done{opacity:.72}
+  .steps a.done b{text-decoration:line-through;text-decoration-thickness:1px}
   @media(max-width:700px){
-    .neckrow{position:relative}
-    .bigneck{flex:none;max-height:none;width:46%;box-shadow:inset 6px 0 0 var(--wood-edge),inset -6px 0 0 var(--wood-edge);touch-action:pan-y}
-    .names{position:absolute;left:46%;right:0;top:0;bottom:0;height:auto}
-    .names a{left:0;right:0;padding:0 16px 0 18px;transform:translateY(-50%)}
-    .home{min-height:0}
+    .steps{display:block;padding-top:40vw}
+    .steps a{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:12px 0}
+    .steps a.next{padding-top:11px}.steps span{margin:0;white-space:nowrap}
   }
 
   .due .rows a.btn{min-width:84px}
   .days{display:flex;align-items:center;justify-content:space-between;height:74px;position:relative;margin:4px 0 6px}
-  .days::before{content:"";position:absolute;left:0;right:0;top:50%;height:3px;margin-top:-1.500px;background:var(--line)}
+  .days::before{content:"";position:absolute;left:0;right:0;top:50%;height:1px;background:var(--line)}
   .days i{position:relative;flex:none;width:var(--s);height:var(--s);border-radius:50%;background:var(--ink)}
-  .days i.off{background:var(--bg);box-shadow:inset 0 0 0 2px var(--line)}
-  .days i.now{outline:2px solid var(--accent);outline-offset:3px}
+  .days i.off{background:var(--bg);box-shadow:inset 0 0 0 1px var(--field-line)}
+  .days i.now{outline:1.5px solid var(--accent);outline-offset:3px}
   .day-ends{display:flex;justify-content:space-between;font-size:.9375rem;color:var(--muted)}
   .better{list-style:none;margin:20px 0 0;padding:0;font-size:1.0625rem}
   .better li{display:flex;justify-content:space-between;gap:16px;padding:7px 0}
   .better b{white-space:nowrap}
   .guitar{display:grid;grid-template-columns:minmax(110px,150px) 1fr;gap:20px;align-items:center}
-  .guitar figure{margin:0;aspect-ratio:3/4;background:var(--field);overflow:hidden;display:grid;place-items:center;isolation:isolate}
-  .guitar img{width:100%;height:100%;object-fit:cover;mix-blend-mode:multiply;filter:saturate(0) contrast(1.15)}
-  .dark .guitar img{mix-blend-mode:screen;filter:saturate(0) contrast(1.25) brightness(1.1)}
-  .guitar b{display:block;font-family:var(--font-display);font-weight:400;font-size:1.75rem;line-height:1;letter-spacing:-.02em}
+  .guitar figure{margin:0;aspect-ratio:3/4;overflow:hidden;display:grid;place-items:center}
+  .guitar img{width:100%;height:100%;object-fit:cover;mix-blend-mode:multiply;filter:saturate(.25) contrast(1.1)}
+  .dark .guitar img{mix-blend-mode:screen;filter:saturate(.35) contrast(1.15)}
+  .guitar b{display:block;font-weight:500;font-size:1.375rem;line-height:1.15;letter-spacing:-.02em}
   .guitar p{margin:8px 0 14px;color:var(--muted)}
   .guitar select{width:100%}
 
@@ -93,11 +74,7 @@
       <a class="sub-go" href="session.html">Open today’s plan</a>
     </div>
   </div>
-  <div class="neckrow" id="neckrow" style="display:contents">
-    <div class="bigneck" id="bigneck"><svg id="neckart" aria-hidden="true"></svg><ol class="steps notes" id="notes"></ol></div>
-    <ol class="steps names" id="names"></ol>
-  </div>
-  <p class="noplan" id="noplan" hidden></p>
+  <ol class="steps" id="steps" aria-label="Today’s steps"></ol>
 </section>
 
 <div class="page" style="max-width:none;padding-bottom:clamp(40px,5vw,72px)">
@@ -115,7 +92,7 @@
     </section>
     <section>
       <h2>In your hands</h2>
-      <div class="guitar" data-area="songs">
+      <div class="guitar">
         <figure id="gPic"></figure>
         <div>
           <b id="gName">No guitar yet</b>
@@ -143,10 +120,8 @@
 <script>
 const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const TICK='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>';
 
-/* ---- today's plan on the neck ----
-   Step n sits in fret n. Check-offs share the session page's keys: plan-<date>-<id>. */
+/* ---- today's plan ---- check-offs share the session page's keys: plan-<date>-<id> */
 let plan={items:[]};
 const isDone=it=>localStorage.getItem('plan-'+Stats.today()+'-'+it.id)==='1';
 function headline(){
@@ -166,77 +141,16 @@ function headline(){
   }
 }
 
-const OPEN=[40,45,50,55,59,64];                     // low E … high e
-const GAUGE=[8,6.6,5.2,4,3,2.2];                    // drawn thickness, wound strings first
-const ring=[0,0,0,0,0,0];                           // current swing of each string, in px
-let L=null;                                         // current neck layout
-function layout(){
-  const box=$('bigneck'), items=(plan.items||[]).slice(0,7), n=items.length||5;
-  const up=matchMedia('(max-width:700px)').matches;
-  $('neckrow').style.display=up?'block':'contents';
-  if(up)box.style.height=(n*104+64)+'px'; else box.style.height='';
-  const W=box.clientWidth,H=box.clientHeight, len=up?H:W, across=up?W:H;
-  const nut=up?14:parseFloat(getComputedStyle(document.querySelector('.home-top')).paddingLeft);
-  // frets taper towards the bridge; one extra fret runs off the edge
-  const w=[];for(let i=0;i<=n;i++)w.push(up?1:Math.pow(2,-i/16)); if(!up)w[n]*=.34; else w[n]=.45;
-  const sum=w.reduce((a,b)=>a+b,0), wire=[nut]; w.forEach((v,i)=>wire.push(wire[i]+(len-nut)*v/sum));
-  const pad=across*.13, at=s=>up?pad+s*(across-pad*2)/5:pad+(5-s)*(across-pad*2)/5;
-  L={up,W,H,len,wire,at,n,mid:i=>(wire[i]+wire[i+1])/2};
-  let h='';
-  [2,4,6].forEach(i=>{ if(i>=items.length&&i<n+1)h+=up?`<circle class="pearl" cx="${W/2}" cy="${L.mid(i)}" r="${W*.1}"/>`:`<circle class="pearl" cx="${L.mid(i)}" cy="${H/2}" r="${H*.09}"/>`; });
-  wire.slice(1,-1).forEach(p=>{ h+=up?`<path class="wire" d="M0 ${p}H${W}"/>`:`<path class="wire" d="M${p} 0V${H}"/>`; });
-  h+=up?`<rect class="nut" x="0" y="${nut-9}" width="${W}" height="11"/>`:`<rect class="nut" x="${nut-13}" y="0" width="13" height="${H}"/>`;
-  for(let s=0;s<6;s++)h+=`<path class="str" stroke-width="${up?GAUGE[s]*.72:GAUGE[s]}"/>`;
-  const svg=$('neckart'); svg.setAttribute('viewBox',`0 0 ${W} ${H}`); svg.innerHTML=h;
-  L.str=[...svg.querySelectorAll('.str')]; drawStrings(0);
-
-  const next=items.findIndex(it=>!isDone(it)), d=up?56:Math.min(92,H*.27);
-  const strOf=[1,3,2,4,2,3,1];                       // which string each step's note sits on
-  $('notes').style.setProperty('--d',d+'px');
-  $('notes').innerHTML=items.map((it,i)=>{
-    const a=L.mid(i), b=(at(strOf[i])+at(strOf[i]+(up?1:0)))/2;
-    const cls=isDone(it)?'done':i===next?'next':'';
-    return `<li><a class="${cls}" href="${esc(it.tool||'session.html')}" style="${up?`left:${b}px;top:${a}px`:`left:${a}px;top:${b}px`}" aria-label="${esc(it.name)}${isDone(it)?', done':''}">${cls==='done'?TICK:(it.minutes||i+1)}</a></li>`;
-  }).join('');
-  $('names').hidden=!items.length;
-  $('names').innerHTML=items.map((it,i)=>`<li><a class="${isDone(it)?'done':''}" href="${esc(it.tool||'session.html')}" style="${up?`top:${L.mid(i)}px`:`left:${wire[i]+(i?8:0)}px;width:${wire[i+1]-wire[i]-8}px`}"><b>${esc(it.name)}</b><span>${it.minutes?it.minutes+' minutes':''}</span></a></li>`).join('');
-  $('noplan').hidden=!!items.length;
-  $('noplan').textContent='Drag across the strings to strum. Where you touch the neck picks the fret.';
+function steps(){
+  const items=(plan.items||[]).slice(0,7), next=items.findIndex(it=>!isDone(it));
+  $('steps').style.setProperty('--n',items.length||1);
+  $('steps').innerHTML=items.map((it,i)=>`<li><a class="${isDone(it)?'done':i===next?'next':''}" href="${esc(it.tool||'session.html')}"><b>${esc(it.name)}</b><span>${isDone(it)?'Done':it.minutes?it.minutes+(+it.minutes===1?' minute':' minutes'):''}</span></a></li>`).join('');
 }
-function drawStrings(t){
-  for(let s=0;s<6;s++){
-    const p=L.at(s), bend=ring[s]*Math.sin(t/1000*(46+s*9)), m=L.len*.5;
-    L.str[s].setAttribute('d',L.up?`M${p} 0Q${p+bend*2} ${m} ${p} ${L.len}`:`M0 ${p}Q${m} ${p+bend*2} ${L.len} ${p}`);
-  }
-}
-const still=matchMedia('(prefers-reduced-motion:reduce)');
-let raf=0,last=0;
-function frame(t){
-  const dt=Math.min(50,t-last||16); last=t; let live=false;
-  for(let s=0;s<6;s++){ ring[s]*=Math.pow(.9965-.0004*s,dt); if(ring[s]<.25)ring[s]=0; else live=true; }
-  drawStrings(t); raf=live?requestAnimationFrame(frame):0;
-}
-function pluck(s,force){ if(still.matches)return; ring[s]=Math.max(ring[s],force); if(!raf){ last=0; raf=requestAnimationFrame(frame); } }
-
-// drag to strum (with sound, at the fret you touch); a passing cursor only stirs the strings
-(function(){
-  const box=$('bigneck'); let prev=null,down=false;
-  function pos(e){ const r=box.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top; return L.up?{along:y,across:x}:{along:x,across:y}; }
-  function crossed(a,b){ const out=[]; for(let s=0;s<6;s++){ const p=L.at(s); if((a<p&&b>=p)||(a>p&&b<=p))out.push(s); } return a<b?out.sort((i,j)=>L.at(i)-L.at(j)):out.sort((i,j)=>L.at(j)-L.at(i)); }
-  function fret(along){ let f=0; L.wire.forEach((w,i)=>{ if(along>w)f=i+1; }); return Math.min(f,L.n+1); }
-  function hit(list,p,loud){ list.forEach((s,i)=>{ pluck(s,loud?11:3.500); if(loud)tone(OPEN[s]+(p.along<L.wire[0]?0:fret(p.along)),i*.02,1.6,.26); }); }
-  box.addEventListener('pointerdown',e=>{ if(e.target.closest('a'))return; down=true; prev=pos(e);
-    let near=0,best=1e9; for(let s=0;s<6;s++){ const d=Math.abs(L.at(s)-prev.across); if(d<best){best=d;near=s;} } hit([near],prev,true); });
-  box.addEventListener('pointermove',e=>{ const p=pos(e); if(prev)hit(crossed(prev.across,p.across),p,down&&e.buttons>0); prev=p; });
-  addEventListener('pointerup',()=>{ down=false; });
-  box.addEventListener('pointerleave',()=>{ prev=null; });
-})();
-let rt; addEventListener('resize',()=>{ clearTimeout(rt); rt=setTimeout(layout,80); });
 
 fetch('../student/current-plan.json').then(r=>r.ok?r.json():Promise.reject()).then(p=>{ plan=p&&Array.isArray(p.items)&&p.status!=='pending-intake'?p:{items:[]}; }).catch(()=>{})
-  .then(()=>{ headline(); layout(); for(let s=0;s<6;s++)setTimeout(()=>pluck(s,13),250+s*70); });
+  .then(()=>{ headline(); steps(); });
 // coming back from the session page with steps ticked off
-addEventListener('pageshow',e=>{ if(e.persisted){ headline(); layout(); } });
+addEventListener('pageshow',e=>{ if(e.persisted){ headline(); steps(); } });
 
 /* ---- re-tests, the last two weeks, tool wall ---- */
 const TOOL={}; // stats key → {name, href}
