@@ -978,10 +978,10 @@
   //  MODEL CHOICE
   // =====================================================================
   var COACH_MODELS = [
-    ['claude-sonnet-4-6', 'Sonnet 4.6', 'The everyday coach — quick and sharp'],
-    ['claude-opus-4-6', 'Opus 4.6', 'More headroom'],
-    ['claude-opus-4-7', 'Opus 4.7', 'Deep listening'],
-    ['claude-opus-4-8', 'Opus 4.8', 'The master class'],
+    ['claude-sonnet-5-6', 'Sonnet 5.6', 'Quick, for everyday questions'],
+    ['claude-opus-5-6', 'Opus 5.6', 'The most careful, for plans and feedback'],
+    ['claude-opus-4-8', 'Opus 4.8', 'Older Opus'],
+    ['claude-sonnet-4-6', 'Sonnet 4.6', 'Older Sonnet'],
   ]
   function getModelIdx() {
     var saved = ''

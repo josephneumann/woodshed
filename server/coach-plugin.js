@@ -15,13 +15,14 @@ import { resolve, join, relative, isAbsolute, dirname } from 'node:path'
 import { randomBytes } from 'node:crypto'
 import { normalizeData as normalizeRepertoireData, validate as validateRepertoireData } from './repertoire-plugin.js'
 
-const MODEL = 'claude-sonnet-4-6'
-// The amp knob in the drawer selects one of these; anything else falls back to MODEL.
-const ALLOWED_MODELS = ['claude-sonnet-4-6', 'claude-opus-4-6', 'claude-opus-4-7', 'claude-opus-4-8']
+const MODEL = 'claude-sonnet-5-6'
+// The model menu (COACH_MODELS in tools/coach.js) offers these; anything else falls back to MODEL.
+const ALLOWED_MODELS = ['claude-sonnet-5-6', 'claude-opus-5-6', 'claude-opus-4-8', 'claude-sonnet-4-6']
 // Generous ceiling: whole-file rewrites (self-healing plan/gear/repertoire syncs)
 // must fit inside ONE tool_use block — 4096 silently truncated ~11KB writes and
 // bricked sessions with dangling tool_use blocks (found by the night QA probe).
-const MAX_TOKENS = 16000
+// The model's thinking counts toward it too.
+const MAX_TOKENS = 64000
 const MAX_CONTEXT = 40            // send only the last N turns to the API (the file keeps the full transcript)
 const READ_ROOTS = ['student', 'curriculum', 'reference']
 const WRITE_ROOT = 'student'
@@ -225,7 +226,7 @@ function coachBuild(opts) {
   const rootAbs = {}
   for (const r of READ_ROOTS) rootAbs[r] = resolve(root, r)
 
-  const client = apiKey ? new Anthropic({ apiKey }) : null
+  const client = apiKey ? new Anthropic({ apiKey, baseURL: opts.baseURL }) : null
 
   // Cache the system prompt string in memory; re-read SYSTEM-PROMPT.md lazily.
   let systemCache = null
@@ -628,28 +629,27 @@ function coachBuild(opts) {
     const onClose = () => { clientGone = true }
     res.on('close', onClose)
     let guard = 0
+    // The FILE keeps the full transcript; the API gets about the last MAX_CONTEXT turns,
+    // starting at something the student said so no tool_result is cut off from its call.
+    // The window is fixed for the whole turn: newer models reject a request whose earlier
+    // messages changed since they last thought about them.
+    let from = Math.max(0, userTurnIndex + 1 - MAX_CONTEXT)
+    while (typeof sess.messages[from].content !== 'string') from++
     try {
       while (guard++ < 12) {
         if (clientGone) break
         let assistantBlocks = []
         let stopReason = null
 
-        // the FILE keeps the full transcript; only the last MAX_CONTEXT turns go to the API.
         // strip the local-only `ts` so the API sees clean {role, content} turns.
-        const liveMessages = sess.messages.slice(-MAX_CONTEXT).map(({ role, content }) => ({ role, content }))
-        // substitute the REAL image into this turn's user content for the live API call ONLY
-        // (only on the first loop iteration — later iterations carry tool results after it).
-        if (imageBlock && guard === 1) {
-          const offset = Math.max(0, sess.messages.length - MAX_CONTEXT)
-          const liveIdx = userTurnIndex - offset
-          if (liveIdx >= 0 && liveIdx < liveMessages.length) {
-            liveMessages[liveIdx] = { role: 'user', content: [imageBlock, { type: 'text', text: turnText }] }
-          }
-        }
+        const liveMessages = sess.messages.slice(from).map(({ role, content }) => ({ role, content }))
+        // substitute the REAL image into this turn's user content for the live API calls ONLY
+        if (imageBlock) liveMessages[userTurnIndex - from] = { role: 'user', content: [imageBlock, { type: 'text', text: turnText }] }
 
         const stream = client.messages.stream({
           model,
           max_tokens: MAX_TOKENS,
+          output_config: { effort: 'medium' },
           system,
           tools: TOOLS,
           messages: liveMessages,
@@ -665,6 +665,11 @@ function coachBuild(opts) {
         const msg = await stream.finalMessage()
         assistantBlocks = msg.content
         stopReason = msg.stop_reason
+        // a declined answer is not part of the lesson: say so and keep it out of the transcript
+        if (stopReason === 'refusal') {
+          sse(res, { type: 'error', message: 'The model declined to answer that. Try asking another way, or pick another model.' })
+          break
+        }
         // record the assistant turn (full content, so tool_use blocks round-trip)
         sess.messages.push({ role: 'assistant', content: assistantBlocks, ts: Date.now() })
 
@@ -697,18 +702,27 @@ function coachBuild(opts) {
         }
         sess.messages.push({ role: 'user', content: results, ts: Date.now() })
       }
-      sanitizeDanglingToolUse(sess)
-      saveSession(sess)
+      closeTurn(sess)
       sse(res, { type: 'done' })
     } catch (e) {
-      sanitizeDanglingToolUse(sess)
-      saveSession(sess)
+      closeTurn(sess)
       sse(res, { type: 'error', message: (e && e.message) ? e.message : 'Coach request failed.' })
       sse(res, { type: 'done' })
     } finally {
       res.off('close', onClose)
     }
     res.end()
+  }
+
+  // Thinking is only of use while a turn is running, and only valid beside the exact
+  // messages, prompt and model that produced it, so the saved transcript never holds any.
+  function closeTurn(sess) {
+    for (const m of sess.messages) {
+      if (Array.isArray(m.content)) m.content = m.content.filter((b) => b.type !== 'thinking' && b.type !== 'redacted_thinking')
+    }
+    sess.messages = sess.messages.filter((m) => m.content.length)
+    sanitizeDanglingToolUse(sess)
+    saveSession(sess)
   }
 
   // A saved transcript must NEVER end with a tool_use that has no tool_result — the
