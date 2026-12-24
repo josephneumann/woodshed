@@ -6,52 +6,97 @@
 <link rel="stylesheet" href="theme.css">
 <script>(function(){try{var t=localStorage.getItem('theme');if(t==='dark'||(!t&&matchMedia('(prefers-color-scheme:dark)').matches))document.documentElement.classList.add('dark');}catch(e){}})();</script>
 <script src="header.js" defer></script>
-<script src="theory.js"></script><script src="audio.js"></script><script src="stats.js"></script>
+<script src="theory.js"></script><script src="scale-shapes.js"></script><script src="audio.js"></script><script src="stats.js"></script>
 <title>Scale Pattern Trainer · The Woodshed</title>
 <style>
-  :root{--accent2:#7e95b3;--root:#e0655e}
+  :root{--accent2:#7e95b3;--root:#e0655e;--wood:#241a10}
   *{box-sizing:border-box}
   body{margin:0;font-family:var(--font-ui);background:var(--bg);color:var(--ink);padding:24px;display:flex;justify-content:center;-webkit-font-smoothing:antialiased}
-  .wrap{width:100%;max-width:960px}
-  a.back{color:var(--muted);text-decoration:none;font-size:14px}a.back:hover{color:var(--ink)}
-  /* masthead override: remove conflicting inline h1 sizing (theme.css masthead sets 1.9rem) */
+  .wrap{width:100%;max-width:960px;min-width:0}
   .masthead h1{margin:0 0 5px}
   .panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:16px}
-  .controls{display:flex;gap:16px;flex-wrap:wrap;align-items:center}
-  .controls label{font-size:13px;color:var(--muted);display:flex;gap:8px;align-items:center}
-  select,button.ctrl{background:var(--panel2);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:8px 12px;font-size:14px;cursor:pointer}
-  button.ctrl:hover{border-color:var(--accent)}
-  .seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;flex-wrap:wrap}
-  .seg button{background:var(--panel2);color:var(--muted);border:none;padding:7px 11px;cursor:pointer;font-size:13px;border-right:1px solid var(--line)}
-  .seg button:last-child{border-right:none}
-  .seg button.sel{background:var(--panel);color:var(--ink);border:1px solid var(--line);font-weight:600;box-shadow:0 1px 2px hsl(26 30% 8%/.12)}
-  .board-wrap{overflow-x:auto}
-  .board-wrap svg{display:block;min-width:820px;width:100%}
-  .legend{display:flex;gap:18px;flex-wrap:wrap;font-size:12.5px;color:var(--muted);margin-top:10px;align-items:center}
-  .legend span{display:inline-flex;align-items:center;gap:6px}
-  .swatch{width:14px;height:14px;border-radius:50%;display:inline-block}
   h2{font-size:13px;text-transform:uppercase;letter-spacing:.6px;color:var(--muted);margin:0 0 12px}
-  .patterns{display:flex;gap:10px;flex-wrap:wrap}
-  .pat{display:flex;align-items:center;gap:8px;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:8px 12px;cursor:pointer;font-size:13px}
-  .pat:hover{border-color:var(--accent)}
-  .pat.active{border-color:var(--accent2);box-shadow:0 0 0 1px var(--accent2)}
-  .pat.mastered{border-color:var(--good)}
-  .pat .star{font-size:15px;line-height:1}
-  .pat.mastered .star{color:var(--good)}
-  .rosette{flex:none;width:18px;height:18px;min-width:18px;max-width:18px;display:inline-block;vertical-align:middle}
-  .confirm-banner{background:var(--panel2);border:1px solid var(--accent);border-radius:9px;padding:10px 14px;margin-top:12px;font-size:13px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
-  .confirm-banner button{background:hsl(var(--brand));color:#1a1407;border:none;border-radius:7px;padding:6px 14px;font-size:13px;font-weight:600;cursor:pointer}
-  .confirm-banner button:hover{opacity:.88}
-  .confirm-prog{font-size:12px;color:var(--muted);margin-top:6px}
-  svg.li{display:inline-block;width:1em;height:1em;min-width:0;max-width:none;stroke:currentColor;stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round;vertical-align:-0.12em;flex:none}
-  .summary{font-size:13px;color:var(--muted);margin-top:12px}
-  .summary b{color:var(--ink)}
-  .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:10px}
+
+  /* controls */
+  .controls{display:flex;gap:12px 18px;flex-wrap:wrap;align-items:center}
+  .controls+.controls{margin-top:14px}
+  .field{display:flex;gap:8px;align-items:center;font-size:13px;color:var(--muted)}
+  select{background:var(--panel2);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:8px 12px;font-size:14px;cursor:pointer}
+  .seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;flex-wrap:wrap}
+  .seg button{background:var(--panel2);color:var(--muted);border:none;padding:8px 12px;cursor:pointer;font:inherit;font-size:13px;border-right:1px solid var(--line)}
+  .seg button:last-child{border-right:none}
+  .seg button:hover{color:var(--ink)}
+  .seg button.sel{background:var(--panel);color:var(--ink);font-weight:600}
+  #home button.sel{background:var(--root);color:#210a08}
   .big{padding:10px 18px;font-size:15px;font-weight:600;border:none;border-radius:9px;background:var(--accent);color:#1a1407;cursor:pointer}
   .ghost{background:var(--panel2);color:var(--ink);border:1px solid var(--line);border-radius:9px;padding:10px 16px;font-size:14px;cursor:pointer}
   .ghost:hover{border-color:var(--accent)}
   .ghost.on{background:var(--good);color:#06140b;border-color:var(--good)}
-  .hint{font-size:12.5px;color:var(--muted);line-height:1.5;margin-top:10px}
+  .chords{display:flex;gap:6px;flex-wrap:wrap}
+  .chord{background:var(--panel2);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:5px 11px;min-width:46px;cursor:pointer;font:inherit;font-size:14px;font-weight:600;line-height:1.25;text-align:center}
+  .chord small{display:block;font-size:11px;font-weight:500;color:var(--muted)}
+  .chord:hover{border-color:var(--accent)}
+  .chord.sel{background:var(--accent);border-color:var(--accent);color:#1a1407}
+  .chord.sel small{color:#1a1407}
+
+  /* fretboard */
+  .stepper{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+  .stepper b{font-size:15px}
+  .stepper span{font-size:13px;color:var(--muted)}
+  .stepper button{width:36px;height:36px;border-radius:9px;border:1px solid var(--line);background:var(--panel2);color:var(--ink);font-size:18px;line-height:1;cursor:pointer}
+  .stepper button:hover{border-color:var(--accent)}
+  .board-wrap{overflow-x:auto}
+  #board{display:block;min-width:820px;width:100%;user-select:none}
+  #board .num{fill:#8a8378;font-size:11px;text-anchor:middle}
+  #board .zone{fill:var(--accent);fill-opacity:.09;stroke:var(--accent);stroke-opacity:.4}
+  #board .dot circle.body{fill:var(--accent2);stroke:#0f1115;stroke-width:2}
+  #board .dot text{fill:#06140b;font-size:11px;font-weight:700;text-anchor:middle;pointer-events:none}
+  #board .dot.root circle.body{fill:var(--root)}
+  #board .dot.root text{fill:#210a08}
+  #board .dot .relring{fill:none;stroke:var(--root);stroke-width:2}
+  #board .dot.quiet{opacity:.5}
+  #board .dot.chordtone circle.body{fill:var(--accent)}
+  #board .dot.chordroot circle.body{stroke:#fff;stroke-width:2.5}
+  #board .dot.root.chordtone circle.body{stroke:var(--root);stroke-width:4}
+  #board .dot.outside circle.body{fill:var(--wood);stroke:var(--accent);stroke-width:1.8;stroke-dasharray:3 3}
+  #board .dot.outside text{fill:var(--accent)}
+  #board .dot.target circle.body{fill:#efe6d2}
+  #board .dot.miss circle.body{fill:var(--wood);stroke:var(--bad)}
+  #board .dot.miss text{fill:#efe6d2}
+  #board .dot.on circle.body{stroke:#fff;stroke-width:3}
+  #board .dot.elsewhere{opacity:.2}
+  #board .hit{fill:transparent;cursor:pointer}
+  .legend{display:flex;gap:8px 18px;flex-wrap:wrap;font-size:12.5px;color:var(--muted);margin-top:10px;align-items:center}
+  .legend span{display:inline-flex;align-items:center;gap:6px}
+  .swatch{width:14px;height:14px;border-radius:50%;display:inline-block;flex:none}
+  .note{font-size:13px;color:var(--muted);margin-top:10px;line-height:1.5}
+  .note b{color:var(--ink)}
+  .toggle{display:flex;gap:8px;align-items:center;font-size:13px;color:var(--muted);cursor:pointer}
+
+  /* drills */
+  #drillRow{margin-top:16px;padding-top:16px;border-top:1px solid var(--line)}
+  #drillQ{font-size:16px;margin-bottom:12px}
+  .choices{display:flex;gap:8px;flex-wrap:wrap}
+  .choice{background:var(--panel2);color:var(--ink);border:1px solid var(--line);border-radius:10px;min-width:46px;padding:9px 13px;font:inherit;font-size:15px;cursor:pointer}
+  .choice:hover{border-color:var(--accent)}
+  .choice.right{border-color:var(--good);box-shadow:inset 0 0 0 1px var(--good)}
+  .choice.wrong{border-color:var(--bad);box-shadow:inset 0 0 0 1px var(--bad)}
+  #drillStats{margin-top:12px;font-size:12.5px;color:var(--muted);line-height:1.7}
+
+  /* boxes + mastery */
+  .patterns{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+  .pat{background:var(--panel2);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:10px;cursor:pointer;font:inherit;font-size:13px;text-align:left}
+  .pat:hover{border-color:var(--accent)}
+  .pat.active{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+  .pat svg.mini{display:block;width:100%;height:auto;margin-bottom:8px;background:var(--wood);border-radius:6px}
+  .pat .cap{display:flex;align-items:center;gap:7px}
+  .pat .cap span{color:var(--muted);margin-left:auto}
+  .rosette{flex:none;width:18px;height:18px}
+  .confirm-banner{background:var(--panel2);border:1px solid var(--accent);border-radius:9px;padding:10px 14px;margin-top:12px;font-size:13px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+  .confirm-banner button{background:hsl(var(--brand));color:#1a1407;border:none;border-radius:7px;padding:6px 14px;font-size:13px;font-weight:600;cursor:pointer}
+  .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:14px}
+  [hidden]{display:none!important}
+  @media(max-width:520px){body{padding:16px}.panel{padding:14px}}
 </style>
 </head>
 <body>
@@ -59,382 +104,537 @@
   <div class="masthead"><img class="masthead-plate" src="../assets/plates/plate-fretboard.png" alt="">
     <div class="kicker">The Woodshed · Fretboard</div>
     <h1>Scale Pattern Trainer</h1>
-    <p class="sub">See it, drill it, master it — pentatonic, major, and minor shapes across the neck, with mastery tracking saved on this device.</p>
+    <p class="sub">Learn each scale as five connected boxes, know where both roots live in every one, and see the arpeggios inside them.</p>
   </div>
   <hr class="fretline">
 
   <div class="panel">
     <div class="controls">
-      <label>Scale
+      <label class="field">Root <select id="root"></select></label>
+      <label class="field">Scale
         <select id="scale">
+          <option value="minPent">Minor Pentatonic</option>
           <option value="majPent">Major Pentatonic</option>
-          <option value="minPent" selected>Minor Pentatonic</option>
           <option value="blues">Minor Blues</option>
-          <option value="major">Major (Ionian)</option>
+          <option value="majBlues">Major Blues</option>
           <option value="minor">Natural Minor (Aeolian)</option>
+          <option value="major">Major (Ionian)</option>
         </select>
       </label>
-      <label>Root
-        <select id="root"></select>
-      </label>
-      <label>Show
-        <div class="seg" id="view">
-          <button data-v="all" class="sel">Whole neck</button>
-          <button data-v="pos">One position</button>
+      <div class="field">Home <div class="seg" id="home" role="group" aria-label="Relative major or minor view"></div></div>
+      <button class="big" id="play"></button>
+    </div>
+    <div class="controls">
+      <div class="field">Show
+        <div class="seg" id="view" role="group" aria-label="Show">
+          <button data-v="all">Whole neck</button>
+          <button data-v="box">One box</button>
         </div>
-      </label>
-      <label>Labels
-        <div class="seg" id="labels">
-          <button data-l="deg" class="sel">Degrees</button>
-          <button data-l="note">Notes</button>
-          <button data-l="none">None</button>
+      </div>
+      <div class="field">Labels
+        <div class="seg" id="labels" role="group" aria-label="Labels">
+          <button data-v="deg">Degrees</button>
+          <button data-v="note">Notes</button>
+          <button data-v="root">Roots only</button>
+          <button data-v="none">None</button>
         </div>
-      </label>
-      <label>Mode
-        <div class="seg" id="dmode">
-          <button data-d="explore" class="sel">Explore</button>
-          <button data-d="drill">Degree drill</button>
+      </div>
+      <div class="field">Mode
+        <div class="seg" id="mode" role="group" aria-label="Mode">
+          <button data-v="explore">Explore</button>
+          <button data-v="roots">Find the roots</button>
+          <button data-v="drill">Name the degree</button>
         </div>
-      </label>
-      <label id="compareLabel" style="font-size:13px;color:var(--muted);display:flex;gap:8px;align-items:center"><input type="checkbox" id="compare"> ⇄ Pentatonic vs full scale</label>
-      <button class="big" id="play">▶ Hear it</button>
+      </div>
+    </div>
+    <div class="controls" id="arpRow">
+      <div class="field">Arpeggio <div class="chords" id="chords" role="group" aria-label="Arpeggio"></div></div>
+      <div class="seg" id="arpSize" role="group" aria-label="Chord size">
+        <button data-v="3">Triads</button>
+        <button data-v="4">7ths</button>
+      </div>
     </div>
   </div>
 
   <div class="panel">
-    <div class="board-wrap"><svg id="board" viewBox="0 0 840 230"></svg></div>
-    <div class="legend">
-      <span><span class="swatch" style="background:var(--root)"></span> Root</span>
-      <span><span class="swatch" style="background:var(--accent2)"></span> Scale tone</span>
-      <span id="dropLeg" style="display:none"><span class="swatch" style="background:transparent;border:2px dashed var(--accent)"></span> dropped to make pentatonic</span>
-      <span id="posnote"></span>
-      <span id="relInfo" style="color:var(--muted);font-size:12.5px"></span>
+    <div class="stepper" id="stepper">
+      <button id="prevBox" title="Previous box (left arrow)" aria-label="Previous box">‹</button>
+      <button id="nextBox" title="Next box (right arrow)" aria-label="Next box">›</button>
+      <b id="boxName"></b><span id="boxFrets"></span>
     </div>
-    <div class="summary" id="cmpNote" style="display:none"></div>
-    <div id="drillRow" style="display:none;margin-top:14px">
-      <div id="drillQ" style="font-size:16px;margin-bottom:10px">Name the degree of the <b style="color:var(--ink)">ringed</b> note.</div>
-      <div class="patterns" id="drillChoices"></div>
-      <div style="margin-top:10px"><button class="big" id="drillNext">New note</button></div>
-      <div id="drillStats" style="margin-top:12px;font-size:12.5px;color:var(--muted);line-height:1.7"></div>
+    <div class="board-wrap"><svg id="board" role="group" aria-label="Fretboard"></svg></div>
+    <div id="exploreInfo">
+      <div class="legend" id="legend"></div>
+      <div class="note" id="relNote"></div>
+      <div class="note" id="arpNote"></div>
+      <div class="controls" style="margin-top:12px">
+        <label class="toggle"><input type="checkbox" id="showRel"> <span id="showRelText"></span></label>
+        <label class="toggle" id="compareLabel"><input type="checkbox" id="compare"> Show the two notes pentatonic leaves out</label>
+      </div>
+      <div class="note" id="cmpNote"></div>
+    </div>
+    <div id="drillRow">
+      <div id="drillQ" aria-live="polite"></div>
+      <div class="choices" id="drillChoices"></div>
+      <div class="row"><button class="big" id="drillNext"></button></div>
+      <div id="drillStats"></div>
     </div>
   </div>
 
   <div class="panel">
-    <h2>Patterns &amp; mastery</h2>
+    <h2>Boxes &amp; mastery</h2>
     <div class="patterns" id="patterns"></div>
     <div id="confirmBanners"></div>
     <div class="row">
-      <button class="ghost" id="masterBtn"><svg class="li" viewBox="0 0 24 24" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" fill="currentColor"></polygon></svg> Mark this pattern mastered</button>
-      <button class="ctrl" id="resetMastery">Reset all mastery</button>
+      <button class="ghost" id="masterBtn"></button>
+      <button class="ghost" id="resetMastery">Reset all mastery</button>
     </div>
-    <div class="summary" id="summary"></div>
-    <div class="hint">A pattern = one position of the current scale + root. Drill it slowly with the metronome until clean ascending <em>and</em> descending, say the degrees aloud, then mark it mastered. Work toward owning all 5 pentatonic shapes in a key, then connect them (that's the whole-neck view). Mastery is saved per scale + root + position in this browser.</div>
+    <div class="note" id="summary"></div>
+    <div class="note">Box 1 starts on the root on the low E string. Play a box slowly with the metronome until it is clean both ways, say the degrees aloud, then mark it mastered. Own all five in one key, then join them up on the whole neck.</div>
   </div>
 </div>
 <script>
 const $=id=>document.getElementById(id);
-// NOTES · OPEN_SEMI · OPEN_MIDI · STR_NAMES come from theory.js · ac()/tone() from audio.js
-// Stats · DOMAINS come from stats.js
+// OPEN_SEMI · OPEN_MIDI · STR_NAMES come from theory.js · SCALES, scaleBoxes() etc. from scale-shapes.js
+// tone()/stopTones() from audio.js · Stats from stats.js
 const TOOL='scale-trainer';
 const MAXF=15, NUT=46, FW=50, SG=32, TOP=28; // fretboard geometry for this view (px)
-const SCALES={
-  major:{ints:[0,2,4,5,7,9,11],deg:{0:'1',2:'2',4:'3',5:'4',7:'5',9:'6',11:'7'}},
-  minor:{ints:[0,2,3,5,7,8,10],deg:{0:'1',2:'2',3:'♭3',5:'4',7:'5',8:'♭6',10:'♭7'}},
-  majPent:{ints:[0,2,4,7,9],deg:{0:'1',2:'2',4:'3',7:'5',9:'6'}},
-  minPent:{ints:[0,3,5,7,10],deg:{0:'1',3:'♭3',5:'4',7:'5',10:'♭7'}},
-  blues:{ints:[0,3,5,6,7,10],deg:{0:'1',3:'♭3',5:'4',6:'♭5',7:'5',10:'♭7'}},
-};
-let scale=Stats.getPref(TOOL,'scale','minPent');
-let rootPC=Stats.getPref(TOOL,'root',9);
-let view='all', labels='deg', posIdx=0, positions=[], compare=false;
-let drillStreak=0;
-// pentatonic ⇄ full-scale comparison: which 2 diatonic notes get dropped to make the pentatonic
-const FAMILY={major:'major',majPent:'major',minor:'minor',minPent:'minor',blues:'minor'};
-function compareSet(){const full=FAMILY[scale];if(!full)return null;const pent=new Set(SCALES[full==='major'?'majPent':'minPent'].ints);const removed=new Set(SCALES[full].ints.filter(iv=>!pent.has(iv)));return{full,pent,removed};}
+const pref=(k,fallback)=>Stats.getPref(TOOL,k,fallback);
+const save=(k,v)=>Stats.setPref(TOOL,k,v);
 
-// root dropdown — pre-select from persisted pref
-NOTES.forEach((n,i)=>{const o=document.createElement('option');o.value=i;o.textContent=n;if(i===rootPC)o.selected=true;$('root').appendChild(o);});
-// scale select — pre-select from persisted pref
-$('scale').value=scale;
+let scale=pref('scale','minPent'), rootPC=pref('root',9);
+let view=pref('view','all'), labels=pref('labels','deg'), mode=pref('mode','explore');
+let showRel=pref('showRel',true), compare=false;
+let arp=null, arpSize=pref('arpSize',3);      // arp = index into the key's seven chords, null = off
+let boxes=[], boxStart=pref('boxStart',5);    // the current box is remembered by its low-E fret
+let playing=null, playTimers=[];              // 's,f' key of the note sounding now
+let target=null, drillStreak=0;               // degree drill: {s,f,rel,answered}
+let hunt=null;                                // roots drill: {goal,left:Set,found:[],total,misses,miss}
 
-function ints(){return SCALES[scale].ints;}
-function inScale(pc){return ints().includes(((pc-rootPC)%12+12)%12);}
-function degOf(pc){return SCALES[scale].deg[((pc-rootPC)%12+12)%12];}
+const id=c=>c.s+','+c.f;
+const box=()=>boxes.find(b=>b.start===boxStart);
+const pcAtFret=(s,f)=>(OPEN_SEMI[s]+f)%12;
+const nameOf=pc=>spell(pc,scale,rootPC);
+const relOf=pc=>mod12(pc-rootPC);
+const family=()=>SCALES[scale].family;
+const degName=rel=>SCALES[scale].deg[rel]||SCALES[family()].deg[rel]||'';
+const keyName=(s=scale,r=rootPC)=>spell(r,s,r)+' '+SCALES[s].name;
+const chord=()=>mode==='explore'&&arp!==null?diatonicChords(scale,rootPC,arpSize)[arp]:null;
+const chordName=c=>nameOf(c.root)+c.suffix;
+// the same box with every note of the key in it: arpeggios and dropped notes come from here
+const fullBox=()=>scaleBoxes(family(),rootPC).find(b=>b.start===boxStart);
 
-// positions: anchor a window at each scale-tone fret on the low E string (string 0), frets 0..11.
-// (Stop before fret 12 — it's the octave of the open string, so it would duplicate the fret-0 shape:
-//  this gives the canonical 5 pentatonic boxes / 7 full-scale positions instead of an extra repeat.)
-function computePositions(){
-  const starts=[];
-  for(let f=0;f<12;f++){ if(inScale((OPEN_SEMI[0]+f)%12)) starts.push(f); }
-  // each position window = [start, start+ (scale.length<=5?3:4)]
-  const span = ints().length<=5?3:4;
-  positions = starts.map((s,i)=>({i,start:s,end:Math.min(s+span,MAXF)}));
-  if(posIdx>=positions.length) posIdx=0;
+function loadBoxes(){
+  boxes=scaleBoxes(scale,rootPC);
+  if(!box()) boxStart=boxes.find(b=>b.number===1).start;
 }
 
-function masteryKey(p){return `${scale}_${rootPC}_${p.start}`;}
-function reviewKey(p){return `${scale}:${rootPC}:${p.start}`;}  // Stats.review key — scoped to scale+root+pos
+// every fret on the neck, or only those in the current box
+function scaleCells(){
+  if(view==='box') return box().cells;
+  return neck().filter(c=>SCALES[scale].ints.includes(c.rel));
+}
+function neck(){
+  const out=[];
+  for(let s=0;s<6;s++)for(let f=0;f<=MAXF;f++)out.push({s,f,midi:OPEN_MIDI[s]+f,rel:relOf(pcAtFret(s,f))});
+  return out;
+}
+
+/* ---- mastery ---- */
+function masteryKey(b){return `${scale}_${rootPC}_${b.start}`;}
+function reviewKey(b){return `${scale}:${rootPC}:${b.start}`;}
 function getMastery(){try{return JSON.parse(localStorage.getItem('scaleMastery')||'{}');}catch(e){return{};}}
 function setMastery(m){localStorage.setItem('scaleMastery',JSON.stringify(m));}
 
-/* ---- rosette ----
-   3 concentric rings, outermost→innermost = ring1 (mastered), ring2 (drill evidence), ring3 (confirmed).
-   Each ring gets amber stroke when its criterion is met; var(--line) when not.
-   Radii: outer 8, mid 5.5, inner 3 px — drawn in 18×18 viewBox. */
-function makeRosette(ring1,ring2,ring3){
-  const amber='hsl(var(--brand))';const quiet='var(--line)';
-  const TITLES=['Ring 1: position marked mastered','Ring 2: degree drill ≥10 answers at ≥80% accuracy (30 days)','Ring 3: next-day confirmation completed'];
-  return `<svg class="rosette" viewBox="0 0 18 18" aria-hidden="true"><title>${TITLES.filter((_,i)=>[ring1,ring2,ring3][i]).join(' · ')||'Mastery rosette'}</title>`+
-    `<circle cx="9" cy="9" r="8" fill="none" stroke="${ring1?amber:quiet}" stroke-width="1.5"/>`+
-    `<circle cx="9" cy="9" r="5.5" fill="none" stroke="${ring2?amber:quiet}" stroke-width="1.5"/>`+
-    `<circle cx="9" cy="9" r="3" fill="none" stroke="${ring3?amber:quiet}" stroke-width="1.5"/>`+
-    `</svg>`;
+// rosette: outer ring = marked mastered, middle = degree drill evidence, inner = next-day confirmation
+function makeRosette(rings){
+  const titles=['marked mastered','degree drill: 10+ answers at 80% or better in 30 days','next-day confirmation done'];
+  const earned=titles.filter((_,i)=>rings[i]).join(' · ')||'not mastered yet';
+  return `<svg class="rosette" viewBox="0 0 18 18" role="img" aria-label="${earned}"><title>${earned}</title>`+
+    [8,5.5,3].map((r,i)=>`<circle cx="9" cy="9" r="${r}" fill="none" stroke="${rings[i]?'hsl(var(--brand))':'hsl(var(--muted-foreground)/.45)'}" stroke-width="1.5"/>`).join('')+`</svg>`;
 }
+function drillEvidence(){
+  let answered=0, correct=0;
+  Object.entries(Stats.byKey(TOOL,30)).forEach(([k,v])=>{if(k.split(':')[0]===scale){answered+=v.a;correct+=v.c;}});
+  return answered>=10&&correct/answered>=0.8;
+}
+function confirmed(b){return Stats.confirmations(30).some(c=>c.tool===TOOL&&c.key===reviewKey(b));}
 
-/* Compute ring2: does the current scale (any root) have >=10 drill answers at >=80% in 30 days?
-   Stats.byKey keys for scale-trainer are 'scaleId:degree' (e.g. 'minPent:♭3').
-   We aggregate all degrees for the CURRENT scale only. */
-function computeRing2(){
-  const bk=Stats.byKey(TOOL,30);
-  let tot=0,cor=0;
-  for(const k in bk){
-    const parts=k.split(':');
-    // key format is scaleId:degree (theory.js sets deg which can contain ':' only for
-    // harmonic cases but in practice is a short label — safe to use startsWith)
-    if(parts[0]===scale){tot+=bk[k].a;cor+=bk[k].c;}
-  }
-  return tot>=10&&(tot===0||cor/tot>=0.8);
+/* ---- next-day confirmation: 8 answers at 75% or better in one sitting ---- */
+let confirming=null; // {start,answered,correct}
+function startConfirmation(b){
+  boxStart=b.start; view='box';
+  confirming={start:b.start,answered:0,correct:0};
+  setMode('drill');
 }
-
-/* Compute ring3 for a position: does Stats.confirmations() include an entry for
-   TOOL + reviewKey(p) within the last 30 days? */
-function computeRing3(p){
-  const rk=reviewKey(p);
-  return Stats.confirmations(30).some(c=>c.tool===TOOL&&c.key===rk);
+function recordConfirmation(ok){
+  if(!confirming) return;
+  confirming.answered++; if(ok) confirming.correct++;
+  if(confirming.answered<8) return;
+  const b=boxes.find(x=>x.start===confirming.start);
+  Stats.review.complete(TOOL,reviewKey(b),confirming.correct/confirming.answered>=0.75);
+  confirming=null;
+  renderPatterns();
 }
-
-/* ---- confirmation session tracker ----
-   When the user starts a confirmation drill for a position, we track answers in-session.
-   8 answers at >=75% that session → complete the review. */
-let confirmSession={active:false,posStart:null,answered:0,correct:0};
-function startConfirmSession(p){
-  confirmSession={active:true,posStart:p.start,answered:0,correct:0};
-  // Switch to drill mode and set the position view
-  posIdx=positions.findIndex(x=>x.start===p.start);
-  if(posIdx<0)posIdx=0;
-  view='pos';syncView();
-  renderPatterns();draw();
-  setDmode('drill');
-  // Show subtle progress note in drill area
-  renderConfirmProgress();
-}
-function confirmSessionRecord(ok){
-  if(!confirmSession.active)return;
-  confirmSession.answered++;
-  if(ok)confirmSession.correct++;
-  const need=8,thresh=0.75;
-  if(confirmSession.answered>=need){
-    const pass=confirmSession.correct/confirmSession.answered>=thresh;
-    const p=positions.find(x=>x.start===confirmSession.posStart);
-    if(p){
-      Stats.review.complete(TOOL,reviewKey(p),pass);
-    }
-    confirmSession={active:false,posStart:null,answered:0,correct:0};
-    renderPatterns();renderConfirmBanners();
-  }
-  renderConfirmProgress();
-}
-function renderConfirmProgress(){
-  const el=$('drillStats');if(!el)return;
-  if(!confirmSession.active){renderDrillStats();return;}
-  const need=8,done=confirmSession.answered,cor=confirmSession.correct;
-  const pct=done?Math.round(100*cor/done):0;
-  el.innerHTML=`<span style="color:var(--accent)">Confirmation drill: ${done}/${need} answers · ${pct}% correct (need ≥8 answers at ≥75% to confirm)</span>`;
-}
-
-/* ---- confirmation banners ---- */
 function renderConfirmBanners(){
-  const wrap=$('confirmBanners'); if(!wrap)return;
-  // Find all due review items for the current scale (any root, any position)
-  // Due items with key matching 'scale:*:*' for current scale and current rootPC
-  const prefix=`${scale}:${rootPC}:`;
-  const due=Stats.review.due().filter(it=>it.tool===TOOL&&it.key.startsWith(prefix));
-  if(!due.length){wrap.innerHTML='';return;}
-  wrap.innerHTML=due.map(it=>{
-    // Extract position start from key 'scale:rootPC:posStart'
-    const parts=it.key.split(':');
-    const posStart=parseInt(parts[2],10);
-    const posN=(positions.findIndex(p=>p.start===posStart)+1)||'?';
-    return `<div class="confirm-banner">`+
-      `<span>Confirm position ${posN} today — degree drill awaits to lock in your memory across sleep.</span>`+
-      `<button data-posstart="${posStart}">Start confirmation drill</button>`+
-      `</div>`;
-  }).join('');
-  wrap.querySelectorAll('button[data-posstart]').forEach(btn=>{
-    btn.onclick=()=>{
-      const ps=parseInt(btn.dataset.posstart,10);
-      const p=positions.find(x=>x.start===ps);
-      if(p)startConfirmSession(p);
-    };
-  });
+  const due=Stats.review.due().filter(it=>it.tool===TOOL).map(it=>boxes.find(b=>reviewKey(b)===it.key)).filter(Boolean);
+  $('confirmBanners').innerHTML=due.map(b=>`<div class="confirm-banner"><span>Box ${b.number} is ready for its next-day check.</span><button data-start="${b.start}">Start the check</button></div>`).join('');
+  $('confirmBanners').querySelectorAll('button').forEach(btn=>{btn.onclick=()=>startConfirmation(boxes.find(b=>b.start===+btn.dataset.start));});
 }
 
-function draw(active,hideLabels){
-  const svg=$('board'); svg.innerHTML=''; const ns='http://www.w3.org/2000/svg';
-  const boardW=NUT+FW*MAXF;
-  const bg=document.createElementNS(ns,'rect');
-  bg.setAttribute('x',NUT);bg.setAttribute('y',TOP-8);bg.setAttribute('width',FW*MAXF);bg.setAttribute('height',SG*5+16);bg.setAttribute('fill','#241a10');bg.setAttribute('rx',4);svg.appendChild(bg);
-  [3,5,7,9].forEach(f=>{const c=document.createElementNS(ns,'circle');c.setAttribute('cx',NUT+FW*(f-0.5));c.setAttribute('cy',TOP+SG*2.5);c.setAttribute('r',5);c.setAttribute('fill','#3c3020');svg.appendChild(c);});
-  [12].forEach(f=>[1.5,3.5].forEach(s=>{const c=document.createElementNS(ns,'circle');c.setAttribute('cx',NUT+FW*(f-0.5));c.setAttribute('cy',TOP+SG*s);c.setAttribute('r',5);c.setAttribute('fill','#3c3020');svg.appendChild(c);}));
-  for(let f=0;f<=MAXF;f++){const x=NUT+FW*f;const l=document.createElementNS(ns,'line');l.setAttribute('x1',x);l.setAttribute('x2',x);l.setAttribute('y1',TOP-8);l.setAttribute('y2',TOP+SG*5+8);l.setAttribute('stroke',f===0?'#cfd3da':'#5a5043');l.setAttribute('stroke-width',f===0?5:2);svg.appendChild(l);
-    if(f>0){const t=document.createElementNS(ns,'text');t.setAttribute('x',x-FW/2);t.setAttribute('y',TOP+SG*5+24);t.setAttribute('fill','#6b7280');t.setAttribute('font-size','11');t.setAttribute('text-anchor','middle');t.textContent=f;svg.appendChild(t);}}
-  for(let s=0;s<6;s++){const y=TOP+SG*(5-s);const l=document.createElementNS(ns,'line');l.setAttribute('x1',NUT);l.setAttribute('x2',boardW);l.setAttribute('y1',y);l.setAttribute('y2',y);l.setAttribute('stroke','#9aa0aa');l.setAttribute('stroke-width',0.6+s*0.3);svg.appendChild(l);
-    const t=document.createElementNS(ns,'text');t.setAttribute('x',NUT-14);t.setAttribute('y',y+4);t.setAttribute('fill','#6b7280');t.setAttribute('font-size','11');t.setAttribute('text-anchor','end');t.textContent=STR_NAMES[s];svg.appendChild(t);}
+/* ---- fretboard ---- */
+function svg(tag,attrs,parent){
+  const e=document.createElementNS('http://www.w3.org/2000/svg',tag);
+  for(const k in attrs) e.setAttribute(k,attrs[k]);
+  if(parent) parent.appendChild(e);
+  return e;
+}
+const fretX=f=>f===0?NUT-20:NUT+FW*(f-0.5);
+const stringY=s=>TOP+SG*(5-s);
 
-  const pos=positions[posIdx];
-  const cmp = compare ? compareSet() : null;
-  const fullDeg = cmp ? SCALES[cmp.full].deg : null;
-  for(let s=0;s<6;s++){
-    for(let f=0;f<=MAXF;f++){
-      const pc=(OPEN_SEMI[s]+f)%12, rel=((pc-rootPC)%12+12)%12;
-      let kind;
-      if(cmp){ kind = cmp.pent.has(rel)?'core':(cmp.removed.has(rel)?'drop':null); if(!kind) continue; }
-      else { if(!inScale(pc)) continue; kind='core'; }
-      if(view==='pos' && pos && (f<pos.start||f>pos.end)) continue;
-      const isRoot=rel===0;
-      const x=f===0?NUT-20:NUT+FW*(f-0.5), y=TOP+SG*(5-s);
-      const c=document.createElementNS(ns,'circle');c.setAttribute('cx',x);c.setAttribute('cy',y);
-      if(kind==='drop'){
-        c.setAttribute('r',10);c.setAttribute('fill','#241a10');c.setAttribute('stroke','var(--accent)');c.setAttribute('stroke-width',1.8);c.setAttribute('stroke-dasharray','3 3');svg.appendChild(c);
-        const t=document.createElementNS(ns,'text');t.setAttribute('x',x);t.setAttribute('y',y+4);t.setAttribute('fill','var(--accent)');t.setAttribute('font-size','11');t.setAttribute('font-weight','700');t.setAttribute('text-anchor','middle');t.textContent=fullDeg[rel];svg.appendChild(t);
-      } else {
-        const on=active&&active.has(s+','+f);
-        c.setAttribute('r',on?14:(isRoot?12:11));c.setAttribute('fill',isRoot?'var(--root)':'var(--accent2)');c.setAttribute('stroke',on?'#fff':'#0f1115');c.setAttribute('stroke-width',on?3:2);svg.appendChild(c);
-        if(labels!=='none'&&!hideLabels){const t=document.createElementNS(ns,'text');t.setAttribute('x',x);t.setAttribute('y',y+4);t.setAttribute('fill',isRoot?'#fff':'#06140b');t.setAttribute('font-size','11');t.setAttribute('font-weight','700');t.setAttribute('text-anchor','middle');t.textContent=labels==='deg'?(cmp?fullDeg[rel]:degOf(pc)):NOTES[pc];svg.appendChild(t);}
-      }
-    }
+function drawNeck(board){
+  const right=NUT+FW*MAXF, mid=TOP+SG*2.5;
+  board.setAttribute('viewBox',`0 0 ${right+8} ${TOP+SG*5+34}`);
+  svg('rect',{x:NUT,y:TOP-14,width:FW*MAXF,height:SG*5+28,fill:'var(--wood)',rx:4},board);
+  [3,5,7,9,15].forEach(f=>svg('circle',{cx:fretX(f),cy:mid,r:5,fill:'#4a3c29'},board));
+  [mid-SG,mid+SG].forEach(cy=>svg('circle',{cx:fretX(12),cy,r:5,fill:'#4a3c29'},board));
+  for(let f=0;f<=MAXF;f++){
+    const x=NUT+FW*f;
+    svg('line',{x1:x,x2:x,y1:TOP-14,y2:TOP+SG*5+14,stroke:f?'#5a5043':'#cfd3da','stroke-width':f?2:5},board);
+    if(f) svg('text',{x:fretX(f),y:TOP+SG*5+30,class:'num'},board).textContent=f;
   }
-  $('posnote').textContent = view==='pos'&&pos?`Position ${posIdx+1}: frets ${pos.start}–${pos.end}`:'';
-  $('dropLeg').style.display = cmp?'inline-flex':'none';
-  if(cmp){ $('cmpNote').style.display='block'; $('cmpNote').innerHTML = cmp.full==='major'
-    ? 'Major pentatonic = the major scale with the <b>4</b> and <b>7</b> taken out (the dashed notes) — the two tones that clash most over a major chord.'
-    : 'Minor pentatonic = the natural minor scale with the <b>2</b> and <b>♭6</b> taken out (the dashed notes) — the two tones that add the most tension.'; }
-  else { $('cmpNote').style.display='none'; }
-  // always-visible relative key info in legend
-  let relTxt='';
-  if(scale==='minor'||scale==='minPent'||scale==='blues') relTxt=`Relative major: ${NOTES[(rootPC+3)%12]}`;
-  else if(scale==='major'||scale==='majPent') relTxt=`Relative minor: ${NOTES[(rootPC+9)%12]}`;
-  $('relInfo').textContent=relTxt;
+  STR_NAMES.forEach((n,s)=>{
+    svg('line',{x1:NUT,x2:right,y1:stringY(s),y2:stringY(s),stroke:'#9aa0aa','stroke-width':2.1-s*0.3},board);
+    svg('text',{x:8,y:stringY(s)+4,class:'num'},board).textContent=n;
+  });
+}
+function drawDot(board,c,{cls='',label='',ring=false}){
+  const g=svg('g',{class:'dot '+cls+(playing===id(c)?' on':'')},board);
+  const x=fretX(c.f), y=stringY(c.s);
+  if(ring) svg('circle',{cx:x,cy:y,r:14.5,class:'relring'},g);
+  svg('circle',{cx:x,cy:y,r:playing===id(c)?13.5:/quiet/.test(cls)?7:11.5,class:'body'},g);
+  if(label) svg('text',{x,y:y+4},g).textContent=label;
 }
 
-function renderPatterns(){
-  const wrap=$('patterns'); wrap.innerHTML=''; const m=getMastery();
-  const ring2=computeRing2(); // same for all positions: drill coverage is per-scale
-  positions.forEach((p,i)=>{
-    const r1=!!m[masteryKey(p)];
-    const r3=computeRing3(p);
-    const el=document.createElement('div');
-    el.className='pat'+(i===posIdx&&view==='pos'?' active':'')+(r1?' mastered':'');
-    el.innerHTML=makeRosette(r1,ring2,r3)+` Pos ${i+1} <span style="color:var(--muted)">fr ${p.start}</span>`;
-    el.onclick=()=>{posIdx=i;view='pos';syncView();draw();renderPatterns();};
-    wrap.appendChild(el);
+function draw(){
+  const board=$('board'); board.innerHTML='';
+  drawNeck(board);
+  if(view==='box'){
+    const b=box(), left=b.min===0?NUT-36:NUT+FW*(b.min-1)+2;
+    svg('rect',{x:left,y:TOP-17,width:NUT+FW*b.max-left-2,height:SG*5+34,rx:12,class:'zone'},board);
+  }
+  if(mode==='roots') drawHunt(board); else drawScale(board);
+  neck().forEach(c=>{
+    svg('rect',{x:c.f===0?NUT-36:NUT+FW*(c.f-1),y:stringY(c.s)-SG/2,width:c.f===0?34:FW,height:SG,class:'hit'},board).onclick=()=>tapFret(c);
   });
-  const total=positions.length, done=positions.filter(p=>m[masteryKey(p)]).length;
-  let rel='';
-  if(scale==='minor'||scale==='minPent')rel=` &nbsp;·&nbsp; relative major: <b>${NOTES[(rootPC+3)%12]}</b> (same notes, different home)`;
-  else if(scale==='major'||scale==='majPent')rel=` &nbsp;·&nbsp; relative minor: <b>${NOTES[(rootPC+9)%12]}</b> (same notes, different home)`;
-  $('summary').innerHTML=`<b>${NOTES[rootPC]} ${scaleName()}</b>: ${done}/${total} positions mastered.${rel}`;
-  const cur=positions[posIdx];
-  $('masterBtn').classList.toggle('on', cur && !!m[masteryKey(cur)]);
-  const _mStar=`<svg class="li" viewBox="0 0 24 24" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" fill="currentColor"></polygon></svg>`;
-  $('masterBtn').innerHTML = cur && m[masteryKey(cur)] ? `${_mStar} Mastered (click to unmark)` : `${_mStar} Mark this pattern mastered`;
+}
+
+function drawScale(board){
+  const ch=chord(), relRoot=relativeOffset(scale), ints=SCALES[scale].ints, full=SCALES[family()].ints;
+  const quiz=mode==='drill'&&target&&!target.answered;
+  const here=view==='box'?new Set([...box().cells,...fullBox().cells].map(id)):null;
+  const pentatonic=scale===PENT_OF[family()];
+  neck().forEach(c=>{
+    const pc=pcAtFret(c.s,c.f), inScale=ints.includes(c.rel);
+    const tone=ch&&ch.tones[pc], dropped=mode==='explore'&&compare&&pentatonic&&full.includes(c.rel);
+    if(!inScale&&!tone&&!dropped) return;
+    const isRoot=c.rel===0, isRel=c.rel===relRoot&&inScale, cls=[];
+    if(isRoot) cls.push('root');
+    if(!inScale) cls.push('outside');
+    if(tone){cls.push('chordtone'); if(tone==='R')cls.push('chordroot');}
+    else if(ch) cls.push('quiet');
+    if(quiz&&id(target)===id(c)) cls.push('target','on');
+    const elsewhere=here&&!here.has(id(c));
+    if(elsewhere) cls.push('elsewhere');
+    let label='';
+    if(!quiz&&!elsewhere&&!(ch&&!tone)){
+      if(labels==='note') label=nameOf(pc);
+      else if(labels==='deg') label=ch?tone:degName(c.rel);
+      else if(labels==='root'&&(isRoot||(isRel&&showRel))) label=nameOf(pc);
+    }
+    drawDot(board,c,{cls:cls.join(' '),label,ring:showRel&&!quiz&&isRel});
+  });
+}
+
+function drawHunt(board){
+  hunt.found.forEach(c=>drawDot(board,c,{cls:c.goal==='home'?'root':'',label:nameOf(pcAtFret(c.s,c.f)),ring:c.goal==='relative'}));
+  if(hunt.miss) drawDot(board,hunt.miss,{cls:'miss',label:nameOf(pcAtFret(hunt.miss.s,hunt.miss.f))});
+}
+
+function tapFret(c){
+  if(mode==='drill') return;
+  stopPlayback();
+  tone(c.midi,0,1,0.3);
+  if(mode==='roots') huntTap(c);
+}
+
+/* ---- everything around the fretboard ---- */
+function seg(el,value){$(el).querySelectorAll('button').forEach(b=>{const on=b.dataset.v===String(value);b.classList.toggle('sel',on);b.setAttribute('aria-pressed',on);});}
+
+function renderControls(){
+  $('scale').value=scale; $('root').value=rootPC;
+  seg('view',view); seg('labels',labels); seg('mode',mode); seg('arpSize',arpSize);
+  // major always on the left, so switching home moves the highlight and nothing else
+  const rel=relativeOf(scale,rootPC), pair=[{scale,root:rootPC},rel].sort(a=>SCALES[a.scale].family==='major'?-1:1);
+  $('home').innerHTML='';
+  pair.forEach(k=>{
+    const b=document.createElement('button'), on=k.scale===scale;
+    b.textContent=spell(k.root,k.scale,k.root)+' '+SCALES[k.scale].family;
+    b.className=on?'sel':''; b.setAttribute('aria-pressed',on);
+    b.title=on?'This is home now':'Same notes and same box, with this as home (R)';
+    if(!on) b.onclick=switchHome;
+    $('home').appendChild(b);
+  });
+  $('play').textContent=playTimers.length?'■ Stop':'▶ Hear it';
+  $('arpRow').hidden=$('exploreInfo').hidden=mode!=='explore';
+  $('drillRow').hidden=mode==='explore';
+
+  $('chords').innerHTML='';
+  const chords=diatonicChords(scale,rootPC,arpSize);
+  [null,...chords.keys()].forEach(i=>{
+    const b=document.createElement('button');
+    b.className='chord'+(arp===i?' sel':''); b.setAttribute('aria-pressed',arp===i);
+    b.innerHTML=i===null?'Off<small>scale</small>':`${chordName(chords[i])}<small>${chords[i].numeral}</small>`;
+    b.onclick=()=>{arp=i;stopPlayback();render();};
+    $('chords').appendChild(b);
+  });
+}
+
+function renderInfo(){
+  const b=box(), rel=relativeOf(scale,rootPC), relName=spell(rel.root,rel.scale,rel.root), relFamily=SCALES[rel.scale].family;
+  const ch=chord(), pentatonic=scale===PENT_OF[family()];
+  $('stepper').hidden=view!=='box';
+  $('boxName').textContent=`Box ${b.number}`;
+  $('boxFrets').textContent=`${keyName()} · ${b.min===0?'open':'frets '+b.min}–${b.max}`;
+
+  const dot=(style,text)=>`<span><span class="swatch" style="${style}"></span>${text}</span>`;
+  $('legend').innerHTML=[
+    dot(ch&&ch.tones[rootPC]?'background:var(--accent);border:3px solid var(--root)':'background:var(--root)',`${nameOf(rootPC)}, the ${family()} root`),
+    showRel?dot('background:var(--accent2);box-shadow:0 0 0 2px var(--panel),0 0 0 4px var(--root)',`${relName}, the relative ${relFamily} root`):'',
+    dot('background:var(--accent2)','scale tone'),
+    ch?dot('background:var(--accent)',`${chordName(ch)} chord tone`):'',
+    (compare&&pentatonic)||(ch&&Object.keys(ch.tones).some(pc=>!SCALES[scale].ints.includes(relOf(+pc))))?dot('border:2px dashed var(--accent)',`in the key, not in the ${SCALES[scale].name}`):'',
+  ].join('');
+  const twin=scaleBoxes(rel.scale,rel.root).find(x=>x.start===boxStart);
+  $('relNote').innerHTML=`<b>${keyName()}</b> and <b>${keyName(rel.scale,rel.root)}</b> are the same notes. With ${nameOf(rootPC)} as home, ${relName} is the <b>${degName(relativeOffset(scale))}</b>.`+
+    (view==='box'?` Box ${b.number} here is box ${twin.number} in ${relName} ${relFamily}.`:'');
+  $('arpNote').hidden=!ch;
+  if(ch) $('arpNote').innerHTML=`<b>${chordName(ch)}</b> (${ch.numeral}): `+Object.entries(ch.tones).sort((x,y)=>mod12(x[0]-ch.root)-mod12(y[0]-ch.root)).map(([pc,t])=>`${nameOf(+pc)} <b>${t}</b>`).join(' · ')+'. Labels count from the chord root, <b>R</b>.';
+  $('showRel').checked=showRel;
+  $('showRelText').textContent=`Ring the relative ${relFamily} root (${relName})`;
+  $('compareLabel').hidden=!pentatonic;
+  $('compare').checked=compare;
+  $('cmpNote').hidden=!(compare&&pentatonic);
+  $('cmpNote').innerHTML=family()==='major'
+    ?'Major pentatonic is the major scale without the <b>4</b> and <b>7</b>, the two that clash most over a major chord.'
+    :'Minor pentatonic is the natural minor scale without the <b>2</b> and <b>♭6</b>, the two that add the most tension.';
+}
+
+function miniBox(b){
+  // while hunting for roots the thumbnails must not give them away
+  const hideRoots=mode==='roots', relRoot=relativeOffset(scale), w=22, h=13, first=b.min, cols=Math.max(5,b.max-b.min+1);
+  const x=f=>8+w*(f-first+0.5), y=s=>12+h*(5-s);
+  let out=`<svg class="mini" viewBox="0 0 ${16+w*cols} ${24+h*5}" aria-hidden="true">`;
+  for(let i=0;i<=cols;i++) out+=`<line x1="${8+w*i}" x2="${8+w*i}" y1="12" y2="${12+h*5}" stroke="#5a5043"/>`;
+  for(let s=0;s<6;s++) out+=`<line x1="8" x2="${8+w*cols}" y1="${y(s)}" y2="${y(s)}" stroke="#7d776c" stroke-width=".8"/>`;
+  b.cells.forEach(c=>{
+    if(showRel&&!hideRoots&&c.rel===relRoot) out+=`<circle cx="${x(c.f)}" cy="${y(c.s)}" r="6.2" fill="none" stroke="var(--root)" stroke-width="1.3"/>`;
+    out+=`<circle cx="${x(c.f)}" cy="${y(c.s)}" r="4.3" fill="${c.rel===0&&!hideRoots?'var(--root)':'var(--accent2)'}"/>`;
+  });
+  return out+'</svg>';
+}
+function renderPatterns(){
+  const m=getMastery(), evidence=drillEvidence(), cur=box();
+  $('patterns').innerHTML='';
+  boxes.forEach(b=>{
+    const el=document.createElement('button');
+    el.className='pat'+(b===cur&&view==='box'?' active':'');
+    el.innerHTML=miniBox(b)+`<div class="cap">${makeRosette([!!m[masteryKey(b)],evidence,confirmed(b)])} Box ${b.number}<span>${b.min}–${b.max}</span></div>`;
+    el.onclick=()=>goToBox(b.start);
+    $('patterns').appendChild(el);
+  });
+  $('summary').innerHTML=`<b>${keyName()}</b>: ${boxes.filter(b=>m[masteryKey(b)]).length} of 5 boxes mastered.`;
+  const done=!!m[masteryKey(cur)];
+  $('masterBtn').classList.toggle('on',done);
+  $('masterBtn').textContent=done?`✓ Box ${cur.number} mastered (click to undo)`:`Mark box ${cur.number} mastered`;
   renderConfirmBanners();
 }
-function scaleName(){return $('scale').selectedOptions[0].textContent;}
-function syncView(){document.querySelectorAll('#view button').forEach(b=>b.classList.toggle('sel',b.dataset.v===view));}
 
-// audio: play current scale tones ascending then descending (ac()/tone() from audio.js)
-let playTimers=[]; // pending highlight timeouts from the last run
+function render(){renderControls();renderInfo();renderPatterns();draw();}
+
+// after the key, box or view changes: rebuild the boxes and restart whichever drill is on
+function reset(){
+  stopPlayback(); loadBoxes();
+  save('scale',scale);save('root',rootPC);save('view',view);save('boxStart',boxStart);
+  if(confirming&&(view!=='box'||boxStart!==confirming.start)) confirming=null;
+  if(mode==='drill') pickTarget();
+  if(mode==='roots') startHunt('home');
+  render(); scrollToBox();
+  if(mode==='drill') renderDegreeDrill();
+  if(mode==='roots') renderHunt();
+}
+// narrow screens scroll the neck sideways: bring the current box to the middle
+function scrollToBox(){
+  if(view!=='box') return;
+  const wrap=$('board').parentElement, scaleX=$('board').clientWidth/$('board').viewBox.baseVal.width;
+  wrap.scrollLeft=fretX((box().min+box().max)/2)*scaleX-wrap.clientWidth/2;
+}
+function setMode(m){mode=m;save('mode',m);if(m!=='drill')confirming=null;reset();}
+function goToBox(start){boxStart=start;view='box';reset();}
+function stepBox(by){const i=boxes.indexOf(box());goToBox(boxes[(i+by+5)%5].start);}
+
+// same notes, same box, other home; the highlighted chord stays the same chord
+function switchHome(){
+  const root=arp===null?null:diatonicChords(scale,rootPC,3)[arp].root;
+  const rel=relativeOf(scale,rootPC); scale=rel.scale; rootPC=rel.root; confirming=null;
+  if(root!==null) arp=diatonicChords(scale,rootPC,3).findIndex(c=>c.root===root);
+  reset();
+}
+
+/* ---- playback: a box runs root → top → bottom → root, so the ear hears where home is ---- */
+function stopPlayback(){
+  if(!playTimers.length) return;
+  playTimers.forEach(clearTimeout); playTimers=[]; playing=null; stopTones();
+}
 function play(){
-  stopTones();
-  playTimers.forEach(clearTimeout); playTimers=[];
-  const a=ac();
-  const notes=[];
-  const pos=positions[posIdx];
-  for(let f=0;f<=MAXF;f++)for(let s=0;s<6;s++){const pc=(OPEN_SEMI[s]+f)%12;if(!inScale(pc))continue;if(view==='pos'&&pos&&(f<pos.start||f>pos.end))continue;notes.push({m:OPEN_MIDI[s]+f,s,f});}
-  notes.sort((a,b)=>a.m-b.m);
-  const uniq=[];const seen=new Set();notes.forEach(n=>{if(!seen.has(n.m)){seen.add(n.m);uniq.push(n);}});
-  const seq=view==='pos'?uniq.concat([...uniq].reverse().slice(1)):uniq;
-  let t=a.currentTime+0.05;const dt=0.26;
-  seq.forEach(n=>{tone(n.m,t-a.currentTime,dt*0.95,0.3);
-    const when=(t-a.currentTime)*1000;playTimers.push(setTimeout(()=>draw(new Set([n.s+','+n.f]),dmode==='drill'),when));t+=dt;});
-  playTimers.push(setTimeout(()=>{if(dmode==='explore')draw(null,dmode==='drill');},(t-a.currentTime)*1000+50));
+  if(playTimers.length){stopPlayback();render();return;}
+  const ch=chord(), pcs=ch?Object.keys(ch.tones).map(Number):SCALES[scale].ints.map(iv=>mod12(rootPC+iv));
+  const tonic=ch?ch.root:rootPC, pcOf=c=>c.midi%12;
+  const pool=(view==='box'?(ch?fullBox():box()).cells:neck()).filter(c=>pcs.includes(pcOf(c))).sort((a,b)=>a.midi-b.midi||a.f-b.f);
+  const run=pool.filter((c,i)=>!i||c.midi!==pool[i-1].midi);
+  const lo=run.findIndex(c=>pcOf(c)===tonic), hi=run.findLastIndex(c=>pcOf(c)===tonic);
+  const seq=view==='box'?[...run.slice(lo),...run.slice(0,-1).reverse(),...run.slice(1,lo+1)]:run.slice(lo,hi+1);
+  const dt=0.26;
+  seq.forEach((c,i)=>{
+    tone(c.midi,0.05+i*dt,dt*0.95,0.3);
+    playTimers.push(setTimeout(()=>{playing=id(c);draw();},50+i*dt*1000));
+  });
+  playTimers.push(setTimeout(()=>{stopPlayback();render();},50+seq.length*dt*1000));
+  renderControls();
 }
 
-// ---- degree drill ----
-let dmode='explore',drillTarget=null;
-function scaleDegLabels(){return ints().map(iv=>SCALES[scale].deg[iv]);}
-function pickDrill(){
-  const cells=[];for(let s=0;s<6;s++)for(let f=0;f<=MAXF;f++){const pc=(OPEN_SEMI[s]+f)%12;if(!inScale(pc))continue;if(view==='pos'&&positions[posIdx]&&(f<positions[posIdx].start||f>positions[posIdx].end))continue;cells.push({s,f,pc});}
-  if(!cells.length)return;drillTarget=cells[Math.floor(Math.random()*cells.length)];drillTarget.answered=false;
-  draw(new Set([drillTarget.s+','+drillTarget.f]),true);
-  $('drillQ').innerHTML='Name the degree of the <b style="color:var(--ink)">ringed</b> note.';
-  const wrap=$('drillChoices');wrap.innerHTML='';
-  scaleDegLabels().forEach(lbl=>{const b=document.createElement('div');b.className='pat';b.style.fontSize='15px';b.textContent=lbl;b.onclick=()=>answerDrill(lbl,b);wrap.appendChild(b);});
+/* ---- drill: name the degree ---- */
+function pickTarget(){
+  const cells=scaleCells().filter(c=>!target||id(c)!==id(target));
+  target={...cells[Math.floor(Math.random()*cells.length)],answered:false};
 }
-function answerDrill(lbl,el){
-  if(!drillTarget||drillTarget.answered)return;drillTarget.answered=true;
-  const correct=degOf(drillTarget.pc);const ok=lbl===correct;
-  if(ok) drillStreak++; else drillStreak=0;
-  Stats.record(TOOL,{correct:ok,key:scale+':'+correct,streak:drillStreak});
-  el.style.borderColor=ok?'var(--good)':'var(--bad)';
-  [...$('drillChoices').children].forEach(c=>{if(c.textContent===correct)c.style.borderColor='var(--good)';});
-  $('drillQ').innerHTML=ok?`✓ Yes, that's the <b style="color:var(--good)">${correct}</b> (${NOTES[drillTarget.pc]}).`:`✗ It's the <b style="color:var(--bad)">${correct}</b> (${NOTES[drillTarget.pc]}).`;
-  draw(new Set([drillTarget.s+','+drillTarget.f]),false);
-  tone(OPEN_MIDI[drillTarget.s]+drillTarget.f,0,1,0.3);
-  // Feed the confirmation session tracker if one is active
-  confirmSessionRecord(ok);
-  if(!confirmSession.active) renderDrillStats();
+function renderDegreeDrill(){
+  $('drillQ').textContent='Which degree is the bright note?';
+  $('drillNext').textContent='New note';
+  $('drillChoices').innerHTML='';
+  SCALES[scale].ints.forEach(iv=>{
+    const b=document.createElement('button'); b.className='choice'; b.textContent=degName(iv); b.dataset.rel=iv;
+    b.onclick=()=>answerDegree(iv);
+    $('drillChoices').appendChild(b);
+  });
+  renderDrillStats();
 }
-function renderDrillStats(){
-  const t=Stats.totals(TOOL,30);
-  if(!t.answered){$('drillStats').textContent='';return;}
-  const acc=t.answered?Math.round(100*t.correct/t.answered):0;
-  const weak=Stats.weakKeys(TOOL,{days:30,min:3,worst:3});
-  let weakHtml='';
-  if(weak.length){weakHtml=' &nbsp;·&nbsp; weak degrees: '+weak.map(w=>{const deg=w.key.split(':')[1]||w.key;return`<b>${deg}</b> ${Math.round(100*w.acc)}%`;}).join(', ');}
-  $('drillStats').innerHTML=`<span style="color:var(--muted)">Last 30 days: <span class="display-num">${t.answered}</span> answered, <span class="display-num">${acc}%</span> correct, best streak <span class="display-num">${t.bestStreak}</span>${weakHtml}</span>`;
+function answerDegree(rel){
+  if(target.answered) return;
+  target.answered=true;
+  const ok=rel===target.rel, right=degName(target.rel);
+  drillStreak=ok?drillStreak+1:0;
+  Stats.record(TOOL,{correct:ok,key:scale+':'+right,streak:drillStreak});
+  [...$('drillChoices').children].forEach(b=>{
+    if(+b.dataset.rel===target.rel) b.classList.add('right'); else if(+b.dataset.rel===rel) b.classList.add('wrong');
+  });
+  $('drillQ').innerHTML=`${ok?'✓ Yes, the':'✗ It’s the'} <b>${right}</b> (${nameOf(pcAtFret(target.s,target.f))}).`;
+  playing=id(target); draw(); playing=null;
+  tone(target.midi,0,1,0.3);
+  recordConfirmation(ok);
+  renderDrillStats();
 }
-function setDmode(d){dmode=d;Stats.setPref(TOOL,'mode',d);document.querySelectorAll('#dmode button').forEach(b=>b.classList.toggle('sel',b.dataset.d===d));$('drillRow').style.display=d==='drill'?'block':'none';if(d==='drill'){pickDrill();renderDrillStats();}else draw();}
 
-function syncCompare(){const show=scale==='majPent'||scale==='minPent';$('compareLabel').style.display=show?'flex':'none';if(!show){compare=false;$('compare').checked=false;}}
-function refresh(){syncCompare();computePositions();renderPatterns();renderConfirmBanners();if(dmode==='drill')pickDrill();else draw();}
-
-$('scale').onchange=e=>{scale=e.target.value;Stats.setPref(TOOL,'scale',scale);refresh();};
-$('root').onchange=e=>{rootPC=+e.target.value;Stats.setPref(TOOL,'root',rootPC);refresh();};
-document.querySelectorAll('#view button').forEach(b=>b.onclick=()=>{view=b.dataset.v;syncView();renderPatterns();if(dmode==='drill')pickDrill();else draw();});
-document.querySelectorAll('#labels button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#labels button').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');labels=b.dataset.l;draw();});
-$('compare').onchange=e=>{compare=e.target.checked;draw();};
-$('play').onclick=play;
-document.querySelectorAll('#dmode button').forEach(b=>b.onclick=()=>setDmode(b.dataset.d));
-$('drillNext').onclick=pickDrill;
-$('masterBtn').onclick=()=>{
-  const m=getMastery();const p=positions[posIdx];const k=masteryKey(p);
-  if(m[k]){delete m[k];}
-  else{
-    m[k]=Date.now();
-    // Enqueue a next-day confirmation — sleep-aware consolidation (pillar 3, law 3)
-    Stats.review.add(TOOL,reviewKey(p),{note:'confirm '+scaleName()+' position '+(posIdx+1)});
+/* ---- drill: find the roots, first home and then the relative key's ---- */
+function startHunt(goal){
+  const rel=goal==='home'?0:relativeOffset(scale), cells=scaleCells().filter(c=>c.rel===rel);
+  const kept=goal==='home'?null:hunt;
+  hunt={goal,left:new Set(cells.map(id)),total:cells.length,found:kept?kept.found:[],misses:kept?kept.misses:0,miss:null,message:''};
+}
+function goalName(){
+  const rel=relativeOf(scale,rootPC);
+  return hunt.goal==='home'?`${nameOf(rootPC)}, the ${family()} root`:`${nameOf(rel.root)}, the relative ${SCALES[rel.scale].family} root`;
+}
+function huntTap(c){
+  if(hunt.goal==='done'||hunt.found.some(x=>id(x)===id(c))) return;
+  const wanted=hunt.goal==='home'?0:relativeOffset(scale);
+  hunt.miss=null; hunt.message='';
+  if(hunt.left.delete(id(c))){
+    hunt.found.push({...c,goal:hunt.goal});
+    Stats.record(TOOL,{correct:true,key:'roots:'+hunt.goal});
+    if(!hunt.left.size){
+      if(hunt.goal==='home') startHunt('relative'); else hunt.goal='done';
+    }
+  }else if(c.rel===wanted){
+    hunt.message=`That is ${nameOf(pcAtFret(c.s,c.f))}, but outside this box.`;
+  }else{
+    hunt.miss=c; hunt.misses++;
+    const degree=degName(c.rel);
+    hunt.message=`That is ${nameOf(pcAtFret(c.s,c.f))}${degree?`, the ${degree}`:', not in this key'}.`;
+    Stats.record(TOOL,{correct:false,key:'roots:'+hunt.goal});
   }
-  setMastery(m);draw();renderPatterns();
-};
-$('resetMastery').onclick=()=>{const m=getMastery();const n=Object.keys(m).length;if(confirm(`Erase mastery for ALL scales and keys — ${n} position${n!==1?'s':''}.  This cannot be undone.`)){setMastery({});renderPatterns();draw();}};
+  draw(); renderHunt();
+}
+function renderHunt(){
+  const where=view==='box'?`in box ${box().number}`:'on the neck', done=hunt.goal==='done';
+  $('drillQ').innerHTML=done
+    ?`✓ Both roots found ${where}, ${hunt.misses?`with ${hunt.misses} miss${hunt.misses>1?'es':''}`:'no misses'}.`
+    :`Tap every <b>${goalName()}</b>, ${where}. ${hunt.total-hunt.left.size} of ${hunt.total} found. ${hunt.message}`;
+  $('drillChoices').innerHTML='';
+  $('drillNext').textContent=view==='box'?'Next box':'Start over';
+  renderDrillStats();
+}
 
-// restore persisted mode after initial render
-const _savedMode=Stats.getPref(TOOL,'mode','explore');
-refresh();
-if(_savedMode==='drill') setDmode('drill');
+function renderDrillStats(){
+  if(confirming){
+    $('drillStats').textContent=`Next-day check: ${confirming.answered} of 8 answered, ${confirming.correct} correct. You need 6.`;
+    return;
+  }
+  const mine=k=>k.startsWith('roots:')===(mode==='roots');
+  let answered=0, correct=0;
+  Object.entries(Stats.byKey(TOOL,30)).forEach(([k,v])=>{if(mine(k)){answered+=v.a;correct+=v.c;}});
+  const weak=mode==='drill'?Stats.weakKeys(TOOL,{min:3,worst:20}).filter(w=>mine(w.key)&&w.key.split(':')[0]===scale).slice(0,3):[];
+  $('drillStats').textContent=answered
+    ?`Last 30 days: ${answered} answered, ${Math.round(100*correct/answered)}% correct.`+(weak.length?` Weakest here: ${weak.map(w=>`${w.key.split(':')[1]} (${Math.round(100*w.acc)}%)`).join(', ')}.`:'')
+    :'';
+}
+
+/* ---- wiring ---- */
+SHARP_NAMES.forEach((n,i)=>$('root').add(new Option(n===FLAT_NAMES[i]?n:`${n} / ${FLAT_NAMES[i]}`,i)));
+$('scale').onchange=e=>{scale=e.target.value;confirming=null;reset();};
+$('root').onchange=e=>{
+  // keep the same box number when moving to another key
+  const n=box().number; rootPC=+e.target.value; confirming=null;
+  boxStart=scaleBoxes(scale,rootPC).find(b=>b.number===n).start; reset();
+};
+const wireSeg=(el,fn)=>$(el).querySelectorAll('button').forEach(b=>{b.onclick=()=>fn(b.dataset.v);});
+wireSeg('view',v=>{view=v;reset();});
+wireSeg('mode',setMode);
+wireSeg('labels',v=>{labels=v;save('labels',v);seg('labels',v);draw();});
+wireSeg('arpSize',v=>{arpSize=+v;save('arpSize',arpSize);stopPlayback();render();});
+$('showRel').onchange=e=>{showRel=e.target.checked;save('showRel',showRel);render();};
+$('compare').onchange=e=>{compare=e.target.checked;render();};
+$('play').onclick=play;
+$('prevBox').onclick=()=>stepBox(-1);
+$('nextBox').onclick=()=>stepBox(1);
+$('drillNext').onclick=()=>{if(mode==='roots'&&view==='box')stepBox(1);else reset();};
+$('masterBtn').onclick=()=>{
+  const m=getMastery(), b=box(), k=masteryKey(b);
+  if(m[k]) delete m[k];
+  else{m[k]=Date.now();Stats.review.add(TOOL,reviewKey(b),{note:`confirm ${keyName()} box ${b.number}`});}
+  setMastery(m); renderPatterns();
+};
+$('resetMastery').onclick=()=>{
+  const n=Object.keys(getMastery()).length;
+  if(confirm(`Erase mastery for every scale and key (${n} marked)? This cannot be undone.`)){setMastery({});renderPatterns();}
+};
+document.addEventListener('keydown',e=>{
+  if(e.metaKey||e.ctrlKey||e.altKey||e.target.closest('input,select,textarea,[contenteditable]')) return;
+  if(e.key==='r'||e.key==='R') switchHome();
+  else if(view==='box'&&(e.key==='ArrowLeft'||e.key==='ArrowRight')){e.preventDefault();stepBox(e.key==='ArrowRight'?1:-1);}
+});
+
+reset();
 Stats.activity(TOOL); // count the visit toward practice minutes
 </script>
 </body>
