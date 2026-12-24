@@ -95,7 +95,7 @@
 .seg button.sel,.seg button.on,.seg button[aria-pressed=true]{background:light-dark(var(--panel),color-mix(in srgb,var(--ink) 24%,var(--bg)));font-weight:560;box-shadow:0 0 0 1px light-dark(var(--line),transparent)}
 /* in the dark the mist and the chosen button come close, so the track goes darker */
 /* small print stays readable where a tree stands behind it */
-.field :is(p,small,.muted,.note){text-shadow:0 0 8px var(--bg),0 0 3px var(--bg)}
+.field :is(p,small,.muted,.note,.also){text-shadow:0 0 8px var(--bg),0 0 3px var(--bg)}
 .field .dock *,.field .btn *{text-shadow:none}
 .dark:not(.stage) .field .seg{background:color-mix(in srgb,var(--bg) 62%,transparent)}
 .dark:not(.stage) .field .dock .seg{background:color-mix(in srgb,currentColor 9%,transparent)}

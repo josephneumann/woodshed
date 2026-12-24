@@ -12,12 +12,19 @@
 <script src="stats.js"></script>
 <script src="sleeves.js"></script>
 <script src="header.js" defer></script>
+<script src="winter.js" defer></script>
 <style>
   /* the front door: today's practice, said over the shed */
   .home{justify-content:space-between;padding-bottom:0;--scene-dim:1}
-  .home::before{-webkit-mask-image:linear-gradient(#000 82%,transparent);mask-image:linear-gradient(#000 82%,transparent)}
+  .home::before,.lamplight{-webkit-mask-image:linear-gradient(#000 82%,transparent);mask-image:linear-gradient(#000 82%,transparent)}
   .stage .home{--scene-dim:0}
-  @media(max-width:700px){.home::before{bottom:210px}.dark:not(.stage) .home{--scene-dim:.6}}   /* on a phone the shed stands above the steps */
+  .stage :is(.lamplight,.snow){display:none}
+  /* the shed's lamp turned up, a picture the size of the scene and laid out by the same rule, so it always falls on the painted window */
+  .lamplight,.snow{position:absolute;inset:0;z-index:-1;pointer-events:none}
+  .lamplight{background:url('/scenes/shed-lamp.webp') var(--scene-at)/cover;opacity:calc(var(--scene-dim)*var(--lit,.8));will-change:opacity}   /* --lit: winter.js */
+  .snow{width:100%;height:100%}
+  .dark .snow{opacity:.62}
+  @media(max-width:700px){.home::before,.lamplight{bottom:210px}.snow{height:calc(100% - 210px)}.dark:not(.stage) .home{--scene-dim:.6}}   /* on a phone the shed stands above the steps */
   /* by day the pines behind the words are thinned out with mist */
   html:not(.dark) .home::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(ellipse 30% 26% at 87% 17%,color-mix(in srgb,var(--bg) 82%,transparent),transparent),radial-gradient(ellipse 42% 24% at 16% 20%,color-mix(in srgb,var(--bg) 70%,transparent),transparent)}
   .home-top{display:grid;grid-template-columns:1fr auto;gap:20px 40px;align-items:end;padding:clamp(28px,8vh,84px) var(--gut) 0}
@@ -65,6 +72,8 @@
 <body>
 <main>
 <section class="field home">
+  <div class="lamplight" aria-hidden="true"></div>
+  <canvas class="snow" aria-hidden="true"></canvas>
   <div class="home-top">
     <h1 id="headline">The Woodshed</h1>
     <div>

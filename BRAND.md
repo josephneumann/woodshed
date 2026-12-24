@@ -30,6 +30,11 @@ click a picture to save it) and stored as `public/scenes/<place>-<night|day>.web
 one, change the script, not the file. The scene sits behind the first screen of a page and
 fades out below it. Instruments are fine lines laid over it, so it always shows through.
 
+It is winter at the shed: snow on the roof, the boughs and the ground. On home it also moves.
+Fine snow drifts past and the lamp in the window flickers (`tools/winter.js`), using
+`shed-lamp.webp`, the lamp's light alone, laid over the scene at the same size and place. It stays
+quiet enough to read over, and holds still for reduced motion.
+
 ## Colour
 
 One palette for the whole app, in `tools/theme.css`. Everything else is mixed from it.
