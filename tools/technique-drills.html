@@ -1,185 +1,160 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-area="hands">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Drills, The Woodshed</title>
 <link rel="stylesheet" href="theme.css">
+<link rel="stylesheet" href="ui.css">
 <script>(function(){try{var t=localStorage.getItem('theme');if(t==='dark'||(!t&&matchMedia('(prefers-color-scheme:dark)').matches))document.documentElement.classList.add('dark');}catch(e){}})();</script>
 <script src="header.js" defer></script>
-<script src="theory.js"></script><script src="audio.js"></script><script src="stats.js"></script>
-<title>Technique & Drills Library · The Woodshed</title>
+<script src="theory.js"></script>
+<script src="audio.js"></script>
+<script src="stats.js"></script>
+<script src="neck.js"></script>
 <style>
-  :root{--accent2:#7e95b3}
-  *{box-sizing:border-box}
-  body{margin:0;font-family:var(--font-ui);background:var(--bg);color:var(--ink);padding:24px;display:flex;justify-content:center;-webkit-font-smoothing:antialiased}
-  .wrap{width:100%;max-width:1000px}
-  a.back{color:var(--muted);text-decoration:none;font-size:14px}a.back:hover{color:var(--ink)}
-  .panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:16px}
-  .filters{display:flex;gap:14px;flex-wrap:wrap;align-items:center}
-  .chips{display:flex;gap:6px;flex-wrap:wrap}
-  .chip{background:var(--panel2);color:var(--muted);border:1px solid var(--line);border-radius:20px;padding:6px 12px;font-size:12.5px;cursor:pointer}
-  .chip.sel{background:var(--panel);color:var(--ink);border-color:var(--accent);font-weight:600}
-  input[type=search]{background:var(--panel2);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:8px 12px;font-size:14px;min-width:180px}
-  .seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
-  .seg button{background:var(--panel2);color:var(--muted);border:none;padding:7px 11px;cursor:pointer;font-size:12.5px;border-right:1px solid var(--line)}
-  .seg button:last-child{border-right:none}
-  .seg button.sel{background:var(--panel);color:var(--ink);border:1px solid var(--line);font-weight:600;box-shadow:0 1px 2px hsl(26 30% 8%/.12)}
-  .counts{font-size:12.5px;color:var(--muted);margin-left:auto}
-  .session{display:none}
-  .session.show{display:block}
-  .session h2,.list h2{font-size:13px;text-transform:uppercase;letter-spacing:.6px;color:var(--muted);margin:0 0 10px}
-  .srow{display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid var(--line);font-size:14px}
-  .srow:last-child{border:none}
-  .srow input{accent-color:var(--good);width:16px;height:16px}
-  .srow .x{margin-left:auto;color:var(--muted);cursor:pointer;font-size:16px}
-  .srow .x:hover{color:var(--bad)}
-  .stime{color:var(--muted);font-size:12.5px}
-  .sactions{display:flex;gap:10px;align-items:center;margin-top:14px;flex-wrap:wrap}
-  .btn{background:var(--accent);color:#1a1407;border:none;border-radius:8px;padding:9px 14px;font-size:13.5px;font-weight:600;cursor:pointer;text-decoration:none;display:inline-block}
-  .btn.ghost{background:var(--panel2);color:var(--ink);border:1px solid var(--line);font-weight:500}
-  .btn.ghost:hover{border-color:var(--accent)}
-  .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:10px}
-  .card.mastered{border-color:var(--good)}
-  .chead{display:flex;align-items:center;gap:10px;cursor:pointer}
-  .chead .nm{font-size:16px;font-weight:600}
-  .badge{font-size:10.5px;padding:2px 8px;border-radius:20px;border:1px solid var(--line);color:var(--accent2);white-space:nowrap}
-  .badge.lvl1{color:var(--good)}.badge.lvl2{color:var(--accent)}.badge.lvl3{color:var(--bad)}
-  .chead .sp{margin-left:auto;display:flex;gap:6px;align-items:center}
-  /* phones: let the card header wrap instead of pushing the buttons off-screen */
-  @media(max-width:480px){.chead{flex-wrap:wrap}.chead .nm{flex:1 1 100%;min-width:0}}
-  .iconbtn{background:none;border:1px solid var(--line);border-radius:7px;color:var(--muted);cursor:pointer;font-size:14px;padding:5px 9px}
-  .iconbtn.on{color:var(--accent);border-color:var(--accent)}
-  .iconbtn.done{color:var(--good);border-color:var(--good)}
-  .targets{color:var(--muted);font-size:13px;margin-top:6px}
-  .body{display:none;margin-top:12px;border-top:1px solid var(--line);padding-top:12px}
-  .body.show{display:block}
-  .body .how{font-size:14px;line-height:1.6;white-space:pre-line}
-  .meta{display:flex;gap:16px;flex-wrap:wrap;margin-top:10px;font-size:12.5px;color:var(--muted)}
-  .meta b{color:var(--ink)}
-  .add{margin-top:10px}
-  .empty{color:var(--muted);font-size:13px;padding:10px 0}
-  .ex{margin-top:12px}
-  .ex h4{font-size:11px;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);margin:0 0 6px}
-  .exctrl{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:8px}
-  .exbtn{background:var(--panel2);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:6px 12px;font-size:13px;font-weight:600;cursor:pointer}
-  .exbtn:hover{border-color:var(--accent)}
-  .exbtn.play{background:var(--accent);color:#1a1407;border-color:var(--accent)}
-  .exbtn.on{color:var(--accent);border-color:var(--accent)}
-  .extempo{display:flex;align-items:center;gap:7px;font-size:12px;color:var(--muted)}
-  .extempo input{width:96px}
-  .exboard{overflow-x:auto}
-  .exboard svg{display:block;width:100%;min-width:440px;max-width:660px}
-  .exboard{overflow-x:auto;-webkit-overflow-scrolling:touch}
-  .exnote{font-size:12.5px;color:var(--muted);margin-top:6px;min-height:16px}
-  svg.li{display:inline-block;width:1em;height:1em;min-width:0;max-width:none;stroke:currentColor;stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round;vertical-align:-0.12em;flex:none}
+  /* a music stand: one drill, open, with the pile it came from at your elbow */
+  .stand{flex:1;display:grid;grid-template-columns:19rem minmax(0,1fr);gap:0 clamp(28px,3.6vw,60px);padding:10px var(--gut) 0;align-items:start}
+  .pile{position:sticky;top:calc(var(--hdr) + 10px);display:flex;flex-direction:column;gap:10px;height:calc(100svh - var(--hdr) - 34px);min-height:420px}
+  .pile input[type=search]{width:100%;background:color-mix(in srgb,var(--panel) 70%,transparent)}
+  .pile .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .pile select{width:100%;background-color:color-mix(in srgb,var(--panel) 70%,transparent);font-size:.9375rem;padding-left:11px}
+  #drills{flex:1;overflow-y:auto;margin:0 -10px;overscroll-behavior:contain}
+  #drills h3{margin:18px 10px 4px;font-size:.9375rem;font-weight:500;color:var(--muted)}
+  #drills h3:first-child{margin-top:4px}
+  .d{display:flex;align-items:center;gap:8px;width:100%;min-height:44px;padding:6px 10px;border:0;border-radius:var(--r);background:none;color:inherit;text-align:left;font-size:1rem;font-weight:480;line-height:1.25;cursor:pointer}
+  .d:hover{background:color-mix(in srgb,var(--ink) 9%,transparent)}
+  .d[aria-current]{background:color-mix(in srgb,var(--ink) 18%,transparent);font-weight:560}
+  .d span{flex:1}
+  .d svg.on{fill:currentColor}
+  .none{margin:10px}
+
+  .open{min-width:0}
+  .open h2{margin:0;font-weight:var(--w-display);font-size:clamp(2rem,3.7vw,3.25rem);line-height:1.03;letter-spacing:-.03em}
+  .why{margin:10px 0 0;font-size:1.1875rem;line-height:1.4}
+  .facts{margin:4px 0 0;color:var(--muted)}
+  .open .neck{margin:20px 0 0}
+  .cue line,.cue path{stroke:currentColor;stroke-width:1.500;fill:none;stroke-linecap:round;stroke-linejoin:round}
+  .cue text{fill:currentColor;font:560 14px var(--font-ui);text-anchor:middle;paint-order:stroke;stroke:var(--bg);stroke-width:4px;stroke-linejoin:round}
+  .saying{margin:12px 0 0;min-height:1.5em;font-size:1.0625rem;font-weight:500}
+  .open .dock{margin:12px 0 0;align-items:center;gap:12px 22px;padding:14px 18px}
+  .open .dock>.go{margin-left:0}
+  .open .slider{flex:1 1 220px}
+  .slider b{min-width:4.8em;font-weight:500;white-space:nowrap}
+  .how{margin:26px 0 0;max-width:46em;font-size:1.3125rem;line-height:1.45}
+  .how p{margin:0}
+  .how ul{margin:12px 0 0;padding-left:1.1em}
+  .how li{margin-bottom:.4em}
+  .how li::marker{color:var(--muted)}
+  .marks{margin:24px 0 0;gap:10px}
+  .marks svg{fill:none}.marks [aria-pressed=true] .star{fill:currentColor}
+  .more{display:none}
+  .rows .done{text-decoration:line-through;color:var(--muted)}
+  @media(max-width:980px){
+    .stand{grid-template-columns:minmax(0,1fr);gap:44px}
+    .open{order:-1}.more{display:inline-flex}
+    .pile{position:static;height:auto;min-height:0}
+    #drills{overflow:visible}
+  }
+  @media(max-width:560px){.why{font-size:1.0625rem}.how{font-size:1.1875rem}.marks .btn{flex:1 1 auto}}
 </style>
 </head>
 <body>
-<div class="wrap">
-  <div class="masthead"><img class="masthead-plate" src="../assets/plates/plate-technique.png" alt="">
-    <div class="kicker">The Woodshed · Technique</div>
-    <h1>Technique &amp; Drills Library</h1>
-    <p class="sub">Filter, expand the how-to, track what's in your rotation, and build a session.</p>
-  </div>
-  <hr class="fretline">
-
-  <div class="panel">
-    <div class="filters">
-      <input type="search" id="search" placeholder="Search drills…">
-      <div class="seg" id="lvl">
-        <button data-l="all" class="sel">All levels</button>
-        <button data-l="1">Beginner</button>
-        <button data-l="2">Intermediate</button>
-        <button data-l="3">Advanced</button>
+<main>
+<section class="field">
+  <h1 class="sr">Drills</h1>
+  <div class="stand">
+    <nav class="pile" id="pile" aria-label="All drills">
+      <input type="search" id="search" placeholder="Find a drill" aria-label="Find a drill">
+      <div class="two">
+        <select id="cat" aria-label="Kind of drill"></select>
+        <select id="lvl" aria-label="Level"><option value="all">Every level</option><option value="1">Beginner</option><option value="2">Intermediate</option><option value="3">Advanced</option></select>
       </div>
-      <label style="font-size:12.5px;color:var(--muted);display:flex;gap:6px;align-items:center"><input type="checkbox" id="rotOnly"> In rotation only</label>
-      <span class="counts" id="counts"></span>
-      <button class="btn ghost" id="randomDrill" style="margin-left:auto"><svg class="li" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 18h1.4c1.3 0 2.5-.6 3.3-1.7l6.1-8.6c.8-1.1 2-1.7 3.3-1.7H22"/><path d="m18 2 4 4-4 4"/><path d="M2 6h1.9c1.5 0 2.9.9 3.6 2.2"/><path d="M22 18h-5.9c-1.3 0-2.6-.7-3.3-1.8l-.5-.8"/><path d="m18 14 4 4-4 4"/></svg> Random drill</button>
-    </div>
-    <div class="chips" id="cats" style="margin-top:14px"></div>
+      <div class="between"><label class="tog"><input type="checkbox" id="rotOnly"> My rotation</label><button class="btn sm" id="randomDrill">Pick one for me</button></div>
+      <div id="drills"></div>
+    </nav>
+    <article class="open" id="open"></article>
   </div>
+</section>
 
-  <div class="panel session" id="sessionPanel">
-    <h2>Today's session (<span id="sessTime">0</span> min)</h2>
-    <div id="sessList"></div>
-    <div class="sactions">
-      <a class="btn" href="metronome.html" target="_blank">Open metronome →</a>
-      <button class="btn ghost" id="markAllDone"><svg class="li" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg> Mark all done</button>
-      <button class="btn ghost" id="clearSession">Clear session</button>
+<div class="page">
+  <section id="sessionPanel">
+    <h2>Today's session<span id="sessTime"></span></h2>
+    <ul class="rows" id="sessList"></ul>
+    <div class="row" id="sessActs" style="margin-top:22px">
+      <button class="btn" id="markAllDone">Mark all done</button>
+      <a class="btn" href="metronome.html" target="_blank">Open the metronome</a>
+      <button class="btn plain" id="clearSession">Clear the list</button>
     </div>
-    <div id="sessHistory" style="font-size:12.5px;color:var(--muted);margin-top:10px;padding-top:8px;border-top:1px solid var(--line)"></div>
-  </div>
-
-  <div class="list">
-    <h2 id="listHead">All drills</h2>
-    <div id="drills"></div>
-  </div>
+    <p class="note" id="counts" style="margin:22px 0 0"></p>
+  </section>
 </div>
+</main>
 <script>
 const $=id=>document.getElementById(id);
 // domain: A Technique, B Fretboard, C Ear, D Time, E Improv, F Repertoire
 const DRILLS=[
 // WARM-UP / SYNCHRONIZATION
-{id:'chromatic1234',name:'Chromatic 1-2-3-4 (Spider Warm-up)',cat:'Warm-up',lvl:1,dom:'A',min:5,targets:'Hand sync, finger economy, alternate picking. The universal warm-up.',tempo:60,src:'Classic',
- how:`One finger per fret (e.g. frets 1·2·3·4). Ascend low E → high e playing 1-2-3-4 on each string; descend high e → low E playing 4-3-2-1.\n• Strict alternate picking (down-up-down-up).\n• Keep all fingers low and close to the strings, minimal motion.\n• Pick stroke and fret-finger must land at the same instant.`},
-{id:'spiderwalk',name:'Spider Walk (string pairs)',cat:'Synchronization',lvl:2,dom:'A',min:5,targets:'Finger independence + left-hand economy across strings.',tempo:50,src:'Classic',
- how:`Finger 1 → string 6 fret 1, finger 2 → string 5 fret 2, finger 3 → string 6 fret 3, finger 4 → string 5 fret 4. Then crawl up the neck and across string pairs.\n• Keep each finger DOWN until you must move it.\n• Slow and deliberate. This one exposes lazy fingers.`},
-{id:'permutations',name:'24 Finger Permutations',cat:'Synchronization',lvl:2,dom:'A',min:5,targets:'Every finger-transition, including the weak ones (3-4, 2-4).',tempo:55,src:'Classic',
+{id:'chromatic1234',name:'Chromatic 1-2-3-4 (spider warm-up)',cat:'Warm-up',lvl:1,dom:'A',min:5,targets:'Hand sync, finger economy, alternate picking. The universal warm-up.',tempo:60,src:'Classic',
+ how:`One finger per fret (for example frets 1 to 4). Ascend from low E to high E playing 1-2-3-4 on each string; descend from high E to low E playing 4-3-2-1.\n• Strict alternate picking (down-up-down-up).\n• Keep all fingers low and close to the strings, minimal motion.\n• Pick stroke and fret-finger must land at the same instant.`},
+{id:'spiderwalk',name:'Spider walk (string pairs)',cat:'Synchronization',lvl:2,dom:'A',min:5,targets:'Finger independence + left-hand economy across strings.',tempo:50,src:'Classic',
+ how:`Finger 1 on string 6 fret 1, finger 2 on string 5 fret 2, finger 3 on string 6 fret 3, finger 4 on string 5 fret 4. Then crawl up the neck and across string pairs.\n• Keep each finger down until you must move it.\n• Slow and deliberate. This one exposes lazy fingers.`},
+{id:'permutations',name:'24 finger permutations',cat:'Synchronization',lvl:2,dom:'A',min:5,targets:'Every finger-transition, including the weak ones (3-4, 2-4).',tempo:55,src:'Classic',
  how:`On one string, play all 24 orderings of fingers 1-2-3-4: 1234, 1243, 1324, 1342, … Pick a few per day.\n• The awkward ones (e.g. 1-4-2-3) reveal your weakest transitions, so spend the most time there.`},
-{id:'synccheck',name:'Pick/Fret Sync Check',cat:'Synchronization',lvl:1,dom:'A',min:4,targets:'Exposes hand-sync flams you can\'t feel.',tempo:70,src:'The Instructor',
- how:`One note. Play strict 8ths, then 16ths, with the metronome.\n• Listen for the click and the note landing EXACTLY together.\n• A "flam" (slight smear) = your hands are out of sync. Drop the tempo until every note is a single clean attack.`},
+{id:'synccheck',name:'Pick/fret sync check',cat:'Synchronization',lvl:1,dom:'A',min:4,targets:'Exposes hand-sync flams you can\'t feel.',tempo:70,src:'The Instructor',
+ how:`One note. Play strict 8ths, then 16ths, with the metronome.\n• Listen for the click and the note landing exactly together.\n• A "flam" (slight smear) = your hands are out of sync. Drop the tempo until every note is a single clean attack.`},
 // ALTERNATE PICKING
-{id:'single16',name:'Single-String 16ths',cat:'Alternate Picking',lvl:1,dom:'A',min:4,targets:'The picking-hand foundation: even down-up motion.',tempo:70,src:'Classic',
+{id:'single16',name:'Single-string 16ths',cat:'Alternate Picking',lvl:1,dom:'A',min:4,targets:'The picking-hand foundation: even down-up motion.',tempo:70,src:'Classic',
  how:`One note, four notes per click (16ths): down-up-down-up.\n• Even volume and even spacing on every stroke.\n• Small motion from the wrist, not the elbow. Relaxed.`},
-{id:'insideoutside',name:'Inside & Outside Picking',cat:'Alternate Picking',lvl:2,dom:'A',min:5,targets:'String-crossing in both pick orientations.',tempo:65,src:'Classic',
+{id:'insideoutside',name:'Inside & outside picking',cat:'Alternate Picking',lvl:2,dom:'A',min:5,targets:'String-crossing in both pick orientations.',tempo:65,src:'Classic',
  how:`Two notes per string on two adjacent strings.\n• "Outside" picking: the pick crosses on the outside of the string pair.\n• "Inside" picking: the pick is trapped between the two strings (harder).\nDrill both directions. Most players have one weak side.`},
-{id:'pentapick',name:'Pentatonic Alternate-Picking Run',cat:'Alternate Picking',lvl:2,dom:'A',min:5,targets:'Speed + accuracy through a familiar box.',tempo:80,src:'Paul Davids L3.2',
+{id:'pentapick',name:'Pentatonic alternate-picking run',cat:'Alternate Picking',lvl:2,dom:'A',min:5,targets:'Speed + accuracy through a familiar box.',tempo:80,src:'Paul Davids L3.2',
  how:`Run a pentatonic box ascending and descending with strict alternate picking.\n• Count in sixes (triplets), not threes, so the picking stays even across string changes.\n• Raise the tempo only with the accuracy gate.`},
 // ECONOMY / SWEEP
-{id:'triadsweep',name:'3-String Triad Sweep',cat:'Economy & Sweep',lvl:3,dom:'A',min:6,targets:'Sweep picking + left-hand muting/rolling.',tempo:50,src:'Classic',
- how:`Major or minor triad on the top 3 strings, one note per string. Sweep down in one continuous downstroke, then up in one upstroke.\n• Each note must sound SEPARATELY (no chord ring). Roll the fretting finger and mute behind it.\n• Start painfully slow. Clean separation before any speed.`},
-{id:'econscale',name:'Economy-Picking Scale Runs',cat:'Economy & Sweep',lvl:3,dom:'A',min:6,targets:'Efficient pick direction on string changes.',tempo:70,src:'Classic',
+{id:'triadsweep',name:'3-string triad sweep',cat:'Economy & Sweep',lvl:3,dom:'A',min:6,targets:'Sweep picking + left-hand muting/rolling.',tempo:50,src:'Classic',
+ how:`Major or minor triad on the top 3 strings, one note per string. Sweep down in one continuous downstroke, then up in one upstroke.\n• Each note must sound separately (no chord ring). Roll the fretting finger and mute behind it.\n• Start painfully slow. Clean separation before any speed.`},
+{id:'econscale',name:'Economy-picking scale runs',cat:'Economy & Sweep',lvl:3,dom:'A',min:6,targets:'Efficient pick direction on string changes.',tempo:70,src:'Classic',
  how:`Play a 3-note-per-string scale using economy picking: when changing strings in the same direction, let the pick continue (a tiny sweep) instead of reversing.\n• Keep the motion small and the rhythm dead even.`},
 // LEGATO
-{id:'trills',name:'Hammer-on / Pull-off Trills',cat:'Legato',lvl:1,dom:'A',min:5,targets:'Fretting-hand strength + endurance, finger by finger.',tempo:null,src:'Classic',
- how:`Trill each finger pair for ~30s: 1-2, 1-3, 1-4, 2-3, 2-4, 3-4.\n• Even volume on the hammer and the pull (the pull-off is a slight sideways flick, not just a lift).\n• 2-4 and 3-4 will feel weak. That's the point.`},
-{id:'legatoscale',name:'Legato Scale Runs (3 NPS)',cat:'Legato',lvl:2,dom:'A',min:5,targets:'Smooth, connected lines; left-hand stamina.',tempo:65,src:'Paul Davids L4.2',
- how:`3-notes-per-string scale. Pick ONLY the first note on each string; hammer-on the other two ascending, pull-off descending.\n• Match the volume of the slurred notes to the picked note. That's the hard part.`},
+{id:'trills',name:'Hammer-on / pull-off trills',cat:'Legato',lvl:1,dom:'A',min:5,targets:'Fretting-hand strength + endurance, finger by finger.',tempo:null,src:'Classic',
+ how:`Trill each finger pair for about 30 seconds: 1-2, 1-3, 1-4, 2-3, 2-4, 3-4.\n• Even volume on the hammer and the pull (the pull-off is a slight sideways flick, not just a lift).\n• 2-4 and 3-4 will feel weak. That's the point.`},
+{id:'legatoscale',name:'Legato scale runs (3 NPS)',cat:'Legato',lvl:2,dom:'A',min:5,targets:'Smooth, connected lines; left-hand stamina.',tempo:65,src:'Paul Davids L4.2',
+ how:`3-notes-per-string scale. Pick only the first note on each string; hammer-on the other two ascending, pull-off descending.\n• Match the volume of the slurred notes to the picked note. That's the hard part.`},
 // FRETTING HAND
-{id:'minpressure',name:'Minimal Pressure Drill',cat:'Fretting Hand',lvl:1,dom:'A',min:3,targets:'Removes excess tension. Unlocks speed and tone everywhere.',tempo:null,src:'The Instructor',
- how:`Fret a note and press as LIGHTLY as possible. Back off until it buzzes, then add just enough to ring clean. That's your target pressure.\n• Most players press 2–3× harder than needed. Find the floor and use it everywhere.`},
-{id:'independence',name:'Hold-and-Move Independence',cat:'Fretting Hand',lvl:2,dom:'A',min:4,targets:'Finger independence under load.',tempo:null,src:'Classic',
- how:`Hold fingers 1 & 3 down on a string. Without moving them, lift and replace fingers 2 & 4. Rotate the held/moving pairs (hold 2&4, move 1&3, etc.).`},
-{id:'stretch',name:'1-Finger-Per-Fret Stretch Builder',cat:'Fretting Hand',lvl:2,dom:'A',min:3,targets:'Reach and hand-span, built safely.',tempo:null,src:'Classic',
- how:`One finger per fret. Start around fret 5 (wider frets are easier on the hand) and over weeks work toward fret 1.\n• Stretch to the edge of comfortable, NEVER to pain. Warm up first.`},
+{id:'minpressure',name:'Minimal pressure drill',cat:'Fretting Hand',lvl:1,dom:'A',min:3,targets:'Removes excess tension. Unlocks speed and tone everywhere.',tempo:null,src:'The Instructor',
+ how:`Fret a note and press as lightly as possible. Back off until it buzzes, then add just enough to ring clean. That's your target pressure.\n• Most players press 2–3× harder than needed. Find the floor and use it everywhere.`},
+{id:'independence',name:'Hold-and-move independence',cat:'Fretting Hand',lvl:2,dom:'A',min:4,targets:'Finger independence under load.',tempo:null,src:'Classic',
+ how:`Hold fingers 1 and 3 down on a string. Without moving them, lift and replace fingers 2 and 4. Rotate the held/moving pairs (hold 2 and 4, move 1 and 3).`},
+{id:'stretch',name:'1-finger-per-fret stretch builder',cat:'Fretting Hand',lvl:2,dom:'A',min:3,targets:'Reach and hand-span, built safely.',tempo:null,src:'Classic',
+ how:`One finger per fret. Start around fret 5 (wider frets are easier on the hand) and over weeks work toward fret 1.\n• Stretch to the edge of comfortable, never to pain. Warm up first.`},
 // BENDING
-{id:'bendpitch',name:'Bends to Pitch (tone / semitone)',cat:'Bending',lvl:1,dom:'A',min:5,targets:'Bend intonation. The #1 thing that makes bends sound amateur.',tempo:null,src:'Paul Davids L2.4',
- how:`Play the TARGET note first (e.g. fret 9). Then from 2 frets below bend a whole-tone up to match it (or 1 fret for a semitone).\n• Bend with the ring finger, middle + index supporting, thumb over the top.\n• Record yourself. Your ear lies about bend pitch in the moment.`},
-{id:'prebend',name:'Pre-Bend & Release',cat:'Bending',lvl:2,dom:'A',min:4,targets:'Hearing the target before you sound it.',tempo:null,src:'Classic',
- how:`Silently bend the string up first, then pick, then RELEASE down to pitch. You have to hear the target internally before you play it.`},
-{id:'unison',name:'Unison Bends',cat:'Bending',lvl:2,dom:'A',min:4,targets:'Bend accuracy against a reference note.',tempo:null,src:'Classic',
+{id:'bendpitch',name:'Bends to pitch (tone / semitone)',cat:'Bending',lvl:1,dom:'A',min:5,targets:'Bend intonation. The #1 thing that makes bends sound amateur.',tempo:null,src:'Paul Davids L2.4',
+ how:`Play the target note first (e.g. fret 9). Then from 2 frets below bend a whole-tone up to match it (or 1 fret for a semitone).\n• Bend with the ring finger, middle + index supporting, thumb over the top.\n• Record yourself. Your ear lies about bend pitch in the moment.`},
+{id:'prebend',name:'Pre-bend & release',cat:'Bending',lvl:2,dom:'A',min:4,targets:'Hearing the target before you sound it.',tempo:null,src:'Classic',
+ how:`Silently bend the string up first, then pick, then release down to pitch. You have to hear the target internally before you play it.`},
+{id:'unison',name:'Unison bends',cat:'Bending',lvl:2,dom:'A',min:4,targets:'Bend accuracy against a reference note.',tempo:null,src:'Classic',
  how:`Hold a fretted note on the higher string; bend the lower string up until both ring in unison. Your ear gets instant feedback on the bend pitch.`},
 // VIBRATO
-{id:'vibratowidth',name:'Vibrato Width & Speed Control',cat:'Vibrato',lvl:2,dom:'A',min:5,targets:'Controlled vibrato. Vibrato is rhythm, not a wiggle.',tempo:60,src:'Paul Davids',
- how:`With the metronome: bend up-and-back exactly once per beat (slow, wide). Then twice per beat, then 8ths.\n• Deliberately control WIDTH (how far) and SPEED (how fast) separately.\n• Vibrato comes from the wrist rotating, not the finger.`},
+{id:'vibratowidth',name:'Vibrato width & speed control',cat:'Vibrato',lvl:2,dom:'A',min:5,targets:'Controlled vibrato. Vibrato is rhythm, not a wiggle.',tempo:60,src:'Paul Davids',
+ how:`With the metronome: bend up-and-back exactly once per beat (slow, wide). Then twice per beat, then 8ths.\n• Deliberately control width (how far) and speed (how fast) separately.\n• Vibrato comes from the wrist rotating, not the finger.`},
 // STRING SKIPPING
-{id:'skiparp',name:'String-Skip Arpeggios',cat:'String Skipping',lvl:3,dom:'A',min:6,targets:'Picking accuracy + right-hand control over gaps.',tempo:55,src:'Classic',
- how:`Play an arpeggio that skips a string between notes (e.g. strings 6 → 4 → 2). Mute the skipped string with the picking-hand palm / fretting-hand touch.\n• Accuracy over speed. Every note clean, no skipped-string ring.`},
+{id:'skiparp',name:'String-skip arpeggios',cat:'String Skipping',lvl:3,dom:'A',min:6,targets:'Picking accuracy + right-hand control over gaps.',tempo:55,src:'Classic',
+ how:`Play an arpeggio that skips a string between notes (for example strings 6, 4, 2). Mute the skipped string with the picking-hand palm / fretting-hand touch.\n• Accuracy over speed. Every note clean, no skipped-string ring.`},
 // SPEED / ENDURANCE
-{id:'speedladder',name:'Speed Ladder (Accuracy Gate)',cat:'Speed & Endurance',lvl:2,dom:'A',min:8,targets:'The honest way to actually get faster.',tempo:null,src:'The Instructor (§5)',
- how:`Pick any lick. Metronome at a tempo you can play perfectly and relaxed.\n• 5 clean, relaxed consecutive reps → bump +4 BPM.\n• ONE sloppy or tense rep resets the count to zero.\n• Stop while it's still clean. Use the metronome tool's built-in gate.`},
-{id:'bursts',name:'Speed Bursts',cat:'Speed & Endurance',lvl:3,dom:'A',min:5,targets:'Moving the hands fast without endurance masking technique.',tempo:null,src:'Classic',
- how:`Play a short fragment (2–4 notes) as a fast BURST, then rest a beat. Gradually lengthen the burst.\n• Teaches the hands top speed in small doses before stringing it together.`},
+{id:'speedladder',name:'Speed ladder (accuracy gate)',cat:'Speed & Endurance',lvl:2,dom:'A',min:8,targets:'The honest way to actually get faster.',tempo:null,src:'The Instructor (§5)',
+ how:`Pick any lick. Metronome at a tempo you can play perfectly and relaxed.\n• 5 clean, relaxed reps in a row, then go up 4 bpm.\n• One sloppy or tense rep resets the count to zero.\n• Stop while it's still clean. Use the metronome tool's built-in gate.`},
+{id:'bursts',name:'Speed bursts',cat:'Speed & Endurance',lvl:3,dom:'A',min:5,targets:'Moving the hands fast without endurance masking technique.',tempo:null,src:'Classic',
+ how:`Play a short fragment (2–4 notes) as a fast burst, then rest a beat. Gradually lengthen the burst.\n• Teaches the hands top speed in small doses before stringing it together.`},
 // PICKING HAND / RHYTHM
-{id:'pickmetronome',name:'Picking Hand as Metronome',cat:'Picking Hand & Rhythm',lvl:2,dom:'D',min:5,targets:'Rock-solid timing through constant pick motion.',tempo:90,src:'Paul Davids L5.1',
- how:`Keep the picking hand moving down-up CONTINUOUSLY, even on rests. The hand is the metronome and only "connects" with the string when a note sounds.\n• Play a syncopated figure while the hand never stops its steady up/down.`},
-{id:'palmmute',name:'Palm-Mute Chugs',cat:'Picking Hand & Rhythm',lvl:1,dom:'D',min:4,targets:'Tight, even muted rhythm + tone control.',tempo:80,src:'Classic',
+{id:'pickmetronome',name:'Picking hand as metronome',cat:'Picking Hand & Rhythm',lvl:2,dom:'D',min:5,targets:'Rock-solid timing through constant pick motion.',tempo:90,src:'Paul Davids L5.1',
+ how:`Keep the picking hand moving down-up continuously, even on rests. The hand is the metronome and only "connects" with the string when a note sounds.\n• Play a syncopated figure while the hand never stops its steady up/down.`},
+{id:'palmmute',name:'Palm-mute chugs',cat:'Picking Hand & Rhythm',lvl:1,dom:'D',min:4,targets:'Tight, even muted rhythm + tone control.',tempo:80,src:'Classic',
  how:`Palm-muted down-strokes on a low string, even 8ths then 16ths, with the metronome.\n• Keep every chug the same length, volume, and mute depth. Tighten the palm position for a consistent tone.`},
 // CHORD CHANGES
-{id:'oneminute',name:'One-Minute Changes',cat:'Chord Changes',lvl:1,dom:'A',min:4,targets:'Raw chord-change speed, measured.',tempo:null,src:'JustinGuitar',
+{id:'oneminute',name:'One-minute changes',cat:'Chord Changes',lvl:1,dom:'A',min:4,targets:'Raw chord-change speed, measured.',tempo:null,src:'JustinGuitar',
  how:`Pick two chords. Count how many clean changes you can make in 60 seconds (strum once per change). Write the number down and beat it next time.\n• Targets the specific change that's slow. Choose your worst pair.`},
-{id:'airchanges',name:'Air Changes',cat:'Chord Changes',lvl:1,dom:'A',min:3,targets:'Pre-forming the next shape in time.',tempo:70,src:'JustinGuitar',
- how:`Strum a chord for a bar; in the last beat lift OFF the strings and form the next shape in the air, landing exactly on beat 1 of the next bar.\n• Trains your hand to travel as a pre-formed shape, not finger-by-finger.`},
+{id:'airchanges',name:'Air changes',cat:'Chord Changes',lvl:1,dom:'A',min:3,targets:'Pre-forming the next shape in time.',tempo:70,src:'JustinGuitar',
+ how:`Strum a chord for a bar; in the last beat lift off the strings and form the next shape in the air, landing exactly on beat 1 of the next bar.\n• Trains your hand to travel as a pre-formed shape, not finger-by-finger.`},
 ];
 const CATS=[...new Set(DRILLS.map(d=>d.cat))];
 const DOMNAME={A:'Technique',B:'Fretboard',C:'Ear',D:'Time',E:'Improv',F:'Repertoire'};
@@ -195,8 +170,8 @@ const _rep=(note,n,d)=>{const a=[];for(let i=0;i<n;i++)a.push(_s([note],d));retu
 const TECHLBL={h:'hammer-on',p:'pull-off',b:'bend up',pb:'pre-bend',br:'release',v:'vibrato',pm:'palm mute'};
 
 const EX={
- chromatic1234:{tempo:60,hint:'Frets 1·2·3·4, one finger each — low E → high e, strict alternate picking.',steps:_chrom(1)},
- spiderwalk:{tempo:50,hint:'1-2-3-4 crawling across string pairs; keep each finger down until you must move it.',steps:[
+ chromatic1234:{tempo:60,hint:'Frets 1 to 4, one finger each, low E up to high E. Strict alternate picking.',steps:_chrom(1)},
+ spiderwalk:{tempo:50,hint:'1-2-3-4 crawling across string pairs. Keep each finger down until you must move it.',steps:[
    _s([_n(0,1,1)]),_s([_n(1,2,2)]),_s([_n(0,3,3)]),_s([_n(1,4,4)]),
    _s([_n(1,1,1)]),_s([_n(2,2,2)]),_s([_n(1,3,3)]),_s([_n(2,4,4)]),
    _s([_n(2,1,1)]),_s([_n(3,2,2)]),_s([_n(2,3,3)]),_s([_n(3,4,4)])]},
@@ -204,108 +179,93 @@ const EX={
    _s([_n(3,5,1)]),_s([_n(3,6,2)]),_s([_n(3,7,3)]),_s([_n(3,8,4)]),
    _s([_n(3,5,1)]),_s([_n(3,6,2)]),_s([_n(3,8,4)]),_s([_n(3,7,3)]),
    _s([_n(3,5,1)]),_s([_n(3,7,3)]),_s([_n(3,6,2)]),_s([_n(3,8,4)])]},
- synccheck:{tempo:70,hint:'One note: four 8ths, then eight 16ths — every note dead-on the click.',steps:_rep(_n(3,5,1),4,0.5).concat(_rep(_n(3,5,1),8,0.25))},
+ synccheck:{tempo:70,hint:'One note: four 8ths, then eight 16ths, every note dead on the click.',steps:_rep(_n(3,5,1),4,0.5).concat(_rep(_n(3,5,1),8,0.25))},
  single16:{tempo:70,hint:'One note, even 16ths, down-up-down-up from the wrist.',steps:_rep(_n(3,5,1),8,0.25)},
- insideoutside:{tempo:65,hint:'Two notes per string across a string pair — drill inside & outside picking.',steps:[
+ insideoutside:{tempo:65,hint:'Two notes per string across a string pair. Drill both inside and outside picking.',steps:[
    _s([_n(2,5,1)]),_s([_n(2,7,3)]),_s([_n(3,5,1)]),_s([_n(3,7,3)]),
    _s([_n(3,7,3)]),_s([_n(3,5,1)]),_s([_n(2,7,3)]),_s([_n(2,5,1)])]},
  pentapick:{tempo:80,hint:'A-minor pentatonic box, up then down, strict alternate picking.',steps:(function(){const p=[[0,5,1],[0,8,4],[1,5,1],[1,7,3],[2,5,1],[2,7,3],[3,5,1],[3,7,3],[4,5,1],[4,8,4],[5,5,1],[5,8,4]];const a=p.map(x=>_s([_n(x[0],x[1],x[2])]));return a.concat(p.slice(0,-1).reverse().map(x=>_s([_n(x[0],x[1],x[2])])));})()},
- triadsweep:{tempo:50,hint:'A-minor triad on the top 3 strings — sweep down then up, each note separate.',steps:[_s([_n(5,5,1)]),_s([_n(4,5,1)]),_s([_n(3,5,1)]),_s([_n(4,5,1)]),_s([_n(5,5,1)])]},
+ triadsweep:{tempo:50,hint:'A-minor triad on the top 3 strings. Sweep down, then up, each note separate.',steps:[_s([_n(5,5,1)]),_s([_n(4,5,1)]),_s([_n(3,5,1)]),_s([_n(4,5,1)]),_s([_n(5,5,1)])]},
  econscale:{tempo:70,hint:'3-notes-per-string scale fragment with economy picking on the string change.',steps:[_s([_n(2,5,1)]),_s([_n(2,7,2)]),_s([_n(2,9,4)]),_s([_n(3,5,1)]),_s([_n(3,7,2)]),_s([_n(3,9,4)])]},
- trills:{tempo:60,hint:'Hammer-on / pull-off trill, fingers 1 and 3 — even volume both ways.',steps:[_s([_n(3,5,1)]),_s([_n(3,7,3,'h')]),_s([_n(3,5,1,'p')]),_s([_n(3,7,3,'h')]),_s([_n(3,5,1,'p')]),_s([_n(3,7,3,'h')]),_s([_n(3,5,1,'p')])]},
- legatoscale:{tempo:65,hint:'3-NPS scale: pick only the first note of each string, hammer-on the rest.',steps:[_s([_n(2,5,1)]),_s([_n(2,7,2,'h')]),_s([_n(2,9,4,'h')]),_s([_n(3,5,1)]),_s([_n(3,7,2,'h')]),_s([_n(3,9,4,'h')])]},
- minpressure:{tempo:60,hint:'One note, pressing as lightly as possible — back off until it buzzes, then add a hair.',steps:[_s([_n(3,7,3)],2),_s([],1),_s([_n(3,7,3)],2)]},
- independence:{tempo:60,hint:'Hold fingers 1 & 3; lift and replace 2 & 4 without moving the held pair.',steps:[_s([_n(1,5,1),_n(3,7,3)],1),_s([_n(2,6,2),_n(4,8,4)],1),_s([_n(1,5,1),_n(3,7,3)],1),_s([_n(2,6,2),_n(4,8,4)],1)]},
- stretch:{tempo:55,hint:'One finger per fret — stretch to the edge of comfort, never pain.',steps:[_s([_n(3,5,1)]),_s([_n(3,6,2)]),_s([_n(3,7,3)]),_s([_n(3,8,4)])]},
+ trills:{tempo:60,hint:'Hammer-on and pull-off trill, fingers 1 and 3. Even volume both ways.',steps:[_s([_n(3,5,1)]),_s([_n(3,7,3,'h')]),_s([_n(3,5,1,'p')]),_s([_n(3,7,3,'h')]),_s([_n(3,5,1,'p')]),_s([_n(3,7,3,'h')]),_s([_n(3,5,1,'p')])]},
+ legatoscale:{tempo:65,hint:'Three notes per string: pick only the first note of each string, hammer-on the rest.',steps:[_s([_n(2,5,1)]),_s([_n(2,7,2,'h')]),_s([_n(2,9,4,'h')]),_s([_n(3,5,1)]),_s([_n(3,7,2,'h')]),_s([_n(3,9,4,'h')])]},
+ minpressure:{tempo:60,hint:'One note, pressing as lightly as possible. Back off until it buzzes, then add a hair.',steps:[_s([_n(3,7,3)],2),_s([],1),_s([_n(3,7,3)],2)]},
+ independence:{tempo:60,hint:'Hold fingers 1 and 3. Lift and replace 2 and 4 without moving the held pair.',steps:[_s([_n(1,5,1),_n(3,7,3)],1),_s([_n(2,6,2),_n(4,8,4)],1),_s([_n(1,5,1),_n(3,7,3)],1),_s([_n(2,6,2),_n(4,8,4)],1)]},
+ stretch:{tempo:55,hint:'One finger per fret. Stretch to the edge of comfort, never pain.',steps:[_s([_n(3,5,1)]),_s([_n(3,6,2)]),_s([_n(3,7,3)]),_s([_n(3,8,4)])]},
  bendpitch:{tempo:60,hint:'Play the target (fret 9) first, then bend up a whole-tone from fret 7 to match it.',steps:[_s([_n(4,9,3)],1),_s([_n(4,7,3,'b',2)],2)]},
  prebend:{tempo:60,hint:'Silently bend up first, then pick, then release down to pitch.',steps:[_s([_n(4,7,3,'pb',2)],1.5),_s([_n(4,7,3,'br',2)],1.5)]},
- unison:{tempo:60,hint:'Hold the high-string note; bend the lower string up until both ring in unison.',steps:[_s([_n(5,5,1),_n(4,8,3,'b',2)],3)]},
- vibratowidth:{tempo:60,hint:'Vibrato from the wrist — controlled width and speed, here once per beat.',steps:[_s([_n(3,7,3,'v')],4)]},
- skiparp:{tempo:55,hint:'Arpeggio that skips a string between notes — mute the skipped string.',steps:[_s([_n(0,5,1)]),_s([_n(2,5,1)]),_s([_n(4,5,1)]),_s([_n(2,5,1)]),_s([_n(0,5,1)])]},
- speedladder:{tempo:80,hint:'Pick a short lick; play it perfectly & relaxed. 5 clean reps → +4 BPM (use the metronome gate).',steps:[_s([_n(0,5,1)]),_s([_n(0,8,4)]),_s([_n(1,5,1)]),_s([_n(1,7,3)])]},
+ unison:{tempo:60,hint:'Hold the note on the high string and bend the lower string up until both ring in unison.',steps:[_s([_n(5,5,1),_n(4,8,3,'b',2)],3)]},
+ vibratowidth:{tempo:60,hint:'Vibrato from the wrist, with controlled width and speed. Here once per beat.',steps:[_s([_n(3,7,3,'v')],4)]},
+ skiparp:{tempo:55,hint:'Arpeggio that skips a string between notes. Mute the skipped string.',steps:[_s([_n(0,5,1)]),_s([_n(2,5,1)]),_s([_n(4,5,1)]),_s([_n(2,5,1)]),_s([_n(0,5,1)])]},
+ speedladder:{tempo:80,hint:'Pick a short lick and play it perfectly and relaxed. Five clean reps, then 4 bpm faster.',steps:[_s([_n(0,5,1)]),_s([_n(0,8,4)]),_s([_n(1,5,1)]),_s([_n(1,7,3)])]},
  bursts:{tempo:80,hint:'A short fast burst, then rest a beat. Lengthen the burst over time.',steps:[_s([_n(3,5,1)],0.125),_s([_n(3,6,2)],0.125),_s([_n(3,7,3)],0.125),_s([_n(3,8,4)],0.125),_s([],1)]},
- pickmetronome:{tempo:90,hint:'Picking hand moves down-up continuously, even on rests — it only connects on a note.',steps:[_s([_n(0,5,1)],0.5),_s([],0.5),_s([_n(0,5,1)],0.5),_s([_n(0,5,1)],0.5),_s([],0.5),_s([_n(0,5,1)],0.5),_s([],0.5),_s([_n(0,5,1)],0.5)]},
- palmmute:{tempo:80,hint:'Palm-muted down-strokes on the low E — even, tight, consistent tone.',steps:_rep(_n(0,0,0,'pm'),8,0.5)},
- oneminute:{tempo:60,hint:'Count clean changes in 60s. Here: C ↔ G. Choose your slowest pair.',steps:[
+ pickmetronome:{tempo:90,hint:'Picking hand moves down-up continuously, even on rests. It only connects on a note.',steps:[_s([_n(0,5,1)],0.5),_s([],0.5),_s([_n(0,5,1)],0.5),_s([_n(0,5,1)],0.5),_s([],0.5),_s([_n(0,5,1)],0.5),_s([],0.5),_s([_n(0,5,1)],0.5)]},
+ palmmute:{tempo:80,hint:'Palm-muted down-strokes on the low E. Even, tight, consistent tone.',steps:_rep(_n(0,0,0,'pm'),8,0.5)},
+ oneminute:{tempo:60,hint:'Count clean changes in 60 seconds. Here it is C and G. Choose your slowest pair.',steps:[
    _s([_n(1,3,3),_n(2,2,2),_n(3,0,0),_n(4,1,1),_n(5,0,0)],2,'C'),
    _s([_n(0,3,2),_n(1,2,1),_n(2,0,0),_n(3,0,0),_n(4,0,0),_n(5,3,4)],2,'G')]},
- airchanges:{tempo:70,hint:'Strum a chord, lift OFF and form the next shape in the air, land on beat 1.',steps:[
-   _s([_n(1,3,3),_n(2,2,2),_n(3,0,0),_n(4,1,1),_n(5,0,0)],3,'C'),_s([],1,'air →'),
-   _s([_n(1,0,0),_n(2,2,2),_n(3,2,3),_n(4,1,1),_n(5,0,0)],3,'Am'),_s([],1,'air →')]},
+ airchanges:{tempo:70,hint:'Strum a chord, lift off and form the next shape in the air, land on beat 1.',steps:[
+   _s([_n(1,3,3),_n(2,2,2),_n(3,0,0),_n(4,1,1),_n(5,0,0)],3,'C'),_s([],1,'Lift off and form the next shape in the air'),
+   _s([_n(1,0,0),_n(2,2,2),_n(3,2,3),_n(4,1,1),_n(5,0,0)],3,'Am'),_s([],1,'Lift off and form the next shape in the air')]},
 };
 
-// build the animated fretboard player into `box` for an example `ex`
-function mountExample(box, ex){
+// ---- the neck, playing the example. One example is mounted at a time ----
+const phone=matchMedia('(max-width:560px)');
+let player=null;                                   // {stop()} of the open drill
+function mountExample(ex){
   const totalBeats=ex.steps.reduce((a,st)=>a+st.d,0);
-  let hi=5; ex.steps.forEach(st=>st.n.forEach(nt=>{ hi=Math.max(hi, nt.f+(nt.bend||0)); }));
-  hi=Math.min(15,hi+1);
-  const NUT=34, FW=Math.max(30,Math.min(46,Math.round(520/hi))), SG=20, TOP=16, OPENX=NUT-14;
-  const W=NUT+FW*hi+8, H=TOP+SG*5+30;
-  const cx=f=> f===0?OPENX : NUT+FW*(f-0.5);
-  const cy=s=> TOP+SG*(5-s);
-  // unique fretted positions (faint dots), keyed s:f
-  const pos=new Map();
-  ex.steps.forEach(st=>st.n.forEach(nt=>{const k=nt.s+':'+nt.f; if(!pos.has(k)) pos.set(k,nt);}));
+  // show only the frets the drill uses, with one to spare on each side
+  let lo=99,hi=0; ex.steps.forEach(st=>st.n.forEach(nt=>{ lo=Math.min(lo,nt.f); hi=Math.max(hi,nt.f+(nt.bend||0)); }));
+  hi=Math.min(15,hi+1); const from=lo<=1?0:Math.max(1,Math.min(lo-1,hi-5));
+  const neck=Neck.make({from,to:Math.max(hi,from+5),width:phone.matches?560:1000});
+  const key=nt=>nt.s+':'+nt.f, pos=new Map();
+  ex.steps.forEach(st=>st.n.forEach(nt=>{ if(!pos.has(key(nt)))pos.set(key(nt),nt); }));
 
-  function svg(active){
-    const act=new Set(active>=0?ex.steps[active].n.map(nt=>nt.s+':'+nt.f):[]);
-    let g=`<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">`;
-    g+=`<rect x="${NUT}" y="${TOP-6}" width="${FW*hi}" height="${SG*5+12}" fill="#241a10" rx="4"/>`;
-    [3,5,7,9,12].filter(f=>f<=hi).forEach(f=> g+=`<circle cx="${NUT+FW*(f-0.5)}" cy="${TOP+SG*2.5}" r="2.6" fill="#3c3020"/>`);
-    for(let f=0;f<=hi;f++){const x=NUT+FW*f; g+=`<line x1="${x}" y1="${TOP-6}" x2="${x}" y2="${TOP+SG*5+6}" stroke="${f===0?'#cfd3da':'#5a5043'}" stroke-width="${f===0?4:1.4}"/>`; if(f>0) g+=`<text x="${x-FW/2}" y="${TOP+SG*5+18}" fill="#6b7280" font-size="9" text-anchor="middle">${f}</text>`;}
-    for(let s=0;s<6;s++){const y=cy(s); g+=`<line x1="${NUT}" y1="${y}" x2="${NUT+FW*hi}" y2="${y}" stroke="#9aa0aa" stroke-width="${(0.6+s*0.2).toFixed(2)}"/>`; g+=`<text x="${NUT-24}" y="${y+3}" fill="#6b7280" font-size="9" text-anchor="middle">${STR_NAMES[s]}</text>`;}
-    // technique cues (slur arcs, bend arrows, vibrato, palm-mute) from the sequence
-    const lastF={}; let pm=false;
-    ex.steps.forEach(st=>{ st.n.forEach(nt=>{
-      const x=cx(nt.f), y=cy(nt.s);
-      if((nt.tech==='h'||nt.tech==='p') && lastF[nt.s]!=null){ const x0=cx(lastF[nt.s]), mx=(x0+x)/2;
-        g+=`<path d="M${x0} ${y-8} Q ${mx} ${y-17} ${x} ${y-8}" stroke="var(--accent2)" fill="none" stroke-width="1.4"/><text x="${mx}" y="${y-18}" fill="var(--accent2)" font-size="8" text-anchor="middle">${nt.tech==='h'?'H':'P'}</text>`; }
-      if(nt.tech==='b'||nt.tech==='pb'){
-        g+=`<line x1="${x}" y1="${y-9}" x2="${x}" y2="${y-21}" stroke="var(--accent)" stroke-width="1.4"/><path d="M${x-3} ${y-18} L${x} ${y-23} L${x+3} ${y-18}" fill="none" stroke="var(--accent)" stroke-width="1.4"/><text x="${x+6}" y="${y-15}" fill="var(--accent)" font-size="8">${nt.bend===1?'½':'full'}</text>`; }
-      if(nt.tech==='v') g+=`<text x="${x}" y="${y-9}" fill="var(--accent2)" font-size="10" text-anchor="middle">∿</text>`;
-      if(nt.tech==='pm') pm=true;
-    }); st.n.forEach(nt=>{ lastF[nt.s]=nt.f; }); });
-    if(pm) g+=`<text x="${NUT}" y="${TOP-9}" fill="var(--muted)" font-size="8.5">P.M. ‑ ‑ ‑ ‑</text>`;
-    // dots
-    pos.forEach(nt=>{ const k=nt.s+':'+nt.f, on=act.has(k), x=cx(nt.f), y=cy(nt.s);
-      g+=`<circle cx="${x}" cy="${y}" r="${on?9:7}" fill="${on?'var(--accent)':'#caa15a'}" opacity="${on?1:0.42}" stroke="${on?'#fff':'#0f1115'}" stroke-width="${on?2:1}"/>`;
-      const lbl=nt.fin?nt.fin:(nt.f===0?'○':'');
-      g+=`<text x="${x}" y="${y+3}" fill="#1a1407" font-size="9" font-weight="700" text-anchor="middle" opacity="${on?1:0.6}">${lbl}</text>`; });
-    return g+`</svg>`;
+  // technique marks: slurs, bends, vibrato, palm mute
+  const slurs=new Map(), lastF={}; let marks='', pm=false;
+  ex.steps.forEach(st=>{ st.n.forEach(nt=>{
+    const x=neck.x(nt.f), y=neck.y(nt.s);
+    if((nt.tech==='h'||nt.tech==='p')&&lastF[nt.s]!=null){
+      const a=Math.min(lastF[nt.s],nt.f), b=Math.max(lastF[nt.s],nt.f), k=nt.s+':'+a+':'+b;
+      if(!slurs.has(k))slurs.set(k,{y,a,b,names:new Set()}); slurs.get(k).names.add(nt.tech==='h'?'H':'P');
+    }
+    if((nt.tech==='b'||nt.tech==='pb'))marks+=`<path d="M${x} ${y-19}V${y-38}M${x-5} ${y-32}L${x} ${y-38}L${x+5} ${y-32}"/><text x="${x+28}" y="${y-26}">${nt.bend===1?'half':'full'}</text>`;
+    if(nt.tech==='v')marks+=`<path d="M${x-18} ${y-26}q4.500 -8 9 0t9 0t9 0t9 0"/>`;
+    if(nt.tech==='pm')pm=true;
+  }); st.n.forEach(nt=>{ lastF[nt.s]=nt.f; }); });
+  slurs.forEach(({y,a,b,names})=>{ const x0=neck.x(a)+10, x1=neck.x(b)-10, m=(x0+x1)/2;
+    marks+=`<path d="M${x0} ${y-19}Q${m} ${y-36} ${x1} ${y-19}"/><text x="${m}" y="${y-24}">${[...names].join(' ')}</text>`; });
+  if(pm)marks+=`<text x="${neck.x(1)}" y="${neck.y(0)-14}">palm mute</text>`;
+
+  // the note to play now is lit; at rest, the one you start on
+  function paint(active){
+    const on=new Set(ex.steps[Math.max(0,active)].n.map(key));
+    let g=neck.board()+`<g class="cue">${marks}</g>`;
+    pos.forEach((nt,k)=>{ g+=neck.dot(nt.s,nt.f,{kind:on.has(k)?'root':'tone',label:nt.fin||'0',cls:active>=0&&on.has(k)?'playing':''}); });
+    $('board').innerHTML=g;
   }
-  function stepDesc(st){ if(!st.n.length) return st.lbl||'(rest)'; if(st.lbl) return st.lbl; if(st.n.length===1){const nt=st.n[0]; return `${STR_NAMES[nt.s]} string · fret ${nt.f}`+(nt.fin?` · finger ${nt.fin}`:'')+(nt.tech?` · ${TECHLBL[nt.tech]||nt.tech}`:''); } return st.n.length+' notes together'; }
+  function stepDesc(st){ if(!st.n.length)return st.lbl||'Rest'; if(st.lbl)return st.lbl;
+    if(st.n.length>1)return st.n.length+' notes together';
+    const nt=st.n[0]; return `${STR_NAMES[nt.s]} string, fret ${nt.f}`+(nt.fin?`, finger ${nt.fin}`:'')+(nt.tech?`, ${TECHLBL[nt.tech]||nt.tech}`:''); }
 
-  const SVG_PLAY='<svg class="li" viewBox="0 0 24 24" aria-hidden="true"><polygon points="6 3 20 12 6 21 6 3"/></svg>';
-  const SVG_STOP='<svg class="li" viewBox="0 0 24 24" aria-hidden="true"><rect x="14" y="4" width="4" height="16" rx="1"/><rect x="6" y="4" width="4" height="16" rx="1"/></svg>';
-  const SVG_LOOP='<svg class="li" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>';
-  box.innerHTML=`<h4>Watch it played</h4>
-    <div class="exctrl">
-      <button class="exbtn play" data-x="play" aria-label="Play">${SVG_PLAY} Play</button>
-      <button class="exbtn on" data-x="loop" aria-label="Loop">${SVG_LOOP} Loop</button>
-      <span class="extempo">Tempo <input type="range" min="30" max="160" value="${ex.tempo||60}"><b data-x="bpm">${ex.tempo||60}</b> BPM</span>
-    </div>
-    <div class="exboard" data-x="board"></div>
-    <div class="exnote" data-x="note">${ex.hint||''}</div>`;
-  const board=box.querySelector('[data-x=board]'), playBtn=box.querySelector('[data-x=play]'),
-        loopBtn=box.querySelector('[data-x=loop]'), tempo=box.querySelector('.extempo input'),
-        bpm=box.querySelector('[data-x=bpm]'), note=box.querySelector('[data-x=note]');
-  board.innerHTML=svg(-1);
-  let playing=false, raf=null, cycleStart=0, loop=true, bus=null;
+  const playBtn=$('play'), loopBtn=$('loop'), tempo=$('tempo'), note=$('saying');
+  $('board').setAttribute('viewBox',neck.viewBox); paint(-1); note.textContent=ex.hint;
+  let playing=false, raf=null, cycleStart=0, loop=true, bus=null, shown=-2;
 
   function startCycle(){ const a=ac(); if(a.resume)a.resume(); const spb=60/(+tempo.value); cycleStart=a.currentTime+0.06; let b=0;
     ex.steps.forEach(st=>{ st.n.forEach(nt=>{ const midi=OPEN_MIDI[nt.s]+nt.f+((nt.tech==='b'||nt.tech==='pb')?(nt.bend||0):0); tone(midi,(cycleStart-a.currentTime)+b*spb,Math.max(0.1,st.d*spb*0.95),0.28,bus); }); b+=st.d; }); }
   function frame(){ if(!playing)return; const a=ac(), spb=60/(+tempo.value); let el=a.currentTime-cycleStart;
-    if(el>=totalBeats*spb){ if(loop){ startCycle(); el=0; } else { stop(); return; } }
+    if(el>=totalBeats*spb){ if(loop){ startCycle(); el=0; shown=-2; } else { stop(); return; } }
     const beat=Math.max(0,el)/spb; let acc=0, active=-1;
     for(let i=0;i<ex.steps.length;i++){ if(beat>=acc && beat<acc+ex.steps[i].d){active=i;break;} acc+=ex.steps[i].d; }
-    board.innerHTML=svg(active); note.textContent=active>=0?stepDesc(ex.steps[active]):'';
+    if(active!==shown){ shown=active; paint(active); note.textContent=active>=0?stepDesc(ex.steps[active]):''; }
     raf=requestAnimationFrame(frame); }
-  function play(){ const a=ac(); bus=a.createGain(); bus.connect(a.destination); playing=true; playBtn.innerHTML=SVG_STOP+' Stop'; startCycle(); frame(); }
-  function stop(){ playing=false; if(raf)cancelAnimationFrame(raf); raf=null; if(bus){ try{bus.disconnect();}catch(e){} bus=null; } playBtn.innerHTML=SVG_PLAY+' Play'; board.innerHTML=svg(-1); note.textContent=ex.hint||''; }
+  function play(){ const a=ac(); bus=a.createGain(); bus.connect(a.destination); playing=true; shown=-2; playBtn.textContent='Stop'; playBtn.classList.add('live'); startCycle(); frame(); }
+  function stop(){ if(!playing)return; playing=false; if(raf)cancelAnimationFrame(raf); raf=null; if(bus){ try{bus.disconnect();}catch(e){} bus=null; } playBtn.textContent='Play it'; playBtn.classList.remove('live'); paint(-1); note.textContent=ex.hint; }
   playBtn.onclick=()=>{ if(playing){stop();}else{Stats.activity(TOOL_KEY);play();} };
-  loopBtn.onclick=()=>{ loop=!loop; loopBtn.classList.toggle('on',loop); };
-  tempo.oninput=()=>{ bpm.textContent=tempo.value; if(playing){ stop(); play(); } };
-  box._stop=stop;
+  loopBtn.onchange=()=>{ loop=loopBtn.checked; };
+  tempo.oninput=()=>{ $('bpm').textContent=tempo.value+' bpm'; if(playing){ stop(); play(); } };
+  player={stop};
 }
 const TOOL_KEY='technique-drills';
 let catFilter=Stats.getPref(TOOL_KEY,'catFilter','all');
@@ -352,12 +312,6 @@ function last7Count(){
   return total;
 }
 
-function renderCats(){
-  const wrap=$('cats');wrap.innerHTML='';
-  const mk=(val,label)=>{const c=document.createElement('div');c.className='chip'+(catFilter===val?' sel':'');c.textContent=label;c.onclick=()=>{catFilter=val;Stats.setPref(TOOL_KEY,'catFilter',catFilter);render();};return c;};
-  wrap.appendChild(mk('all','All categories'));
-  CATS.forEach(c=>wrap.appendChild(mk(c,c)));
-}
 function visible(){
   const rot=rotation();
   return DRILLS.filter(d=>
@@ -367,59 +321,71 @@ function visible(){
     (!q||(d.name+' '+d.targets+' '+d.how+' '+d.cat).toLowerCase().includes(q))
   );
 }
+// ---- the pile ----
+const STAR='<svg class="li star" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 3.100 6.300 6.900 1-5 4.900 1.200 6.800-6.200-3.200L5.800 21 7 14.200 2 9.300l6.900-1Z"/></svg>';
+const TICK='<svg class="li" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>';
+const plain=c=>c[0]+c.slice(1).toLowerCase();
+const LEVEL=['','Beginner','Intermediate','Advanced'];
+let openId=null;
 function render(){
-  // stop any playing animated examples before their DOM is detached (audio would loop forever)
-  document.querySelectorAll('.ex').forEach(b=>{ if(b._stop){ try{b._stop();}catch(e){} } });
-  renderCats();
-  const rot=rotation(),mas=mastered();
-  const list=visible();
-  $('listHead').textContent=`${catFilter==='all'?'All drills':catFilter} (${list.length})`;
-  $('counts').innerHTML=`<b style="color:var(--accent)">${rot.size}</b> in rotation · <b style="color:var(--good)">${mas.size}</b> mastered · ${DRILLS.length} total`;
-  const wrap=$('drills');wrap.innerHTML='';
-  if(!list.length){wrap.innerHTML='<div class="empty">No drills match. Try clearing filters.</div>';}
-  list.forEach(d=>{
-    const inRot=rot.has(d.id),done=mas.has(d.id),inSess=session().includes(d.id);
-    const card=document.createElement('div');card.className='card'+(done?' mastered':'');
-    card.innerHTML=`
-      <div class="chead">
-        <span class="nm">${d.name}</span>
-        <span class="badge lvl${d.lvl}">${['','Beginner','Intermediate','Advanced'][d.lvl]}</span>
-        <span class="badge">${DOMNAME[d.dom]}</span>
-        <span class="sp">
-          <button class="iconbtn ${inRot?'on':''}" data-act="rot" title="In rotation" aria-label="In rotation"><svg class="li" viewBox="0 0 24 24" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" ${inRot?'fill="currentColor"':''}/></svg></button>
-          <button class="iconbtn ${done?'done':''}" data-act="master" title="Mastered" aria-label="Mastered"><svg class="li" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></button>
-        </span>
-      </div>
-      <div class="targets">${d.targets}</div>
-      <div class="body">
-        <div class="how">${d.how}</div>
-        ${EX[d.id]?'<div class="ex"></div>':''}
-        <div class="meta"><span>Category: <b>${d.cat}</b></span>${d.tempo?`<span>Start tempo: <b>${d.tempo} BPM</b></span>`:''}<span>~${d.min} min</span><span>Source: <b>${d.src}</b></span></div>
-        <div class="add"><button class="btn ghost" data-act="add">${inSess?'<svg class="li" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg> In session':'+ Add to session'}</button></div>
-      </div>`;
-    const head=card.querySelector('.chead'),body=card.querySelector('.body');
-    head.onclick=e=>{if(e.target.closest('.iconbtn'))return;
-      const showing=body.classList.toggle('show');const exbox=card.querySelector('.ex');
-      if(showing){ if(exbox&&!exbox.dataset.m&&EX[d.id]){ exbox.dataset.m='1'; mountExample(exbox,EX[d.id]); } }
-      else if(exbox&&exbox._stop){ exbox._stop(); }
-    };
-    card.querySelector('[data-act=rot]').onclick=()=>{const s=rotation();s.has(d.id)?s.delete(d.id):s.add(d.id);save('techRotation',[...s]);render();};
-    card.querySelector('[data-act=master]').onclick=()=>{const s=mastered();s.has(d.id)?s.delete(d.id):s.add(d.id);save('techMastered',[...s]);render();};
-    card.querySelector('[data-act=add]').onclick=()=>{let s=session();if(s.includes(d.id))s=s.filter(x=>x!==d.id);else s.push(d.id);save('techSession',s);render();renderSession();};
-    wrap.appendChild(card);
-  });
+  const rot=rotation(), mas=mastered(), list=visible();
+  $('cat').value=catFilter; $('lvl').value=lvlFilter; $('rotOnly').checked=rotOnly;
+  if(!openId){ // open on the next drill of today's session, or the top of the pile
+    const next=session().find(id=>!todayDone().has(id)&&DRILLS.some(d=>d.id===id));
+    show(next||(list[0]||DRILLS[0]).id);
+  }
+  $('drills').innerHTML=list.map((d,i)=>(i&&list[i-1].cat===d.cat?'':`<h3>${plain(d.cat)}</h3>`)
+    +`<button class="d" data-id="${d.id}"${d.id===openId?' aria-current="true"':''}><span>${d.name}</span>${rot.has(d.id)?STAR.replace('star','on')+'<i class="sr">in your rotation</i>':''}${mas.has(d.id)?TICK+'<i class="sr">mastered</i>':''}</button>`).join('')
+    ||`<p class="none">${rotOnly&&!rot.size?'Your rotation is empty. Open a drill and choose Keep in rotation.':'Nothing matches. Try another word or level.'}</p>`;
   renderSession();
 }
+
+// ---- the open drill ----
+function show(id){
+  if(player){player.stop();player=null;}
+  openId=id; const d=DRILLS.find(x=>x.id===id), ex=EX[id];
+  const [lead,...points]=d.how.split('\n'), items=points.filter(p=>p.startsWith('•')), rest=points.filter(p=>!p.startsWith('•'));
+  $('open').innerHTML=`<h2>${d.name}</h2>
+    <p class="why">${d.targets}</p>
+    <p class="facts">${LEVEL[d.lvl]} ${DOMNAME[d.dom].toLowerCase()}, about ${d.min} minutes${d.tempo?`. Start at ${d.tempo} bpm`:''}. ${d.src==='Classic'?'A classic':'From '+d.src}.</p>
+    ${ex?`<div class="neck short"><svg id="board" role="img" aria-label="The drill on the neck, with finger numbers"></svg></div>
+    <p class="saying" id="saying"></p>
+    <div class="dock"><button class="go" id="play">Play it</button>
+      <label class="slider"><span class="sr">Tempo</span><input type="range" id="tempo" min="30" max="160" value="${ex.tempo||60}"><b id="bpm">${ex.tempo||60} bpm</b></label>
+      <label class="tog"><input type="checkbox" id="loop" checked> Loop</label></div>`:''}
+    <div class="how"><p>${[lead,...rest].join('</p><p>')}</p>${items.length?`<ul>${items.map(p=>`<li>${p.slice(1).trim()}</li>`).join('')}</ul>`:''}</div>
+    <div class="row marks" id="marks"></div>`;
+  if(ex)mountExample(ex);
+  marks();
+}
+function marks(){
+  const inSess=session().includes(openId), rot=rotation().has(openId), done=mastered().has(openId);
+  $('marks').innerHTML=`<button class="btn" data-act="add" aria-pressed="${inSess}">${inSess?TICK+' In today\'s session':'Add to today\'s session'}</button>
+    <button class="btn" data-act="rot" aria-pressed="${rot}">${STAR} ${rot?'In your rotation':'Keep in rotation'}</button>
+    <button class="btn" data-act="master" aria-pressed="${done}">${TICK} ${done?'Mastered':'Mark as mastered'}</button>
+    <a class="btn plain more" href="#pile">Choose another drill</a>`;
+}
+$('open').addEventListener('click',e=>{
+  const b=e.target.closest('[data-act]'); if(!b)return;
+  const act=b.dataset.act, flip=(set,k)=>{set.has(openId)?set.delete(openId):set.add(openId);save(k,[...set]);};
+  if(act==='rot')flip(rotation(),'techRotation');
+  else if(act==='master')flip(mastered(),'techMastered');
+  else{let s=session();if(s.includes(openId))s=s.filter(x=>x!==openId);else s.push(openId);save('techSession',s);}
+  marks();render();$('marks').querySelector(`[data-act=${act}]`).focus();
+});
+$('drills').addEventListener('click',e=>{ const b=e.target.closest('.d'); if(b)choose(b.dataset.id); });
+$('sessList').addEventListener('click',e=>{ const b=e.target.closest('[data-open]'); if(b)choose(b.dataset.open); });
+function choose(id){
+  show(id);
+  document.querySelectorAll('.d').forEach(b=>b.dataset.id===id?b.setAttribute('aria-current','true'):b.removeAttribute('aria-current'));
+  if($('open').getBoundingClientRect().top<0||scrollY>200)scrollTo({top:0,behavior:'smooth'});
+}
+
 function renderSession(){
-  const s=session();const panel=$('sessionPanel');
-  panel.classList.toggle('show',s.length>0);
-  const list=$('sessList');list.innerHTML='';
-  let total=0;
-  const done=todayDone();
+  const s=session(), done=todayDone(), list=$('sessList'); let total=0; list.innerHTML='';
   s.forEach(id=>{const d=DRILLS.find(x=>x.id===id);if(!d)return;total+=d.min;
-    const row=document.createElement('div');row.className='srow';
-    const checked=done.has(id);
-    row.innerHTML=`<input type="checkbox"${checked?' checked':''}> <span${checked?' style="text-decoration:line-through;color:var(--muted)"':''}>${d.name}</span> <span class="stime">${d.tempo?d.tempo+' BPM · ':''}~${d.min} min</span><span class="x" title="Remove">✕</span>`;
+    const row=document.createElement('li'), checked=done.has(id);
+    row.innerHTML=`<input type="checkbox" aria-label="Done: ${d.name}"${checked?' checked':''}><div class="main"><h3${checked?' class="done"':''}>${d.name}</h3><p>${d.min} minutes${d.tempo?`, start at ${d.tempo} bpm`:''}</p></div><div class="acts"><button class="btn sm" data-open="${id}">Open</button><button class="btn sm plain x">Remove</button></div>`;
     const cb=row.querySelector('input');
     cb.onchange=()=>{
       // record into the unified stats layer too (byKey=drill id), so the
@@ -428,25 +394,21 @@ function renderSession(){
       else removeDrillDone(id);
       renderSession();
     };
-    row.querySelector('.x').onclick=()=>{save('techSession',session().filter(x=>x!==id));render();};
+    row.querySelector('.x').onclick=()=>{save('techSession',session().filter(x=>x!==id));marks();render();};
     list.appendChild(row);
   });
-  $('sessTime').textContent=total;
-  // 7-day summary
-  const hist=$('sessHistory');
-  if(s.length>0){const n=last7Count();hist.innerHTML='Last 7 days: <span class="tab-num">'+n+'</span> drill'+(n===1?'':'s')+' completed';}
-  else hist.textContent='';
+  if(!s.length)list.innerHTML='<li><p style="margin:0">Nothing here yet. Open a drill and add it to today\'s session, and tick it off when it is done.</p></li>';
+  $('sessTime').textContent=total?`, ${total} minutes`:'';
+  $('sessActs').hidden=!s.length;
+  const n=last7Count();
+  $('counts').textContent=`${DRILLS.length} drills, ${rotation().size} in your rotation, ${mastered().size} mastered.`+(n?` You finished ${n} in the last 7 days.`:'');
 }
 $('search').oninput=e=>{q=e.target.value.toLowerCase().trim();render();};
-// restore level filter UI
-document.querySelectorAll('#lvl button').forEach(b=>{
-  if(b.dataset.l===lvlFilter)b.classList.add('sel'); else b.classList.remove('sel');
-  b.onclick=()=>{document.querySelectorAll('#lvl button').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');lvlFilter=b.dataset.l;Stats.setPref(TOOL_KEY,'lvlFilter',lvlFilter);render();};
-});
-// restore rotation-only checkbox
-$('rotOnly').checked=rotOnly;
+$('cat').innerHTML='<option value="all">Every kind</option>'+CATS.map(c=>`<option value="${c}">${plain(c)}</option>`).join('');
+$('cat').onchange=e=>{catFilter=e.target.value;Stats.setPref(TOOL_KEY,'catFilter',catFilter);render();};
+$('lvl').onchange=e=>{lvlFilter=e.target.value;Stats.setPref(TOOL_KEY,'lvlFilter',lvlFilter);render();};
 $('rotOnly').onchange=e=>{rotOnly=e.target.checked;Stats.setPref(TOOL_KEY,'rotOnly',rotOnly);render();};
-$('clearSession').onclick=()=>{save('techSession',[]);render();};
+$('clearSession').onclick=()=>{save('techSession',[]);marks();render();};
 
 // mark all done
 $('markAllDone').onclick=()=>{
@@ -463,28 +425,16 @@ $('randomDrill').onclick=()=>{
   const pool=(rot.length>0?DRILLS.filter(d=>rot.includes(d.id)):visible());
   if(!pool.length)return;
   const d=pool[Math.floor(Math.random()*pool.length)];
-  // ensure the drill is visible in the current filter before scrolling
+  // make sure the drill is in the list as filtered, or clear the filters
   const vis=visible(); const inVis=vis.find(x=>x.id===d.id);
   if(!inVis){
     // clear filters so it appears
     catFilter='all';lvlFilter='all';rotOnly=false;
     Stats.setPref(TOOL_KEY,'catFilter',catFilter);Stats.setPref(TOOL_KEY,'lvlFilter',lvlFilter);Stats.setPref(TOOL_KEY,'rotOnly',rotOnly);
-    document.querySelectorAll('#lvl button').forEach(b=>{if(b.dataset.l==='all')b.classList.add('sel');else b.classList.remove('sel');});
-    $('rotOnly').checked=false;
     render();
   }
-  // find the card by drill name
-  const allCards=[...$('drills').querySelectorAll('.card')];
-  const target=allCards.find(c=>c.querySelector('.nm')&&c.querySelector('.nm').textContent===d.name);
-  if(target){
-    target.scrollIntoView({behavior:'smooth',block:'center'});
-    const body=target.querySelector('.body');
-    if(!body.classList.contains('show')){
-      body.classList.add('show');
-      const exbox=target.querySelector('.ex');
-      if(exbox&&!exbox.dataset.m&&EX[d.id]){exbox.dataset.m='1';mountExample(exbox,EX[d.id]);}
-    }
-  }
+  choose(d.id);
+  const row=$('drills').querySelector('[aria-current]'); if(row)row.scrollIntoView({block:'nearest'});
 };
 
 render();

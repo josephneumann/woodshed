@@ -1,115 +1,72 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-area="hands">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bends, The Woodshed</title>
 <link rel="stylesheet" href="theme.css">
+<link rel="stylesheet" href="ui.css">
 <script>(function(){try{var t=localStorage.getItem('theme');if(t==='dark'||(!t&&matchMedia('(prefers-color-scheme:dark)').matches))document.documentElement.classList.add('dark');}catch(e){}})();</script>
 <script src="stats.js"></script>
 <script src="header.js" defer></script>
 <script src="pitch.js"></script>
-<title>Bend &amp; Vibrato Lab · The Woodshed</title>
 <style>
-  :root{--steel:#7e95b3}
-  *{box-sizing:border-box}
-  body{margin:0;font-family:var(--font-ui);background:var(--bg);color:var(--ink);
-    -webkit-font-smoothing:antialiased;padding:24px;display:flex;justify-content:center}
-  .wrap{width:100%;max-width:660px}
-  .panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px;margin-bottom:16px}
-  h2{font-size:13px;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);margin:0 0 12px}
-  .controls{display:flex;gap:16px;flex-wrap:wrap;align-items:center}
-  .controls label{font-size:13px;color:var(--muted);display:flex;gap:8px;align-items:center}
-  select{background:var(--panel2);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:8px 11px;font-size:14px;cursor:pointer}
-  .seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
-  .seg button{background:var(--panel2);color:var(--muted);border:none;padding:8px 13px;cursor:pointer;font-size:13px;border-right:1px solid var(--line)}
-  .seg button:last-child{border-right:none}
-  .seg button.sel{background:var(--panel);color:var(--ink);font-weight:600}
-  .mode-seg button.sel{color:var(--accent)}
-  .start{padding:13px 20px;font-size:16px;font-weight:600;border:none;border-radius:10px;cursor:pointer;background:var(--accent);color:#1a1407}
-  .start.running{background:var(--bad);color:#fff}
-  .status{font-size:13px;color:var(--muted);margin-top:10px;min-height:18px}
-  .status.err{color:var(--bad)}
-  .tracewrap{position:relative;background:var(--panel2);border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-top:4px}
-  canvas{display:block;width:100%;height:240px}
-  .live{display:flex;gap:24px;flex-wrap:wrap;align-items:baseline;margin-top:12px}
-  .live .big{font-family:var(--font-display);font-size:30px;font-weight:560;font-variant-numeric:lining-nums}
-  .live .lbl{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px}
-  .result{border-radius:12px;padding:16px;border:1px solid var(--line);background:var(--panel2)}
-  .result.nailed{border-color:var(--good);background:hsl(140 40% 45%/.10)}
-  .result.close{border-color:var(--accent);background:hsl(var(--brand)/.08)}
-  .result.off{border-color:var(--bad);background:hsl(4 70% 55%/.08)}
-  .result .grade{font-family:var(--font-display);font-size:26px;font-weight:560}
-  .result.nailed .grade{color:var(--good)}.result.close .grade{color:var(--accent)}.result.off .grade{color:var(--bad)}
-  .result .detail{font-size:13.5px;color:var(--muted);margin-top:6px;line-height:1.6}
-  .result .detail b{color:var(--ink)}
-  .attempts{list-style:none;padding:0;margin:12px 0 0;font-size:13px}
-  .attempts li{display:flex;gap:10px;align-items:center;padding:7px 0;border-top:1px solid var(--line)}
-  .attempts li .tag{font-weight:600;min-width:78px}
-  .attempts li .tag.nailed{color:var(--good)}.attempts li .tag.close{color:var(--accent)}.attempts li .tag.off{color:var(--bad)}
-  .attempts li .meta{color:var(--muted)}
-  .hint{font-size:12.5px;color:var(--muted);line-height:1.55;margin-top:10px}
-  .vib-note{font-size:12.5px;color:var(--muted);margin-top:6px}
-  svg.li{display:inline-block;width:1em;height:1em;stroke:currentColor;stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round;vertical-align:-0.12em}
+  /* the target is a lit band across the mist; your string is a line that climbs to it */
+  .top{display:flex;align-items:flex-start;gap:12px 40px;flex-wrap:wrap;padding:10px var(--gut) 0}
+  .live{display:flex;gap:clamp(24px,4vw,64px)}
+  .read b{display:block;font-weight:var(--w-display);font-size:clamp(4rem,8vw,7rem);line-height:.95;letter-spacing:-.045em;min-width:2.3ch}
+  .read span{display:block;margin-top:8px;font-size:1.0625rem;color:var(--muted)}
+  #liveCents{min-width:3.9ch}
+  .said{flex:1 1 300px;max-width:560px;padding-top:14px;min-height:112px}
+  .said h2{margin:0;font-weight:var(--w-display);font-size:clamp(1.75rem,3vw,2.5rem);line-height:1.05;letter-spacing:-.03em}
+  .said h2.close{color:var(--accent)}
+  .said p{margin:8px 0 0;font-size:1.0625rem;line-height:1.45}
+  .said h2:empty{display:none}
+  .top .go{margin:14px 0 0 auto;min-height:58px;padding:0 34px;font-size:1.125rem}
+  .trace{flex:1;position:relative;min-height:300px;margin-top:12px}
+  .trace canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+  .rows .good,.rows .close,.rows .bad{flex:0 0 7.5em;font-weight:560;font-size:1.125rem}
+  .rows .close{color:var(--accent)}
+  @media(max-width:560px){.top .go{width:100%;margin:0}.said{min-height:96px;padding-top:0}.trace{min-height:330px}.rows .main{flex-basis:50%}}
 </style>
 </head>
 <body>
-<div class="wrap">
-  <div class="masthead"><img class="masthead-plate" src="../assets/plates/plate-technique.png" alt="">
-    <div class="kicker">The Woodshed · Technique</div>
-    <h1>Bend &amp; Vibrato Lab</h1>
-    <p class="sub">Bends are only right when they land on pitch. This listens: play the start note, bend to the target, and it grades where you landed and how steady you held it.</p>
+<main>
+<section class="field">
+  <h1 class="sr">Bends</h1>
+  <div class="top">
+    <div class="live" id="liveBend"><div class="read"><b id="liveCents">0</b><span id="liveNote"></span></div></div>
+    <div class="live" id="liveVib" hidden>
+      <div class="read"><b id="vibRate">0</b><span>swings a second</span></div>
+      <div class="read"><b id="vibWidth">0</b><span>cents wide</span></div>
+    </div>
+    <div class="said" role="status"><h2 id="rGrade"></h2><p class="status" id="status"></p></div>
+    <button class="go" id="startBtn">Start listening</button>
   </div>
-  <hr class="fretline">
-
-  <div class="panel">
-    <div class="controls">
-      <label>Mode
-        <div class="seg mode-seg" id="mode"><button data-m="bend" class="sel">Bend</button><button data-m="vibrato">Vibrato</button></div>
-      </label>
-      <label>Start note <select id="startSel"></select></label>
-      <label id="bendWrap">Bend
-        <div class="seg" id="bendAmt"><button data-c="100">½ step</button><button data-c="200" class="sel">Full step</button><button data-c="300">1½ steps</button></div>
-      </label>
-      <button class="start" id="startBtn"><svg class="li" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><path d="M12 19v3"/></svg> Start mic</button>
-    </div>
-    <div class="status" id="status">Pick a start note and bend target, then start the mic. Play the start note first so it can lock on.</div>
+  <div class="trace"><canvas id="trace" role="img" aria-label="Your pitch over the last six seconds against the target"></canvas></div>
+  <div class="dock">
+    <div class="ctl"><span>Practice</span><div class="seg" id="mode"><button data-m="bend" class="sel">Bend</button><button data-m="vibrato">Vibrato</button></div></div>
+    <label class="ctl"><span>Start from</span><select id="startSel"></select></label>
+    <div class="ctl" id="bendWrap"><span>Bend up</span><div class="seg" id="bendAmt"><button data-c="100">Half step</button><button data-c="200" class="sel">Full step</button><button data-c="300">Step and a half</button></div></div>
   </div>
+</section>
 
-  <div class="panel">
-    <div class="tracewrap"><canvas id="trace" width="1200" height="480"></canvas></div>
-    <div class="live" id="liveBend">
-      <div><div class="big" id="liveCents">—</div><div class="lbl">cents from start</div></div>
-      <div><div class="big" id="liveNote">—</div><div class="lbl">heard</div></div>
-      <div><div class="big" id="liveTarget">+200</div><div class="lbl">target</div></div>
-    </div>
-    <div class="live" id="liveVib" style="display:none">
-      <div><div class="big" id="vibRate">—</div><div class="lbl">rate (Hz)</div></div>
-      <div><div class="big" id="vibWidth">—</div><div class="lbl">width (cents pk-pk)</div></div>
-    </div>
-    <div class="vib-note" id="vibNote" style="display:none">Mayer-style vibrato lives around <b>~5–6 Hz</b> and <b>20–60 cents</b> wide. Sustain the start note and oscillate <em>evenly</em>.</div>
-  </div>
-
-  <div class="panel" id="resultPanel" style="display:none">
-    <h2>Last attempt</h2>
-    <div class="result" id="result">
-      <div class="grade" id="rGrade"></div>
-      <div class="detail" id="rDetail"></div>
-    </div>
-    <ul class="attempts" id="attempts"></ul>
-  </div>
-
-  <div class="panel">
-    <h2>How to drill it</h2>
-    <div class="hint">
-      Set the start note to where your bend begins (for the flagship — <b>Slow Dancing in a Burning Room</b> — a lot
-      of it is full-step bends on the G and B strings around the 7th–10th frets). Play the start note clean, then
-      push the bend up. When you reach the top and <em>hold</em> for a beat, the lab grades the peak against your
-      target: within ±10 cents = <b>Nailed</b>, ±25 = <b>Close</b>, otherwise <b>Off</b> with the direction. It also
-      reports how steady the hold was (lower cents of wobble = steadier) and how long the bend took to reach pitch.
-      Switch to <b>Vibrato</b> mode and sustain near the start note to read your rate and width live.
-    </div>
+<div class="page">
+  <section id="resultPanel" hidden><h2>Your last bends</h2><ul class="rows" id="attempts"></ul></section>
+  <div class="cols">
+    <section>
+      <h2>How to drill it</h2>
+      <div class="note"><p>Play the start note clean, push the string up, and <b>hold it at the top for a full beat</b>. The hold is what gets judged. Within 10 cents is nailed, within 25 is close.</p>
+        <p>Set the start note to where your bend begins. Most of <b>Slow Dancing in a Burning Room</b> is full-step bends on the G and B strings, around frets 7 to 10.</p></div>
+    </section>
+    <section>
+      <h2>What the numbers mean</h2>
+      <div class="note"><p>A full step is 200 cents. <b>Wobble</b> is how much the pitch moved while you held it: smaller is steadier.</p>
+        <p>For vibrato, hold the start note and swing evenly. John Mayer's sits around <b>5 to 6 swings a second, 20 to 60 cents wide</b>.</p></div>
+    </section>
   </div>
 </div>
+</main>
 
 <!-- ============ PURE analysis (mirror of scratch bend-analysis.js) ============ -->
 <script>
@@ -183,7 +140,7 @@ let trace=[];            // {t, cents} relative to startMidi, last ~6s
 const WINDOW_S=6;
 let lastGradeAt=0;
 let attempts=[];
-let targetFlashUntil=0;  // when >now, the target guide line flashes warm amber (a "Nailed" celebration)
+let targetFlashUntil=0;  // when >now, the target band is fully lit (you nailed it)
 
 // bend-detection FSM
 let inBend=false;        // currently above start note heading up
@@ -200,64 +157,78 @@ const START_MIN=40, START_MAX=76; // E2..E5
   }
 })();
 let selectedStartMidi=55;
-$('startSel').onchange=e=>{selectedStartMidi=+e.target.value;resetTrace();};
+$('startSel').onchange=e=>{selectedStartMidi=+e.target.value;invite();resetTrace();};
 
 // ---- controls ----
 document.querySelectorAll('#mode button').forEach(b=>b.onclick=()=>{
   document.querySelectorAll('#mode button').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');
   modeVal=b.dataset.m;
   const vib=modeVal==='vibrato';
-  $('bendWrap').style.display=vib?'none':'flex';
-  $('liveBend').style.display=vib?'none':'flex';
-  $('liveVib').style.display=vib?'flex':'none';
-  $('vibNote').style.display=vib?'block':'none';
+  $('bendWrap').hidden=$('liveBend').hidden=vib;$('liveVib').hidden=!vib;
+  $('rGrade').textContent='';invite();
   resetTrace();
 });
 document.querySelectorAll('#bendAmt button').forEach(b=>b.onclick=()=>{
   document.querySelectorAll('#bendAmt button').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');
-  targetCents=+b.dataset.c;$('liveTarget').textContent='+'+targetCents;
+  targetCents=+b.dataset.c;invite();draw();
 });
 
+const name=m=>P.midiToNoteName(m);
+function goal(){return modeVal==='vibrato'?'Hold '+name(selectedStartMidi)+' and swing it evenly.':'Play '+name(selectedStartMidi)+', then bend up to '+name(selectedStartMidi+targetCents/100)+' and hold.';}
+function invite(){$('status').textContent=goal();$('status').className='status';}
 function bendLabel(){return targetCents===100?'half step':targetCents===300?'1.5 steps':'full step';}
 
 // ---- canvas ----
 const cv=$('trace'),cx=cv.getContext('2d');
-function cssv(n){return getComputedStyle(document.documentElement).getPropertyValue(n).trim();}
+let W=0,H=0,ink={};
+function fit(){                                    // size in real pixels, colours from the lighting
+  const r=cv.getBoundingClientRect(),d=devicePixelRatio||1,css=getComputedStyle(document.documentElement);
+  W=r.width;H=r.height;cv.width=Math.round(W*d);cv.height=Math.round(H*d);cx.setTransform(d,0,0,d,0,0);
+  ['ink','muted','accent','lamp'].forEach(k=>ink[k]=css.getPropertyValue('--'+k).trim());
+  draw();
+}
+new ResizeObserver(fit).observe(cv);
+document.addEventListener('lighting',fit);
+document.fonts.ready.then(fit);
+
+function stroke(colour,width,alpha,path,dash){cx.save();cx.strokeStyle=colour;cx.lineWidth=width;cx.globalAlpha=alpha;cx.setLineDash(dash||[]);cx.lineJoin=cx.lineCap='round';cx.beginPath();path();cx.stroke();cx.restore();}
+function words(text,x,y,colour,align,weight){cx.font=(weight||480)+' 15px "Instrument Sans",sans-serif';cx.fillStyle=colour;cx.textAlign=align||'left';cx.textBaseline='middle';cx.fillText(text,x,y);}
 function draw(){
-  const W=cv.width,H=cv.height;
+  if(!W)return;
   cx.clearRect(0,0,W,H);
-  // cents range shown: -50 .. targetCents+120 (or a floor so vibrato is visible)
-  const top=Math.max(targetCents+120,180), bot=-60;
+  const vib=modeVal==='vibrato', gut=Math.max(16,Math.min(56,W*.034));
+  const top=vib?130:targetCents+60, bot=vib?-45:-45;
   const y=c=>H-((c-bot)/(top-bot))*H;
-  const line=cssv('--line')||'#333', steel='#7e95b3', accent=cssv('--accent')||'#e0a52a', muted=cssv('--muted')||'#888';
-  // horizontal guides at 0, +100, +200, +300 (whichever in range) + target amber
-  const flashing=performance.now()<targetFlashUntil;
-  cx.font='12px system-ui';cx.textBaseline='middle';
-  [0,100,200,300].forEach(c=>{
-    if(c>top)return;
-    const isTarget=(modeVal==='bend'&&c===targetCents);
-    const hot=isTarget&&flashing;                 // a landed "Nailed" flashes the target line
-    cx.save();
-    if(hot){ cx.shadowColor=accent; cx.shadowBlur=12; }
-    cx.strokeStyle=isTarget?accent:line;cx.lineWidth=hot?4:(isTarget?2:1);
-    cx.setLineDash(isTarget?[]:[4,5]);
-    cx.beginPath();cx.moveTo(46,y(c));cx.lineTo(W,y(c));cx.stroke();
-    cx.restore();
-    cx.setLineDash([]);
-    cx.fillStyle=isTarget?accent:muted;
-    cx.textAlign='right';cx.fillText((c>0?'+':'')+c,40,y(c));
+  const last=trace[trace.length-1], c=last?last.cents:null;
+  // the band to land in: within 25 cents of the target, or the width of a good vibrato
+  const lo=vib?20:targetCents-25, hi=vib?60:targetCents+25;
+  const inTune=running&&c!=null&&!vib&&Math.abs(c-targetCents)<=10;
+  cx.save();cx.fillStyle=ink.lamp;cx.globalAlpha=performance.now()<targetFlashUntil?.85:inTune?.6:.24;cx.fillRect(0,y(hi),W,y(lo)-y(hi));cx.restore();
+  if(!vib)stroke(ink.accent,1,1,()=>{cx.moveTo(0,y(targetCents));cx.lineTo(W,y(targetCents));});
+  // the frets you pass on the way up
+  (vib?[0]:[0,100,200,300]).filter(s=>s<=targetCents||vib).forEach(s=>{
+    const goalLine=!vib&&s===targetCents;
+    if(!goalLine)stroke(ink.ink,1,.3,()=>{cx.moveTo(0,y(s));cx.lineTo(W,y(s));});
+    words(name(selectedStartMidi+s/100),gut,y(s)-(goalLine?(y(lo)-y(hi))/2+13:14),ink.ink,'left',560);
   });
-  // trace
+  if(vib)words('Top of each swing',gut,y(hi)-14,ink.ink,'left',560);
+  const x0=gut+(W<600?44:70), x1=W-gut-8;
   if(trace.length>1){
-    const now=trace[trace.length-1].t, t0=now-WINDOW_S;
-    const xOf=t=>46+((t-t0)/WINDOW_S)*(W-46);
-    cx.strokeStyle=steel;cx.lineWidth=2.5;cx.lineJoin='round';cx.beginPath();
-    let started=false;
-    trace.forEach(p=>{if(p.t<t0)return;const X=xOf(p.t),Y=y(p.cents);if(!started){cx.moveTo(X,Y);started=true;}else cx.lineTo(X,Y);});
-    cx.stroke();
-    // current point amber
-    const last=trace[trace.length-1];
-    cx.fillStyle=accent;cx.beginPath();cx.arc(xOf(last.t),y(last.cents),5,0,Math.PI*2);cx.fill();
+    const t0=last.t-WINDOW_S, xOf=t=>x0+((t-t0)/WINDOW_S)*(x1-x0);
+    stroke(ink.ink,2,1,()=>{let on=false;trace.forEach(p=>{if(p.t<t0)return;cx[on?'lineTo':'moveTo'](xOf(p.t),y(p.cents));on=true;});});
+    cx.fillStyle=ink.ink;cx.beginPath();cx.arc(xOf(last.t),y(c),7,0,Math.PI*2);cx.fill();
+  }else{
+    // nothing played yet: the shape to make
+    const X=f=>x0+f*(x1-x0);
+    if(vib)stroke(ink.ink,1.5,.55,()=>{cx.moveTo(X(.08),y(0));for(let i=0;i<=200;i++)cx.lineTo(X(.25+i/200*.67),y(20-20*Math.cos(i/200*Math.PI*14)));},[2,7]);
+    else{
+      const up=y(targetCents);
+      stroke(ink.ink,1.5,.55,()=>{cx.moveTo(X(.08),y(0));cx.lineTo(X(.3),y(0));cx.bezierCurveTo(X(.4),y(0),X(.4),up,X(.5),up);cx.lineTo(X(.92),up);},[2,7]);
+      const low=y(0)+22;
+      words('Play it clean',X(.19),low,ink.muted,'center');
+      words('Push up',X(.4)+22,(y(0)+up)/2-18,ink.muted);
+      words('Hold for a beat',X(.71),up+(y(lo)-y(hi))/2+20,ink.muted,'center');
+    }
   }
 }
 
@@ -265,15 +236,16 @@ let rafDraw=null;
 function loopDraw(){draw();rafDraw=requestAnimationFrame(loopDraw);}
 
 function resetTrace(){trace=[];bendSamples=[];inBend=false;startMidi=null;draw();
-  $('liveCents').textContent='—';$('liveNote').textContent='—';$('vibRate').textContent='—';$('vibWidth').textContent='—';}
+  $('liveCents').textContent='0';heard();$('vibRate').textContent='0';$('vibWidth').textContent='0';}
+function heard(note){$('liveNote').textContent='cents above '+name(selectedStartMidi)+(note?', hearing '+note:'');}
 
 // ---- frame handler ----
 function onFrame(f){
   if(f.freq==null){return;}
-  $('liveNote').textContent=f.note;
+  heard(f.note);
   // lock the start note: first clean frame near the selected start note (within a semitone)
   if(startMidi===null){
-    if(Math.abs(f.midi-selectedStartMidi)<=1){startMidi=selectedStartMidi;$('status').textContent='Locked on '+P.midiToNoteName(startMidi)+' — now bend up to +'+targetCents+' and hold.';$('status').className='status';}
+    if(Math.abs(f.midi-selectedStartMidi)<=1){startMidi=selectedStartMidi;$('status').textContent=modeVal==='vibrato'?'Got '+name(startMidi)+'. Now swing it.':'Got '+name(startMidi)+'. Now bend up to '+name(startMidi+targetCents/100)+' and hold.';$('status').className='status';}
     else{ return; }
   }
   // cents relative to the (equal-tempered) start note
@@ -321,27 +293,17 @@ function finishBend(){
 
 const REDUCED_MOTION=matchMedia('(prefers-reduced-motion:reduce)').matches;
 function showGrade(g){
-  $('resultPanel').style.display='';
-  const cls=g.grade==='Nailed'?'nailed':g.grade==='Close'?'close':'off';
-  if(g.grade==='Nailed'&&!REDUCED_MOTION) targetFlashUntil=performance.now()+200; // one warm flash on the target line
-  $('result').className='result '+cls;
-  $('rGrade').textContent=g.grade;
-  const errStr=(g.errorCents>=0?'+':'')+Math.round(g.errorCents)+' cents '+g.direction;
-  $('rDetail').innerHTML='Peak <b>'+Math.round(g.holdMean)+'</b> cents vs target +'+targetCents+
-    ' — <b>'+errStr+'</b>. Hold wobble <b>±'+g.stability.toFixed(0)+'</b> cents · reached pitch in <b>'+
-    Math.round(g.timeToPitchMs)+' ms</b> · held <b>'+Math.round(g.sustainMs)+' ms</b>.';
-  attempts.unshift({grade:g.grade,cls:cls,err:Math.round(g.errorCents),dir:g.direction,wob:g.stability});
+  const cls=g.grade==='Nailed'?'good':g.grade==='Close'?'close':'bad', off=Math.round(g.absError);
+  const said=cls==='good'?'Nailed it':cls==='close'?'Close':g.direction==='sharp'?'Too far':'Not far enough';
+  if(g.grade==='Nailed'&&!REDUCED_MOTION)targetFlashUntil=performance.now()+600; // the band lights up
+  const where=off?off+' cent'+(off===1?' ':'s ')+g.direction:'Dead on pitch', wobble='wobble '+g.stability.toFixed(0);
+  $('rGrade').textContent=said;$('rGrade').className=cls;
+  $('status').textContent=where+', '+wobble+'. It took '+(g.timeToPitchMs/1000).toFixed(1)+' s to get there and you held it for '+(g.sustainMs/1000).toFixed(1)+' s.';
+  $('status').className='status';
+  attempts.unshift({said,cls,text:where+', '+wobble,to:name(selectedStartMidi)+' to '+name(selectedStartMidi+targetCents/100)});
   if(attempts.length>8)attempts.pop();
-  renderAttempts();
-}
-function renderAttempts(){
-  const ul=$('attempts');ul.innerHTML='';
-  attempts.forEach(a=>{
-    const li=document.createElement('li');
-    li.innerHTML='<span class="tag '+a.cls+'">'+a.grade+'</span>'+
-      '<span class="meta">'+(a.err>=0?'+':'')+a.err+' cents '+a.dir+' · wobble ±'+a.wob.toFixed(0)+' cents</span>';
-    ul.appendChild(li);
-  });
+  $('resultPanel').hidden=false;
+  $('attempts').innerHTML=attempts.map(a=>'<li><span class="'+a.cls+'">'+a.said+'</span><span class="main">'+a.text+'</span><span class="muted">'+a.to+'</span></li>').join('');
 }
 
 // ---- vibrato: analyze the last ~1.2s of trace live ----
@@ -351,29 +313,27 @@ function handleVibrato(){
   if(win.length<6)return;
   const v=BA.analyzeVibrato(win);
   if(!v)return;
-  $('vibRate').textContent=v.weak?'—':v.rateHz.toFixed(1);
+  $('vibRate').textContent=v.weak?'0':v.rateHz.toFixed(1);
   $('vibWidth').textContent=Math.round(v.widthCents);
 }
 
 // ---- start/stop ----
-const MIC_ICON='<svg class="li" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><path d="M12 19v3"/></svg> Start mic';
 function start(){
   if(running||starting)return;            // guard rapid double-taps while the mic is opening
   starting=true; running=true;
   resetTrace();
-  $('status').textContent='Listening — play the start note ('+P.midiToNoteName(selectedStartMidi)+')…';
-  $('status').className='status';
-  $('startBtn').classList.add('running');$('startBtn').innerHTML='Stop';
+  $('rGrade').textContent='';invite();
+  $('startBtn').classList.add('live');$('startBtn').textContent='Stop';
   if(!rafDraw)loopDraw();
   const m=P.createMic({
     onFrame:onFrame,
     onError:err=>{
       starting=false;
       if(mic){mic.stop();mic=null;}
-      running=false;$('startBtn').classList.remove('running');$('startBtn').innerHTML=MIC_ICON;
+      running=false;$('startBtn').classList.remove('live');$('startBtn').textContent='Start listening';
       if(rafDraw){cancelAnimationFrame(rafDraw);rafDraw=null;}
-      $('status').textContent='Mic blocked — allow microphone access, then tap Start again.';
-      $('status').className='status err';
+      $('status').textContent='The microphone is blocked. Allow it in the browser, then start again.';
+      $('status').className='status bad';
     }
   });
   if(!running){ m.stop(); starting=false; return; }  // stopped during the async open
@@ -384,8 +344,7 @@ function stop(){
   if(mic){mic.stop();mic=null;}
   running=false;
   if(rafDraw){cancelAnimationFrame(rafDraw);rafDraw=null;}
-  $('startBtn').classList.remove('running');$('startBtn').innerHTML=MIC_ICON;
-  $('status').textContent='Stopped.';$('status').className='status';
+  $('startBtn').classList.remove('live');$('startBtn').textContent='Start listening';
   draw();
 }
 $('startBtn').onclick=()=>running?stop():start();
@@ -394,8 +353,7 @@ window.addEventListener('pagehide',()=>{ if(running)stop(); });
 document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='hidden'&&running)stop(); });
 
 // initial paint
-$('liveTarget').textContent='+'+targetCents;
-draw();
+invite();heard();
 
 // surface the site-wide mic-input picker in the header (mic.js loads async via header.js)
 (function sp(){ if(window.WoodshedMic)WoodshedMic.showPicker(); else setTimeout(sp,150); })();
