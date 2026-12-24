@@ -36,8 +36,7 @@ Three design laws hold the whole thing together:
    editor and see exactly what your teacher is thinking. No database. No cloud.
 2. **Local first, local only.** Everything runs on your machine. The only network
    calls are the ones *you* configure: the Anthropic API for the Instructor's
-   brain, and (optionally) xAI for generating artwork. Your practice data is
-   gitignored from birth — it cannot leak into a commit.
+   brain. Your practice data is gitignored from birth — it cannot leak into a commit.
 3. **Evidence over vibes.** The tools record what actually happened — reps,
    accuracy, tempos, timing — and the Instructor cites that record. Never
    *"you're doing great!"*; always *"the gate stalled at 56 BPM Tuesday; we start
@@ -130,7 +129,6 @@ That's it for the tools — all twenty work with no keys and no account.
 cp .env.example .env
 # then edit .env:
 # ANTHROPIC_API_KEY=sk-ant-...   ← the Instructor (required for coaching)
-# XAI_API_KEY=xai-...            ← optional: regenerate artwork with Grok Imagine
 ```
 
 Restart `npm run dev`, open the Instructor (at the right of the header on any page), and say:
@@ -234,15 +232,15 @@ files then sync between your desktop and phone through your own server.
 
 The misty scenes behind the pages are drawn in code: open `/scripts/draw-scenes.html`
 from the dev server, change what you like and click a picture to save it. Gear portraits
-are generated (xAI Grok Imagine) by `scripts/generate-gear-portraits.mjs`.
+are drawn from photos of the real thing; BRAND.md has the prompt, and
+`scripts/add-gear-portraits.py` puts new ones into the app.
 
 ---
 
 ## The look
 
-A shed in the pines with one window lit. Night is the scene after dark, Day is the same
-place in white mist, and **Stage** turns the room black and the type larger, for reading
-from a music stand. Lamplight marks the one thing that matters now. [BRAND.md](BRAND.md)
+A shed in the pines with one window lit. Night is the scene after dark and Day is the same
+place in white mist. Lamplight marks the one thing that matters now. [BRAND.md](BRAND.md)
 has the look and [DESIGN-GOAL.md](DESIGN-GOAL.md) says how a page is put together.
 
 ---

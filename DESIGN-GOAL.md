@@ -23,7 +23,7 @@ need the same thing, it moves to the shared file.
 ## Done means
 
 - Read at arm's length: the reading, question or note is legible from a music stand.
-- Day, Night and Stage all looked at, at 1440 and 375 wide. No sideways scroll except the neck.
+- Day and Night both looked at, at 1440 and 375 wide. No sideways scroll except the neck.
 - The lamp appears once or twice, and marks what matters now.
 - Text meets WCAG AA over the scene, not only over the plain ground.
 - Everything works from the keyboard, focus is visible, targets are 44px or more.

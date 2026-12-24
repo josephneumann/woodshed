@@ -6,6 +6,8 @@
 <!-- The misty woods behind every page, drawn in code: public/scenes/<place>-<lighting>.webp.
      Open this file in a browser. Click a picture to save it, then put it in public/scenes/.
      Each place is a stack of layers from far to near: d is depth (0 = lost in fog, 1 = right here).
+     The shed is also drawn as three plates (far, mid, near) that Home lays over each other and
+     moves apart a little; at rest they add up to the whole picture.
      A place with snow gets a dusting on boughs, roof and ground. shed-lamp.webp is the shed's lamp
      turned up, on clear ground: Home lays it over the shed scene and lets it flicker. -->
 <h1>Woodshed scenes</h1><main></main>
@@ -14,9 +16,10 @@ const W=2400,H=1500,sheet=()=>{const c=document.createElement('canvas');c.width=
 const dice=seed=>()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296}
 // where the shed's window is: the painted one and the lamp both ask here
 const windowOf=([sx,sy,s])=>[sx*W-s*.5,sy*H-s*.44,s*.27,s*.25]
-const draw=(o)=>{
+const draw=(o,plate)=>{
   const R=dice(o.seed), r=(a,b)=>a+R()*(b-a), S=dice(o.seed+1), rs=(a,b)=>a+S()*(b-a)   // S: the snow's own dice, so it never moves a tree
-  const c=sheet(),main=c.getContext('2d'),lc=sheet(),lx=lc.getContext('2d');let x=main, white=null
+  const c=sheet(),paper=c.getContext('2d'),bin=plate&&sheet().getContext('2d'),lc=sheet(),lx=lc.getContext('2d')
+  let main=plate&&plate[0]?bin:paper, x=main, white=null   // what is not on this plate is drawn all the same, on the bin, so the dice fall alike
   const hex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)), mix=(a,b,t)=>{a=hex(a);b=hex(b);return '#'+a.map((v,i)=>Math.round(v+(b[i]-v)*t).toString(16).padStart(2,'0')).join('')}
   const rgba=(h,a)=>`rgba(${hex(h).join()},${a})`
   const g=x.createLinearGradient(0,0,0,H);o.sky.forEach((s,i)=>g.addColorStop(i/(o.sky.length-1),s));x.fillStyle=g;x.fillRect(0,0,W,H)
@@ -46,7 +49,7 @@ const draw=(o)=>{
     const q=x.createLinearGradient(0,y0-7,0,y1);q.addColorStop(0,white);q.addColorStop(.12,mix(white,col,.12));q.addColorStop(1,mix(white,col,.42));x.fillStyle=q;x.fill()
     x.fillStyle=rgba(col,.3);for(let i=0;i<5;i++){const y=y0+s*(.2+i*.09);for(let j=0;j<5;j++)x.fillRect(X+rs(-.85,.75)*s*(.72+i*.06),y+rs(-1,1),rs(.05,.22)*s,1.4)}
     x.fillStyle=white;x.beginPath();x.ellipse(X+s*.415,Y-s*1.5,s*.095,s*.05,0,Math.PI,0);x.fill()}
-  for(const l of o.layers){const col=mix(o.fog,o.near,l.d);white=o.snow&&mix(o.fog,o.snow,l.d);x=lx;x.clearRect(0,0,W,H)
+  for(const [i,l] of o.layers.entries()){if(plate)main=i>=plate[0]&&i<plate[1]?paper:bin;const col=mix(o.fog,o.near,l.d);white=o.snow&&mix(o.fog,o.snow,l.d);x=lx;x.clearRect(0,0,W,H)
     if(l.ridge!=null)ridge(l.ridge,l.amp,col,l.trees)
     if(l.pines)for(const [px,h] of l.pines)pine(px*W,(l.base??1)*H+r(-10,16),h*H,col,l.k)
     if(l.n)for(let i=0;i<l.n;i++){const px=r(...(l.x||[-.02,1.02]));if(l.gap&&px>l.gap[0]&&px<l.gap[1])continue;pine(px*W,(l.base)*H+r(-14,20),l.h*H*r(.62,1.12),col,l.k)}
@@ -61,6 +64,7 @@ const draw=(o)=>{
       x.fillStyle=mix(col,o.lamp,.1);x.fillRect(X+s*.28,Y-s*.47,s*.24,s*.47)
       if(white){bank(X-s*.75,Y+2,s*.62,s*.075);bank(X+s*.86,Y+2,s*.42,s*.1);bank(X+s*.1,Y+4,s*1.2,s*.04)}}
     x=main;if(l.blur)x.filter=`blur(${l.blur}px)`;x.drawImage(lc,0,0);x.filter='none'; if(l.mist)mist(l.mc||o.fog,...l.mist)}
+  x=paper;if(plate&&plate[0])x.globalCompositeOperation='source-atop'
   if(o.shade){const q=x.createLinearGradient(0,0,0,H);o.shade.forEach(([p,a])=>q.addColorStop(p,rgba(o.base,a)));x.fillStyle=q;x.fillRect(0,0,W,H)}
   const d=x.getImageData(0,0,W,H);for(let i=0;i<d.data.length;i+=4){const n=(R()-.5)*5;d.data[i]+=n;d.data[i+1]+=n;d.data[i+2]+=n}x.putImageData(d,0,0)
   return c
@@ -84,7 +88,8 @@ const PLACES={
   {d:.62,ridge:.7,amp:60,trees:72,blur:.5,mist:[.5,.6,1]},{d:.88,ridge:.83,amp:46,trees:120,mist:[.18,.7,1]}]}
 }
 const SHADE={night:[[0,.38],[.35,.05],[.72,.12],[.86,.82],[1,1]],day:[[0,0],[.72,0],[.86,.8],[1,1]]}
-function scene(place,light){ const l=light==='night'?night:day, p=PLACES[place]; return draw({...l,...p,...p[light],snow:p.snow&&l.white,shade:SHADE[light]}) }
+const PLATES={far:[0,3],mid:[3,4],near:[4,6]}   // of the shed
+function scene(place,light,plate){ const l=light==='night'?night:day, p=PLACES[place]; return draw({...l,...p,...p[light],snow:p.snow&&l.white,shade:SHADE[light]},PLATES[plate]) }
 // only what the shed's lamp adds: brighter panes, a halo, and its light on the snow below
 function lamp(){
   const c=sheet(),x=c.getContext('2d'),[wx,wy,ww,wh]=windowOf(PLACES.shed.layers.find(l=>l.shed).shed),mx=wx+ww/2,my=wy+wh/2,on=a=>`rgba(246,201,128,${a})`
@@ -97,6 +102,6 @@ function lamp(){
 }
 const show=(c,name)=>{document.querySelector('main').append(c)
   c.onclick=()=>c.toBlob(b=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name+'.webp';a.click()},'image/webp',.8)}
-if(!navigator.webdriver){for(const p in PLACES)for(const l in SHADE)show(scene(p,l),`${p}-${l}`);show(lamp(),'shed-lamp')}
+if(!navigator.webdriver){for(const p in PLACES)for(const l in SHADE)show(scene(p,l),`${p}-${l}`);for(const l in SHADE)for(const k in PLATES)show(scene('shed',l,k),`shed-${l}-${k}`);show(lamp(),'shed-lamp')}
 </script>
 </html>

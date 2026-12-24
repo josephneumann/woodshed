@@ -76,7 +76,6 @@
   var IC={
     sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.900 4.900l1.400 1.400M17.700 17.700l1.400 1.400M2 12h2M20 12h2M4.900 19.100l1.400-1.400M17.700 6.300l1.400-1.400"/>',
     moon:'<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>',
-    stage:'<path d="M9 2h6l2 6H7l2-6Z"/><path d="M8.500 8 5 21h14L15.500 8"/>',
     set:'<path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.600"/><circle cx="8" cy="17" r="2.600"/>',
     on:'<path d="M11 5 6 9H2v6h4l5 4V5Z"/><path d="M15.500 8.500a5 5 0 0 1 0 7M18.400 5.600a9 9 0 0 1 0 12.800"/>',
     off:'<path d="M11 5 6 9H2v6h4l5 4V5Z"/><path d="m22 9-6 6M16 9l6 6"/>',
@@ -101,16 +100,16 @@
     }
   }
 
-  // ---- lighting: day, night, stage (stage always rides on dark) ----
-  function lighting(){ return root.classList.contains('stage')?'stage':root.classList.contains('dark')?'night':'day'; }
+  // ---- lighting: day and night ----
+  function lighting(){ return root.classList.contains('dark')?'night':'day'; }
   function setLighting(l){
-    root.classList.toggle('dark',l!=='day'); root.classList.toggle('stage',l==='stage');
-    store('theme',l==='day'?'light':'dark'); store('stageMode',l==='stage'?'1':'0');
+    root.classList.toggle('dark',l==='night');
+    store('theme',l==='day'?'light':'dark');
     syncLamp(); document.dispatchEvent(new CustomEvent('lighting',{detail:l}));
   }
+  window.WoodshedLighting={now:lighting,set:setLighting};
   function syncLamp(){ var l=lighting(); document.querySelectorAll('.lamp button').forEach(function(b){ b.setAttribute('aria-pressed',String(b.dataset.lamp===l)); }); }
   try{
-    if(localStorage.getItem('stageMode')==='1'&&root.classList.contains('dark'))root.classList.add('stage');
     // keep room for what will stand beside the page, so nothing moves when it arrives
     if(localStorage.getItem('coachOpen')&&page!=='coach.html')root.classList.add('with-coach');
     if(localStorage.getItem('wscPracticeSession')&&page!=='session.html'&&page!=='index.html')root.classList.add('with-bar');
@@ -143,12 +142,12 @@
       if(e.newState==='open')m.style.left=header.querySelector('[popovertarget="'+m.id+'"]').getBoundingClientRect().left+'px'; }); });
     pop=document.createElement('div'); pop.id='setpop'; pop.className='setpop'; pop.setAttribute('popover','');
     pop.innerHTML='<h2>Lighting</h2><div class="lamp" role="group" aria-label="Lighting">'
-      +[['day','Day'],['night','Night'],['stage','Stage']].map(function(l){ return '<button type="button" data-lamp="'+l[0]+'"><i></i>'+l[1]+'</button>'; }).join('')+'</div>'
+      +[['day','Day'],['night','Night']].map(function(l){ return '<button type="button" data-lamp="'+l[0]+'"><i></i>'+l[1]+'</button>'; }).join('')+'</div>'
       +'<label class="set-row" data-slot="voice" hidden><span>Instrument voice</span></label>'
       +'<label class="set-row" data-slot="mic" hidden><span>Microphone</span></label>';
     document.body.insertBefore(header,document.body.firstChild); document.body.appendChild(pop);
-    // .ink (ui.css) lifts an engraved portrait off its paper and draws it in the page's ink
-    document.body.insertAdjacentHTML('beforeend','<svg class="sr" aria-hidden="true"><filter id="ink" x="0" y="0" width="1" height="1" color-interpolation-filters="sRGB"><feColorMatrix values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -.7 -1.4 -.25 1.55 0"/><feComponentTransfer result="lines"><feFuncA type="linear" slope="1.25"/></feComponentTransfer><feGaussianBlur stdDeviation="4" result="solid"/><feComposite in="lines" in2="solid" operator="arithmetic" k2="1" k3="-.75" result="drawn"/><feFlood style="flood-color:var(--ink)"/><feComposite operator="in" in2="drawn"/></filter><filter id="ink-small" x="0" y="0" width="1" height="1" color-interpolation-filters="sRGB"><feColorMatrix values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -.9 -1.8 -.3 2.2 0" result="drawn"/><feFlood style="flood-color:var(--ink)"/><feComposite operator="in" in2="drawn"/></filter></svg>');
+    // .ink (ui.css) draws a gear drawing, which is lines on nothing, in the page's ink
+    document.body.insertAdjacentHTML('beforeend','<svg class="sr" aria-hidden="true"><filter id="ink" x="0" y="0" width="1" height="1" color-interpolation-filters="sRGB"><feFlood style="flood-color:var(--ink)"/><feComposite operator="in" in2="SourceGraphic"/></filter></svg>');
     var over=function(){ header.classList.toggle('over',scrollY>8); };
     addEventListener('scroll',over,{passive:true}); over();
     pop.querySelectorAll('.lamp button').forEach(function(b){ b.addEventListener('click',function(){ setLighting(b.dataset.lamp); }); });
@@ -201,7 +200,7 @@
     var q=text.trim().toLowerCase();
     var settings='';
     function hit(s){ return !q||s.toLowerCase().indexOf(q)>=0; }
-    if(q&&'settings lighting dark light day night stage theme voice sound mute'.indexOf(q)>=0&&q.length>2)settings='<button type="button" class="btn" data-settings>Lighting and sound settings</button>';
+    if(q&&'settings lighting dark light day night theme voice sound mute'.indexOf(q)>=0&&q.length>2)settings='<button type="button" class="btn" data-settings>Lighting and sound settings</button>';
     var lead=PLACES.filter(function(p){ return hit(p[1]); }).map(function(p){ return '<a href="'+p[0]+'"'+current(p[0])+'>'+p[1]+'</a>'; }).join('');
     var body=index(AREAS.map(function(a){ return {id:a.id,name:a.name,tools:a.tools.filter(function(t){ return hit(t[2]+' '+t[3]+' '+a.name+' '+t[5]); })}; }).filter(function(a){ return a.tools.length; }));
     wall.querySelector('.wall-body').innerHTML=settings+(lead?'<nav class="wall-lead" aria-label="Main pages">'+lead+'</nav>':'')+(body?'<nav class="tool-index" aria-label="Tools">'+body+'</nav>':lead||settings?'':'<p class="wall-none">No tool matches that. Try “chords”, “time” or “song”.</p>');

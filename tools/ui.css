@@ -97,8 +97,8 @@
 /* small print stays readable where a tree stands behind it */
 .field :is(p,small,.muted,.note,.also){text-shadow:0 0 8px var(--bg),0 0 3px var(--bg)}
 .field .dock *,.field .btn *{text-shadow:none}
-.dark:not(.stage) .field .seg{background:color-mix(in srgb,var(--bg) 62%,transparent)}
-.dark:not(.stage) .field .dock .seg{background:color-mix(in srgb,currentColor 9%,transparent)}
+.dark .field .seg{background:color-mix(in srgb,var(--bg) 62%,transparent)}
+.dark .field .dock .seg{background:color-mix(in srgb,currentColor 9%,transparent)}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chip{display:inline-flex;align-items:center;gap:7px;min-height:38px;padding:0 14px;border-radius:99px;border:1px solid var(--field-line);background:none;color:inherit;font-size:.9375rem;font-weight:480;text-decoration:none;cursor:pointer}
 .chip:hover{border-color:currentColor}

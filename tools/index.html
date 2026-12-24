@@ -16,15 +16,21 @@
 <style>
   /* the front door: today's practice, said over the shed */
   .home{justify-content:space-between;padding-bottom:0;--scene-dim:1}
-  .home::before,.lamplight{-webkit-mask-image:linear-gradient(#000 82%,transparent);mask-image:linear-gradient(#000 82%,transparent)}
-  .stage .home{--scene-dim:0}
-  .stage :is(.lamplight,.snow){display:none}
-  /* the shed's lamp turned up, a picture the size of the scene and laid out by the same rule, so it always falls on the painted window */
-  .lamplight,.snow{position:absolute;inset:0;z-index:-1;pointer-events:none}
-  .lamplight{background:url('/scenes/shed-lamp.webp') var(--scene-at)/cover;opacity:calc(var(--scene-dim)*var(--lit,.8));will-change:opacity}   /* --lit: winter.js */
-  .snow{width:100%;height:100%}
+  /* the woods in three depths (scripts/draw-scenes.html), which winter.js slides apart a little as the pointer moves */
+  .home::before{content:none}
+  .woods{position:absolute;inset:0;z-index:-1;overflow:hidden;container-type:size;opacity:var(--scene-dim);-webkit-mask-image:linear-gradient(#000 82%,transparent);mask-image:linear-gradient(#000 82%,transparent)}
+  .view{--w:max(100cqw + 56px,160cqh + 40px);position:absolute;width:var(--w);aspect-ratio:8/5;left:calc(.68*(100cqw - var(--w)));top:calc(.5*(100cqh - .625*var(--w)))}
+  .view>*{position:absolute;inset:0;background:0 0/100% 100%;transform:translate3d(calc(var(--px,0)*var(--deep)*1px),calc(var(--py,0)*var(--deep)*.4px),0);will-change:transform}
+  .far{--deep:3;background-image:url('/scenes/shed-day-far.webp')}.dark .far{background-image:url('/scenes/shed-night-far.webp')}
+  .mid{--deep:8;background-image:url('/scenes/shed-day-mid.webp')}.dark .mid{background-image:url('/scenes/shed-night-mid.webp')}
+  .near{--deep:17;background-image:url('/scenes/shed-day-near.webp');pointer-events:none}.dark .near{background-image:url('/scenes/shed-night-near.webp')}
+  .mid i{position:absolute;inset:0;background:url('/scenes/shed-lamp.webp') 0 0/100% 100%;opacity:var(--lit,.8);will-change:opacity}   /* the lamp turned up; --lit: winter.js */
+  .mid button{position:absolute;left:62.4%;top:65.4%;width:11.3%;height:12.4%;padding:0;border:0;background:none;cursor:pointer;border-radius:8px}
+  .snow{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
   .dark .snow{opacity:.62}
-  @media(max-width:700px){.home::before,.lamplight{bottom:210px}.snow{height:calc(100% - 210px)}.dark:not(.stage) .home{--scene-dim:.6}}   /* on a phone the shed stands above the steps */
+  @media(max-width:700px){.woods{bottom:210px}.dark .home{--scene-dim:.6}}   /* on a phone the shed stands above the steps */
+  /* a click on the shed: night comes down, or lifts, slowly */
+  ::view-transition-old(root),::view-transition-new(root){animation-duration:1.4s;animation-timing-function:ease-in-out}
   /* by day the pines behind the words are thinned out with mist */
   html:not(.dark) .home::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(ellipse 30% 26% at 87% 17%,color-mix(in srgb,var(--bg) 82%,transparent),transparent),radial-gradient(ellipse 42% 24% at 16% 20%,color-mix(in srgb,var(--bg) 70%,transparent),transparent)}
   .home-top{display:grid;grid-template-columns:1fr auto;gap:20px 40px;align-items:end;padding:clamp(28px,8vh,84px) var(--gut) 0}
@@ -36,17 +42,27 @@
   @container(max-width:900px){.home-top{grid-template-columns:1fr}.home .aim{max-width:44ch}}
   @media(max-width:560px){.home .go{width:100%}.home .acts{justify-content:center}}
   .steps{list-style:none;margin:0;padding:0 var(--gut) 34px;display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:0 24px}
-  .steps a{display:block;height:100%;padding:14px 0 6px;border-top:1px solid color-mix(in srgb,var(--ink) 30%,transparent);text-decoration:none;line-height:1.3}
-  .steps b{display:block;font-weight:560;font-size:1.0625rem}
+  .steps a{display:block;height:100%;padding:0 0 6px;text-decoration:none;line-height:1.3}
+  .steps b{display:block;border-top:1px solid color-mix(in srgb,var(--ink) 30%,transparent);padding-top:13px;font-weight:560;font-size:1.0625rem}
   .steps span{display:block;margin-top:3px;font-size:.9375rem}
+  /* one lantern in the snow for each step, lit once the step is done */
+  .lantern{display:block;width:30px;height:30px;margin:0 0 3px -5px;overflow:visible}
+  .lantern .body{fill:none;stroke:color-mix(in srgb,var(--ink) 62%,transparent);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;transition:stroke .5s}
+  .lantern :is(.flame,.pool){opacity:0;transition:opacity .5s}
+  .lantern .flame{fill:var(--lamp)}
+  .steps .done .body{stroke:var(--ink)}
+  .steps .done :is(.flame,.pool){opacity:1}
+  .steps a:not(.done):hover .flame,.home:has(.go:hover) .next .flame{opacity:.55}
+  @media(prefers-reduced-motion:no-preference){.steps .done :is(.flame,.pool){animation:kindle 1.1s calc(.35s + var(--i)*.22s) backwards ease-out}}
+  @keyframes kindle{0%{opacity:0}30%{opacity:.7}45%{opacity:.35}100%{opacity:1}}
   .steps a:hover b{text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px}
-  .steps a.next{border-top:2px solid var(--accent);padding-top:13px}
-  .steps a.done{opacity:.72}
-  .steps a.done b{text-decoration:line-through;text-decoration-thickness:1px}
+  .steps a.next b{border-top:2px solid var(--accent);padding-top:12px}
   @media(max-width:700px){
     .steps{display:block;padding-top:calc(40*var(--vw))}
-    .steps a{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:12px 0}
-    .steps a.next{padding-top:11px}.steps span{margin:0;white-space:nowrap}
+    .steps a{display:flex;align-items:center;gap:10px;padding:11px 0;border-top:1px solid color-mix(in srgb,var(--ink) 30%,transparent)}
+    .steps a.next{border-top:2px solid var(--accent);padding-top:10px}
+    .steps b,.steps a.next b{border:0;padding:0;flex:1}.steps span{margin:0;white-space:nowrap}
+    .lantern{width:24px;height:24px;margin:0 0 0 -3px;flex:none}
   }
 
   .due .rows a.btn{min-width:84px}
@@ -60,20 +76,26 @@
   .better{list-style:none;margin:0;padding:0;font-size:1.0625rem}
   .better li{display:flex;justify-content:space-between;gap:16px;padding:7px 0}
   .better b{white-space:nowrap;font-weight:560}.better i{font-style:normal;font-weight:400;color:var(--muted)}
-  .guitar{display:grid;grid-template-columns:minmax(110px,150px) 1fr;gap:20px;align-items:center}
-  .guitar figure{margin:0;aspect-ratio:3/4;overflow:hidden;display:grid;place-items:center}
+  .guitar{display:grid;grid-template-columns:minmax(110px,150px) 1fr;gap:0 20px;align-items:start}
+  .guitar figure{grid-row:1/4;margin:0;aspect-ratio:3/4;overflow:hidden;display:grid;place-items:center}
   .guitar img{width:100%;height:100%;object-fit:contain}
   .guitar b{display:block;font-weight:500;font-size:1.375rem;line-height:1.15;letter-spacing:-.02em}
-  .guitar p{margin:8px 0 14px;color:var(--muted)}
-  .guitar select{width:100%}
+  .guitar p{margin:8px 0 12px;line-height:1.4}
+  .guitar dl{display:grid;grid-template-columns:auto 1fr;gap:3px 14px;margin:0 0 16px;font-size:.9375rem;line-height:1.35}
+  .guitar dt{color:var(--muted)}.guitar dd{margin:0}
+  .guitar select,.guitar>.btn{grid-column:2;width:100%}
+  @media(max-width:700px){.guitar figure{grid-row:auto}.guitar select,.guitar>.btn{grid-column:1/-1}}   /* a long name needs the whole width */
 
 </style>
 </head>
 <body>
+<svg class="sr" aria-hidden="true"><radialGradient id="pool"><stop offset="0" style="stop-color:var(--lamp);stop-opacity:.5"/><stop offset="1" style="stop-color:var(--lamp);stop-opacity:0"/></radialGradient></svg>
 <main>
 <section class="field home">
-  <div class="lamplight" aria-hidden="true"></div>
-  <canvas class="snow" aria-hidden="true"></canvas>
+  <div class="woods">
+    <div class="view"><div class="far"></div><div class="mid"><i></i><button type="button" id="shed"></button></div><div class="near"></div></div>
+    <canvas class="snow" aria-hidden="true"></canvas>
+  </div>
   <div class="home-top">
     <h1 id="headline">The Woodshed</h1>
     <div>
@@ -105,9 +127,10 @@
         <div>
           <b id="gName">No guitar yet</b>
           <p id="gSpec">Add yours in Gear and the Instructor will fit its advice to it.</p>
-          <select id="gSel" aria-label="Guitar you are playing" hidden></select>
-          <a class="btn" id="gAdd" href="gear-library.html">Open Gear</a>
+          <dl id="gFacts"></dl>
         </div>
+        <select id="gSel" aria-label="Guitar you are playing" hidden></select>
+        <a class="btn" id="gAdd" href="gear-library.html">Open Gear</a>
       </div>
     </section>
   </section>
@@ -125,7 +148,8 @@ const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;',
 
 /* ---- today, in whichever form the day has ---- practice.js holds the plan, the ticks and a running session */
 const count=(n,one)=>n+' '+one+(n===1?'':'s');
-let plan=null, records=[];
+let plan=null, records=[], drawn='';
+const LANTERN='<svg class="lantern" viewBox="0 0 48 48" aria-hidden="true"><ellipse class="pool" cx="24" cy="46" rx="34" ry="7" fill="url(#pool)"/><path class="body" d="M17.3 13v-2a6.7 6.7 0 0 1 13.4 0v2M15.4 19.5c-2 3.4-2.9 6.6-2.9 9.7 0 3.3 1 6 2.8 8.3M32.6 19.5c2 3.4 2.9 6.6 2.9 9.7 0 3.3-1 6-2.8 8.3M12.6 19h22.8L31 13H17zM12.5 38h23v7h-23z"/><path class="flame" d="M25 21.3c.2 3 4 5.2 4 9.1a5 5 0 0 1-10 0c0-2.1 1-3.6 2.4-5 1.4-1.3 2.8-2.4 3.6-4.1Z"/></svg>';
 function say(h,p,go,also){           // go, also: [label, what it does (a function) or where it leads]
   $('headline').textContent=h; $('aim').textContent=p||'';
   $('acts').innerHTML=''; [go,also].forEach((x,i)=>{ if(!x)return;
@@ -151,7 +175,9 @@ function today(){
   const rows=run?run.steps.map((x,i)=>({name:x.title,min:x.minutes,tool:x.tool,done:x.done&&i!==run.cur,next:i===run.cur,go:()=>P.go(i)}))
     :items.map(it=>({name:it.name,min:it.minutes,tool:it.tool,done:done(it),next:it===left[0]}));
   $('steps').style.setProperty('--n',Math.min(7,rows.length)||1);
-  $('steps').innerHTML=rows.slice(0,7).map(x=>`<li><a class="${x.done?'done':x.next?'next':''}"${x.next&&run?' aria-current="step"':''} href="${esc(P.file(x.tool)||'session.html')}"><b>${esc(x.name)}</b><span>${x.done?'Done':x.min?count(+x.min,'minute'):''}</span></a></li>`).join('');
+  const html=rows.slice(0,7).map((x,i)=>`<li><a style="--i:${i}" class="${x.done?'done':x.next?'next':''}"${x.next&&run?' aria-current="step"':''} href="${esc(P.file(x.tool)||'session.html')}">${LANTERN}<b>${esc(x.name)}</b><span>${x.done?'Done':x.min?count(+x.min,'minute'):''}</span></a></li>`).join('');
+  if(html!==drawn)$('steps').innerHTML=drawn=html;   // a running session calls this every second, and a lantern is lit only once
+  const lit=rows.filter(x=>x.done).length; WoodshedWinter.warm(rows.length?lit/rows.length:0,!!run||lit>0);
   // while a session runs, opening a step moves the session there too
   if(run)$('steps').querySelectorAll('a').forEach((a,i)=>{ if(i!==run.cur)a.onclick=rows[i].go; });
 }
@@ -197,8 +223,9 @@ fetch('../student/gear.json').then(r=>r.ok?r.json():Promise.reject()).then(d=>{
   function show(id){
     const g=guitars.find(x=>x.id===id)||guitars[0], s=g.specs||{}; cur=g.id; sel.value=g.id;
     $('gName').textContent=g.name||g.model||'Guitar';
-    $('gSpec').textContent=[[g.brand,g.model].filter(Boolean).join(' '),s.tuning,s.strings].filter(Boolean).join(', ');
-    $('gPic').innerHTML=`<img class="ink" src="../assets/guitars/${esc(g.id)}.png" alt="">`;
+    $('gSpec').textContent=g.blurb||[g.brand,g.model].filter(Boolean).join(' ');
+    $('gFacts').innerHTML=[['Tuning',s.tuning],['Strings',s.strings],['Pickups',/^none$/i.test(s.pickups||'')?'':s.pickups],['Scale length',s.scaleLength]].filter(r=>r[1]).map(([k,v])=>`<dt>${k}</dt><dd>${esc(v)}</dd>`).join('');
+    $('gPic').innerHTML=`<img class="ink" src="../assets/guitars/${esc(g.id)}-line.webp" alt="">`;
     $('gPic').firstChild.onerror=function(){ this.remove(); $('gPic').innerHTML=WoodshedSleeves.art('gear'); };
   }
   show(cur);

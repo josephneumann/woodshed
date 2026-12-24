@@ -4,15 +4,14 @@ The Woodshed is a personal guitar practice app. The coach inside it is **the Ins
 "Woodshedding" is jazz slang for going off alone to practice until it is right, and the whole
 look comes from that: **a shed in the pines with one window lit.** We call it Lamplight.
 
-## Three kinds of light
+## Two kinds of light
 
 | | What you see | When |
 |---|---|---|
 | **Night** | the shed after dark, grey-green mist, one warm window | default in the evening |
 | **Day** | the same place in white mist | bright rooms |
-| **Stage** | black, no scene, larger type | reading from a music stand in the dark |
 
-All three are designed; none is an inversion of another. The setting lives in the header.
+Both are designed; neither is an inversion of the other. The setting lives in the header.
 
 ## The scene
 
@@ -30,10 +29,15 @@ click a picture to save it) and stored as `public/scenes/<place>-<night|day>.web
 one, change the script, not the file. The scene sits behind the first screen of a page and
 fades out below it. Instruments are fine lines laid over it, so it always shows through.
 
-It is winter at the shed: snow on the roof, the boughs and the ground. On home it also moves.
-Fine snow drifts past and the lamp in the window flickers (`tools/winter.js`), using
-`shed-lamp.webp`, the lamp's light alone, laid over the scene at the same size and place. It stays
-quiet enough to read over, and holds still for reduced motion.
+It is winter at the shed: snow on the roof, the boughs and the ground. On home it is alive
+(`tools/winter.js`). The scene there is three plates, `shed-<night|day>-<far|mid|near>.webp`, that
+shift a little in depth as the pointer moves; fine snow drifts past and blows aside for it; the lamp
+(`shed-lamp.webp`, its light alone) swells and sinks slowly. Nothing flashes. A click on the shed
+turns day to night and back.
+
+It also answers to practice. Each of today's steps has a lantern in the snow, lit once the step is
+done, and the shed warms up with them: a brighter window, smoke from the chimney. For reduced motion
+the scene holds still.
 
 ## Colour
 
@@ -83,23 +87,25 @@ buttons.
 
 ## Gear portraits
 
-Each guitar, amp and pedal has an engraved portrait in two finishes: `<id>.png` (ink on
-paper, for day) and `<id>-dark.png` (light lines on dark, for night), plus `-thumb` versions
-for rows. Guitars are in `assets/guitars/`, the rest in `assets/gear/`. On a page, class
-`ink` lifts the drawing off its paper and redraws it in the page's ink, so one file serves
-every light. The `-dark` finish shows only in the full portrait.
+Each guitar, amp and pedal has one engraved drawing in two files: `<id>.webp`, the portrait on
+its paper, and `<id>-line.webp`, the ink alone on clear ground. Guitars are in `assets/guitars/`,
+the rest in `assets/gear/`. Pages show the lines with class `ink`, which draws them in the page's
+own ink, so one file serves both lights. The full portrait shows the paper by day and turns it to
+light ink on dark by night.
 
-`scripts/generate-gear-portraits.mjs` makes them and `scripts/make-gear-thumbs.py` cuts the
-thumbs. An instrument without a portrait shows the pick instead. The prompt, with the
-instrument swapped in:
+The drawing must match the real item: look at photos first, and get the outline, the number
+and place of knobs, switches and lights, and the headstock, bridge and pickguard right.
+Surfaces stay light and unfilled, so the lines still read when it is shown small. Use this prompt with
+an image generator:
 
 ```
-Antique patent-drawing style technical illustration of [INSTRUMENT], full front
-elevation, accurate body proportions and headstock shape for this exact model, fine
-single-weight sepia-black ink linework on warm aged cream paper, 19th-century
-scientific engraving aesthetic, sparse cross-hatch shading following the body contours,
-generous empty margins, precise, calm. No text, no letters, no numbers, no watermark.
+Antique patent-drawing engraving of [EXACT MAKE AND MODEL], straight front view, centered.
+[LAYOUT: knobs, switches, lights, footswitch, artwork, as seen in photos.] Fine sepia-black
+ink lines on plain warm cream paper, sparse cross-hatching, light unfilled surfaces, one
+small detail in amber ink, generous empty margins. The only lettering is the item's own
+name and control labels. No border, shadow, background or watermark.
 ```
 
-Name the exact model; it anchors the outline. For the night finish add: *drawn in ivory ink
-on very dark paper, blueprint-plate style.*
+Then put a folder of finished `<id>.png` drawings into the app with
+`python3 scripts/add-gear-portraits.py <folder>`. An instrument without a portrait shows the
+pick instead.

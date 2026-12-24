@@ -1,7 +1,7 @@
 /* ============================================================
    The Woodshed: Lamplight.
    A shed in the pines with one window lit. Night is the scene after
-   dark, Day is the same place in white mist, Stage is black.
+   dark, Day is the same place in white mist.
    theme.css = tokens, type, the scene, the header and the tool wall.
    ui.css    = every shared component a page is built from.
    Link both, in that order. See BRAND.md for the reasoning.
@@ -66,8 +66,6 @@
   --n-fifth:#bccb96;--n-fifth-ink:#1d2410; --n-seventh:#d3b0c9;--n-seventh-ink:#2b1826;
   --n-tone:#2f3b3b;--n-tone-ink:#e6e8e2;
 }
-/* Stage: the room goes black, everything that matters stays bright */
-.stage{font-size:112.5%;--bg:#000;--ink:#f3f1ea;--panel:#0d1010;--scene-dim:0;--n-tone:#242b2b}
 
 /* room for the two things that stay beside a page, set by header.js before the page is drawn */
 .with-bar{--bar:68px}
@@ -181,8 +179,6 @@ svg.li{display:inline-block;width:1.15em;height:1.15em;min-width:0;max-width:non
 .hdr-coach[data-state=replying]::after{animation:breathe 1.6s ease-in-out infinite}
 @keyframes breathe{50%{opacity:.25}}
 .hdr-now{display:none}
-/* on stage the page grows, the header stays the size it was */
-.stage .hdr-btn{font-size:.8333rem}.stage .hdr-home{font-size:.9444rem}
 /* narrower: one button names the page and opens the list of all of them */
 @container(max-width:1330px){.hdr-home span,.hdr-find kbd{display:none}}
 @container(max-width:1130px){
@@ -204,12 +200,11 @@ svg.li{display:inline-block;width:1.15em;height:1.15em;min-width:0;max-width:non
 .setpop .set-row{display:grid;gap:6px;margin-top:16px}
 .setpop .set-row>span{font-size:.875rem;font-weight:550;color:var(--muted)}
 .setpop select{width:100%;height:46px;padding:0 12px;border-radius:var(--r);border:1px solid var(--line);background-color:var(--bg);color:var(--ink);font:inherit;padding-right:36px}
-.lamp{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.lamp{display:grid;grid-template-columns:repeat(2,1fr);gap:6px}
 .lamp button{display:grid;justify-items:center;gap:8px;padding:12px 4px 10px;border:1px solid var(--line);border-radius:var(--r);background:none;color:inherit;font-size:.9375rem;font-weight:550;cursor:pointer}
-.lamp i{width:100%;max-width:72px;height:42px;border-radius:6px;background:center/cover}
+.lamp i{width:100%;height:56px;border-radius:6px;background:center/cover}
 .lamp [data-lamp=day] i{background-image:url('/scenes/ridges-day.webp')}
 .lamp [data-lamp=night] i{background-image:url('/scenes/ridges-night.webp')}
-.lamp [data-lamp=stage] i{background:#000}
 .lamp button[aria-pressed=true]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
 
 /* ============================================================
@@ -230,7 +225,6 @@ h2+.tool-index{margin-top:24px}
 .tool-index em{flex:none;font-style:normal;font-size:.875rem}
 .sleeve{position:relative;flex:none;width:74px;height:56px;overflow:hidden;border-radius:6px;color:var(--ink);
   --tone:color-mix(in srgb,light-dark(#b3c1bb,#5c6966) 38%,var(--bg));--tint:color-mix(in srgb,var(--ink) 15%,var(--tone));background:var(--tone)}
-.stage .sleeve{--tone:#141919}
 .sleeve>svg{position:absolute;inset:0;width:100%;height:100%;display:block}
 .sleeve .f{fill:color-mix(in srgb,var(--ink) 80%,var(--tone))}.sleeve .s{fill:var(--lamp)}.sleeve .t{fill:var(--tint)}
 .sleeve .fl{stroke:color-mix(in srgb,var(--ink) 80%,var(--tone));fill:none}.sleeve .sl{stroke:var(--lamp);fill:none}.sleeve .tl{stroke:var(--tint);fill:none}
