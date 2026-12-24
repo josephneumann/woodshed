@@ -1,110 +1,89 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-area="hands">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Target tones, The Woodshed</title>
 <link rel="stylesheet" href="theme.css">
+<link rel="stylesheet" href="ui.css">
 <script>(function(){try{var t=localStorage.getItem('theme');if(t==='dark'||(!t&&matchMedia('(prefers-color-scheme:dark)').matches))document.documentElement.classList.add('dark');}catch(e){}})();</script>
 <script src="header.js" defer></script>
-<script src="theory.js"></script><script src="audio.js"></script><script src="stats.js"></script>
-<title>Target-Tone Trainer · The Woodshed</title>
+<script src="theory.js"></script>
+<script src="audio.js"></script>
+<script src="stats.js"></script>
+<script src="neck.js"></script>
 <style>
-  :root{--accent2:#7e95b3;--root:#e0655e;--guide:#e0b15e;--other:#4a6b8a}
-  *{box-sizing:border-box}
-  body{margin:0;font-family:var(--font-ui);background:var(--bg);color:var(--ink);padding:24px;display:flex;justify-content:center;-webkit-font-smoothing:antialiased}
-  .wrap{width:100%;max-width:880px}
-  a.back{color:var(--muted);text-decoration:none;font-size:14px}a.back:hover{color:var(--ink)}
-  .panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:16px}
-  .controls{display:flex;gap:16px;flex-wrap:wrap;align-items:center}
-  .controls label{font-size:13px;color:var(--muted);display:flex;gap:8px;align-items:center}
-  select{background:var(--panel2);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:7px 10px;font-size:13px;cursor:pointer}
-  .board-wrap{overflow-x:auto}
-  .board-wrap svg{display:block;min-width:780px;width:100%}
-  .chordstrip{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;align-items:center}
-  .chip{padding:8px 14px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);font-size:15px;font-weight:600;cursor:pointer}
-  .chip.active{background:var(--panel);color:var(--ink);border:1px solid var(--accent);box-shadow:0 1px 2px hsl(26 30% 8%/.12)}
-  /* groove pulse: the live chord chip breathes on each bar downbeat (retriggered from the existing UI tick — no extra timer) */
-  @keyframes chip-pulse{0%{transform:scale(1)}30%{transform:scale(1.06);box-shadow:0 0 0 3px hsl(var(--brand)/.22)}100%{transform:scale(1)}}
-  .chip.pulse{animation:chip-pulse .5s ease-out}
-  @media(prefers-reduced-motion:reduce){.chip.pulse{animation:none}}
-  .nav{display:flex;gap:8px;align-items:center;margin-top:8px;flex-wrap:wrap}
-  .nav button{background:var(--panel2);color:var(--ink);border:1px solid var(--line);border-radius:9px;padding:9px 13px;font-size:13.5px;cursor:pointer}
-  .nav button:hover{border-color:var(--accent)}
-  .nav button.play{background:var(--accent);color:#1a1407;border:none;font-weight:600}
-  .legend{display:flex;gap:18px;flex-wrap:wrap;font-size:12.5px;color:var(--muted);margin-top:10px}
-  .legend span{display:inline-flex;align-items:center;gap:6px}.swatch{width:13px;height:13px;border-radius:50%}
-  .now{font-size:18px;margin-bottom:8px}.now b{color:var(--accent)}
-  .hint{font-size:12.5px;color:var(--muted);line-height:1.5;margin-top:10px}
-  label.chk{display:inline-flex;gap:6px;align-items:center}
-  svg.li{display:inline-block;width:1em;height:1em;min-width:0;max-width:none;stroke:currentColor;stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round;vertical-align:-0.12em;flex:none}
-  .grv{background:var(--panel2);color:var(--ink);border:1px solid var(--line);border-radius:9px;padding:9px 13px;font-size:13.5px;cursor:pointer;font-weight:500;display:inline-flex;align-items:center;gap:6px}
-  .grv:hover{border-color:var(--accent)}
-  .grv.on{background:var(--accent);color:#1a1407;border:none;font-weight:600}
-  #grTempo,#grVol{vertical-align:middle}
+  /* the changes run left to right, one column a bar: name, notes to land on, four beats */
+  .changes{flex:1 0 auto;display:flex;align-items:stretch;gap:clamp(6px,1vw,16px);padding:clamp(14px,1.6vw,24px) var(--gut) 0}
+  .bar{flex:1 1 0;min-width:0;display:flex;flex-direction:column;justify-content:flex-end;padding:0;border:0;background:none;color:var(--muted);text-align:left;cursor:pointer}
+  .bar:hover{color:var(--ink)}
+  .bar b{font-weight:var(--w-display);font-size:clamp(1.25rem,3.6vw,3.25rem);line-height:1;letter-spacing:-.04em;white-space:nowrap}
+  .land{margin-top:12px;font-size:clamp(1rem,1.5vw,1.3125rem);line-height:1.25}
+  .bar.now{color:var(--ink)}
+  .bar.now b{font-size:clamp(3.25rem,8vw,7.25rem);line-height:.95}
+  .bar.now .land{font-size:clamp(1.125rem,2vw,1.75rem)}
+  .beats{display:flex;gap:5px;margin-top:clamp(14px,1.8vw,24px)}
+  .beats i{flex:1;height:10px;border-radius:5px;background:color-mix(in srgb,var(--ink) 15%,transparent)}
+  .bar.now .beats i{background:color-mix(in srgb,var(--ink) 30%,transparent)}
+  .bar.now .beats i.on{background:var(--lamp)}
+  .transport{display:flex;flex-wrap:wrap;gap:12px;align-items:center;padding:clamp(16px,1.5vw,22px) var(--gut) clamp(14px,1.2vw,18px)}
+  .transport .go{min-height:58px;min-width:190px;padding:0 30px;font-size:1.125rem}
+  .dock{row-gap:8px;margin-top:clamp(12px,1.4vw,20px)}
+  .dock .slider{min-width:140px}
+  .nk-dot.ghost{color:var(--ink)}
+  .legend .ghost{background:none;box-shadow:none;border:1px dashed currentColor}
+  @media(max-width:1020px){.transport .push{margin-left:0}}
+  @media(max-width:760px){
+    .changes{flex:none}
+    .bar.now{flex-grow:2.4}
+    .transport{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+    .transport>*{margin:0;padding:0 8px}
+    #playProg,#playLine{grid-column:1/-1}
+    .dock{row-gap:14px}
+    .dock .slider{min-width:0}
+  }
 </style>
 </head>
 <body>
-<div class="wrap">
-  <div class="masthead"><img class="masthead-plate" src="../assets/plates/plate-improv.png" alt="">
-    <div class="kicker">The Woodshed · Improvisation</div>
-    <h1>Target-Tone Trainer</h1>
-    <p class="sub">Land chord tones on strong beats — see and hear the target notes and guide tones (3 &amp; 7) over one chord or through changes.</p>
+<main>
+<section class="field">
+  <h1 class="sr">Target tones</h1>
+  <div class="changes" id="strip" role="group" aria-label="The changes"></div>
+  <div class="transport">
+    <button class="go" id="playProg">Play the changes</button>
+    <button class="btn" id="playLine">Hear the guide-tone line</button>
+    <button class="btn plain push" id="hearChord">Hear this chord</button>
+    <button class="btn plain" id="hearGuide">Just its guide tones</button>
+    <button class="btn plain" id="prev">Previous</button>
+    <button class="btn plain" id="next">Next</button>
   </div>
-  <hr class="fretline">
-
-  <div class="panel">
-    <div class="controls">
-      <label>Progression
-        <select id="prog">
-          <option value="ii-V-I">ii–V–I in C (Dm7–G7–Cmaj7)</option>
-          <option value="blues">12-bar Blues in A (A7–D7–E7)</option>
-          <option value="pop">I–V–vi–IV in G (G–D–Em–C)</option>
-          <option value="single">Single chord…</option>
-        </select>
-      </label>
-      <label id="singleWrap" style="display:none">Chord
-        <select id="sroot"></select>
-        <select id="squal"><option value="maj">maj</option><option value="min">min</option><option value="7">7</option><option value="maj7">maj7</option><option value="min7">min7</option></select>
-      </label>
-      <label class="chk"><input type="checkbox" id="guideOnly"> Guide tones only (3 &amp; 7)</label>
-      <label class="chk"><input type="checkbox" id="lab" checked> Labels</label>
-      <label class="chk"><input type="checkbox" id="audio" checked> <svg class="li" viewBox="0 0 24 24" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg> Audio</label>
-    </div>
+  <div class="neck"><svg id="board" role="img" aria-label="Fretboard, high string on top"></svg></div>
+  <div class="dock">
+    <label class="ctl"><span>Changes</span>
+      <select id="prog">
+        <option value="ii-V-I">ii V I in C</option>
+        <option value="blues">Blues chords in A</option>
+        <option value="pop">I V vi IV in G</option>
+        <option value="single">One chord</option>
+      </select></label>
+    <div class="ctl" id="singleWrap" hidden><span>Chord</span><div class="row">
+      <select id="sroot" aria-label="Root"></select>
+      <select id="squal" aria-label="Kind of chord"><option value="maj">major</option><option value="min">minor</option><option value="7">7</option><option value="maj7">major 7</option><option value="min7">minor 7</option></select></div></div>
+    <label class="ctl"><span>Beats a minute</span><span class="slider"><input type="range" id="grTempo" min="50" max="170" value="100"><output id="grTempoVal">100</output></span></label>
+    <label class="tog"><input type="checkbox" id="grooveBtn"> Drums</label>
+    <div class="ctl drum"><span>Feel</span><div class="seg" id="grPat" role="group" aria-label="Feel"><button data-v="straight">Straight</button><button data-v="swing">Swing</button></div></div>
+    <label class="ctl drum"><span>Drum volume</span><span class="slider"><input type="range" id="grVol" min="0" max="100" value="25"></span></label>
+    <label class="tog drum"><input type="checkbox" id="grLoop" checked> Keep going round</label>
+    <label class="tog"><input type="checkbox" id="guideOnly"> Hide the 5th</label>
+    <label class="tog"><input type="checkbox" id="lab" checked> Labels</label>
+    <label class="tog"><input type="checkbox" id="audio" checked> Sound</label>
   </div>
-
-  <div class="panel">
-    <div class="controls" style="align-items:center">
-      <button id="grooveBtn" class="grv"><svg class="li" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/></svg> Groove</button>
-      <label>Feel
-        <select id="grPat"><option value="straight">Straight</option><option value="swing">Swing</option></select>
-      </label>
-      <label>Tempo <input type="range" id="grTempo" min="50" max="170" value="100" style="accent-color:var(--accent)"> <span id="grTempoVal" style="color:var(--ink)">100</span> bpm</label>
-      <label>Drums <input type="range" id="grVol" min="0" max="100" value="25" style="accent-color:var(--accent)"></label>
-      <label class="chk"><input type="checkbox" id="grLoop" checked> Loop</label>
-    </div>
-    <div class="hint" style="margin-top:8px">Turn on <strong>Groove</strong>, then hit <em>Play progression</em> — the chords sustain as a bed and a synth drum kit locks to the same clock. Loop keeps the changes cycling so you can blow over them.</div>
-  </div>
-
-  <div class="panel">
-    <div class="now" id="now"></div>
-    <div class="chordstrip" id="strip"></div>
-    <div class="board-wrap"><svg id="board" viewBox="0 0 780 230"></svg></div>
-    <div class="legend">
-      <span><span class="swatch" style="background:var(--root)"></span> Root</span>
-      <span><span class="swatch" style="background:var(--guide)"></span> Guide tone (3 / 7)</span>
-      <span><span class="swatch" style="background:var(--other)"></span> Other chord tone (5)</span>
-    </div>
-    <div class="nav">
-      <button id="prev">‹ Prev</button>
-      <button id="next">Next ›</button>
-      <button id="hearChord"><svg class="li" viewBox="0 0 24 24" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg> Hear chord</button>
-      <button id="hearGuide"><svg class="li" viewBox="0 0 24 24" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg> Guide tones</button>
-      <button class="play" id="playProg"><svg class="li" viewBox="0 0 24 24" aria-hidden="true"><polygon points="6 3 20 12 6 21 6 3"/></svg> Play progression</button>
-      <button id="playLine"><svg class="li" viewBox="0 0 24 24" aria-hidden="true"><polygon points="6 3 20 12 6 21 6 3"/></svg> Guide-tone line</button>
-    </div>
-    <div class="hint">Improvise over a backing track and <strong>start &amp; end phrases on a lit note</strong>, especially the amber guide tones (3rd &amp; 7th), landed on beats 1 &amp; 3. Hit <em>Play progression</em> and watch/hear the guide tones shift by a step or two between chords. That movement is the guide-tone line, the backbone of melodic soloing (Paul Davids L6.4; PMT Harmonic Analysis).</div>
-  </div>
-</div>
+</section>
+<div class="page"><section class="cols">
+  <div class="note"><h2>How to practise it</h2><p>Improvise, and <b>start and end each phrase on a lit note</b>. Aim for the 3rd or the 7th on beats 1 and 3.</p><p>From one chord to the next, those two notes move by a step or two, or stay where they are. That is the guide-tone line, and most good solos follow it.</p><p>Turn on the drums to keep the changes going round while you play over them.</p></div>
+  <div><h2>On the neck</h2><div class="legend"><span><i class="root"></i>Root</span><span><i class="third"></i>3rd</span><span><i class="seventh"></i>7th</span><span><i class="fifth"></i>5th</span><span><i class="ghost"></i>3rd and 7th of the next chord</span></div><p class="note" style="margin-top:20px">While the changes play, the notes to land on next appear for the last two beats of each bar. A solid note with a ring around it belongs to both chords, so you can hold it.</p></div>
+</section></div>
+</main>
 <script>
 const $=id=>document.getElementById(id);
 // NOTES · OPEN_SEMI · OPEN_MIDI · STR_NAMES · QUAL come from theory.js · ac()/tone() from audio.js
@@ -160,40 +139,56 @@ const Drums=(function(){
   return {start,stop,setVol,events,isRunning:()=>running};
 })();
 
-const MAXF=15,NUT=46,FW=46,SG=32,TOP=28; // fretboard geometry for this view (px)
+const MAXF=15;
 const GUIDE=new Set([3,4,10,11]);
 const PROGS={'ii-V-I':[[2,'min7'],[7,'7'],[0,'maj7']],'blues':[[9,'7'],[2,'7'],[4,'7']],'pop':[[7,'maj'],[2,'maj'],[4,'min'],[0,'maj']]};
 let chords=[],idx=0,timer=null,flashSet=null,lineTimers=[];
-let grooveOn=false, pStart=0, pBar=-1, pBarDur=0;   // audio-clock progression state
+let grooveOn=false, pStart=0, pBar=-1, pBeat=-1, pBarDur=0;   // audio-clock progression state
 const grBpm=()=>+$('grTempo').value;
 const barDurFor=bpm=>4*60/bpm;                       // one chord = one 4/4 bar
-const ICON_PLAY='<svg class="li" viewBox="0 0 24 24" aria-hidden="true"><polygon points="6 3 20 12 6 21 6 3"/></svg>';
-const ICON_PAUSE='<svg class="li" viewBox="0 0 24 24" aria-hidden="true"><rect x="14" y="4" width="4" height="16" rx="1"/><rect x="6" y="4" width="4" height="16" rx="1"/></svg>';
-function stopPlayback(){if(timer){clearInterval(timer);timer=null;$('playProg').innerHTML=ICON_PLAY+' Play progression';}lineTimers.forEach(clearTimeout);lineTimers=[];Drums.stop();stopTones();flashSet=null;pBar=-1;}
+function stopPlayback(){if(timer){clearInterval(timer);timer=null;playFace(false);}lineTimers.forEach(clearTimeout);lineTimers=[];Drums.stop();stopTones();flashSet=null;pBar=-1;showBeat(-1);}
+function playFace(on){$('playProg').textContent=on?'Stop':'Play the changes';$('playProg').classList.toggle('live',on);}
 
 NOTES.forEach((n,i)=>{const o=document.createElement('option');o.value=i;o.textContent=n;$('sroot').appendChild(o);});
 function degLabel(iv){return ({0:'R',3:'♭3',4:'3',6:'♭5',7:'5',8:'♯5',10:'♭7',11:'7'})[iv]||'?';}
-function colorOf(iv){return iv===0?'var(--root)':GUIDE.has(iv)?'var(--guide)':'var(--other)';}
+function kindOf(iv){return iv===0?'root':iv===3||iv===4?'third':iv===10||iv===11?'seventh':'fifth';}
 function rootMidi(r){return 48+r;}                 // C3..B3 region
 function chordMidis(root,ints){return ints.map(iv=>rootMidi(root)+iv);}
 
 function buildChords(){stopPlayback();const p=$('prog').value;if(p==='single')chords=[[+$('sroot').value,$('squal').value]];else chords=PROGS[p].slice();idx=0;renderStrip();draw();}
 function chordName([r,q]){const m={maj:'',min:'m','7':'7',maj7:'maj7',min7:'m7'};return NOTES[r]+(m[q]||q);}
-function renderStrip(){const s=$('strip');s.innerHTML='';chords.forEach((c,i)=>{const el=document.createElement('div');el.className='chip'+(i===idx?' active':'');el.textContent=chordName(c);el.onclick=()=>{idx=i;renderStrip();draw();playChord();};s.appendChild(el);});$('now').innerHTML=chords.length?`Now: <b>${chordName(chords[idx])}</b>`+(chords.length>1?` <span style="color:var(--muted);font-size:14px">(${idx+1}/${chords.length})</span>`:''):'';}
+// the notes to land on: a chord's 3rd and 7th
+function landing([r,q]){return QUAL[q].filter(iv=>GUIDE.has(iv)).map(iv=>NOTES[(r+iv)%12]).join(' or ');}
+function renderStrip(){
+  $('strip').innerHTML=chords.map((c,i)=>`<button class="bar${i===idx?' now':''}" data-i="${i}"${i===idx?' aria-current="true"':''}><b>${chordName(c)}</b><span class="land">${i===idx?'Land on ':''}${landing(c)}</span><span class="beats" aria-hidden="true">${'<i></i>'.repeat(4)}</span></button>`).join('');
+}
+$('strip').onclick=e=>{const b=e.target.closest('.bar');if(!b)return;idx=+b.dataset.i;renderStrip();draw();playChord();};
+// light the live beat; in the second half of a bar the neck shows where the next chord wants you
+function showBeat(beat){
+  const turn=beat>=2&&pBeat<2;pBeat=beat;
+  $('strip').querySelectorAll('.now .beats i').forEach((el,i)=>el.classList.toggle('on',i===beat));
+  if(turn)draw();
+}
 
+const neck=Neck.make({from:0,to:MAXF});
+$('board').setAttribute('viewBox',neck.viewBox);
 function draw(){
-  const svg=$('board');svg.innerHTML='';const ns='http://www.w3.org/2000/svg';const boardW=NUT+FW*MAXF;
-  const bg=document.createElementNS(ns,'rect');bg.setAttribute('x',NUT);bg.setAttribute('y',TOP-8);bg.setAttribute('width',FW*MAXF);bg.setAttribute('height',SG*5+16);bg.setAttribute('fill','#241a10');bg.setAttribute('rx',4);svg.appendChild(bg);
-  [3,5,7,9].forEach(f=>{const c=document.createElementNS(ns,'circle');c.setAttribute('cx',NUT+FW*(f-0.5));c.setAttribute('cy',TOP+SG*2.5);c.setAttribute('r',5);c.setAttribute('fill','#3c3020');svg.appendChild(c);});
-  [12].forEach(f=>[1.5,3.5].forEach(s=>{const c=document.createElementNS(ns,'circle');c.setAttribute('cx',NUT+FW*(f-0.5));c.setAttribute('cy',TOP+SG*s);c.setAttribute('r',5);c.setAttribute('fill','#3c3020');svg.appendChild(c);}));
-  for(let f=0;f<=MAXF;f++){const x=NUT+FW*f;const l=document.createElementNS(ns,'line');l.setAttribute('x1',x);l.setAttribute('x2',x);l.setAttribute('y1',TOP-8);l.setAttribute('y2',TOP+SG*5+8);l.setAttribute('stroke',f===0?'#cfd3da':'#5a5043');l.setAttribute('stroke-width',f===0?5:2);svg.appendChild(l);if(f>0){const t=document.createElementNS(ns,'text');t.setAttribute('x',x-FW/2);t.setAttribute('y',TOP+SG*5+24);t.setAttribute('fill','#6b7280');t.setAttribute('font-size','11');t.setAttribute('text-anchor','middle');t.textContent=f;svg.appendChild(t);}}
-  for(let s=0;s<6;s++){const y=TOP+SG*(5-s);const l=document.createElementNS(ns,'line');l.setAttribute('x1',NUT);l.setAttribute('x2',boardW);l.setAttribute('y1',y);l.setAttribute('y2',y);l.setAttribute('stroke','#9aa0aa');l.setAttribute('stroke-width',0.6+s*0.3);svg.appendChild(l);const t=document.createElementNS(ns,'text');t.setAttribute('x',NUT-14);t.setAttribute('y',y+4);t.setAttribute('fill','#6b7280');t.setAttribute('font-size','11');t.setAttribute('text-anchor','end');t.textContent=STR_NAMES[s];svg.appendChild(t);}
-  if(!chords.length)return;
-  const [root,q]=chords[idx];const ints=QUAL[q];const guideOnly=$('guideOnly').checked,showLab=$('lab').checked;
-  for(let s=0;s<6;s++)for(let f=0;f<=MAXF;f++){const pc=(OPEN_SEMI[s]+f)%12;const iv=((pc-root)%12+12)%12;if(!ints.includes(iv))continue;if(guideOnly&&iv!==0&&!GUIDE.has(iv))continue;
-    const x=f===0?NUT-20:NUT+FW*(f-0.5),y=TOP+SG*(5-s);const flash=flashSet&&flashSet.has(iv);
-    const c=document.createElementNS(ns,'circle');c.setAttribute('cx',x);c.setAttribute('cy',y);c.setAttribute('r',flash?14:(iv===0?12:11));c.setAttribute('fill',colorOf(iv));c.setAttribute('stroke',flash?'#fff':'#0f1115');c.setAttribute('stroke-width',flash?3:2);svg.appendChild(c);
-    if(showLab){const t=document.createElementNS(ns,'text');t.setAttribute('x',x);t.setAttribute('y',y+4);t.setAttribute('fill','#0f1115');t.setAttribute('font-size','11');t.setAttribute('font-weight','700');t.setAttribute('text-anchor','middle');t.textContent=degLabel(iv);svg.appendChild(t);}}
+  let dots='';
+  if(chords.length){
+    const [root,q]=chords[idx],ints=QUAL[q],guideOnly=$('guideOnly').checked,showLab=$('lab').checked;
+    const last=!(timer&&loopOn())&&idx===chords.length-1;
+    const next=timer&&pBeat>=2&&chords.length>1&&!last?chords[(idx+1)%chords.length]:null;
+    for(let s=0;s<6;s++)for(let f=0;f<=MAXF;f++){
+      const pc=pcAt(s,f),iv=(pc-root+12)%12;
+      const here=ints.includes(iv)&&!(guideOnly&&iv!==0&&!GUIDE.has(iv));
+      if(next){const to=(pc-next[0]+12)%12;
+        if(GUIDE.has(to)&&QUAL[next[1]].includes(to)){dots+=neck.dot(s,f,here?{kind:kindOf(iv),cls:'ring',label:showLab?degLabel(iv):''}:{kind:'ghost',label:showLab?degLabel(to):''});continue;}}
+      if(!here)continue;
+      const lit=flashSet&&flashSet.has(iv);
+      dots+=neck.dot(s,f,{kind:kindOf(iv),label:showLab?degLabel(iv):'',r:lit?20:iv===7?14:17,cls:lit?'ring':next&&!GUIDE.has(iv)?'dim':''});
+    }
+  }
+  $('board').innerHTML=neck.board()+dots;
 }
 function flash(ivSet,hold){flashSet=ivSet;draw();setTimeout(()=>{flashSet=null;draw();},(hold||1.1)*1000);}
 function playChord(){if(!chords.length)return;const [root,q]=chords[idx];const m=chordMidis(root,QUAL[q]);m.forEach(x=>tone(x,0.03,1.4,0.18));flash(new Set(QUAL[q]),1.2);}
@@ -207,10 +202,10 @@ function togglePlay(){
   if(timer){stopPlayback();draw();return;}
   stopPlayback();draw();Stats.activity(TOOL);
   const a=ac(); if(a.resume)a.resume();
-  $('playProg').innerHTML=ICON_PAUSE+' Stop';
+  playFace(true);
   pBarDur=barDurFor(grBpm()); pStart=a.currentTime+0.1; pBar=-1;
   const n=chords.length;
-  if(grooveOn){ Drums.setVol(+$('grVol').value/100); Drums.start(grBpm(),$('grPat').value,n,pStart); } // groove session (Stats.activity already recorded above)
+  if(grooveOn){ Drums.setVol(+$('grVol').value/100); Drums.start(grBpm(),feel,n,pStart); } // groove session (Stats.activity already recorded above)
   // schedule the first cycle's chord beds up front
   for(let i=0;i<n;i++) playChordAt(i,pStart+i*pBarDur,pBarDur*0.98);
   let scheduledCycles=1;
@@ -220,9 +215,9 @@ function togglePlay(){
     if(b<0)return;
     // UI highlight follows the audio clock
     const cur=((b%n)+n)%n;
-    if(cur!==pBar){ pBar=cur; idx=cur; renderStrip(); draw();
-      if(grooveOn){ const ac=$('strip').querySelector('.chip.active'); if(ac) ac.classList.add('pulse'); } // beat-synced breathe, retriggered by the fresh element
-    }
+    const beat=Math.min(3,Math.floor((elapsed/pBarDur-b)*4));
+    if(cur!==pBar){ pBar=cur; idx=cur; pBeat=-1; renderStrip(); draw(); }
+    if(beat!==pBeat) showBeat(beat);
     // pre-schedule the next cycle's beds just before we reach it (bounded lookahead ~1 bar, so notes don't pile up)
     if(loopOn()){
       const base=pStart+scheduledCycles*n*pBarDur;
@@ -236,35 +231,38 @@ function togglePlay(){
 function playLine(){ // step through chords playing just the guide tones (3 & 7) — hear the line move
   stopPlayback();draw();Stats.activity(TOOL);let d=0;chords.forEach((c,i)=>{lineTimers.push(setTimeout(()=>{idx=i;renderStrip();draw();const gt=QUAL[c[1]].filter(iv=>GUIDE.has(iv));gt.forEach(iv=>tone(rootMidi(c[0])+iv,0.03,1.3,0.26));flash(new Set(gt),1.2);},d));d+=1500;});}
 
+let feel='straight';
+function markFeel(){$('grPat').querySelectorAll('button').forEach(b=>{b.classList.toggle('sel',b.dataset.v===feel);b.setAttribute('aria-pressed',b.dataset.v===feel);});}
 // restore persisted prefs before first render
 (function(){
   const p=Stats.getPref(TOOL,'prog',null);if(p){$('prog').value=p;}
-  $('singleWrap').style.display=$('prog').value==='single'?'flex':'none';
+  $('singleWrap').hidden=$('prog').value!=='single';
   if($('prog').value==='single'){
     const sr=Stats.getPref(TOOL,'sroot',null);if(sr!==null)$('sroot').value=sr;
     const sq=Stats.getPref(TOOL,'squal',null);if(sq)$('squal').value=sq;
   }
   const go=Stats.getPref(TOOL,'guideOnly',null);if(go!==null)$('guideOnly').checked=go;
   // groove prefs
-  const gp=Stats.getPref(TOOL,'grPat',null);if(gp)$('grPat').value=gp;
+  feel=Stats.getPref(TOOL,'grPat',null)||'straight';markFeel();
   const gt=Stats.getPref(TOOL,'grTempo',null);if(gt!==null){$('grTempo').value=gt;$('grTempoVal').textContent=gt;}
   const gv=Stats.getPref(TOOL,'grVol',null);if(gv!==null)$('grVol').value=gv;
   const gl=Stats.getPref(TOOL,'grLoop',null);if(gl!==null)$('grLoop').checked=gl;
 })();
 // ---- groove / backing-track controls ----
-function setGroove(on){ grooveOn=on; $('grooveBtn').classList.toggle('on',on); Stats.setPref(TOOL,'groove',on);
+function showDrums(){ $('grooveBtn').checked=grooveOn; document.querySelectorAll('.drum').forEach(el=>el.hidden=!grooveOn); }
+function setGroove(on){ grooveOn=on; showDrums(); Stats.setPref(TOOL,'groove',on);
   if(!on){ Drums.stop(); } else if(timer){ // turning groove on mid-play: restart cleanly so drums lock to the grid
     togglePlay(); togglePlay();
   }
 }
-$('grooveBtn').onclick=()=>setGroove(!grooveOn);
-$('grPat').onchange=()=>{ Stats.setPref(TOOL,'grPat',$('grPat').value); if(grooveOn&&timer){togglePlay();togglePlay();} };
+$('grooveBtn').onchange=e=>setGroove(e.target.checked);
+$('grPat').onclick=e=>{ const b=e.target.closest('button'); if(!b||b.dataset.v===feel)return; feel=b.dataset.v; markFeel(); Stats.setPref(TOOL,'grPat',feel); if(grooveOn&&timer){togglePlay();togglePlay();} };
 $('grTempo').oninput=e=>{ $('grTempoVal').textContent=+e.target.value; };
 $('grTempo').onchange=e=>{ Stats.setPref(TOOL,'grTempo',+e.target.value); if(timer){togglePlay();togglePlay();} }; // re-anchor at new tempo
 $('grVol').oninput=e=>{ Drums.setVol(+e.target.value/100); };
 $('grVol').onchange=e=>{ Stats.setPref(TOOL,'grVol',+e.target.value); };
 $('grLoop').onchange=()=>{ Stats.setPref(TOOL,'grLoop',$('grLoop').checked); };
-$('prog').onchange=()=>{const v=$('prog').value;$('singleWrap').style.display=v==='single'?'flex':'none';Stats.setPref(TOOL,'prog',v);buildChords();};
+$('prog').onchange=()=>{const v=$('prog').value;$('singleWrap').hidden=v!=='single';Stats.setPref(TOOL,'prog',v);buildChords();};
 $('sroot').onchange=()=>{Stats.setPref(TOOL,'sroot',+$('sroot').value);buildChords();};
 $('squal').onchange=()=>{Stats.setPref(TOOL,'squal',$('squal').value);buildChords();};
 $('guideOnly').onchange=()=>{Stats.setPref(TOOL,'guideOnly',$('guideOnly').checked);draw();};
@@ -273,7 +271,7 @@ $('prev').onclick=()=>step(-1);$('next').onclick=()=>step(1);
 $('hearChord').onclick=playChord;$('hearGuide').onclick=playGuide;
 $('playProg').onclick=togglePlay;$('playLine').onclick=playLine;
 buildChords();
-{ const g=Stats.getPref(TOOL,'groove',null); if(g){ grooveOn=true; $('grooveBtn').classList.add('on'); } } // restore groove toggle (no autoplay)
+{ const g=Stats.getPref(TOOL,'groove',null); if(g)grooveOn=true; showDrums(); } // restore groove toggle (no autoplay)
 // Audio lifecycle: stop the progression, drums, and any sustained beds when the tab
 // is hidden or the page unloads — no scheduled hits ring on into a backgrounded tab.
 function haltAudio(){ if(timer) stopPlayback(); else { Drums.stop(); stopTones(); } }

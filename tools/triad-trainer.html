@@ -1,121 +1,114 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-area="neck">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Triads, The Woodshed</title>
 <link rel="stylesheet" href="theme.css">
+<link rel="stylesheet" href="ui.css">
 <script>(function(){try{var t=localStorage.getItem('theme');if(t==='dark'||(!t&&matchMedia('(prefers-color-scheme:dark)').matches))document.documentElement.classList.add('dark');}catch(e){}})();</script>
 <script src="header.js" defer></script>
-<script src="theory.js"></script><script src="audio.js"></script><script src="stats.js"></script>
-<title>Triad & CAGED Trainer · The Woodshed</title>
+<script src="theory.js"></script>
+<script src="audio.js"></script>
+<script src="stats.js"></script>
+<script src="neck.js"></script>
 <style>
-  :root{--accent2:#7e95b3;--root:#e0655e;--third:#e0b15e;--fifth:#7e95b3}
-  *{box-sizing:border-box}
-  body{margin:0;font-family:var(--font-ui);background:var(--bg);color:var(--ink);padding:24px;display:flex;justify-content:center;-webkit-font-smoothing:antialiased}
-  .wrap{width:100%;max-width:880px}
-  a.back{color:var(--muted);text-decoration:none;font-size:14px}a.back:hover{color:var(--ink)}
-  .panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:16px}
-  .controls{display:flex;gap:16px;flex-wrap:wrap;align-items:center}
-  .controls label{font-size:13px;color:var(--muted);display:flex;gap:8px;align-items:center}
-  select{background:var(--panel2);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:7px 10px;font-size:13px;cursor:pointer}
-  .seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
-  .seg button{background:var(--panel2);color:var(--muted);border:none;padding:8px 13px;cursor:pointer;font-size:13px;border-right:1px solid var(--line)}
-  .seg button:last-child{border-right:none}.seg button.sel{background:var(--panel);color:var(--ink);font-weight:600;border:1px solid var(--line);box-shadow:0 1px 2px hsl(26 30% 8%/.12)}
-  .board-wrap{overflow-x:auto}
-  svg#board{display:block;min-width:760px;width:100%}
-  .pbar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;align-items:center}
-  .pbtn{background:var(--accent);color:#1a1407;border:none;border-radius:9px;padding:10px 16px;font-size:14px;font-weight:600;cursor:pointer}
-  .rbtn{background:var(--panel2);color:var(--ink);border:1px solid var(--line);border-radius:9px;padding:10px 14px;font-size:13px;cursor:pointer}
-  .rbtn:hover{border-color:var(--accent)}
-  .legend{display:flex;gap:18px;flex-wrap:wrap;font-size:12.5px;color:var(--muted);margin-top:10px}
-  .legend span{display:inline-flex;align-items:center;gap:6px}.swatch{width:13px;height:13px;border-radius:50%}
-  .q{font-size:18px;margin-bottom:6px}.q b{color:var(--accent)}
-  .choices{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
-  .choices button{background:var(--panel2);color:var(--ink);border:1px solid var(--line);border-radius:9px;padding:11px 16px;font-size:15px;font-weight:600;cursor:pointer}
-  .choices button:hover{border-color:var(--accent)}
-  .choices button.right{background:var(--good);border-color:var(--good);color:#06140b}
-  .choices button.wrong{background:var(--bad);border-color:var(--bad);color:#fff}
-  .choices button:disabled{opacity:.7;cursor:default}
-  .stats{display:flex;gap:24px;flex-wrap:wrap;margin-top:6px}
-  .stat .n{font-size:24px;font-weight:700;line-height:1.1}.stat .n.good{color:var(--good)}.stat .l{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px}
-  .hist{font-size:12px;color:var(--muted);margin-top:12px;line-height:1.6}
-  .hint{font-size:12.5px;color:var(--muted);line-height:1.5;margin-top:10px}
-  label.cb{display:inline-flex;gap:6px;align-items:center}
-  svg.li{display:inline-block;width:1em;height:1em;min-width:0;max-width:none;stroke:currentColor;stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round;vertical-align:-0.12em;flex:none}
+  /* the chord's name, its three shapes on the neck, one key per shape */
+  .modes{padding:6px var(--gut) 0}
+  .top{flex:1 0 auto;display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px 40px;padding:clamp(14px,2.4vw,32px) var(--gut) clamp(18px,2.2vw,30px)}
+  .top h2{margin:0;font-weight:var(--w-display);font-size:clamp(3rem,7.4vw,6.75rem);line-height:.98;letter-spacing:-.04em;word-spacing:.05em}
+  .top p{margin:12px 0 0;min-height:1.5em;font-size:1.1875rem;line-height:1.35}
+  .top .go{min-height:58px;padding:0 34px;font-size:1.125rem}
+  .top .btn{min-height:58px;padding:0 24px;border-radius:99px}
+  /* each shape is one pebble of mist behind its three notes */
+  .hull{fill:var(--ink);stroke:var(--ink);stroke-width:50;stroke-linejoin:round;opacity:.11}
+  .hull.on{opacity:.24}
+  .hull.dim{opacity:.05}
+  .shape-name{fill:var(--ink);stroke:var(--bg);stroke-width:6;paint-order:stroke;font:500 16px var(--font-ui);text-anchor:middle;dominant-baseline:central}
+  .shape-name.dim{opacity:.4}
+  .reply{padding:18px var(--gut) 0}
+  .answers button{flex:1 1 0;min-height:84px;padding:10px;font-size:clamp(1.1875rem,2.2vw,1.75rem);line-height:1.1;word-spacing:.22em}
+  .answers button small{display:block;margin-top:7px;font-size:1rem;font-weight:480;letter-spacing:0;word-spacing:0}
+  .answers.name button{word-spacing:0}
+  .answers button:disabled:not(.right):not(.wrong){opacity:.5}
+  .dock{column-gap:18px}
+  .dock .seg button{padding:0 10px}
+  .dock .stats{gap:20px 48px}
+  #root{display:grid;grid-template-columns:repeat(12,auto)}
+  #root button{padding:0 5px;min-width:39px}
+  #stringset button{word-spacing:.12em}
+  @media(max-width:760px){
+    .top{flex:none}.top .row{width:100%}.top .row>*{flex:1}
+    .dock .ctl,.dock .seg{width:100%}
+    #root{grid-template-columns:repeat(6,1fr)}
+  }
+  @media(max-width:560px){.answers button{padding:8px 4px}.answers button small{font-size:.9375rem}.shape-name{font-size:19px}}
 </style>
 </head>
 <body>
-<div class="wrap">
-  <div class="masthead"><img class="masthead-plate" src="../assets/plates/plate-fretboard.png" alt="">
-    <div class="kicker">The Woodshed &middot; Fretboard</div>
-    <h1>Triad &amp; CAGED Trainer</h1>
-    <p class="sub">Triads and their inversions across string sets &mdash; see them, hear them, and name them.</p>
+<main>
+<section class="field">
+  <h1 class="sr">Triads</h1>
+  <div class="modes"><div class="seg" id="mode" role="group" aria-label="Mode"><button data-m="explore" class="sel">Explore</button><button data-m="quiz">Quiz</button></div></div>
+  <div class="top">
+    <div role="status"><h2 id="chordName"></h2><p id="hint"></p></div>
+    <div class="row" id="exploreBar"><button class="go" id="hearAll">Hear all three</button></div>
+    <div class="row" id="quizBar" hidden><button class="btn" id="replayQ">Play it again</button><button class="btn" id="newq">Skip</button></div>
   </div>
-  <hr class="fretline">
-
-  <div class="panel">
-    <div class="controls">
-      <label>Mode <div class="seg" id="mode"><button data-m="explore" class="sel">Explore</button><button data-m="quiz">Quiz</button></div></label>
-      <label id="rootWrap">Root <select id="root"></select></label>
-      <label id="qualWrap">Quality <select id="quality"><option value="maj">Major</option><option value="min">Minor</option><option value="dim">Diminished</option><option value="aug">Augmented</option></select></label>
-      <label id="setWrap">Strings <select id="stringset"><option value="3,4,5">G B e (top 3)</option><option value="2,3,4">D G B</option><option value="1,2,3">A D G</option><option value="0,1,2">E A D</option></select></label>
-      <label class="cb"><input type="checkbox" id="audio" checked> <svg class="li" viewBox="0 0 24 24" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg> Audio</label>
+  <div class="neck"><svg id="board" role="img" aria-label="Fretboard, high string on top"></svg></div>
+  <div class="reply"><div class="answers" id="choices"></div></div>
+  <div class="dock">
+    <div class="ctl" id="rootWrap"><span>Root</span><div class="seg" id="root" role="group" aria-label="Root"></div></div>
+    <div class="ctl" id="qualWrap"><span>Chord</span><div class="seg" id="quality" role="group" aria-label="Chord"></div></div>
+    <div class="ctl" id="setWrap"><span>Strings</span><div class="seg" id="stringset" role="group" aria-label="Strings"></div></div>
+    <div class="stats" id="quizStats" hidden>
+      <div class="stat"><b id="sCount">0</b><span>Answered</span></div>
+      <div class="stat"><b id="sAcc">0%</b><span>Right</span></div>
+      <div class="stat"><b id="sStreak">0</b><span>In a row</span></div>
     </div>
+    <label class="tog"><input type="checkbox" id="audio" checked> Sound</label>
   </div>
-
-  <div class="panel" id="quizPanel" style="display:none">
-    <div class="q" id="question"></div>
-    <div class="pbar"><button class="pbtn" id="newq">New voicing</button><button class="rbtn" id="replayQ"><svg class="li" viewBox="0 0 24 24" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg> Replay</button></div>
-    <div class="choices" id="choices"></div>
-    <div class="stats">
-      <div class="stat"><div class="n display-num" id="sCount">0</div><div class="l">Answered</div></div>
-      <div class="stat"><div class="n good display-num" id="sAcc">—</div><div class="l">Accuracy</div></div>
-      <div class="stat"><div class="n display-num" id="sStreak">0</div><div class="l">Streak</div></div>
-    </div>
-    <div class="hist" id="hist"></div>
-  </div>
-
-  <div class="panel">
-    <div class="pbar" id="exploreBar"><button class="pbtn" id="hearAll"><svg class="li" viewBox="0 0 24 24" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg> Hear all 3 inversions</button><button class="rbtn" id="hear1">Root pos</button><button class="rbtn" id="hear2">1st inv</button><button class="rbtn" id="hear3">2nd inv</button></div>
-    <div class="board-wrap"><svg id="board" viewBox="0 0 760 230"></svg></div>
-    <div class="legend">
-      <span><span class="swatch" style="background:var(--root)"></span> Root (R)</span>
-      <span><span class="swatch" style="background:var(--third)"></span> 3rd</span>
-      <span><span class="swatch" style="background:var(--fifth)"></span> 5th</span>
-    </div>
-    <div class="hint" id="hint"></div>
-  </div>
-</div>
+</section>
+<div class="page"><section class="cols">
+  <div class="note"><h2>What changes</h2><p>All three shapes hold the same three notes. Only the lowest one changes: the root, then the 3rd, then the 5th.</p><p><b>Practise it:</b> stay on one chord and slide between the shapes without stopping. Then pick two chords and move to the nearest shape of the next one.</p></div>
+  <div><h2>On the neck</h2><div class="legend"><span><i class="root"></i>R, root</span><span><i class="third"></i>3, third</span><span><i class="fifth"></i>5, fifth</span></div><p class="note" id="hist" style="margin-top:20px"></p></div>
+</section></div>
+</main>
 <script>
 const $=id=>document.getElementById(id);
 // NOTES · OPEN_SEMI · OPEN_MIDI · STR_NAMES · QUAL come from theory.js · ac()/tone() from audio.js · Stats/DOMAINS from stats.js
 const TOOL='triad-trainer';
-const MAXF=15,NUT=46,FW=46,SG=32,TOP=28; // fretboard geometry for this view (px)
+const MAXF=15;
 const INVNAMES=['Root position','1st inversion','2nd inversion'];
-let mode='explore',rootPC=0,curInvs=[];
+const QUALS={maj:'major',min:'minor',dim:'diminished',aug:'augmented'};
+const SETS={'3,4,5':['G B e','G, B and high E strings'],'2,3,4':['D G B','D, G and B strings'],'1,2,3':['A D G','A, D and G strings'],'0,1,2':['E A D','low E, A and D strings']};
+let mode='explore',rootPC=0,quality='maj',stringset='3,4,5',curInvs=[];
 
-NOTES.forEach((n,i)=>{const o=document.createElement('option');o.value=i;o.textContent=n;$('root').appendChild(o);});
+// one row of choices; onPick gets the value of the button pressed
+function choices(id,items,onPick){$(id).innerHTML=items.map(([v,l])=>`<button data-v="${v}">${l}</button>`).join('');$(id).onclick=e=>{const b=e.target.closest('button');if(b)onPick(b.dataset.v);};}
+function mark(id,v){[...$(id).children].forEach(b=>{const on=b.dataset.v===String(v);b.classList.toggle('sel',on);b.setAttribute('aria-pressed',on);});}
 function degLabel(iv){return ({0:'R',3:'♭3',4:'3',6:'♭5',7:'5',8:'♯5'})[iv]||'?';}
 function lowestFret(str,pc,minF){for(let f=minF;f<=MAXF;f++)if((OPEN_SEMI[str]+f)%12===pc)return f;return -1;}
 function noteFret(str,pc,nearFret){let best=-1,bd=99;for(let f=0;f<=MAXF;f++){if((OPEN_SEMI[str]+f)%12===pc){const d=Math.abs(f-nearFret);if(d<bd){bd=d;best=f;}}}return best;}
 function voicing(strings,ints,inv,minF){const order=[[0,1,2],[1,2,0],[2,0,1]][inv];const pcs=order.map(o=>(rootPC+ints[o])%12);const lo=lowestFret(strings[0],pcs[0],minF);if(lo<0)return null;const mid=noteFret(strings[1],pcs[1],lo);const hi=noteFret(strings[2],pcs[2],mid);if(mid<0||hi<0)return null;return [{str:strings[0],fret:lo,iv:ints[order[0]]},{str:strings[1],fret:mid,iv:ints[order[1]]},{str:strings[2],fret:hi,iv:ints[order[2]]}];}
 function allInversions(strings,ints){const out=[];let minF=0;for(let inv=0;inv<3;inv++){const v=voicing(strings,ints,inv,minF);if(v){out.push({inv,notes:v});minF=Math.min(...v.map(n=>n.fret))+1;}}return out;}
 
+const neck=Neck.make({from:0,to:MAXF});
+$('board').setAttribute('viewBox',neck.viewBox);
+// groups: [{notes,tag}]; active: Set of 'string,fret' now sounding
 function drawBoard(groups,showLabels,active){
-  const svg=$('board');svg.innerHTML='';const ns='http://www.w3.org/2000/svg';const boardW=NUT+FW*MAXF;
-  const bg=document.createElementNS(ns,'rect');bg.setAttribute('x',NUT);bg.setAttribute('y',TOP-8);bg.setAttribute('width',FW*MAXF);bg.setAttribute('height',SG*5+16);bg.setAttribute('fill','#241a10');bg.setAttribute('rx',4);svg.appendChild(bg);
-  [3,5,7,9].forEach(f=>{const c=document.createElementNS(ns,'circle');c.setAttribute('cx',NUT+FW*(f-0.5));c.setAttribute('cy',TOP+SG*2.5);c.setAttribute('r',5);c.setAttribute('fill','#3c3020');svg.appendChild(c);});
-  [12].forEach(f=>[1.5,3.5].forEach(s=>{const c=document.createElementNS(ns,'circle');c.setAttribute('cx',NUT+FW*(f-0.5));c.setAttribute('cy',TOP+SG*s);c.setAttribute('r',5);c.setAttribute('fill','#3c3020');svg.appendChild(c);}));
-  for(let f=0;f<=MAXF;f++){const x=NUT+FW*f;const l=document.createElementNS(ns,'line');l.setAttribute('x1',x);l.setAttribute('x2',x);l.setAttribute('y1',TOP-8);l.setAttribute('y2',TOP+SG*5+8);l.setAttribute('stroke',f===0?'#cfd3da':'#5a5043');l.setAttribute('stroke-width',f===0?5:2);svg.appendChild(l);if(f>0){const t=document.createElementNS(ns,'text');t.setAttribute('x',x-FW/2);t.setAttribute('y',TOP+SG*5+24);t.setAttribute('fill','#6b7280');t.setAttribute('font-size','11');t.setAttribute('text-anchor','middle');t.textContent=f;svg.appendChild(t);}}
-  for(let s=0;s<6;s++){const y=TOP+SG*(5-s);const l=document.createElementNS(ns,'line');l.setAttribute('x1',NUT);l.setAttribute('x2',boardW);l.setAttribute('y1',y);l.setAttribute('y2',y);l.setAttribute('stroke','#9aa0aa');l.setAttribute('stroke-width',0.6+s*0.3);svg.appendChild(l);const t=document.createElementNS(ns,'text');t.setAttribute('x',NUT-14);t.setAttribute('y',y+4);t.setAttribute('fill','#6b7280');t.setAttribute('font-size','11');t.setAttribute('text-anchor','end');t.textContent=STR_NAMES[s];svg.appendChild(t);}
-  const color=iv=>iv===0?'var(--root)':(iv===3||iv===4)?'var(--third)':'var(--fifth)';
-  const fx=n=>n.fret===0?NUT-20:NUT+FW*(n.fret-0.5);
-  const isActive=n=>active&&active.has(n.str+','+n.fret);
-  (groups||[]).forEach(grp=>{
-    grp.notes.forEach(n=>{const x=fx(n),y=TOP+SG*(5-n.str);const on=isActive(n);const c=document.createElementNS(ns,'circle');c.setAttribute('cx',x);c.setAttribute('cy',y);c.setAttribute('r',on?15:12);c.setAttribute('fill',color(n.iv));c.setAttribute('stroke',on?'#fff':'#0f1115');c.setAttribute('stroke-width',on?3:2);svg.appendChild(c);if(showLabels){const t=document.createElementNS(ns,'text');t.setAttribute('x',x);t.setAttribute('y',y+4);t.setAttribute('fill','#0f1115');t.setAttribute('font-size','11');t.setAttribute('font-weight','700');t.setAttribute('text-anchor','middle');t.textContent=degLabel(n.iv);svg.appendChild(t);}});
-    if(grp.label&&grp.tag){const cx=grp.notes.reduce((a,n)=>a+fx(n),0)/grp.notes.length;const t=document.createElementNS(ns,'text');t.setAttribute('x',cx);t.setAttribute('y',TOP-14);t.setAttribute('fill','var(--muted)');t.setAttribute('font-size','10');t.setAttribute('text-anchor','middle');t.textContent=grp.tag;svg.appendChild(t);}
+  const kind=iv=>iv===0?'root':(iv===3||iv===4)?'third':'fifth';
+  const lit=g=>!active||g.notes.some(n=>active.has(n.str+','+n.fret));
+  let under='',dots='',tags='';
+  (groups||[]).forEach(g=>{
+    const on=lit(g),state=active?(on?' on':' dim'):'';
+    under+=`<polygon class="hull${state}" points="${g.notes.map(n=>neck.x(n.fret)+','+neck.y(n.str)).join(' ')}"/>`;
+    dots+=g.notes.map(n=>{const now=active&&active.has(n.str+','+n.fret);return neck.dot(n.str,n.fret,{kind:kind(n.iv),label:showLabels?degLabel(n.iv):'',r:now?21:18,cls:now?'ring playing':on?'':'dim'});}).join('');
+    if(g.tag){const low=g.notes[0].str,x=g.notes.reduce((a,n)=>a+neck.x(n.fret),0)/3,y=low>0?neck.y(low)+neck.gap*1.5:neck.y(g.notes[2].str)-neck.gap*1.5;tags+=`<text class="shape-name${on?'':' dim'}" x="${x}" y="${y}">${g.tag}</text>`;}
   });
+  $('board').innerHTML=neck.board()+under+tags+dots;
 }
+function bringIntoView(notes){Neck.show($('board'),neck,notes[1].fret);}
 let curGroups=[],curShowLabels=true;
 function show(groups,showLabels){curGroups=groups;curShowLabels=showLabels;drawBoard(groups,showLabels,null);}
 // play a voicing: arpeggiate low→high (each lights), then all together
@@ -128,17 +121,24 @@ function playVoicing(notes){
 }
 function lightAfter(start,set,hold){setTimeout(()=>{drawBoard(curGroups,curShowLabels,set);setTimeout(()=>drawBoard(curGroups,curShowLabels,null),hold*1000);},start*1000);}
 
+function title(text){$('chordName').textContent=NOTES[rootPC]+' '+QUALS[quality];$('hint').textContent=text;}
+function syncControls(){mark('root',rootPC);mark('quality',quality);mark('stringset',stringset);}
 function explore(){
-  const strings=$('stringset').value.split(',').map(Number);const ints=QUAL[$('quality').value];
+  const strings=stringset.split(',').map(Number),ints=QUAL[quality];
   curInvs=allInversions(strings,ints);
-  const groups=curInvs.map(g=>({notes:g.notes,label:true,tag:INVNAMES[g.inv].replace('inversion','inv')}));
-  show(groups,true);
-  $('hint').innerHTML=`The three inversions of <b style="color:var(--ink)">${NOTES[rootPC]} ${$('quality').selectedOptions[0].textContent}</b> on the ${$('stringset').selectedOptions[0].textContent.split(' (')[0]} strings. Hear each (R-3-5, then together), then practice gliding between them on one chord.`;
+  syncControls();
+  show(curInvs.map(g=>({notes:g.notes,tag:INVNAMES[g.inv]})),true);
+  title('Three shapes on the '+SETS[stringset][1]);
+  $('choices').innerHTML='';$('choices').className='answers';
+  INVNAMES.forEach((n,i)=>{const g=curInvs[i],b=document.createElement('button');
+    b.innerHTML=(g?g.notes.map(x=>NOTES[(OPEN_SEMI[x.str]+x.fret)%12]).join(' '):'Past fret 15')+`<small>${n}</small>`;
+    b.disabled=!g;b.onclick=()=>hearInv(i);$('choices').appendChild(b);});
+  if(curInvs[0])bringIntoView(curInvs[0].notes);
   Stats.activity(TOOL);
   savePrefs();
 }
-function hearInv(i){if(curInvs[i])playVoicing(curInvs[i].notes);}
-function hearAll(){let i=0;(function next(){if(i>=curInvs.length)return;const dur=playVoicing(curInvs[i++].notes);setTimeout(next,(dur+0.15)*1000);})();}
+function hearInv(i){if(curInvs[i]){bringIntoView(curInvs[i].notes);playVoicing(curInvs[i].notes);}}
+function hearAll(){let i=0;(function next(){if(i>=curInvs.length)return;bringIntoView(curInvs[i].notes);const dur=playVoicing(curInvs[i++].notes);setTimeout(next,(dur+0.15)*1000);})();}
 
 // --- quiz ---
 let cur=null,count=0,correct=0,streak=0,qStart=0;
@@ -174,15 +174,16 @@ function newQuiz(){
   }
 
   rootPC=foundRootPC;
-  $('root').value=rootPC;
-  $('quality').value=foundQk;
-  $('stringset').value=foundSs;
+  quality=foundQk;
+  stringset=foundSs;
 
   const pick=foundInvs[Math.floor(Math.random()*foundInvs.length)];
   cur={answer:INVNAMES[pick.inv],notes:pick.notes,qk:foundQk,inv:INVNAMES[pick.inv]};
   show([{notes:pick.notes}],false);
-  $('question').innerHTML=`<b>${NOTES[rootPC]} ${$('quality').selectedOptions[0].textContent}</b> on ${$('stringset').selectedOptions[0].textContent.split(' (')[0]}. Listen, then name the inversion.`;
-  const ch=$('choices');ch.innerHTML='';INVNAMES.forEach(n=>{const b=document.createElement('button');b.textContent=n;b.onclick=()=>ansQuiz(n,b);ch.appendChild(b);});
+  bringIntoView(pick.notes);
+  title('Which inversion is it? It is on the '+SETS[stringset][1]+'.');
+  $('newq').textContent='Skip';$('newq').className='btn';
+  const ch=$('choices');ch.innerHTML='';ch.className='answers name';INVNAMES.forEach(n=>{const b=document.createElement('button');b.textContent=n;b.onclick=()=>ansQuiz(n,b);ch.appendChild(b);});
   qStart=Date.now();
   setTimeout(()=>playVoicing(pick.notes),200);
   Stats.setPref(TOOL,'mode',mode); // persist mode only — don't clobber Explore prefs with quiz-randomized values
@@ -193,6 +194,8 @@ function ansQuiz(name,btn){
   const ok=name===cur.answer;
   [...$('choices').children].forEach(b=>{b.disabled=true;if(b.textContent===cur.answer)b.classList.add('right');});
   if(!ok)btn.classList.add('wrong');
+  $('hint').textContent=(ok?'Yes, ':'No, it is ')+cur.answer.toLowerCase()+'. The lowest note is the '+['root','3rd','5th'][INVNAMES.indexOf(cur.answer)]+'.';
+  $('newq').textContent='Next chord';$('newq').className='go';
   count++;if(ok){correct++;streak++;}else streak=0;
   $('sCount').textContent=count;$('sAcc').textContent=Math.round(correct/count*100)+'%';$('sStreak').textContent=streak;
   show([{notes:cur.notes}],true);setTimeout(()=>playVoicing(cur.notes),250);
@@ -205,50 +208,44 @@ function ansQuiz(name,btn){
 
 // --- last-30-days summary ---
 function renderHist(){
-  const el=$('hist'); if(!el)return;
+  const el=$('hist');
   const t=Stats.totals(TOOL,30);
   if(!t.answered){el.textContent='';return;}
-  const acc=t.answered?Math.round(t.correct/t.answered*100)+'%':'—';
-  let html=`Last 30 days: <b class="tab-num">${t.answered}</b> answered, <b class="tab-num">${acc}</b> accuracy, best streak <b class="tab-num">${t.bestStreak}</b>.`;
+  let html=`<b>Quiz, last 30 days:</b> ${t.answered} answered, ${Math.round(t.correct/t.answered*100)}% right, best run ${t.bestStreak}.`;
   const weak=Stats.weakKeys(TOOL,{min:4,worst:3,days:30});
-  if(weak.length){
-    const parts=weak.map(w=>`${w.key} (${Math.round(w.acc*100)}%)`);
-    html+=` Weakest: ${parts.join(', ')}.`;
-  }
+  if(weak.length)html+=' Weakest: '+weak.map(w=>{const [q,inv]=w.key.split(':');return `${QUALS[q]||q} in ${inv} (${Math.round(w.acc*100)}%)`;}).join(', ')+'.';
   el.innerHTML=html;
 }
 
 // --- prefs ---
 function savePrefs(){
   Stats.setPref(TOOL,'rootPC',rootPC);
-  Stats.setPref(TOOL,'quality',$('quality').value);
-  Stats.setPref(TOOL,'stringset',$('stringset').value);
+  Stats.setPref(TOOL,'quality',quality);
+  Stats.setPref(TOOL,'stringset',stringset);
   Stats.setPref(TOOL,'mode',mode);
 }
 function loadPrefs(){
   rootPC=Stats.getPref(TOOL,'rootPC',0);
-  const q=Stats.getPref(TOOL,'quality','maj');
-  const ss=Stats.getPref(TOOL,'stringset','3,4,5');
+  quality=Stats.getPref(TOOL,'quality','maj');
+  stringset=Stats.getPref(TOOL,'stringset','3,4,5');
   const m=Stats.getPref(TOOL,'mode','explore');
-  $('root').value=rootPC;
-  $('quality').value=q;
-  $('stringset').value=ss;
   // set mode button visual
   document.querySelectorAll('#mode button').forEach(b=>{b.classList.toggle('sel',b.dataset.m===m);});
   return m;
 }
 
-function setMode(m){mode=m;$('quizPanel').style.display=m==='quiz'?'block':'none';$('exploreBar').style.display=m==='explore'?'flex':'none';['rootWrap','qualWrap','setWrap'].forEach(id=>$(id).style.display=m==='explore'?'flex':'none');Stats.setPref(TOOL,'mode',mode);if(m==='explore'){loadPrefs();explore();}else{newQuiz();renderHist();}}
+function showMode(){const quiz=mode==='quiz';$('quizBar').hidden=$('quizStats').hidden=!quiz;['exploreBar','rootWrap','qualWrap','setWrap'].forEach(id=>$(id).hidden=quiz);}
+function setMode(m){mode=m;showMode();Stats.setPref(TOOL,'mode',mode);if(m==='explore'){loadPrefs();explore();}else newQuiz();}
 document.querySelectorAll('#mode button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#mode button').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');setMode(b.dataset.m);});
-$('root').onchange=e=>{rootPC=+e.target.value;if(mode==='explore'){explore();}else savePrefs();};
-$('quality').onchange=()=>{if(mode==='explore')explore();else savePrefs();};
-$('stringset').onchange=()=>{if(mode==='explore')explore();else savePrefs();};
+choices('root',NOTES.map((n,i)=>[i,n]),v=>{rootPC=+v;explore();});
+choices('quality',Object.entries(QUALS).map(([k,n])=>[k,n[0].toUpperCase()+n.slice(1)]),v=>{quality=v;explore();});
+choices('stringset',Object.entries(SETS).map(([k,n])=>[k,n[0]]),v=>{stringset=v;explore();});
 $('newq').onclick=newQuiz;$('replayQ').onclick=()=>cur&&playVoicing(cur.notes);
-$('hearAll').onclick=hearAll;$('hear1').onclick=()=>hearInv(0);$('hear2').onclick=()=>hearInv(1);$('hear3').onclick=()=>hearInv(2);
+$('hearAll').onclick=hearAll;
 
 // init: restore prefs, then start in the saved mode
-const initMode=loadPrefs();
-if(initMode==='quiz'){mode='quiz';$('quizPanel').style.display='block';$('exploreBar').style.display='none';['rootWrap','qualWrap','setWrap'].forEach(id=>$(id).style.display='none');newQuiz();renderHist();}else{mode='explore';explore();}
+mode=loadPrefs()==='quiz'?'quiz':'explore';showMode();renderHist();
+if(mode==='quiz')newQuiz();else explore();
 </script>
 </body>
 </html>

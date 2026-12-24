@@ -1,125 +1,80 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-area="neck">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Chord lab, The Woodshed</title>
 <link rel="stylesheet" href="theme.css">
+<link rel="stylesheet" href="ui.css">
 <script>(function(){try{var t=localStorage.getItem('theme');if(t==='dark'||(!t&&matchMedia('(prefers-color-scheme:dark)').matches))document.documentElement.classList.add('dark');}catch(e){}})();</script>
 <script src="header.js" defer></script>
-<script src="stats.js"></script><script src="audio.js"></script>
-<title>Chord Lab · The Woodshed</title>
+<script src="stats.js"></script>
+<script src="audio.js"></script>
+<script src="neck.js"></script>
 <style>
-  :root{--accent2:#7e95b3;--dot:var(--accent)}
-  *{box-sizing:border-box}
-  body{margin:0;font-family:var(--font-ui);background:var(--bg);color:var(--ink);padding:24px;display:flex;justify-content:center;-webkit-font-smoothing:antialiased}
-  .wrap{width:100%;max-width:940px}
-  .panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:16px}
-  h2{font-size:13px;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);margin:0 0 12px}
-  .controls{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
-  button.ctrl{background:var(--panel2);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:9px 14px;font-size:14px;cursor:pointer}
-  button.ctrl:hover{border-color:var(--accent)}
-  button.ctrl:disabled{opacity:.5;cursor:default}
-  label.cb{display:inline-flex;gap:6px;align-items:center;font-size:13px;color:var(--muted);cursor:pointer}
-  .board-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
-  svg#board{display:block;min-width:720px;width:100%;touch-action:manipulation;outline:none}
-  svg#board:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:6px}
-  .hint{font-size:13px;color:var(--muted);line-height:1.55;margin-top:8px}
-  /* quick-shape chips: one tap loads a classic open voicing */
-  .shape-row{display:flex;gap:7px;flex-wrap:wrap;margin-top:12px}
-  .shape{font-size:13px;font-weight:600;padding:5px 12px;border-radius:20px;cursor:pointer;
-    border:1px solid var(--line);background:var(--panel2);color:var(--ink);font-family:inherit;font-variant-numeric:lining-nums}
-  .shape:hover{border-color:var(--accent)}
-  .shape:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-  svg.li{display:inline-block;width:1em;height:1em;stroke:currentColor;stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round;vertical-align:-0.12em}
-  /* readout */
-  .readout{display:flex;gap:22px;flex-wrap:wrap;align-items:baseline;margin-top:12px;font-variant-numeric:lining-nums}
-  .readout .lbl{font-size:11px;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);display:block;margin-bottom:2px}
-  .readout .tab{font-family:var(--font-display);font-size:22px;letter-spacing:.06em}
-  .readout .names{font-size:15px;color:var(--ink)}
-  /* name card */
-  .name-card{text-align:center;padding:22px 18px}
-  .chord-name{font-family:var(--font-display);font-weight:560;font-size:64px;line-height:1;letter-spacing:-.01em;font-variant-numeric:lining-nums}
-  .chord-name.none{color:var(--muted);font-size:44px}
-  .intervals{margin-top:10px;font-size:15px;color:var(--accent2);letter-spacing:.04em;min-height:20px}
-  .intervals .iv{display:inline-block;margin:0 5px}
-  .alts{margin-top:14px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap;min-height:0}
-  .alts .altlbl{font-size:12px;color:var(--muted);align-self:center}
-  .chip{font-size:13px;padding:5px 11px;border-radius:20px;background:var(--panel2);border:1px solid var(--line);color:var(--ink);font-variant-numeric:lining-nums}
-  .none-hint{font-size:13px;color:var(--muted);margin-top:8px}
-  /* heard card */
-  .heard-name{font-family:var(--font-display);font-weight:560;font-size:42px;line-height:1.05;font-variant-numeric:lining-nums}
-  .heard-name.none{color:var(--muted);font-size:30px}
-  .heard-notes{font-size:15px;color:var(--ink);margin-top:6px}
-  .caveat{font-size:12.5px;color:var(--muted);line-height:1.5;margin-top:10px;font-style:italic}
-  .status{font-size:13px;color:var(--muted);margin-top:10px;min-height:18px}
+  /* the chord's name over the neck that makes it; the microphone answers on the right */
+  .top{flex:1 0 auto;display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:24px 48px;padding:clamp(20px,4vw,60px) var(--gut) clamp(18px,2.2vw,30px)}
+  .named{flex:1 1 520px;min-width:0}
+  .chord-name{margin:0;font-weight:var(--w-display);font-size:clamp(4.5rem,11vw,10rem);line-height:.92;letter-spacing:-.045em;overflow-wrap:anywhere}
+  .chord-name.long{font-size:clamp(3.25rem,8vw,7rem)}
+  .chord-name.none{font-size:clamp(2.75rem,6vw,5rem);line-height:1}
+  /* every sounding string, low to high, over the part it plays in the chord */
+  .parts{display:flex;flex-wrap:wrap;gap:8px 26px;margin:20px 0 0;padding:0;list-style:none}
+  .parts:empty{display:none}
+  .parts li{display:flex;align-items:baseline;gap:7px;font-size:1.375rem;font-weight:500;line-height:1.1}
+  .parts small{font-size:1rem;font-weight:460;color:var(--muted)}
+  .parts .root small{color:var(--accent)}
+  .under{margin:12px 0 0;min-height:1.5em;font-size:1.0625rem;max-width:56ch}
+  .listen{flex:0 1 380px;display:grid;justify-items:end;text-align:right;gap:12px}
+  .listen .go{min-height:58px;padding:0 34px;font-size:1.125rem}
+  .listen .status{margin:0;line-height:1.4}
   .status.err{color:var(--bad)}
-  .status.live{color:var(--accent)}
-  .big{padding:13px 22px;font-size:16px;font-weight:600;border:none;border-radius:10px;background:var(--accent);color:#1a1407;cursor:pointer}
-  .big.running{background:var(--bad);color:#fff}
-  .big:disabled{opacity:.55;cursor:default}
-  .row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
-  .legend{display:flex;gap:16px;font-size:12px;color:var(--muted);margin-top:10px;flex-wrap:wrap}
-  .legend span{display:inline-flex;gap:6px;align-items:center}.sw{width:12px;height:12px;border-radius:50%;border:1px solid var(--line)}
+  #heardExtra{display:grid;gap:10px;justify-items:end}
+  .heard-name{font-weight:var(--w-display);font-size:2.125rem;line-height:1.05;letter-spacing:-.03em}
+  #heardNotes{margin:0 0 6px}
+  #board{touch-action:manipulation}
+  #board:focus-visible{outline:0}
+  .nk-dot{pointer-events:none}
+  .mute{stroke:var(--wood-ink);stroke-width:1.6;stroke-linecap:round;pointer-events:none}
+  .cursor{fill:none;stroke:var(--ink);stroke-width:1.6;stroke-dasharray:5 4;pointer-events:none}
+  .chips .chip{min-width:52px;min-height:46px;justify-content:center;font-size:1.0625rem}
+  @media(max-width:1020px){.named,.listen{flex:1 1 100%}.listen{justify-items:start;text-align:left}#heardExtra{justify-items:start}}
+  @media(max-width:760px){.top{flex:none;padding-top:14px}.listen .go{width:100%}}
 </style>
 </head>
 <body>
-<div class="wrap">
-  <div class="masthead"><img class="masthead-plate" src="../assets/plates/plate-fretboard.png" alt="">
-    <div class="kicker">The Woodshed · Fretboard</div>
-    <h1>Chord Lab</h1>
-    <p class="sub">Two ways in. Build a voicing on the board, hear it, and get it named — or strum into the mic and let the machine tell you what you played.</p>
-  </div>
-  <hr class="fretline">
-
-  <!-- ===== BUILD: interactive fretboard ===== -->
-  <div class="panel">
-    <div class="controls">
-      <button class="ctrl" id="clearBtn">Clear board</button>
-      <button class="ctrl" id="strumBtn"><svg class="li" viewBox="0 0 24 24" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg> Strum</button>
-      <button class="ctrl" id="arpBtn">Arpeggio</button>
-      <label class="cb"><input type="checkbox" id="autoplay" checked> Auto-play on change</label>
+<main>
+<section class="field">
+  <h1 class="sr">Chord lab</h1>
+  <div class="top">
+    <div class="named">
+      <div role="status"><h2 class="chord-name none" id="chordName"></h2></div>
+      <ul class="parts" id="parts" aria-label="Notes, low string to high"></ul>
+      <p class="under" id="under"></p>
     </div>
-    <div class="shape-row" id="shapeRow" aria-label="Load a classic open voicing"></div>
-    <div class="board-wrap">
-      <svg id="board" viewBox="0 0 760 250" tabindex="0" role="application" aria-label="Interactive fretboard — click a string and fret to build a chord"></svg>
-    </div>
-    <div class="readout">
-      <div><span class="lbl">Voicing (tab)</span><span class="tab" id="tabOut">— — — — — —</span></div>
-      <div><span class="lbl">Notes low → high</span><span class="names" id="namesOut">click the board to fret notes</span></div>
-    </div>
-    <div class="legend">
-      <span><span class="sw" style="background:var(--accent)"></span> fretted</span>
-      <span><span class="sw" style="background:transparent"></span> O = open · X = muted (click the nut gutter to cycle)</span>
-    </div>
-    <div class="hint">Click a fret to sound a note on that string (one per string — clicking again clears it back to muted). The gutter left of the nut cycles each string between <b>open (O)</b> and <b>muted (X)</b>. Keyboard: focus the board, arrow keys move the cursor, Enter frets/clears.</div>
-  </div>
-
-  <!-- ===== NAME: identification ===== -->
-  <div class="panel name-card">
-    <div class="chord-name none" id="chordName">—</div>
-    <div class="intervals" id="intervals"></div>
-    <div class="alts" id="alts"></div>
-    <div class="none-hint" id="noneHint">Fret at least two different notes to get a chord name.</div>
-  </div>
-
-  <!-- ===== HEARD: mic ===== -->
-  <div class="panel">
-    <h2>Strum it — let the machine name it</h2>
-    <div class="row">
-      <button class="big" id="micBtn"><svg class="li" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><path d="M12 19v3"/></svg> Strum it</button>
-      <div>
-        <div class="heard-name none" id="heardName">—</div>
-        <div class="heard-notes" id="heardNotes"></div>
+    <div class="listen">
+      <div id="heardExtra" hidden>
+        <div class="heard-name" id="heardName"></div>
+        <ul class="parts" id="heardNotes" aria-label="Notes heard, low to high"></ul>
+        <button class="btn" id="showBoardBtn">Show it on the neck</button>
       </div>
-    </div>
-    <div class="status" id="micStatus">Give it one clean strum. First use downloads a ~900&nbsp;KB listening model, so the first analysis takes a moment.</div>
-    <div id="heardExtra" style="display:none">
-      <div class="intervals" id="heardIntervals" style="text-align:left"></div>
-      <div class="caveat">Basic Pitch hears pitches, not strings — mapping them to a fingering is a guess.</div>
-      <button class="ctrl" id="showBoardBtn" style="margin-top:10px">Show on the fretboard</button>
+      <button class="go" id="micBtn">Name what I strum</button>
+      <p class="status" id="micStatus" role="status">Play a chord on your guitar and see its name.</p>
     </div>
   </div>
-</div>
+  <div class="neck"><svg id="board" tabindex="0" role="application" aria-label="Fretboard, high string on top. Arrow keys move, Enter frets or clears a note."></svg></div>
+  <div class="dock">
+    <div class="ctl"><span>Open chords</span><div class="chips" id="shapeRow"></div></div>
+    <div class="ctl"><span>Hear it</span><div class="row"><button class="btn" id="strumBtn">Strum</button><button class="btn" id="arpBtn">One string at a time</button></div></div>
+    <label class="tog"><input type="checkbox" id="autoplay" checked> Sound each note I add</label>
+    <button class="btn push" id="clearBtn">Clear the neck</button>
+  </div>
+</section>
+<div class="page"><section class="cols">
+  <div class="note"><h2>On the neck</h2><p>Tap a fret to put a finger there, and tap it again to lift it. Each string holds one note.</p><p>Left of the nut, tap a string to switch it between open and muted.</p><p><b>On a keyboard:</b> the arrow keys move, <kbd>Enter</kbd> frets a note and <kbd>Esc</kbd> clears the neck.</p></div>
+  <div class="note"><h2>With your guitar</h2><p>Give it one clean strum and let it ring. The first time takes a moment, while a 900 KB listening model loads.</p><p>It hears pitches, not strings, so the fingering it shows on the neck is a guess.</p></div>
+</section></div>
+</main>
 
 <!-- ================= PURE ChordId (unit-tested; parity with scratch test suite) ================= -->
 <script>
@@ -274,97 +229,39 @@ const SHARP=window.ChordId.SHARP;
 
 // Strings low→high: 6th..1st. index 0 = low E. E2 A2 D3 G3 B3 E4.
 const OPEN_MIDI=[40,45,50,55,59,64];
-const STR_LABELS=['E','A','D','G','B','e']; // nut labels
-const MAXF=15, INLAYS=[3,5,7,9,15], DOUBLE=[12];
+const MAXF=15;
 
 // per-string state: null = muted (X), -1 = open (O), 0..15 = fret number
 let strings=[null,null,null,null,null,null];
 let cursor={str:5,fret:0}; // keyboard cursor (starts high-e nut)
 
-// ---- geometry ----
-const NUT=54, FRET_W=44, STR_GAP=32, TOP=34;
-const BOARD_W=NUT+FRET_W*MAXF;
-
 function midiAt(str,fret){ return OPEN_MIDI[str]+fret; }
 function noteName(m){ return SHARP[((m%12)+12)%12]; }
 
-function fretX(fret){ return fret===0?NUT-26:NUT+FRET_W*(fret-0.5); }
-function strY(str){ return TOP+STR_GAP*(5-str); } // str 0 (low E) at bottom
+// ---- the neck: every dot takes the colour of its part in the chord ----
+const neck=Neck.make({from:0,to:MAXF});
+$('board').setAttribute('viewBox',neck.viewBox);
+const KIND={R:'root',b3:'third','3':'third',b5:'fifth','5':'fifth','#5':'fifth',b7:'seventh','7':'seventh'};
+let chord=null; // best name for what is on the neck: a ChordId candidate, or null
 
+function partOf(midi){ return chord?window.ChordId.nameInterval(SHARP.indexOf(chord.root),midi%12):null; }
 function drawBoard(){
-  const svg=$('board'); const ns='http://www.w3.org/2000/svg'; svg.innerHTML='';
-  // board fill
-  const bg=document.createElementNS(ns,'rect');
-  bg.setAttribute('x',NUT); bg.setAttribute('y',TOP-9); bg.setAttribute('width',FRET_W*MAXF);
-  bg.setAttribute('height',STR_GAP*5+18); bg.setAttribute('fill','#241a10'); bg.setAttribute('rx',4);
-  svg.appendChild(bg);
-  // inlay dots
-  INLAYS.forEach(f=>{ const c=document.createElementNS(ns,'circle');
-    c.setAttribute('cx',NUT+FRET_W*(f-0.5)); c.setAttribute('cy',TOP+STR_GAP*2.5);
-    c.setAttribute('r',6); c.setAttribute('fill','#3c3020'); svg.appendChild(c); });
-  DOUBLE.forEach(f=>[1.5,3.5].forEach(s=>{ const c=document.createElementNS(ns,'circle');
-    c.setAttribute('cx',NUT+FRET_W*(f-0.5)); c.setAttribute('cy',TOP+STR_GAP*s);
-    c.setAttribute('r',6); c.setAttribute('fill','#3c3020'); svg.appendChild(c); }));
-  // frets + numbers
-  for(let f=0;f<=MAXF;f++){ const x=NUT+FRET_W*f;
-    const l=document.createElementNS(ns,'line'); l.setAttribute('x1',x); l.setAttribute('x2',x);
-    l.setAttribute('y1',TOP-9); l.setAttribute('y2',TOP+STR_GAP*5+9);
-    l.setAttribute('stroke',f===0?'#cfd3da':'#5a5043'); l.setAttribute('stroke-width',f===0?5:2); svg.appendChild(l);
-    if(f>0){ const t=document.createElementNS(ns,'text'); t.setAttribute('x',x-FRET_W/2);
-      t.setAttribute('y',TOP+STR_GAP*5+28); t.setAttribute('fill','#6b7280'); t.setAttribute('font-size','12');
-      t.setAttribute('text-anchor','middle'); t.textContent=f; svg.appendChild(t); } }
-  // strings + open/muted markers at the nut gutter
-  for(let s=0;s<6;s++){ const y=strY(s);
-    const l=document.createElementNS(ns,'line'); l.setAttribute('x1',NUT); l.setAttribute('x2',BOARD_W);
-    l.setAttribute('y1',y); l.setAttribute('y2',y); l.setAttribute('stroke','#9aa0aa');
-    l.setAttribute('stroke-width',0.6+s*0.32); svg.appendChild(l);
-    // string name left of gutter
-    const t=document.createElementNS(ns,'text'); t.setAttribute('x',12); t.setAttribute('y',y+4);
-    t.setAttribute('fill','#6b7280'); t.setAttribute('font-size','12'); t.setAttribute('text-anchor','start');
-    t.textContent=STR_LABELS[s]; svg.appendChild(t);
-    // nut gutter O/X toggle (a real interactive target)
-    const gx=NUT-26;
-    const g=document.createElementNS(ns,'circle'); g.setAttribute('cx',gx); g.setAttribute('cy',y);
-    g.setAttribute('r',12); g.setAttribute('fill','transparent'); g.style.cursor='pointer';
-    g.addEventListener('click',()=>cycleNut(s)); svg.appendChild(g);
-    const st=strings[s];
-    const mark=document.createElementNS(ns,'text'); mark.setAttribute('x',gx); mark.setAttribute('y',y+5);
-    mark.setAttribute('text-anchor','middle'); mark.setAttribute('font-size','15'); mark.setAttribute('font-weight','700');
-    if(st===-1){ mark.textContent='O'; mark.setAttribute('fill','#cfd3da'); }
-    else if(st===null){ mark.textContent='✕'; mark.setAttribute('fill','#7a6a5a'); }
-    else { mark.textContent=''; }
-    mark.style.pointerEvents='none';
-    svg.appendChild(mark);
-  }
-  // clickable fret targets (frets 1..15 on every string)
-  for(let s=0;s<6;s++) for(let f=1;f<=MAXF;f++){
-    const x=NUT+FRET_W*(f-0.5), y=strY(s);
-    const hit=document.createElementNS(ns,'circle');
-    hit.setAttribute('cx',x); hit.setAttribute('cy',y); hit.setAttribute('r',13);
-    hit.setAttribute('fill','transparent'); hit.style.cursor='pointer';
-    hit.addEventListener('click',()=>toggleFret(s,f));
-    svg.appendChild(hit);
-  }
-  // fretted-note dots
-  for(let s=0;s<6;s++){ const st=strings[s];
-    if(st!=null && st>0){ const x=fretX(st), y=strY(s);
-      const c=document.createElementNS(ns,'circle'); c.setAttribute('cx',x); c.setAttribute('cy',y);
-      c.setAttribute('r',13); c.setAttribute('fill','var(--accent)'); c.setAttribute('stroke','#0f1115');
-      c.setAttribute('stroke-width',2); c.style.pointerEvents='none'; svg.appendChild(c);
-      const t=document.createElementNS(ns,'text'); t.setAttribute('x',x); t.setAttribute('y',y+5);
-      t.setAttribute('fill','#1a1407'); t.setAttribute('font-size','12'); t.setAttribute('font-weight','700');
-      t.setAttribute('text-anchor','middle'); t.style.pointerEvents='none';
-      t.textContent=noteName(midiAt(s,st)); svg.appendChild(t); }
-  }
-  // keyboard cursor ring
-  if(document.activeElement===svg){
-    const cx=cursor.fret===0?NUT-26:NUT+FRET_W*(cursor.fret-0.5), cy=strY(cursor.str);
-    const ring=document.createElementNS(ns,'circle'); ring.setAttribute('cx',cx); ring.setAttribute('cy',cy);
-    ring.setAttribute('r',16); ring.setAttribute('fill','none'); ring.setAttribute('stroke','var(--accent)');
-    ring.setAttribute('stroke-width',2.5); ring.setAttribute('stroke-dasharray','4 3'); ring.style.pointerEvents='none';
-    svg.appendChild(ring);
-  }
+  let marks='';
+  strings.forEach((st,s)=>{
+    if(st===null){ const x=neck.x(0),y=neck.y(s); marks+=`<path class="mute" d="M${x-6} ${y-6}l12 12M${x+6} ${y-6}l-12 12"/>`; return; }
+    const f=Math.max(0,st),m=midiAt(s,f);
+    marks+=neck.dot(s,f,{kind:KIND[partOf(m)]||'tone',label:noteName(m)});
+  });
+  if(document.activeElement===$('board')&&$('board').matches(':focus-visible'))
+    marks+=`<circle class="cursor" cx="${neck.x(cursor.fret)}" cy="${neck.y(cursor.str)}" r="22"/>`;
+  $('board').innerHTML=neck.board()+marks+neck.hits();
 }
+$('board').addEventListener('click',e=>{
+  const h=e.target.closest('.nk-hit'); if(!h)return;
+  const s=+h.dataset.s,f=+h.dataset.f;
+  cursor={str:s,fret:f};
+  f===0?cycleNut(s):toggleFret(s,f);
+});
 
 // ---- state edits ----
 function toggleFret(s,f){
@@ -386,45 +283,30 @@ function tabString(){
 }
 
 function onVoicingChange(changedStr){
-  drawBoard();
-  updateReadout();
-  updateName();
+  update();
   if($('autoplay').checked && changedStr!=null){
     const st=strings[changedStr];
     if(st!=null){ const m=(st===-1)?OPEN_MIDI[changedStr]:midiAt(changedStr,st); tone(m,0,0.9); }
   }
 }
 
-function updateReadout(){
-  $('tabOut').textContent=tabString();
-  const ms=currentMidis();
-  $('namesOut').textContent= ms.length ? ms.map(noteName).join('  ') : 'click the board to fret notes';
-}
-
-function updateName(){
+function partsHTML(midis){ return midis.map(m=>{ const p=partOf(m); return `<li${p==='R'?' class="root"':''}>${noteName(m)}${p?`<small>${p==='R'?'root':p}</small>`:''}</li>`; }).join(''); }
+function update(){
   const ms=currentMidis();
   const cands=window.ChordId.identify(ms);
-  const nameEl=$('chordName'), ivEl=$('intervals'), altsEl=$('alts'), hintEl=$('noneHint');
   const distinct=new Set(ms.map(m=>((m%12)+12)%12)).size;
-  if(!cands.length){
-    nameEl.textContent='—'; nameEl.className='chord-name none';
-    ivEl.innerHTML=''; altsEl.innerHTML='';
-    hintEl.style.display='block';
-    hintEl.textContent = distinct>=2 ? "Those notes don't settle on a familiar chord — try a standard voicing."
-      : (distinct===1 ? 'Just one note — add more to make a chord (or a power-chord needs two).'
-      : 'Fret at least two different notes to get a chord name.');
-    return;
-  }
-  hintEl.style.display='none';
-  const top=cands[0];
-  nameEl.textContent=top.name; nameEl.className='chord-name';
-  // intervals line
-  ivEl.innerHTML = top.intervals.map(iv=>`<span class="iv">${iv}</span>`).join('<span style="color:var(--muted)">·</span>');
-  // up to 2 alternates
-  const alts=cands.slice(1,3);
-  if(alts.length){
-    altsEl.innerHTML='<span class="altlbl">also reads as</span>'+alts.map(a=>`<span class="chip">${a.name}</span>`).join('');
-  }else altsEl.innerHTML='';
+  chord=cands[0]||null;
+  drawBoard();
+  const name=chord?chord.name:distinct>=2?'No common name':distinct===1?'One note so far':'Fret a chord';
+  $('chordName').textContent=name;
+  $('chordName').className='chord-name'+(chord?(name.length>5?' long':''):' none');
+  $('parts').innerHTML=partsHTML(ms);
+  const also=cands.slice(1,3).map(c=>c.name).join(' or ');
+  $('under').innerHTML=chord?`Frets ${tabString()}${also?`. Also reads as ${also}`:''}`
+    :distinct>=2?'These notes don’t settle on a familiar chord. Try moving one of them.'
+    :distinct===1?'Add a different note to make a chord.'
+    :'Tap the strings below, or start from an open chord.';
+  $('strumBtn').disabled=$('arpBtn').disabled=$('clearBtn').disabled=!ms.length;
 }
 
 // ---- keyboard ----
@@ -436,10 +318,11 @@ $('board').addEventListener('keydown',e=>{
   else if(e.key==='ArrowRight') cursor.fret=Math.min(MAXF,cursor.fret+1);
   else if(e.key==='Enter'||e.key===' '){ if(cursor.fret===0)cycleNut(cursor.str); else toggleFret(cursor.str,cursor.fret); }
   else handled=false;
-  if(handled){ e.preventDefault(); drawBoard(); }
+  if(handled){ e.preventDefault(); drawBoard(); Neck.show($('board'),neck,cursor.fret); }
 });
 $('board').addEventListener('focus',drawBoard);
 $('board').addEventListener('blur',drawBoard);
+function bringIntoView(){ const f=strings.filter(s=>s>0); if(f.length)Neck.show($('board'),neck,(Math.min(...f)+Math.max(...f))/2); }
 
 // ---- sound: strum / arpeggio ----
 function playSpread(stagger){
@@ -450,7 +333,7 @@ function playSpread(stagger){
 }
 $('strumBtn').onclick=()=>playSpread(45);
 $('arpBtn').onclick=()=>playSpread(220);
-function clearBoard(){ if(typeof stopTones==='function')stopTones(); strings=[null,null,null,null,null,null]; drawBoard(); updateReadout(); updateName(); }
+function clearBoard(){ if(typeof stopTones==='function')stopTones(); strings=[null,null,null,null,null,null]; update(); }
 $('clearBtn').onclick=clearBoard;
 // Esc clears the board from anywhere on the page
 document.addEventListener('keydown',e=>{ if(e.key==='Escape')clearBoard(); });
@@ -469,15 +352,14 @@ const SHAPES=[
 function loadShape(voicing){
   if(typeof stopTones==='function')stopTones();
   strings=voicing.slice();
-  drawBoard(); updateReadout(); updateName();
+  update(); bringIntoView();
   playSpread(45);                              // one tap: see it and hear it
 }
 (function(){
   const row=$('shapeRow');
   SHAPES.forEach(([label,voicing])=>{
     const b=document.createElement('button');
-    b.className='shape'; b.type='button'; b.textContent=label;
-    b.title='Load '+label+(label==='F'?' barre':'')+' — open voicing';
+    b.className='chip'; b.type='button'; b.textContent=label;
     b.onclick=()=>loadShape(voicing);
     row.appendChild(b);
   });
@@ -497,7 +379,7 @@ function setMicStatus(msg,cls){ const s=$('micStatus'); s.textContent=msg; s.cla
 
 function startCapture(){
   if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){
-    setMicStatus('This browser can’t open the mic here — recording needs localhost or HTTPS. The build side works without it.','err'); return;
+    setMicStatus('This browser can’t open the microphone here. Open the page on localhost or HTTPS.','err'); return;
   }
   starting=true;                              // set synchronously so a second tap can't open a 2nd stream
   (window.WoodshedMic&&WoodshedMic.getStream?WoodshedMic.getStream()
@@ -505,20 +387,20 @@ function startCapture(){
     starting=false;
     recStream=stream; recChunks=[];
     try{ recorder=new MediaRecorder(stream); }
-    catch(e){ try{ recorder=new MediaRecorder(stream,{mimeType:'audio/webm'}); }catch(e2){ setMicStatus('Couldn’t start recording on this browser.','err'); stopStream(); return; } }
+    catch(e){ try{ recorder=new MediaRecorder(stream,{mimeType:'audio/webm'}); }catch(e2){ setMicStatus('This browser can’t record. Try Chrome or Safari.','err'); stopStream(); return; } }
     recorder.ondataavailable=e=>{ if(e.data&&e.data.size)recChunks.push(e.data); };
     recorder.onstop=onCaptureStopped;
     recorder.start();
     recording=true;
-    $('micBtn').classList.add('running');
-    $('micBtn').innerHTML='<svg class="li" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/></svg> Listening…';
-    setMicStatus('Listening — one clean strum…','live');
+    $('micBtn').classList.add('live');
+    $('micBtn').textContent='Listening';
+    setMicStatus('Strum once and let it ring.');
     recTimer=setTimeout(()=>{ recTimer=null; if(recorder&&recorder.state!=='inactive'){ try{recorder.stop();}catch(e){} } }, REC_MS);
   }).catch(e=>{
     starting=false;
     const name=(e&&e.name)||'';
-    if(name==='NotAllowedError'||name==='SecurityError') setMicStatus('Mic access was blocked. Allow the microphone for this page, then tap “Strum it” again.','err');
-    else setMicStatus('Couldn’t open the mic ('+(name||'error')+'). This page still works — build chords on the board above.','err');
+    if(name==='NotAllowedError'||name==='SecurityError') setMicStatus('The microphone is blocked. Allow it for this page, then try again.','err');
+    else setMicStatus('The microphone didn’t open ('+(name||'error')+'). Check that it is plugged in, then try again.','err');
     resetMicBtn();
   });
 }
@@ -533,45 +415,33 @@ function teardownCapture(){
 window.addEventListener('pagehide',teardownCapture);
 document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='hidden'&&(recording||starting))teardownCapture(); });
 function resetMicBtn(){
-  recording=false; $('micBtn').classList.remove('running');
-  $('micBtn').innerHTML='<svg class="li" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><path d="M12 19v3"/></svg> Strum it';
+  recording=false; $('micBtn').classList.remove('live');
+  $('micBtn').textContent='Name what I strum';
 }
 function onCaptureStopped(){
   stopStream();
   const type=(recorder&&recorder.mimeType)||'audio/webm';
   const blob=new Blob(recChunks,{type}); recorder=null; recChunks=[];
   resetMicBtn();
-  if(!blob.size){ setMicStatus('That take was empty — nothing was captured. Try again, a bit louder.','err'); return; }
-  setMicStatus('Thinking… (first run loads the ~900 KB model)','live');
+  if(!blob.size){ setMicStatus('Nothing came through. Try again, a bit louder.','err'); return; }
+  setMicStatus('Working out the notes. The first time takes a moment longer.');
   import('./analyze.js').then(mod=>mod.analyzeBlob(blob)).then(res=>{
     renderHeard(res);
   }).catch(e=>{
-    setMicStatus('Couldn’t analyze that take ('+((e&&e.message)||'error')+'). The build side still works.','err');
+    setMicStatus('That strum couldn’t be read ('+((e&&e.message)||'error')+'). Try again.','err');
   });
 }
 function renderHeard(res){
   const notes=(res&&res.notes)||[];
   const {midis}=window.clusterStrum(notes);
   lastHeardMidis=midis;
-  const nameEl=$('heardName'), notesEl=$('heardNotes'), extra=$('heardExtra'), ivEl=$('heardIntervals');
-  if(!midis.length){
-    nameEl.textContent='—'; nameEl.className='heard-name none';
-    notesEl.textContent=''; extra.style.display='none';
-    setMicStatus('Didn’t catch a clear chord — give it one firm, ringing strum close to the mic.','');
-    return;
-  }
+  $('heardExtra').hidden=!midis.length;
+  if(!midis.length){ setMicStatus('No clear chord in that one. Give it one firm strum, close to the microphone.'); return; }
   const cands=window.ChordId.identify(midis);
-  const noteStr=midis.map(m=>SHARP[((m%12)+12)%12]+(Math.floor(m/12)-1)).join('  ');
-  notesEl.textContent='Heard: '+noteStr;
-  if(cands.length){
-    nameEl.textContent=cands[0].name; nameEl.className='heard-name';
-    ivEl.innerHTML=cands[0].intervals.map(iv=>`<span class="iv">${iv}</span>`).join('<span style="color:var(--muted)">·</span>');
-  }else{
-    nameEl.textContent='—'; nameEl.className='heard-name none';
-    ivEl.innerHTML='<span style="color:var(--muted)">no familiar chord — those pitches don’t line up</span>';
-  }
-  extra.style.display='block';
-  setMicStatus('Heard '+midis.length+' distinct pitch'+(midis.length===1?'':'es')+'. '+(res.durationSec?res.durationSec.toFixed(1)+'s take.':''),'');
+  $('heardName').textContent=cands.length?'You played '+cands[0].name:'No common name';
+  const root=cands.length?SHARP.indexOf(cands[0].root):-1;
+  $('heardNotes').innerHTML=midis.map(m=>{ const p=root<0?'':window.ChordId.nameInterval(root,m%12); return `<li${p==='R'?' class="root"':''}>${noteName(m)}${Math.floor(m/12)-1}${p?`<small>${p==='R'?'root':p}</small>`:''}</li>`; }).join('');
+  setMicStatus('Heard '+midis.length+' different note'+(midis.length===1?'':'s')+(res.durationSec?' in '+res.durationSec.toFixed(1)+' seconds':'')+'.');
 }
 // map detected midis onto plausible string/fret positions, greedy from the low string
 $('showBoardBtn').onclick=()=>{
@@ -585,12 +455,12 @@ $('showBoardBtn').onclick=()=>{
     }
   });
   strings=next;
-  drawBoard(); updateReadout(); updateName();
+  update(); bringIntoView();
   $('board').scrollIntoView({behavior:'smooth',block:'center'});
 };
 
 // ---- boot ----
-drawBoard(); updateReadout(); updateName();
+update();
 Stats.activity(TOOL);
 
 // surface the site-wide mic-input picker in the header (mic.js loads async via header.js)
