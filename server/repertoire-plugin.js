@@ -59,7 +59,7 @@ function normalizeLadder(ladder) {
   }).filter((e) => e.bpm > 0)
 }
 
-// saved loops of the lesson video: {name, start, end, video}
+// saved loops of the lesson video: {name, start, end, video, tab}; tab is text, see tools/phrase.js
 function normalizeLoops(loops) {
   if (!Array.isArray(loops)) return []
   return loops.filter(isObj).map((l) => ({
@@ -169,6 +169,7 @@ export function validate(body) {
       for (const l of sec.loops || []) {
         if (!isObj(l) || !cleanStr(l.video)) return 'each loop must name its video'
         if (!(numOrUndef(l.start) >= 0) || !(numOrUndef(l.end) > numOrUndef(l.start))) return 'each loop must end after it starts'
+        if (l.tab != null && typeof l.tab !== 'string') return 'a loop tab must be text'
       }
       if (sec.ladder != null && !Array.isArray(sec.ladder)) return 'section ladder must be an array'
       for (const e of sec.ladder || []) {

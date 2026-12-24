@@ -10,6 +10,8 @@
 <script src="audio.js"></script>
 <script src="stats.js"></script>
 <script src="youtube.js"></script>
+<script src="neck.js"></script>
+<script src="phrase.js"></script>
 <script src="header.js" defer></script>
 <style>
   /* the song you are learning stands over the shed, laid out left to right as one line */
@@ -105,6 +107,30 @@
   .edge>span:first-child{width:4em}
   .edge output{min-width:4.5em;text-align:center}
   .lesson .note{margin:14px 0 0}
+  /* the loop's tab and neck, moving with the video */
+  .score{grid-column:1/-1;min-width:0}
+  .score:empty{display:none}
+  @container(max-width:860px){.lesson>:nth-child(2){order:1}}
+  /* with room, the tab sits right under the hands it follows */
+  @container(min-width:1200px){.score{grid-column:1}.lesson>:nth-child(2){grid-column:2;grid-row:1/span 2}.lesson{grid-template-rows:auto 1fr}}
+  .score-now{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 28px;min-height:3.4em;margin:0 0 12px}
+  .score-now b{font-weight:var(--w-display);font-size:clamp(1.75rem,2.6*var(--vw),2.25rem);line-height:1.1;letter-spacing:-.025em}
+  .score-now span{color:var(--muted)}
+  .score-now p{flex:1 1 20em;margin:0;font-size:1.1875rem;max-width:44ch}
+  .tabline{overflow-x:auto;padding:0 14px}
+  .tabline svg{display:block;min-width:100%;max-width:none;overflow:visible}
+  .tabline text{fill:var(--ink);stroke:var(--bg);stroke-width:5px;stroke-linejoin:round;paint-order:stroke;font:500 15px var(--font-ui);text-anchor:middle;dominant-baseline:central}
+  .tabline .chord{text-anchor:start;font-weight:560}
+  .tabline .lead{text-anchor:start;stroke:none}   /* h6 sits against the note it is hammered from */
+  .tabline .string{stroke:var(--field-line)}
+  .tabline .head{stroke:var(--accent);stroke-width:2}
+  .tabline .on text{fill:var(--accent);font-weight:600}
+  .score .neck{margin-top:18px;border-radius:var(--r)}
+  .score .neck svg{min-width:640px}
+  .score .nk-dot.now circle{fill:var(--lamp)}
+  .score .nk-dot.now text{fill:var(--n-root-ink)}
+  .score .row{margin-top:16px}
+  .score textarea{width:100%;font-variant-numeric:tabular-nums}
   .take{font-size:1rem}
   .take .main{overflow-wrap:anywhere}
   .rec-on{background:var(--bad);color:var(--bg);border-color:transparent}
@@ -502,7 +528,8 @@ function lessonHtml(item, d) {
   const v = lessonOf(item);
   if (!v) return '';
   return `<div class="lesson"><div class="lesson-video" data-video="${v.id}"><iframe src="${esc(WoodshedYouTube.src(v))}" title="Lesson video for ${esc(item.title)}" referrerpolicy="strict-origin-when-cross-origin" allow="autoplay; encrypted-media; picture-in-picture; fullscreen"></iframe></div>
-    <div><h3>Lesson video</h3><div data-role="lesson">${lessonControls(item, bench.sec, d)}</div></div></div>`;
+    <div><h3>Lesson video</h3><div data-role="lesson">${lessonControls(item, bench.sec, d)}</div></div>
+    <div class="score" data-role="score"></div></div>`;
 }
 function lessonControls(item, sec, d) {
   if (lesson && lesson.failed) return `<p class="note">${{
@@ -566,6 +593,10 @@ document.querySelector('main').addEventListener('click', e => {
   else if (action === 'loopTo') endLoop(item, sec);
   else if (action === 'nudge') nudgeLoop(el.dataset);
   else if (action === 'dropLoop') dropLoop(item, sec);
+  else if (action === 'showTab') { lesson.shown = !lesson.shown; drawScore(); refocus({ action }); }
+  else if (action === 'editTab') { lesson.editing = !lesson.editing; lesson.shown = true; drawScore(); if (lesson.editing) document.querySelector('#bench [data-role=tabtext]').focus(); else refocus({ action }); }
+  else if (action === 'shiftTab') { setTab(WoodshedPhrase.shift(lesson.loop.tab, +el.dataset.by)); drawScore(); refocus({ action, by: el.dataset.by }); }
+  else if (action === 'stampTab') stampTab();
   else if (action === 'wbPlay') wbPlay();
   else if (action === 'wbSetA') wbSetLoop(sec, 'A');
   else if (action === 'wbSetB') wbSetLoop(sec, 'B');
@@ -598,6 +629,7 @@ document.querySelector('main').addEventListener('input', e => {
     document.querySelector('#bench .loops [aria-pressed=true]').textContent = lesson.loop.name;
     scheduleSave();
   }
+  if (role === 'tabtext') { setTab(el.value); drawPhrase(); }
   if (!wbCtx) return;
   if (role === 'seek') { wbCtx.seeking = true; wbCtx.audio.currentTime = parseFloat(el.value) || 0; }
   if (role === 'speed') { wbCtx.audio.playbackRate = (parseInt(el.value, 10) || 100) / 100; drawPlayer(); }
@@ -716,7 +748,7 @@ function closeBench() {
   if (clickTimer) toggleClick();
   if (wbCtx) { try { wbCtx.audio.pause(); } catch (e) {} }
   wbCtx = null;
-  if (lesson) { lesson.video.pause(); lesson.video.setLoop(null); lesson.loop = null; lesson.from = null; }
+  if (lesson) { lesson.video.pause(); lesson.video.setLoop(null); lesson.loop = null; lesson.from = null; lesson.shown = lesson.editing = false; }
   bench = { itemId: null, sec: null };
   if (!repRec) recNote = { cls: '', msg: '' };
 }
@@ -747,14 +779,14 @@ function initBench() {
 const currentSection = () => bench.sec;
 
 // ---- the lesson video: loops and speed ----
-let lesson = null;   // { el, video, loop, from, failed }: lives as long as its iframe does
+let lesson = null;   // { el, video, loop, from, failed, shown, editing }: lives as long as its iframe does
 function joinLesson() {
   const el = document.querySelector('#bench .lesson-video');
-  if (lesson && lesson.el === el) { drawLesson(); return; }
+  if (lesson && lesson.el === el) { drawLesson(); drawScore(); return; }
   if (lesson) lesson.video.close();
   lesson = null;
   if (!el) return;
-  const mine = lesson = { el, loop: null, from: null, failed: '' };
+  const mine = lesson = { el, loop: null, from: null, failed: '', shown: false, editing: false };
   let was = null;
   mine.video = WoodshedYouTube.join(el.firstElementChild, {
     use: Stats.use,   // playing along counts as practice
@@ -775,11 +807,12 @@ function drawLessonTime() {
   const on = String(lesson.video.playing());
   if (btn.dataset.src !== on) { btn.dataset.src = on; btn.innerHTML = on === 'true' ? IC.pause + 'Pause' : IC.play + 'Play'; }
   document.querySelector('#bench [data-role=lessontime]').textContent = lesson.video.ready() ? fmtT(lesson.video.time()) : 'Loading';
+  followPhrase();
 }
 function pickLoop(loop) {
-  lesson.loop = loop; lesson.from = null;
+  lesson.loop = loop; lesson.from = null; lesson.shown = lesson.editing = false;
   lesson.video.setLoop(loop);
-  drawLesson();
+  drawLesson(); drawScore();
   refocus({ action: 'pickLoop', li: loop ? loopsOf(findItem(bench.itemId), bench.sec).indexOf(loop) : -1 });
 }
 function endLoop(item, sec) {
@@ -795,7 +828,7 @@ function nudgeLoop({ edge, by }) {
   if (edge === 'start' ? to > l.end - 0.5 : to < l.start + 0.5) return;
   l[edge] = to;
   lesson.video.setLoop(l);   // hear the change from the top
-  drawLesson(); refocus({ action: 'nudge', edge, by });
+  drawLesson(); drawPhrase(); refocus({ action: 'nudge', edge, by });
   scheduleSave();
 }
 function dropLoop(item, sec) {
@@ -804,6 +837,83 @@ function dropLoop(item, sec) {
   pickLoop(null);
   scheduleSave();
   say(loop.name + ' removed', () => { sec.loops.splice(at, 0, loop); if (bench.sec === sec) drawLesson(); scheduleSave(); });
+}
+
+// ---- the loop's tab, moving with the video ----
+let phrase = null;   // the tab that is drawn: { ...parsed, neck, was }
+function setTab(text) {
+  if (text.trim()) lesson.loop.tab = text; else delete lesson.loop.tab;
+  scheduleSave();
+}
+function drawScore() {
+  const box = document.querySelector('#bench [data-role=score]'), item = findItem(bench.itemId), loop = lesson && lesson.loop;
+  if (!box || !item) return;
+  phrase = null;
+  if (!loop) { box.innerHTML = ''; return; }
+  const d = `data-id="${esc(item.id)}" data-si="${item.sections.indexOf(bench.sec)}"`;
+  const edit = `<button class="btn sm" data-action="editTab" ${d}>${lesson.editing ? 'Done editing' : loop.tab ? 'Edit the tab' : 'Write its tab'}</button>`;
+  if (!loop.tab && !lesson.editing) { box.innerHTML = `<div class="row">${edit}</div>`; return; }
+  if (!lesson.shown) {
+    box.innerHTML = `<h3>Tab</h3><p class="note">Find it by ear first. Loop it, play it back, then check yourself here.</p><div class="row"><button class="btn" data-action="showTab" ${d}>Show the tab</button></div>`;
+    return;
+  }
+  box.innerHTML = `<div class="score-now"><b data-role="chord"></b><span data-role="nextchord"></span><p data-role="cue"></p></div>
+    <div class="tabline" tabindex="0" role="img" aria-label="Tab of ${esc(loop.name)}, high string on top"><svg></svg></div>
+    <div class="neck short"><svg role="img" aria-label="Where the notes are on the neck, high string on top"></svg></div>
+    ${lesson.editing ? `<label class="ctl" style="margin-top:18px"><span>One attack to a line: its second in the video, then string, fret and finger</span><textarea data-role="tabtext" ${d} rows="12" spellcheck="false" autocapitalize="off" placeholder="[C#m]&#10;> A short cue&#10;12.50 A9/11:3&#10;13.00 D11:3 G9:1&#10;13.50 x">${esc(loop.tab || '')}</textarea></label>
+    <p class="status" role="status" data-role="taberror"></p>` : ''}
+    <div class="row">${lesson.editing ? `<button class="btn sm" data-action="stampTab" ${d}>Add this moment</button>` : `<button class="btn sm" data-action="showTab" ${d}>Hide the tab</button>`}${edit}
+      <button class="btn sm" data-action="shiftTab" data-by="-0.05" ${d}>Tab earlier</button><button class="btn sm" data-action="shiftTab" data-by="0.05" ${d}>Tab later</button></div>`;
+  drawPhrase();
+}
+function drawPhrase() {
+  const box = document.querySelector('#bench .tabline'), loop = lesson.loop;
+  if (!box) return;
+  phrase = WoodshedPhrase.parse(loop.tab);
+  const frets = phrase.attacks.flatMap(a => a.notes.map(n => n.f)).filter(f => f != null);
+  const lo = Math.min(...frets, 12), hi = Math.max(...frets, 0);
+  phrase.neck = Neck.make({ from: !frets.length || lo < 3 ? 0 : lo - 1, to: frets.length ? Math.min(24, Math.max(hi + 1, lo + 5)) : 12, width: 1100, gap: 34 });
+  const strip = box.firstElementChild;
+  strip.setAttribute('height', WoodshedPhrase.height);
+  strip.style.width = Math.round((loop.end - loop.start) * 60) + 'px';   // room for quick notes: a long loop scrolls
+  strip.innerHTML = WoodshedPhrase.tab(phrase, loop);
+  const err = document.querySelector('#bench [data-role=taberror]');
+  if (err) err.textContent = phrase.error;
+  followPhrase();
+}
+// move the line, and light what is being played
+function followPhrase() {
+  const box = document.querySelector('#bench .tabline');
+  if (!box || !phrase) return;
+  const { start, end } = lesson.loop, t = Math.min(end, Math.max(start, lesson.video.time())), strip = box.firstElementChild;
+  const head = strip.querySelector('.head'), x = (t - start) / (end - start);
+  head.setAttribute('x1', x * 100 + '%'); head.setAttribute('x2', x * 100 + '%');
+  if (box.scrollWidth > box.clientWidth) box.scrollLeft = x * strip.clientWidth - box.clientWidth / 3;
+  const now = WoodshedPhrase.at(phrase.attacks, t);
+  if (phrase.was === now) return;
+  phrase.was = now;
+  strip.querySelectorAll('.on').forEach(g => g.classList.remove('on'));
+  strip.querySelector(`[data-attack="${now}"]`)?.classList.add('on');
+  const first = phrase.attacks.findIndex(a => a.at >= start), after = phrase.attacks[now + 1];
+  const next = after && after.at < end ? after : phrase.attacks[first];   // the loop comes round
+  const notes = (a, d) => a ? a.notes.filter(n => n.f != null).map(n => phrase.neck.dot(n.s, n.f, { ...d, label: n.finger })).join('') : '';
+  const svg = document.querySelector('#bench .score .neck svg');
+  svg.setAttribute('viewBox', phrase.neck.viewBox);
+  svg.innerHTML = phrase.neck.board() + notes(next, { kind: 'ghost' }) + notes(phrase.attacks[now], { cls: 'now' });
+  const f = (phrase.attacks[now] || next)?.notes.find(n => n.f)?.f;
+  if (f) Neck.show(svg, phrase.neck, f);
+  const c = WoodshedPhrase.at(phrase.chords, t), put = (role, words) => { document.querySelector(`#bench [data-role=${role}]`).textContent = words; };
+  put('chord', phrase.chords[c]?.name || '');
+  const then = phrase.chords[c + 1] || (phrase.chords.length > 1 && phrase.chords[0]);
+  put('nextchord', then ? 'then ' + then.name : '');
+  put('cue', phrase.cues[WoodshedPhrase.at(phrase.cues, t)]?.text || '');
+}
+// writing a tab: start a line at the second the video is at
+function stampTab() {
+  const el = document.querySelector('#bench [data-role=tabtext]'), upTo = el.value.slice(0, el.selectionEnd), rest = el.value.slice(el.selectionEnd);
+  el.value = upTo + (upTo && !upTo.endsWith('\n') ? '\n' : '') + lesson.video.time().toFixed(2) + ' ' + (rest && !rest.startsWith('\n') ? '\n' : '') + rest;
+  el.focus(); el.selectionStart = el.selectionEnd = el.value.length - rest.length - (rest && !rest.startsWith('\n') ? 1 : 0);
+  setTab(el.value); drawPhrase();
 }
 
 function drawPlayer() {
