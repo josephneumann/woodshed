@@ -1,4 +1,5 @@
-// Gear inventory API — GET/PUT /api/gear
+// Gear inventory API — GET/PUT /api/gear, and PATCH {currentGuitarId} to change only the
+// guitar in hand, so a page that knows just the guitar never writes back an old gear list
 // Exports a default Vite plugin AND a named middleware(opts) per the shared
 // middleware contract (standalone prod server mounts the named export).
 // Mirrors server/tones-plugin.js exactly so serve.js can mount it the same way.
@@ -16,12 +17,15 @@ function today() {
   return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate())
 }
 
-function loadData(root) {
-  try { return JSON.parse(readFileSync(resolve(root, DATA_REL), 'utf8')) }
-  catch (e) { return { updated: today(), currentGuitarId: '', gear: [] } }
+// no file yet is an empty rig; a file that cannot be read is an error, never a reason to start over
+export function loadData(root) {
+  let raw
+  try { raw = readFileSync(resolve(root, DATA_REL), 'utf8') }
+  catch (e) { if (e.code === 'ENOENT') return { updated: today(), currentGuitarId: '', gear: [] }; throw e }
+  return JSON.parse(raw)
 }
 
-function validate(body) {
+export function validate(body) {
   if (!body || !Array.isArray(body.gear)) return 'gear array required'
   for (const item of body.gear) {
     if (!item.id || !item.name || !item.kind) return 'each item must have id, name and kind'
@@ -52,11 +56,11 @@ export function middleware(opts) {
     if (url !== '/api/gear') return next()
 
     if (req.method === 'GET') {
-      json(res, loadData(root))
+      try { json(res, loadData(root)) } catch (e) { json(res, { error: DATA_REL + ' cannot be read: ' + e.message }, 500) }
       return
     }
 
-    if (req.method === 'PUT' || req.method === 'POST') {
+    if (req.method === 'PUT' || req.method === 'PATCH') {
       let raw = ''
       let over = false
       req.on('data', c => {
@@ -68,9 +72,10 @@ export function middleware(opts) {
         if (over) return
         let body
         try { body = JSON.parse(raw || '{}') } catch (e) { json(res, { error: 'invalid JSON' }, 400); return }
-        const err = validate(body)
-        if (err) { json(res, { error: err }, 400); return }
         try {
+          if (req.method === 'PATCH') body = { ...loadData(root), currentGuitarId: String(body.currentGuitarId || '') }
+          const err = validate(body)
+          if (err) { json(res, { error: err }, 400); return }
           saveData(root, body)
           json(res, { ok: true, updated: body.updated })
         } catch (e) {

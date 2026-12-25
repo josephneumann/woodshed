@@ -235,7 +235,7 @@ fetch('../student/gear.json').then(r=>r.ok?r.json():Promise.reject()).then(d=>{
   }
   show(cur);
   sel.onchange=()=>{ const id=sel.value;
-    fetch('/api/gear',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({updated:Stats.today(),currentGuitarId:id,gear:d.gear||[]})})
+    fetch('/api/gear',{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({currentGuitarId:id})})
       .then(r=>r.ok?r.json():Promise.reject()).then(()=>{ d.currentGuitarId=id; show(id); })
       .catch(()=>{ localStorage.setItem('gearCurrentGuitar',id); show(id); }); };
 }).catch(()=>{ $('gSpec').textContent='Gear could not be loaded. Open the app through its local server.'; });

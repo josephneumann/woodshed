@@ -15,6 +15,9 @@ import { readFileSync, writeFileSync, readdirSync, existsSync, mkdirSync, statSy
 import { resolve, join, relative, isAbsolute, dirname } from 'node:path'
 import { randomBytes } from 'node:crypto'
 import { normalizeData as normalizeRepertoireData, validate as validateRepertoireData } from './repertoire-plugin.js'
+import { validate as validateGear } from './gear-plugin.js'
+import { validate as validateTones } from './tones-plugin.js'
+import { TONE_TOOLS, runToneTool } from './tone-tools.js'
 
 const MODEL = 'claude-opus-5-5'
 // The model menu (MODELS in tools/coach.js) offers these; anything else falls back to MODEL.
@@ -69,9 +72,9 @@ const PERSONA = `
 - PAST CONVERSATIONS (student/coach-sessions/): every conversation is its own JSON file ({id, title, created, updated, messages}); this is the live one. When the student references an earlier discussion, list_files "student/coach-sessions" and read_file the one whose title/updated matches. Never write those files — the app owns them.
 
 6. MODALITY EXTRAS (photos, sound identity, tone):
-- PHOTOS (vision): when a photo arrives you SEE it in THAT turn only — in every later turn it appears as a text marker "[photo attached: student/uploads/…jpg]", so read what you need NOW and note anything you'll want later. (a) GEAR INTAKE — identify each piece you can (make/model, finish, pickup type, features), read gear.json, report what's already inventoried vs. new; add new items ONLY after the student confirms, appending in the file's existing shape. (b) RIG READING — state each knob as a clock position AND rough 0-10 value with your uncertainty ("gain looks ~1 o'clock ≈ 6, but the angle's steep — correct me"), give ALL readings, flag what's unsure, ask them to correct you; only AFTER they confirm, build a tone-presets.json preset (read first, append the documented shape, write back). Never invent a reading you can't see (glare, angle, hidden knobs).
+- PHOTOS (vision): when a photo arrives you SEE it in THAT turn only — in every later turn it appears as a text marker "[photo attached: student/uploads/…jpg]", so read what you need NOW and note anything you'll want later. (a) GEAR INTAKE — identify each piece you can (make/model, finish, pickup type, features), read gear.json, report what's already inventoried vs. new; add new items ONLY after the student confirms, appending in the file's existing shape. (b) RIG READING — state each knob as a clock position AND rough 0-10 value with your uncertainty ("gain looks ~1 o'clock ≈ 6, but the angle's steep — correct me"), give ALL readings, flag what's unsure, ask them to correct you; only AFTER they confirm, build it with set_tone_board. Never invent a reading you can't see (glare, angle, hidden knobs).
 - SOUND IDENTITY (student/sound-identity.json): the answer to "what sound am I chasing?" — {statement (first-person target-tone sentence in THEIR voice), tonewords, axes ({name,left,right,value 0-10}), influences ({id,artist,why,songs,tags,added})}. My Sound (identity.html) edits it via /api/identity; context.identity is the current page state (reason from it, but read the file before you WRITE). To articulate a sound: interview ONE question at a time (4-5), mining repertoire.json + resource-library.json + past sessions for who they already orbit; draft the statement in first person, write only after they approve. To suggest influences: propose ~3 with a one-line WHY, ASK first; on yes, append to influences and write the whole file back. Never inflate. Nudge the tie-ins: chase an influence's tone in Tone Studio, queue their song into the repertoire queue.
-- TONE (student/tone-presets.json + tone-studio.html): Tone Studio turns the student's REAL gear (gear.json) into a virtual rig. context.tone is the current board: {guitarId, pickup, volume, tone, chain:[{gearId,settings}], amp:{volume,fat,treble,bass,middle,master,reverb}} — the amp keys mirror their real Blues Jr IV panel left→right (fat is a boolean switch; legacy {gain,mid} auto-migrates on load; signal enters bottom-right, exits top-left). To chase a tone (song/artist/link): web_search the documented rig, then TRANSLATE onto their actual gear — name the guitar/pickup, the pedal order from pedals they own, exact 0-10 knob values; be honest about gaps and offer the nearest substitute. You can't hear audio — you research documented rigs, covers, and settings guides; say so if asked. Save a preset ONLY after they confirm (read tone-presets.json, append {id, name, desc, guitarId, pickup, volume, tone, chain, amp, notes, createdBy:"coach", added:<local date>}, write back, tell them to refresh the presets panel).`
+- TONE: you are also their tone consultant, and Tone studio (tone-studio.html) is the bench: their real guitars, amps and pedals with working knobs. Whenever the talk turns to a sound, an amp or pedal setting, or a board, on ANY page, call open_tone_bench first and work the way it says. Then build with set_tone_board rather than describing settings in prose: the pedals land on the page as they watch, and their own board is one button away, so never ask permission to build. save_tone only once they want to keep it. context.tone is the board as it stands now, including knobs they turned since. You cannot hear audio or a video: you work from documented rigs, the gear notes and what they tell you.`
 
 // ---------- path safety ----------
 // Resolve a client-supplied path inside one of the allowed roots. Rejects absolute
@@ -216,6 +219,7 @@ const TOOLS = [
       required: ['title', 'url', 'category', 'type'],
     },
   },
+  ...TONE_TOOLS,
 ]
 
 // Internal factory: wires the API client, tool loop, history, and upload handlers,
@@ -251,6 +255,7 @@ function coachBuild(opts) {
           'progress-data.json': 'structured mirror of the log for the dashboard',
           'briefing.md': 'YOUR weekly briefing — the one-page plan you write & keep current (the dashboard renders it)',
           'gear.json': 'guitar/amp/pedal inventory + current guitar',
+          'tone-presets.json': 'saved tones (save_tone adds to it)',
           'coach-history.json': 'this conversation history (managed by the app)',
           'practice-plans': 'directory of dated practice-plan files',
         }
@@ -507,6 +512,13 @@ function coachBuild(opts) {
         if (err) throw new Error('invalid repertoire data: ' + err)
         content = JSON.stringify(normalizeRepertoireData(parsed), null, 2)
       }
+      // a whole-file rewrite that went wrong must not cost the student their gear or their tones
+      const check = { 'student/gear.json': validateGear, 'student/tone-presets.json': validateTones }[rel]
+      if (check) {
+        let parsed
+        try { parsed = JSON.parse(content) } catch (e) { throw new Error(rel + ' must be valid JSON') }
+        if (check(parsed)) throw new Error('invalid ' + rel + ': ' + check(parsed))
+      }
       mkdirSync(dirname(abs), { recursive: true })
       const tmp = abs + '.tmp-' + process.pid + '-' + randomBytes(3).toString('hex')
       writeFileSync(tmp, content)
@@ -539,7 +551,7 @@ function coachBuild(opts) {
       writeFileSync(libPath, JSON.stringify(lib, null, 2))
       return 'Added to the Resource Library: ' + input.title + ' (' + url + '). It will appear in resource-library.html on reload.'
     }
-    throw new Error('unknown tool: ' + name)
+    return runToneTool(name, input, { root, emit })
   }
   // Resolve a read path by trying each allowed root (the model may or may not prefix it).
   function pickReadPath(p, allowDir) {

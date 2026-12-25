@@ -95,10 +95,13 @@ guitar, not a conference call) and a site‑wide input picker for your audio int
 
 ### 🎚 Tone Studio & gear
 
-Your *actual* gear, modeled: drag your real pedals onto a virtual board wired the
-way yours is wired, dial the knobs on a faithful amp panel, and let the Instructor
-chase a target tone with real settings — because it read your `gear.json` and knows
-a Tube Screamer from a Fuzz Face. Every piece of gear carries an engraved,
+Your *actual* gear, modeled: every amp and pedal with the controls it really has, on a
+board wired the way yours is wired. Name a song, a player or a sound and the Instructor
+looks up the rig behind it, works out how to get close with what you own, and builds the
+board while you watch: pedals land in order, the cable follows, the knobs turn. Say
+"too bright" and it moves only what it should. Your own board is one button away. How it
+consults is written down in `reference/tone-consulting.md`; what your gear can do is in
+`tools/rig.js`, where a new pedal gets its panel. Every piece of gear carries an engraved,
 patent‑drawing portrait (generated, in both light and dark finishes).
 
 ### 🗺 The degree map

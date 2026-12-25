@@ -168,6 +168,7 @@ function scheduleSave(){
 }
 async function doSave(){
   if(readOnly)return;
+  saveTimer=null;
   if(saveInFlight){saveAgain=true;return;}
   saveInFlight=true;
   const body={updated:localDate(),currentGuitarId,gear};
@@ -520,6 +521,11 @@ async function load(){
   render();showViewed();
 }
 load();
+// The whole list is saved at once, so it must never be an old one: read it again when the Instructor
+// changed it, and when you come back to this window, unless you are in the middle of a change.
+const idle=()=>!saveInFlight&&!saveTimer&&!document.querySelector('dialog[open]');
+document.addEventListener('wsc:filechanged',e=>{ if(e.detail.path.endsWith('gear.json')&&idle())load(); });
+document.addEventListener('visibilitychange',()=>{ if(!document.hidden&&idle())load(); });
 </script>
 </body>
 </html>

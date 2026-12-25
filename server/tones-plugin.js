@@ -1,39 +1,53 @@
-// Tone presets API — GET/PUT /api/tones
-// Exports a default Vite plugin AND a named middleware(opts) per the shared
-// middleware contract (standalone prod server mounts the named export).
-// Mirrors server/repertoire-plugin.js exactly so serve.js can mount it the same way.
-// No auth here — the prod server layer adds it.
+// Saved tones: student/tone-presets.json
+//   GET    /api/tones        every saved tone
+//   POST   /api/tones        save one: a board (tools/rig.js) with a name
+//   DELETE /api/tones/<id>   forget one
+// One tone at a time, so that a page left open can never write over what the Instructor
+// saved since. The Instructor saves through addTone() below (server/tone-tools.js).
+// Exports a Vite plugin and a named middleware(opts) for server/serve.js, which adds sign-in.
 
-import { readFileSync, writeFileSync, mkdirSync } from 'node:fs'
+import { readFileSync, writeFileSync, mkdirSync, renameSync } from 'node:fs'
 import { resolve, dirname } from 'node:path'
+import { randomBytes } from 'node:crypto'
 
 const DATA_REL = 'student/tone-presets.json'
-const MAX_BYTES = 2 * 1024 * 1024   // cap the JSON PUT body so a huge post can't buffer unbounded
+const MAX_BYTES = 64 * 1024
 
-function today() {
-  const d = new Date()
-  const p = n => String(n).padStart(2, '0')
+export function today() {
+  const d = new Date(), p = n => String(n).padStart(2, '0')
   return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate())
 }
 
-function loadData(root) {
-  try { return JSON.parse(readFileSync(resolve(root, DATA_REL), 'utf8')) }
-  catch (e) { return { version: 1, updated: today(), presets: [] } }
+// no file yet is an empty shelf; a file that cannot be read is an error, never a reason to start over
+export function readTones(root) {
+  let raw
+  try { raw = readFileSync(resolve(root, DATA_REL), 'utf8') } catch (e) { if (e.code === 'ENOENT') return { version: 1, presets: [] }; throw e }
+  const data = JSON.parse(raw)
+  if (validate(data)) throw new Error(DATA_REL + ': ' + validate(data))
+  return data
 }
-
-function validate(body) {
-  if (!body || !Array.isArray(body.presets)) return 'presets array required'
-  for (const p of body.presets) {
-    if (!p.id || !p.name) return 'each preset must have id and name'
-  }
+function writeTones(root, data) {
+  const abs = resolve(root, DATA_REL), tmp = abs + '.' + randomBytes(3).toString('hex') + '.tmp'
+  mkdirSync(dirname(abs), { recursive: true })
+  writeFileSync(tmp, JSON.stringify({ ...data, updated: today() }, null, 2))
+  renameSync(tmp, abs)
+}
+export function validate(data) {
+  if (!data || !Array.isArray(data.presets)) return 'presets array required'
+  if (data.presets.some(p => !p || !p.id || !p.name)) return 'each preset must have id and name'
   return null
 }
 
-function saveData(root, data) {
-  data.updated = today()
-  const abs = resolve(root, DATA_REL)
-  mkdirSync(dirname(abs), { recursive: true })
-  writeFileSync(abs, JSON.stringify(data, null, 2))
+// a tone with the name of a saved one takes its place
+export function addTone(root, board, createdBy) {
+  const name = String((board && board.name) || '').trim()
+  if (!name) throw new Error('a tone needs a name')
+  const data = readTones(root), at = data.presets.findIndex(p => p.name.trim().toLowerCase() === name.toLowerCase())
+  const { guitarId, pickup, volume, tone, chain, ampId, amp, desc } = board
+  const preset = { id: at < 0 ? randomBytes(5).toString('hex') : data.presets[at].id, name, desc: String(desc || '').trim(), guitarId, pickup, volume, tone, chain: Array.isArray(chain) ? chain : [], ampId, amp: amp || {}, createdBy, added: today() }
+  if (at < 0) data.presets.push(preset); else data.presets[at] = preset
+  writeTones(root, data)
+  return { preset, replaced: at >= 0 }
 }
 
 function json(res, obj, status) {
@@ -42,57 +56,36 @@ function json(res, obj, status) {
   res.end(JSON.stringify(obj))
 }
 
-// Named export — connect-style middleware, full path check (no prefix stripping).
 export function middleware(opts) {
-  opts = opts || {}
-  const root = opts.root || process.cwd()
-
+  const root = (opts && opts.root) || process.cwd()
   return function tonesMiddleware(req, res, next) {
-    const url = (req.url || '').split('?')[0]
-    if (url !== '/api/tones') return next()
+    const path = (req.url || '').split('?')[0]
+    if (path !== '/api/tones' && !path.startsWith('/api/tones/')) return next()
+    const answer = work => { try { const out = work(); json(res, out.body, out.status) } catch (e) { json(res, { error: e.message }, 500) } }
 
-    if (req.method === 'GET') {
-      json(res, loadData(root))
-      return
-    }
-
-    if (req.method === 'PUT' || req.method === 'POST') {
-      let raw = ''
-      let over = false
-      req.on('data', c => {
-        if (over) return
-        raw += c
-        if (raw.length > MAX_BYTES) { over = true; json(res, { error: 'payload too large (max ~2MB)' }, 413); try { req.destroy() } catch (_) {} }
-      })
+    if (path === '/api/tones' && req.method === 'GET') return answer(() => ({ body: readTones(root) }))
+    if (path !== '/api/tones' && req.method === 'DELETE') return answer(() => {
+      const data = readTones(root), id = path.slice('/api/tones/'.length), presets = data.presets.filter(p => p.id !== id)
+      if (presets.length === data.presets.length) return { body: { error: 'No such tone.' }, status: 404 }
+      writeTones(root, { ...data, presets })
+      return { body: { ok: true } }
+    })
+    if (path === '/api/tones' && req.method === 'POST') {
+      let raw = '', over = false
+      req.on('data', c => { if (over) return; raw += c; if (raw.length > MAX_BYTES) { over = true; json(res, { error: 'That is too large for a tone.' }, 413); req.destroy() } })
       req.on('end', () => {
         if (over) return
-        let body
-        try { body = JSON.parse(raw || '{}') } catch (e) { json(res, { error: 'invalid JSON' }, 400); return }
-        const err = validate(body)
-        if (err) { json(res, { error: err }, 400); return }
-        try {
-          saveData(root, body)
-          json(res, { ok: true, updated: body.updated })
-        } catch (e) {
-          json(res, { error: 'write failed: ' + (e && e.message ? e.message : String(e)) }, 500)
-        }
+        let board
+        try { board = JSON.parse(raw) } catch (e) { return json(res, { error: 'invalid JSON' }, 400) }
+        if (!board || !String(board.name || '').trim()) return json(res, { error: 'A tone needs a name.' }, 400)
+        answer(() => ({ body: addTone(root, board, board.createdBy === 'coach' ? 'coach' : 'user') }))
       })
-      req.on('error', () => { if (!over) { over = true; try { req.destroy() } catch (_) {} } })
       return
     }
-
     next()
   }
 }
 
-// Default export — Vite plugin that mounts the middleware on the dev server.
 export default function tonesPlugin(opts) {
-  opts = opts || {}
-  const root = opts.root || process.cwd()
-  return {
-    name: 'woodshed-tones',
-    configureServer(server) {
-      server.middlewares.use(middleware({ root }))
-    },
-  }
+  return { name: 'woodshed-tones', configureServer(server) { server.middlewares.use(middleware(opts)) } }
 }

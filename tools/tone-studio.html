@@ -11,103 +11,138 @@
 <script src="audio.js"></script>
 <script src="header.js" defer></script>
 <style>
-  /* one signal path drawn in fine lines: guitar on the right, pedals, amp on the left, as on the owner's floor.
-     Lamplight marks what is switched on. */
+  /* One signal path drawn in fine lines: guitar on the right, pedals, amp on the left, as on the owner's floor.
+     Lamplight marks what is switched on. The controls come from rig.js and are drawn by knob.js. */
   .board{--draw:color-mix(in srgb,var(--ink) 62%,transparent);--glass:color-mix(in srgb,var(--bg) 74%,transparent);
-    position:relative;flex:1;display:grid;grid-template:"amp chain guitar" 1fr "shelf shelf shelf" auto/384px minmax(0,1fr) 216px;gap:0 26px;align-items:end;padding:clamp(12px,2vh,30px) var(--gut) 0}
+    position:relative;flex:1;display:grid;grid-template:"say say guitar" auto "amp chain guitar" 1fr "shelf shelf shelf" auto/384px minmax(0,1fr) 216px;gap:0 26px;align-items:end;padding:clamp(12px,2vh,30px) var(--gut) 0}
   .cable{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:-1}
   .cable path{fill:none;stroke:var(--draw);stroke-width:1.2}
   .cable .pulse{stroke:var(--accent);stroke-width:2;stroke-linecap:round;stroke-dasharray:.07 2;stroke-dashoffset:.08}
   .cable .pulse.run{animation:run .95s ease-in-out}
   @keyframes run{to{stroke-dashoffset:-1.01}}
 
+  /* what is on the board, or what you want on it */
+  .say{grid-area:say;align-self:start;display:flex;flex-wrap:wrap;align-items:center;gap:12px 10px;min-height:92px;min-width:0}
+  .say h2{margin:0;font-size:1.625rem;line-height:1.15}
+  .say p{margin:4px 0 0;max-width:62ch;line-height:1.4}
+  .say .main{flex:1 1 320px;min-width:0}
+  .say form{flex:1 1 380px;display:flex;gap:10px;max-width:600px}
+  .say input{flex:1;min-width:0;height:48px;background-color:var(--glass)}
+
   .guitar{grid-area:guitar;display:grid;grid-template-columns:minmax(0,1fr);gap:12px;justify-items:center;min-width:0}
   .guitar figure{margin:0 0 -6px;width:100%;height:clamp(220px,31svh,370px);display:flex;justify-content:center}
   .guitar figure img{height:100%;width:auto;max-width:none;aspect-ratio:3/4}
   .guitar select{width:100%;background-color:var(--glass)}
   .guitar p{margin:-6px 0 0;font-size:.875rem;line-height:1.35;text-align:center}
-
-  .knob-bank{display:flex;flex-wrap:wrap;justify-content:center;gap:10px 2px}
-  .knob-wrap{display:flex;flex-direction:column;align-items:center;width:48px;line-height:1.2;user-select:none}
-  .knob{width:44px;height:44px;overflow:visible;cursor:ns-resize;touch-action:none;border-radius:50%}
-  .knob *{fill:none;stroke:currentColor;stroke-width:1.2;stroke-linecap:round;vector-effect:non-scaling-stroke}
-  .knob .body{fill:color-mix(in srgb,var(--ink) 9%,transparent);stroke:var(--draw)}
-  .knob .track{stroke:color-mix(in srgb,var(--ink) 28%,transparent)}
-  .knob .ptr{stroke-width:2}
-  .knob.dragging .body{fill:color-mix(in srgb,var(--ink) 20%,transparent)}
-  .knob-val{font-size:.875rem;font-weight:560;cursor:text}
-  .knob-val:hover{text-decoration:underline;text-underline-offset:3px}
-  .knob-name{font-size:13px;font-weight:500;letter-spacing:-.015em;white-space:nowrap}
-  .knob-val-input[type=number]{width:46px;height:24px;padding:0;font-size:.875rem;appearance:textfield}
   .guitar .knob-bank{gap:22px}
   .guitar .seg{flex-wrap:nowrap}.guitar .seg button{padding:0 12px}
   .guitar::before{content:"";position:absolute;z-index:-1;inset:-10% 0 0 auto;width:380px;pointer-events:none;background:radial-gradient(closest-side,color-mix(in srgb,var(--bg) 72%,transparent),transparent)}
   .guitar .knob,.guitar .knob-wrap{width:52px}.guitar .knob{height:52px}
 
-  /* the board */
-  .chain{grid-area:chain;align-self:center;display:flex;flex-flow:row-reverse wrap-reverse;justify-content:center;align-content:center;gap:30px 22px;min-height:300px;border-radius:var(--r-dock)}
+  /* controls */
+  .knob-bank{display:flex;flex-wrap:wrap;justify-content:center;gap:10px 2px}
+  .knob-wrap{display:flex;flex-direction:column;align-items:center;width:48px;line-height:1.2;user-select:none}
+  .knob{width:44px;height:44px;overflow:visible;cursor:ns-resize;touch-action:none;border-radius:50%}
+  .knob *{fill:none;stroke:currentColor;stroke-width:1.2;stroke-linecap:round;vector-effect:non-scaling-stroke}
+  .knob .body{fill:color-mix(in srgb,var(--ink) 9%,var(--bg));stroke:var(--draw)}
+  .knob .track{stroke:color-mix(in srgb,var(--ink) 28%,transparent)}
+  .knob .ptr{stroke-width:2}
+  .knob.dragging .body{fill:color-mix(in srgb,var(--ink) 20%,var(--bg))}
+  .knob-val{font-size:.875rem;font-weight:560;cursor:text}
+  .knob-wrap .knob-val:hover{text-decoration:underline;text-underline-offset:3px}
+  .knob-name{font-size:13px;font-weight:500;letter-spacing:-.015em;white-space:nowrap}
+  .knob-val-input[type=number]{width:46px;height:24px;padding:0;font-size:.875rem;text-align:center;appearance:textfield}
+  .moved .knob-val,.pick.moved select{color:var(--accent)}
+  .flip{display:flex;flex-direction:column;align-items:center;min-width:40px;padding:0;border:0;border-radius:6px;background:none;color:inherit;font:inherit;line-height:1.2;cursor:pointer}
+  .flip .knob-val{cursor:inherit}
+  .flip i{position:relative;width:18px;height:34px;margin:5px 0;border:1px solid var(--draw);border-radius:9px}
+  .flip i::before{content:"";position:absolute;left:2px;right:2px;bottom:2px;height:12px;border:1px solid var(--draw);border-radius:6px}
+  .flip[aria-checked=true] i::before{bottom:auto;top:2px;background:var(--lamp)}
+  .pick{display:grid;justify-items:center;gap:3px;line-height:1.2}
+  .pick select{width:auto;min-width:64px;height:36px;padding:0 26px 0 10px;background-position:calc(100% - 14px) 55%,calc(100% - 8px) 55%;background-color:transparent;font-size:.875rem;font-weight:560}
+
+  /* the pedals */
+  .chain{grid-area:chain;align-self:center;display:flex;flex-flow:row-reverse wrap-reverse;justify-content:center;align-content:center;gap:26px 22px;min-height:300px;padding:14px 0;border-radius:var(--r-dock)}
   .chain.drag-over{outline:1px dashed var(--draw);outline-offset:8px}
-  .chain-slot{display:grid;justify-items:center;gap:6px}
-  .pedal{position:relative;width:152px;min-height:190px;padding:14px 7px 12px;display:flex;flex-direction:column;align-items:center;border:1px solid var(--draw);border-radius:12px;background:color-mix(in srgb,var(--bg) 88%,transparent);cursor:grab}
+  .slot{display:grid;justify-items:center;align-content:start;gap:6px}
+  .pedal{position:relative;width:152px;min-height:200px;padding:14px 7px 12px;display:flex;flex-direction:column;align-items:center;gap:8px;border:1px solid var(--draw);border-radius:12px;background:color-mix(in srgb,var(--panel) 72%,var(--bg));cursor:grab}
   .pedal .knob-bank{gap:8px 0}.pedal .knob-wrap{width:44px}.pedal .knob{width:42px;height:42px}
+  .pedal.four .knob-wrap{width:64px}.pedal.four .knob-name{white-space:normal;text-align:center}
+  .pedal.wide{width:232px}.pedal.wide .knob-bank{gap:8px 0}.pedal.wide .knob-wrap,.pedal.wide .flip{width:50px}.pedal.wide .knob-name{white-space:normal;text-align:center}.pedal.wide .as-slider{width:27px}.pedal .as-slider .knob{width:24px;height:84px;border-radius:6px}
+  .pedal .as-slider :is(.knob-val,.knob-name){font-size:.75rem}
+  .pedal .flip i{height:26px;margin:3px 0}.pedal .flip i::before{height:9px}
   .pedal::before,.pedal::after{content:"";position:absolute;top:87px;width:5px;height:16px;border:1px solid var(--draw)}
   .pedal::before{right:100%;border-right:0}.pedal::after{left:100%;border-left:0}
   .pedal.drag-ghost{opacity:.35}
+  .pedal img{height:104px;width:auto;aspect-ratio:3/4;object-fit:contain;pointer-events:none}
   .pedal b{margin-top:auto;font-size:.9375rem;font-weight:560;line-height:1.15;text-align:center}
-  .foot{position:relative;flex:none;width:24px;height:24px;margin-top:9px;border:1px solid var(--draw);border-radius:50%}
+  .foot{position:relative;flex:none;width:24px;height:24px;border:1px solid var(--draw);border-radius:50%}
   .foot::before{content:"";position:absolute;inset:4px;border:1px solid var(--draw);border-radius:50%}
   .led{position:absolute;left:14px;bottom:20px;width:8px;height:8px;border-radius:50%;background:var(--lamp);box-shadow:0 0 0 1px var(--draw)}
-  .ci-ctl{display:flex;opacity:.72}
-  .ci-ctl:hover,.ci-ctl:focus-within{opacity:1}
-  .chain-empty{align-self:center;max-width:30ch;margin:0;padding:10px 18px;border-radius:var(--r);background:var(--glass);font-size:1.0625rem;line-height:1.4;text-align:center}
+  .slot p{width:0;min-width:100%;margin:2px 0 0;font-size:.875rem;line-height:1.3;text-align:center}
+  .moves{display:flex;opacity:.72}
+  .moves:hover,.moves:focus-within{opacity:1}
+  .straight{align-self:center;max-width:30ch;margin:0;padding:10px 18px;border-radius:var(--r);background:color-mix(in srgb,var(--bg) 92%,transparent);font-size:1.0625rem;line-height:1.4;text-align:center}
 
   /* the amp */
-  .amp{grid-area:amp;align-self:center;min-width:0}
-  .amp-box{position:relative;margin-top:22px;padding:12px;border:1px solid var(--draw);border-radius:14px;background:var(--glass)}
+  .amp{grid-area:amp;align-self:center;min-width:0;display:grid;justify-items:center}
+  .amp-box{position:relative;width:100%;margin-top:22px;padding:12px;border:1px solid var(--draw);border-radius:14px;background:var(--glass)}
   .amp-box::before{content:"";position:absolute;left:34%;right:34%;bottom:100%;height:15px;border:1px solid var(--draw);border-bottom:0;border-radius:12px 12px 0 0}
-  .amp-panel{padding:12px 4px 12px;border:1px solid var(--draw);border-radius:7px}
+  .amp-panel{padding:12px 4px;border:1px solid var(--draw);border-radius:7px}
   .amp-panel .between{padding:0 10px 10px;font-weight:560}
   .amp-panel .led{position:static}
-  .amp-panel .knob-bank{gap:10px 0;justify-content:space-evenly}.amp-panel .knob-wrap{width:clamp(43px,12.5%,48px)}
+  .amp-panel .knob-bank{gap:10px 0;justify-content:space-evenly;align-items:center}.amp-panel .knob-wrap{width:clamp(43px,12.5%,48px)}
   .amp-box>svg{display:block;width:100%;height:auto;margin-top:12px;fill:none;stroke:var(--draw);stroke-width:1}
-  .amp-box>svg .weave{stroke:color-mix(in srgb,var(--ink) 13%,transparent)}
-  .amp-switch{display:flex;flex-direction:column;align-items:center;width:36px;border-radius:6px;line-height:1.2;cursor:pointer;user-select:none}
-  .amp-switch i{position:relative;width:18px;height:34px;margin:5px 0;border:1px solid var(--draw);border-radius:9px}
-  .amp-switch i::before{content:"";position:absolute;left:2px;right:2px;bottom:2px;height:12px;border:1px solid var(--draw);border-radius:6px}
-  .amp-switch[aria-checked=true] i::before{bottom:auto;top:2px;background:var(--lamp)}
-  .channel{margin-top:12px}
+  .amp-box .weave path{stroke:color-mix(in srgb,var(--ink) 13%,transparent)}
+  /* an 8 inch combo beside a 12: as much smaller as it is on the floor */
+  .amp-box.small{width:76%}
+  .amp-box.small .knob-wrap{width:72px}.amp-box.small .knob{width:66px;height:66px}
+  .amps{display:flex;justify-content:center;gap:8px;margin-top:14px}
+  .amps button{display:flex;align-items:center;gap:10px;min-height:64px;padding:5px 14px 5px 8px;border:1px solid var(--field-line);border-radius:var(--r);background:var(--glass);color:inherit;font:inherit;font-size:.9375rem;font-weight:500;line-height:1.2;text-align:left;cursor:pointer}
+  .amps button:hover{border-color:currentColor}
+  .amps button[aria-pressed=true]{border-color:transparent;background:color-mix(in srgb,var(--ink) 18%,var(--bg));font-weight:560}
+  .amps img{height:52px;width:39px;object-fit:contain}
 
   /* the shelf, in the dock */
-  .keep{margin-top:16px}
   .dock{grid-area:shelf;align-items:center;width:100%;margin:18px 0 0;padding-block:14px 12px;gap:12px 20px}
-  .shelf-search{flex:0 1 220px}
+  .shelf-search{flex:0 1 190px}
+  .shelf-filters{flex:1 1 0;flex-wrap:nowrap;overflow-x:auto;min-width:0;scrollbar-width:none}
+  .shelf-filters .chip{flex:none}
   .shelf{flex:1 1 100%;display:flex;gap:10px;margin:0 -20px;padding:2px 20px 6px;overflow-x:auto}
-  .shelf>div{--draw:color-mix(in srgb,var(--ink) 50%,transparent);flex:none;display:flex;flex-direction:column;align-items:center;justify-content:space-between;width:96px;height:92px;padding:12px 6px 9px;border:1px solid var(--draw);border-radius:var(--r);font-size:.875rem;font-weight:500;line-height:1.15;text-align:center;cursor:grab}
-  .shelf>div:hover{border-color:currentColor;background:color-mix(in srgb,var(--ink) 9%,transparent)}
-  .shelf>div svg{width:26px;height:26px;stroke-width:1.2}
+  .shelf>button{--draw:color-mix(in srgb,var(--ink) 50%,transparent);flex:none;display:flex;flex-direction:column;align-items:center;gap:6px;width:112px;min-height:136px;padding:8px 6px 9px;border:1px solid var(--draw);border-radius:var(--r);background:none;color:inherit;font:inherit;font-size:.875rem;font-weight:500;line-height:1.15;text-align:center;cursor:grab}
+  .shelf>button:hover{border-color:currentColor;background:color-mix(in srgb,var(--ink) 9%,transparent)}
+  .shelf>button img{height:76px;width:57px;object-fit:contain;pointer-events:none}
+  .shelf>button span{margin-block:auto}
   .shelf>.on{cursor:default;border-color:transparent;background:color-mix(in srgb,var(--ink) 9%,transparent);color:var(--muted)}
+  .shelf>.on img{opacity:.45}
   .shelf p{margin:16px 0}
 
-  .chase{display:flex;flex-wrap:wrap;gap:12px;max-width:760px;margin:18px 0 12px}
-  .chase input{flex:1 1 260px;height:52px}
-  .chase .btn{min-height:52px}
-
-  /* narrower: the same path runs down the page, guitar first, amp last */
+  /* with the Instructor beside it: the pedals across the top, amp and guitar under their own ends */
   @container(max-width:1180px){
     .guitar::before{content:none}
-    .board{grid-template:"guitar" auto "shelf" auto "chain" auto "amp" auto/minmax(0,1fr);gap:36px;justify-items:center}
-    .guitar{width:min(100%,520px);grid-template-columns:minmax(0,1fr) minmax(0,190px);gap:12px 20px;align-items:center}
-    .guitar figure{grid-row:1/6;height:220px;margin:0}
-    .dock{margin-top:0;background:var(--panel)}
-    .chain{flex-wrap:wrap;width:100%;min-height:120px}
+    .board{grid-template:"say say" auto "chain chain" auto "amp guitar" auto "shelf shelf" auto/minmax(0,384px) minmax(0,400px);justify-content:space-between;align-content:start;gap:18px 26px}
+    .chain{width:100%;min-height:240px}
+    .amp,.guitar{align-self:start}
+    .guitar{grid-template-columns:minmax(0,190px) minmax(0,1fr);gap:12px 16px}
+    .guitar figure{grid-area:1/2/7/3;height:300px;margin:0}
+    .dock{margin-top:8px}
+  }
+  /* narrower: the same path runs down the page, guitar first, amp last */
+  @container(max-width:760px){
+    .board{grid-template:"say" auto "guitar" auto "chain" auto "amp" auto "shelf" auto/minmax(0,1fr);gap:32px;justify-items:center}
+    .say{width:100%}
+    .guitar{width:min(100%,520px);grid-template-columns:minmax(0,1fr) minmax(0,190px);align-items:center}
+    .guitar figure{grid-area:1/1/7/2;height:230px}
+    .chain{flex-wrap:wrap;min-height:120px;gap:26px 18px}
     .amp{width:min(100%,420px)}
+    .pedal{width:148px}
+    .dock{margin-top:0}
   }
   @media(max-width:560px){
-    .chain{gap:26px 18px}.pedal{width:148px}
+    .say form{flex-basis:100%}
     .shelf-search{flex:1 1 100%}.shelf{margin:0 -16px;padding-inline:16px}
+    .shelf-filters{flex-basis:100%;margin-inline:-16px;padding-inline:16px;max-width:calc(100% + 32px)}
     .guitar .seg button{padding:0 9px}
-    .shelf-filters{flex-wrap:nowrap;overflow-x:auto;margin-inline:-16px;padding-inline:16px;max-width:calc(100% + 32px);scrollbar-width:none}
-    .shelf-filters .chip{flex:none}
   }
 </style>
 </head>
@@ -116,21 +151,17 @@
 <section class="field">
   <h1 class="sr">Tone studio</h1>
   <div class="board" id="board">
-    <svg class="cable" aria-hidden="true"><path id="cable"/><path id="pulse" class="pulse" pathLength="1"/></svg>
+    <svg class="cable" aria-hidden="true"><path id="cable" pathLength="1"/><path id="pulse" class="pulse" pathLength="1"/></svg>
+    <section class="say" id="say" aria-label="This tone"></section>
     <section class="guitar" aria-label="Guitar">
       <figure id="guitarPic"></figure>
       <select id="guitarSelect" aria-label="Guitar"></select>
       <p id="guitarMeta"></p>
-      <div class="seg" id="pickupChips" role="group" aria-label="Pickup"></div>
+      <div class="seg" id="pickupSeg" role="group" aria-label="Pickup"></div>
+      <select id="pickupSelect" aria-label="Pickup"></select>
       <label class="tog" id="splitWrap" hidden><input type="checkbox" id="splitToggle">Split the coils</label>
       <div class="knob-bank" id="guitarKnobs"></div>
     </section>
-    <div class="dock" id="pedalBay">
-      <input class="shelf-search" id="shelfSearch" type="search" placeholder="Find a pedal" aria-label="Find a pedal">
-      <div class="chips shelf-filters" id="shelfFilters" role="group" aria-label="Type of pedal"></div>
-      <span class="muted" id="shelfCount" role="status"></span>
-      <div class="shelf" id="pedalShelf"></div>
-    </div>
     <section class="chain" id="chain" aria-label="Pedals, from the guitar to the amp"></section>
     <section class="amp" aria-label="Amp">
       <div class="amp-box" id="ampBox">
@@ -138,549 +169,258 @@
           <div class="between"><span id="ampPlate"></span><i class="led"></i></div>
           <div class="knob-bank" id="ampKnobs"></div>
         </div>
-        <svg viewBox="0 0 360 176" aria-hidden="true"><rect x=".5" y=".5" width="359" height="175" rx="7"/><path class="weave" d="M1 9H359"/><path class="weave" d="M1 17H359"/><path class="weave" d="M1 25H359"/><path class="weave" d="M1 33H359"/><path class="weave" d="M1 41H359"/><path class="weave" d="M1 49H359"/><path class="weave" d="M1 57H359"/><path class="weave" d="M1 65H359"/><path class="weave" d="M1 73H359"/><path class="weave" d="M1 81H359"/><path class="weave" d="M1 89H359"/><path class="weave" d="M1 97H359"/><path class="weave" d="M1 105H359"/><path class="weave" d="M1 113H359"/><path class="weave" d="M1 121H359"/><path class="weave" d="M1 129H359"/><path class="weave" d="M1 137H359"/><path class="weave" d="M1 145H359"/><path class="weave" d="M1 153H359"/><path class="weave" d="M1 161H359"/><path class="weave" d="M1 169H359"/><circle cx="180" cy="88" r="74"/><circle cx="180" cy="88" r="66"/><circle cx="180" cy="88" r="24"/></svg>
+        <svg viewBox="0 0 360 176" aria-hidden="true"><defs><pattern id="weave" class="weave" width="8" height="8" patternUnits="userSpaceOnUse"><path d="M0 1H8"/></pattern></defs><rect x=".5" y=".5" width="359" height="175" rx="7" fill="url(#weave)"/><circle cx="180" cy="88" r="74"/><circle cx="180" cy="88" r="66"/><circle cx="180" cy="88" r="24"/></svg>
       </div>
-      <div class="seg channel" id="ampChannelChips" role="group" aria-label="Amp channel" hidden></div>
-      <div class="row keep"><button class="go sm" id="saveToggleBtn">Save this tone</button><button class="btn" id="critiqueBtn">Ask the Instructor</button></div>
+      <div class="amps" id="amps" role="group" aria-label="Which amp"></div>
     </section>
+    <div class="dock" id="pedalBay">
+      <input class="shelf-search" id="shelfSearch" type="search" placeholder="Find a pedal" aria-label="Find a pedal">
+      <div class="chips shelf-filters" id="shelfFilters" role="group" aria-label="Type of pedal"></div>
+      <div class="shelf" id="pedalShelf"></div>
+      <span class="sr" id="shelfCount" role="status"></span>
+    </div>
   </div>
+  <p class="sr" id="built" role="status"></p>
 </section>
 <div class="page">
-  <div class="banner" id="readonlyNote" hidden style="margin-bottom:40px"><div class="main">Tones cannot be saved right now. Start the app through its local server to keep them.</div></div>
+  <div class="banner" id="readonlyNote" hidden style="margin-bottom:40px"><div class="main">Your saved tones could not be read, so they are not shown and nothing will be written over them. Check that the app is running, then reload the page.</div></div>
   <section>
     <h2>Saved tones</h2>
     <div id="presetList"></div>
-  </section>
-  <section>
-    <h2>Chase a sound</h2>
-    <p class="note" style="margin:0">Name a song or a player. The Instructor looks up the rig behind it and works out how to get close with what you own. It cannot listen to a video.</p>
-    <div class="chase">
-      <input type="text" id="guruInput" placeholder="Song, player or YouTube link" aria-label="Song, player or YouTube link" autocomplete="off">
-      <button class="btn" id="chaseBtn">Chase this tone</button>
-    </div>
   </section>
 </div>
 <dialog id="saveForm" aria-labelledby="saveTitle">
   <h2 id="saveTitle">Save this tone</h2>
   <form method="dialog" class="form" id="saveBox">
-    <label class="ctl"><span>Name</span><input type="text" id="saveName" required placeholder="Cranked Blues Junior" autocomplete="off"></label>
-    <label class="ctl"><span>What it is for</span><input type="text" id="saveDesc" placeholder="Slow blues leads, neck pickup" autocomplete="off"></label>
+    <label class="ctl"><span>Name</span><input type="text" id="saveName" required maxlength="80" placeholder="Cranked Blues Junior" autocomplete="off"></label>
+    <label class="ctl"><span>What it is for</span><input type="text" id="saveDesc" maxlength="280" placeholder="Slow blues leads, neck pickup" autocomplete="off"></label>
+    <p class="note" id="saveOver" role="status" hidden style="margin:0">You have a tone with this name. Saving replaces it.</p>
     <div class="row"><button type="button" class="btn" id="saveCancelBtn">Cancel</button><button class="go sm">Save</button></div>
   </form>
 </dialog>
 </main>
-<script>
-'use strict';
+<script type="module">
+import { controlsFor, startSettings, pickupsFor, canSplit, checkBoard, sameBoard } from './rig.js';
+import { makeControl } from './knob.js';
+
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const clamp10 = v => Math.max(0, Math.min(10, Math.round(v * 10) / 10));
-
-// ---------- knob component (reused everywhere) ----------
-// Builds an SVG rotary: track, value arc and pointer; drag vertically to turn.
-// Rotates 240° across 0-10 (from -120° to +120° from top). onChange(v) fires on any change.
-function makeKnob(opts) {
-  opts = opts || {};
-  const min = 0, max = 10, step = opts.step || 0.5;
-  let val = clamp10(opts.value == null ? 5 : opts.value);
-
-  const wrap = document.createElement('div');
-  wrap.className = 'knob-wrap';
-
-  const NS = 'http://www.w3.org/2000/svg';
-  const svg = document.createElementNS(NS, 'svg');
-  svg.setAttribute('viewBox', '0 0 100 100');
-  svg.setAttribute('class', 'knob');
-  svg.setAttribute('role', 'slider');
-  svg.setAttribute('tabindex', '0');
-  svg.setAttribute('aria-label', opts.name || 'Knob');
-  svg.setAttribute('aria-valuemin', '0');
-  svg.setAttribute('aria-valuemax', '10');
-
-  const A0 = -120, A1 = 120; // sweep degrees from top (12 o'clock)
-  const polar = (deg, r) => {
-    const rad = (deg - 90) * Math.PI / 180;
-    return [50 + r * Math.cos(rad), 50 + r * Math.sin(rad)];
-  };
-  const arc = (from, to, r) => {
-    const [x0, y0] = polar(from, r), [x1, y1] = polar(to, r);
-    const large = Math.abs(to - from) > 180 ? 1 : 0;
-    return `M ${x0.toFixed(1)} ${y0.toFixed(1)} A ${r} ${r} 0 ${large} 1 ${x1.toFixed(1)} ${y1.toFixed(1)}`;
-  };
-
-  svg.innerHTML = `<circle class="body" cx="50" cy="50" r="31"/><path class="track" d="${arc(A0, A1, 45)}"/><path class="fill"/><line class="ptr"/>`;
-  const fill = svg.querySelector('.fill'), ptr = svg.querySelector('.ptr');
-
-  const name = document.createElement('div');
-  name.className = 'knob-name';
-  name.textContent = opts.name === 'Feedback' ? 'Repeats' : opts.name || '';
-  const valEl = document.createElement('div');
-  valEl.className = 'knob-val';
-
-  wrap.appendChild(svg); wrap.appendChild(valEl); wrap.appendChild(name);
-
-  function angleFor(v) { return A0 + (v - min) / (max - min) * (A1 - A0); }
-  function draw() {
-    const ang = angleFor(val);
-    fill.setAttribute('d', arc(A0, ang, 45));
-    const [px, py] = polar(ang, 28), [cx, cy] = polar(ang, 14);
-    ptr.setAttribute('x1', cx.toFixed(1)); ptr.setAttribute('y1', cy.toFixed(1));
-    ptr.setAttribute('x2', px.toFixed(1)); ptr.setAttribute('y2', py.toFixed(1));
-    valEl.textContent = Number.isInteger(val) ? String(val) : val.toFixed(1);
-    svg.setAttribute('aria-valuenow', String(val));
-  }
-  function set(v, fire) {
-    const nv = clamp10(v);
-    if (nv === val && fire !== 'force') { draw(); return; }
-    val = nv; draw();
-    if (fire !== false && typeof opts.onChange === 'function') opts.onChange(val);
-  }
-
-  // ----- interaction: drag (pointer capture), wheel, keyboard, type-a-number -----
-  // Drag vertical: ~150px = full sweep; hold Shift for fine control (5× finer).
-  let dragging = false, moved = false, startY = 0, startV = 0;
-  svg.addEventListener('pointerdown', e => {
-    dragging = true; moved = false; startY = e.clientY; startV = val;
-    svg.setPointerCapture(e.pointerId);
-    svg.classList.add('dragging');
-    e.preventDefault();
-  });
-  svg.addEventListener('pointermove', e => {
-    if (!dragging) return;
-    const dy = startY - e.clientY;
-    if (Math.abs(dy) > 3) moved = true;
-    const px = e.shiftKey ? 75 : 15; // px per unit
-    set(startV + dy / px, true);
-  });
-  function endDrag(e) {
-    if (!dragging) return;
-    dragging = false;
-    svg.classList.remove('dragging');
-    try { svg.releasePointerCapture(e.pointerId); } catch (_) {}
-  }
-  svg.addEventListener('pointerup', endDrag);
-  svg.addEventListener('pointercancel', endDrag);
-  // a plain click (no drag) just focuses — no surprise value jumps
-  svg.addEventListener('click', () => { if (!moved) svg.focus({ preventScroll: true }); });
-  // scroll wheel: step per notch, Shift = 0.1
-  svg.addEventListener('wheel', e => {
-    e.preventDefault();
-    const d = (e.deltaY < 0 ? 1 : -1) * (e.shiftKey ? 0.1 : step);
-    set(val + d, true);
-  }, { passive: false });
-  svg.addEventListener('keydown', e => {
-    const fine = e.shiftKey ? 0.1 : step;
-    if (e.key === 'ArrowUp' || e.key === 'ArrowRight') { set(val + fine, true); e.preventDefault(); }
-    else if (e.key === 'ArrowDown' || e.key === 'ArrowLeft') { set(val - fine, true); e.preventDefault(); }
-    else if (e.key === 'Home') { set(min, true); e.preventDefault(); }
-    else if (e.key === 'End') { set(max, true); e.preventDefault(); }
-  });
-  // click the value to type an exact number (Enter/blur commits, Esc cancels)
-  valEl.title = 'Click to type a value';
-  valEl.addEventListener('click', () => {
-    if (wrap.querySelector('.knob-val-input')) return;
-    const inp = document.createElement('input');
-    inp.type = 'number'; inp.className = 'knob-val-input';
-    inp.min = '0'; inp.max = '10'; inp.step = '0.1';
-    inp.value = Number.isInteger(val) ? String(val) : val.toFixed(1);
-    valEl.style.display = 'none';
-    valEl.after(inp);
-    inp.focus(); inp.select();
-    let done = false;
-    const commit = ok => {
-      if (done) return; done = true;
-      if (ok && inp.value !== '') set(parseFloat(inp.value), true);
-      inp.remove();
-      valEl.style.display = '';
-    };
-    inp.addEventListener('keydown', ev => {
-      if (ev.key === 'Enter') { commit(true); svg.focus({ preventScroll: true }); }
-      else if (ev.key === 'Escape') commit(false);
-      ev.stopPropagation();
-    });
-    inp.addEventListener('blur', () => commit(true));
-    // keep pedal-face / chain click handlers from reacting
-    inp.addEventListener('click', ev => ev.stopPropagation());
-  });
-
-  draw();
-  return wrap;
-}
+const still = matchMedia('(prefers-reduced-motion:reduce)');
+const wait = ms => new Promise(r => setTimeout(r, ms));
 
 // ---------- state ----------
-let gear = { gear: [] };
-let guitars = [], pedals = [], amp = null;
-let presets = [];
-let apiAvailable = false;
-let saveTimer = null;
+let gear = [], presets = [], canSave = false, inHand = '';
+let board = null;          // as in rig.js, and what Stats keeps as tone.board
+let asking = false;        // the strip asks for a sound, though the board has a name
+const of = kind => gear.filter(g => g.kind === kind);
+const item = id => gear.find(g => g.id === id);
+const nameOf = id => { const g = item(id); return g ? g.name || g.model || id : id; };
+const art = g => `<img class="ink" src="../assets/${g.kind === 'guitar' ? 'guitars' : 'gear'}/${esc(g.id)}-line.webp" alt="" draggable="false">`;
+// a picture nobody has drawn yet leaves no hole
+document.addEventListener('error', e => { if (e.target.matches && e.target.matches('img.ink')) e.target.remove(); }, true);
 
-// live board state
-const board = {
-  guitarId: '',
-  pickup: '',
-  split: false,
-  volume: 8,
-  tone: 7,
-  chain: [],   // [{gearId, settings:{knob:val}}]
-  // Blues Jr IV panel order (left→right on the real amp):
-  // Volume · FAT · Treble · Bass · Middle · Master · Reverb
-  amp: { volume: 5, fat: false, treble: 5, bass: 5, middle: 5, master: 5, reverb: 3, channel: '' },
-};
+const tidy = b => checkBoard(b, gear).board;
+const before = () => Stats.getPref('tone', 'before', null);
 
-// ---------- pedal type → family, which picks the drawing on the shelf ----------
-const TYPE_FAMILY = {
-  tuner:'tuner', compressor:'comp', overdrive:'drive', fuzz:'fuzz',
-  modulation:'mod', delay:'delay', reverb:'reverb', eq:'eq', gate:'gate',
-};
-function familyFor(p) {
-  const t = (p && p.specs && p.specs.type || '').toLowerCase();
-  return TYPE_FAMILY[t] || 'drive';
-}
-// one line drawing per family
-const FAMILY_ICON = {
-  tuner:'<path d="M12 3v18"/><path d="M8 7l4-4 4 4"/><path d="M8 17l4 4 4-4"/>',
-  comp:'<path d="M4 12h4l2-5 4 10 2-5h4"/>',
-  drive:'<path d="M13 2 3 14h7l-1 8 10-12h-7z"/>',
-  fuzz:'<path d="M12 2 15 8l6 .5-4.5 4 1.5 6-6-3.2L6 18.5l1.5-6L3 8.5 9 8z"/>',
-  mod:'<path d="M2 12c3-6 5 6 8 0s5 6 8 0"/>',
-  delay:'<path d="M3 12a9 9 0 1 0 9-9"/><path d="M3 4v5h5"/>',
-  reverb:'<path d="M4 12a8 8 0 0 1 16 0"/><path d="M7 12a5 5 0 0 1 10 0"/><path d="M10 12a2 2 0 0 1 4 0"/>',
-  eq:'<path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3"/><circle cx="4" cy="12" r="2"/><circle cx="12" cy="10" r="2"/><circle cx="20" cy="14" r="2"/>',
-  gate:'<rect x="4" y="4" width="16" height="16" rx="2"/><path d="M9 9v6M15 9v6"/>',
-};
-// Default knob sets per pedal type (used when settings text isn't parseable).
-const TYPE_KNOBS = {
-  compressor:['Sustain','Level','Tone'], overdrive:['Drive','Tone','Level'],
-  fuzz:['Sustain','Tone','Volume'], modulation:['Speed','Depth','Level'],
-  delay:['Time','Feedback','Mix'], reverb:['Decay','Tone','Mix'],
-  eq:['Low','Mid','High'], gate:['Threshold','Decay'], tuner:[],
-};
-function knobsForPedal(p) {
-  // Try to parse "Knob: 6, Other: 4" style from gear.json settings text.
-  const raw = (p.specs && p.specs.settings || '').trim();
-  const parsed = [];
-  if (raw) {
-    raw.split(/[,;\n]/).forEach(seg => {
-      const m = seg.match(/([A-Za-z][A-Za-z /]*?)\s*[:=]\s*([0-9]+(?:\.[0-9]+)?)/);
-      if (m) parsed.push({ name: m[1].trim(), value: clamp10(parseFloat(m[2])) });
-    });
-  }
-  if (parsed.length) return parsed;
-  const names = TYPE_KNOBS[(p.specs && p.specs.type) || ''] || ['Level', 'Tone', 'Drive'];
-  return names.map(n => ({ name: n, value: 5 }));
-}
+// the board is remembered as it is changed, so a reload finds it where it was
+let later = null;
+function keep() { clearTimeout(later); later = null; Stats.setPref('tone', 'board', board); }
+function changed() { clearTimeout(later); later = setTimeout(keep, 250); drawSave(); }
+addEventListener('pagehide', () => { if (later) keep(); });
 
-// ---------- API ----------
 async function loadGear() {
-  try {
-    const r = await fetch('../student/gear.json');
-    if (r.ok) gear = await r.json();
-  } catch (e) {}
-  const items = Array.isArray(gear.gear) ? gear.gear : [];
-  guitars = items.filter(g => g.kind === 'guitar');
-  pedals = items.filter(g => g.kind === 'pedal');
-  amp = items.find(g => g.kind === 'amp') || null;
+  try { const r = await fetch('../student/gear.json', { cache: 'no-store' }); if (r.ok) { const d = await r.json(); gear = d.gear || []; inHand = d.currentGuitarId; } } catch (e) {}
 }
-let presetDoc = { version: 1 }; // full server doc — echoed back on save so _comment etc. survive
 async function loadPresets() {
+  try { const r = await fetch('/api/tones', { cache: 'no-store' }); if (!r.ok) throw new Error(r.status); presets = (await r.json()).presets; canSave = true; }
+  catch (e) { canSave = false; }
+  $('readonlyNote').hidden = canSave;
+}
+async function tones(method, path, body) {
   try {
-    const r = await fetch('/api/tones');
-    if (!r.ok) throw new Error(r.status);
-    presetDoc = await r.json();
-    presets = Array.isArray(presetDoc.presets) ? presetDoc.presets : [];
-    apiAvailable = true;
-  } catch (e) {
-    apiAvailable = false;
-    $('readonlyNote').hidden = false;
-  }
-}
-function scheduleSave() {
-  if (!apiAvailable) return;
-  clearTimeout(saveTimer);
-  saveTimer = setTimeout(doSave, 500);
-}
-async function doSave() {
-  if (!apiAvailable) return;
-  try {
-    const r = await fetch('/api/tones', {
-      method: 'PUT', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(Object.assign({}, presetDoc, { presets })),
-    });
-    if (!r.ok) throw new Error('HTTP ' + r.status);
-  } catch (e) {
-    WoodshedPractice.say('Your tones were not saved (' + (e && e.message ? e.message : 'no connection') + '). Save again to retry.');
-  }
+    const r = await fetch('/api/tones' + path, { method, headers: { 'Content-Type': 'application/json' }, body: body && JSON.stringify(body) });
+    if (!r.ok) throw new Error((await r.json().catch(() => ({}))).error || 'HTTP ' + r.status);
+  } catch (e) { WoodshedPractice.say('That did not reach your saved tones. Check that the app is running, and try again.'); return false; }
+  await loadPresets(); drawPresets(); drawSave(); return true;
 }
 
-// ---------- GUITAR bay ----------
-function pickupOptions(g) {
-  const pk = ((g && g.specs && g.specs.pickups) || '').toLowerCase();
-  // how many: written as a layout (HH, SSS, HSS) or in words (Two humbuckers)
-  const layout = pk.match(/\b[hs]{1,3}\b/), words = pk.match(/\b(one|two|three)\b/);
-  const nPk = layout ? layout[0].length : words ? ['one', 'two', 'three'].indexOf(words[0]) + 1 : pk && pk !== 'none' ? 1 : 0;
-  if (nPk === 3) return ['Neck', 'Middle', 'Bridge'];
-  if (nPk === 2) return ['Neck', 'Both', 'Bridge'];
-  if (nPk === 1) return ['Neck'];
-  return []; // acoustic / none
+// ---------- the strip: what is on the board ----------
+const isSaved = () => presets.some(p => p.name === board.name && sameBoard(tidy(p), board));
+function drawSay() {
+  const el = $('say'), named = board.name && !asking, mine = board.createdBy === 'coach' && before();
+  el.innerHTML = (named
+    ? `<div class="main"><h2>${esc(board.name)}</h2>${board.desc ? `<p>${esc(board.desc)}</p>` : ''}</div>`
+    : `<form id="want"><input type="text" id="wantInput" placeholder="A song, a player or a sound" aria-label="The sound you want" autocomplete="off"><button class="go sm">Build it</button></form>`)
+    + `<div class="row"><button class="${named ? 'go sm' : 'btn'}" id="saveBtn"></button>`
+    + (named && mine ? '<button class="btn" id="backBtn">Put my board back</button>' : '')
+    + (named ? '<button class="btn plain" id="againBtn">Another sound</button>' : '<button class="btn plain" id="opinionBtn">What would you change?</button>')
+    + '</div>';
+  drawSave();
 }
-function hasCoilSplit(g) {
-  const s = ((g && g.specs && g.specs.pickups || '') + ' ' + (g && g.notes || '')).toLowerCase();
-  return /coil.?split|split.?coil/.test(s);
+function drawSave() { const b = $('saveBtn'); if (!b) return; const done = isSaved(); b.textContent = done ? 'Saved' : 'Save this tone'; b.disabled = done || !canSave; }
+$('say').addEventListener('submit', e => {
+  e.preventDefault(); const want = $('wantInput').value.trim();
+  if (!want) { $('wantInput').focus(); return; }
+  keep(); WoodshedCoach.open({ ask: { label: 'Build me this sound: ' + want, prompt: 'Build me this sound with the gear I own: ' + want } });
+});
+$('say').addEventListener('click', e => {
+  const id = (e.target.closest('button') || {}).id;
+  if (id === 'saveBtn') { $('saveName').value = board.name || ''; $('saveDesc').value = board.desc || ''; drawOver(); $('saveForm').showModal(); $('saveName').select(); }
+  else if (id === 'againBtn') { asking = true; drawSay(); $('wantInput').focus(); }
+  else if (id === 'opinionBtn') { keep(); WoodshedCoach.open({ ask: { label: 'What would you change?', prompt: 'What would you change about the board I have now, and why?' } }); }
+  else if (id === 'backBtn') swap(before(), 'Your board is back');
+});
+
+// ---------- the guitar ----------
+const position = () => board.pickup.replace(/ \(split\)$/, ''), isSplit = () => / \(split\)$/.test(board.pickup);
+function setPickup(p, split) { board.pickup = p + (split ? ' (split)' : ''); drawGuitar(); changed(); }
+function dials(el, controls, values, was, mark) {   // was: the values to turn from; mark: point out which moved
+  el.replaceChildren(...controls.map(c => {
+    const n = makeControl(c, values[c.key], v => { values[c.key] = v; changed(); });
+    if (was && was[c.key] !== undefined && was[c.key] !== values[c.key]) { n.was = was[c.key]; n.classList.toggle('moved', !!mark); }
+    return n;
+  }));
 }
-function renderGuitarBay() {
-  const sel = $('guitarSelect');
-  sel.innerHTML = guitars.map(g =>
-    `<option value="${esc(g.id)}">${esc(g.name)}</option>`).join('');
-  sel.value = board.guitarId;
-  if (!guitars.length) sel.add(new Option('No guitar yet'));
-  const g = guitars.find(x => x.id === board.guitarId);
-
-  $('guitarMeta').textContent = [g && g.specs && g.specs.tuning || 'E Standard', g && g.specs && g.specs.pickups].filter(Boolean).join(', ').replace(/, [A-Z](?=[a-z])/, m => m.toLowerCase());
-
-  // pickup selector
-  const opts = pickupOptions(g);
-  if (!opts.includes(board.pickup)) board.pickup = opts[0] || '';
-  $('pickupChips').hidden = !opts.length;
-  $('pickupChips').innerHTML = opts.map(o => `<button data-pk="${esc(o)}" aria-pressed="${o === board.pickup}">${esc(o)}</button>`).join('');
-
-  // coil-split
-  const split = hasCoilSplit(g);
-  $('splitWrap').hidden = !split;
-  if (!split) board.split = false;
-  $('splitToggle').checked = board.split;
-
-  // mini volume/tone knobs
-  const kb = $('guitarKnobs'); kb.innerHTML = '';
-  ['Volume', 'Tone'].forEach(nm => {
-    const key = nm.toLowerCase();
-    kb.appendChild(makeKnob({ name: nm, value: board[key], onChange: v => { board[key] = v; } }));
-  });
-  // the engraving, drawn in the page's ink by #ink
+const ROLL = ['volume', 'tone'].map(key => ({ key, kind: 'knob', min: 0, max: 10 }));
+function drawGuitar(was) {
+  const g = item(board.guitarId), spots = pickupsFor(g), few = spots.length < 4;
+  $('guitarSelect').innerHTML = of('guitar').map(x => `<option value="${esc(x.id)}">${esc(x.name)}</option>`).join('') || '<option>No guitar yet</option>';
+  if (g) $('guitarSelect').value = g.id;
+  $('guitarMeta').textContent = g ? [g.specs.tuning || 'E standard', g.specs.pickups].filter(Boolean).join(', ').replace(/, [A-Z](?=[a-z])/, m => m.toLowerCase()) : '';
+  $('pickupSeg').hidden = !few || !spots.length; $('pickupSelect').hidden = few;
+  $('pickupSeg').innerHTML = few ? spots.map(o => `<button data-pk="${o}" aria-pressed="${o === position()}">${o}</button>`).join('') : '';
+  $('pickupSelect').innerHTML = few ? '' : spots.map(o => `<option${o === position() ? ' selected' : ''}>${o}</option>`).join('');
+  $('splitWrap').hidden = !canSplit(g); $('splitToggle').checked = isSplit();
+  dials($('guitarKnobs'), ROLL, board, was, was && was.mark);
   const pic = $('guitarPic');
-  if ((pic.dataset.id || '') === board.guitarId) return;
-  pic.dataset.id = board.guitarId;
-  pic.innerHTML = g ? `<img class="ink" src="../assets/guitars/${esc(g.id)}-line.webp" alt="">` : '';
-  if (g) pic.firstChild.onerror = () => { pic.innerHTML = ''; };
+  if (pic.dataset.id !== board.guitarId) { pic.dataset.id = board.guitarId; pic.innerHTML = g ? art(g) : ''; }
 }
-$('guitarSelect').addEventListener('change', e => {
-  board.guitarId = e.target.value;
-  board.pickup = ''; // reset to first valid on re-render
-  renderGuitarBay();
-});
-$('pickupChips').addEventListener('click', e => {
-  const c = e.target.closest('[data-pk]'); if (!c) return;
-  board.pickup = c.dataset.pk;
-  renderGuitarBay();
-});
-$('splitToggle').addEventListener('change', e => { board.split = e.target.checked; });
+$('guitarSelect').onchange = e => { board.guitarId = e.target.value; setPickup(pickupsFor(item(board.guitarId))[0] || '', false); };
+$('pickupSeg').onclick = e => { const b = e.target.closest('button'); if (!b) return; setPickup(b.dataset.pk, isSplit()); $('pickupSeg').querySelector('[aria-pressed=true]').focus(); };
+$('pickupSelect').onchange = e => setPickup(e.target.value, isSplit());
+$('splitToggle').onchange = e => setPickup(position(), e.target.checked);
 
-// ---------- AMP bay ----------
-// Control layouts per amp, in REAL left→right panel order. 'switch' entries render
-// as a rocker. Falls back to a generic 5-knob face for amps we don't know.
-const AMP_PANELS = [
-  { match: /blues\s*jr|blues\s*junior/i, controls: [
-    { key: 'volume', name: 'Volume' },
-    { key: 'fat',    name: 'Fat', kind: 'switch' },
-    { key: 'treble', name: 'Treble' },
-    { key: 'bass',   name: 'Bass' },
-    { key: 'middle', name: 'Middle' },
-    { key: 'master', name: 'Master' },
-    { key: 'reverb', name: 'Reverb' },
-  ] },
-];
-const GENERIC_PANEL = [
-  { key: 'volume', name: 'Volume' }, { key: 'bass', name: 'Bass' },
-  { key: 'middle', name: 'Middle' }, { key: 'treble', name: 'Treble' },
-  { key: 'reverb', name: 'Reverb' },
-];
-function ampPanelFor(a) {
-  const s = ((a && a.name || '') + ' ' + (a && a.model || ''));
-  const hit = AMP_PANELS.find(p => p.match.test(s));
-  return hit ? hit.controls : GENERIC_PANEL;
+// ---------- the amp ----------
+const plain = g => (g.name || g.model || g.id).replace(new RegExp('^' + (g.brand || '\\s') + '\\s+', 'i'), '');
+const small = a => { const m = [a.specs.speaker, ...(a.tags || [])].join(' ').match(/\b\dx(\d+)/i); return !!m && +m[1] <= 8; };
+function drawAmp(was, mark) {
+  const a = item(board.ampId), all = of('amp');
+  $('ampPlate').textContent = a ? a.name : 'No amp in your gear yet';
+  $('ampBox').classList.toggle('small', !!a && small(a));
+  dials($('ampKnobs'), controlsFor(a), board.amp, was, mark);
+  $('amps').hidden = all.length < 2;
+  $('amps').innerHTML = all.map(x => `<button data-id="${esc(x.id)}" aria-pressed="${x.id === board.ampId}">${art(x)}<span>${esc(plain(x))}</span></button>`).join('');
 }
-function renderAmpBay() {
-  $('ampPlate').textContent = amp ? amp.name : 'No amp in your gear yet';
-  const kb = $('ampKnobs'); kb.innerHTML = '';
-  ampPanelFor(amp).forEach(ctl => {
-    if (ctl.kind === 'switch') {
-      const on = !!board.amp[ctl.key];
-      const sw = document.createElement('div');
-      sw.className = 'amp-switch';
-      sw.dataset.key = ctl.key;
-      sw.setAttribute('role', 'switch');
-      sw.setAttribute('tabindex', '0');
-      sw.setAttribute('aria-label', ctl.name);
-      sw.setAttribute('aria-checked', on ? 'true' : 'false');
-      sw.innerHTML = '<i></i><span class="knob-val">' + (on ? 'on' : 'off') + '</span><span class="knob-name">' + esc(ctl.name) + '</span>';
-      const flip = () => { board.amp[ctl.key] = !board.amp[ctl.key]; uiThunk(180, 0.09); renderAmpBay(); kb.querySelector(`[data-key=${ctl.key}]`).focus({ preventScroll: true }); };
-      sw.addEventListener('click', flip);
-      sw.addEventListener('keydown', e => { if (e.key === ' ' || e.key === 'Enter') { flip(); e.preventDefault(); } });
-      kb.appendChild(sw);
-      return;
-    }
-    if (typeof board.amp[ctl.key] !== 'number') board.amp[ctl.key] = 5;
-    kb.appendChild(makeKnob({ name: ctl.name, value: board.amp[ctl.key], onChange: v => { board.amp[ctl.key] = v; } }));
-  });
-  // channel toggle only if gear.json shows one
-  const ch = amp && amp.specs && amp.specs.channel;
-  const chStr = (ch == null ? '' : String(ch)).trim();
-  if (chStr && /\//.test(chStr)) {
-    const opts = chStr.split('/').map(s => s.trim()).filter(Boolean);
-    if (!board.amp.channel) board.amp.channel = opts[0];
-    $('ampChannelChips').hidden = false;
-    $('ampChannelChips').innerHTML = opts.map(o =>
-      `<button data-ch="${esc(o)}" aria-pressed="${o === board.amp.channel}">${esc(o)}</button>`).join('');
-  } else {
-    $('ampChannelChips').hidden = true;
-    board.amp.channel = '';
-  }
-}
-$('ampChannelChips').addEventListener('click', e => {
-  const c = e.target.closest('[data-ch]'); if (!c) return;
-  board.amp.channel = c.dataset.ch;
-  renderAmpBay();
-});
+// each amp keeps its knobs while you try the other
+const left = {};
+$('amps').onclick = e => {
+  const b = e.target.closest('button'); if (!b || b.dataset.id === board.ampId) return;
+  left[board.ampId] = board.amp; board.ampId = b.dataset.id; board.amp = left[board.ampId] || startSettings(item(board.ampId));
+  thunk(70, .14); drawAmp(); drawCable(); changed(); sendSignal(); $('amps').querySelector('[aria-pressed=true]').focus();
+};
 
-// ---------- PEDAL shelf ----------
-// shelf library filters — search + type chips scale the shelf to a 50-pedal collection
-let shelfQuery = '';
-let shelfType = 'all';
-function pedalType(p) {
-  return ((p.specs && p.specs.type) || (p.tags && p.tags[0]) || 'other').toLowerCase();
+// ---------- the shelf ----------
+let query = '', type = 'all';
+const typeOf = p => ((p.specs && p.specs.type) || (p.tags && p.tags[0]) || 'other').toLowerCase();
+function drawShelf() {
+  const pedals = of('pedal'), q = query.trim().toLowerCase();
+  const seen = pedals.filter(p => (type === 'all' || typeOf(p) === type) && [p.name, p.brand, p.model, typeOf(p)].join(' ').toLowerCase().includes(q));
+  $('pedalShelf').innerHTML = seen.map(p => {
+    const on = board.chain.some(c => c.gearId === p.id), name = esc(nameOf(p.id));
+    return `<button draggable="${!on}" data-id="${esc(p.id)}" class="${on ? 'on' : ''}" aria-disabled="${on}" aria-label="${on ? name + ' is on the board' : 'Add ' + name + ' to the board'}">${art(p)}<span>${name}</span></button>`;
+  }).join('') || (pedals.length ? '<p>No pedal matches that. Clear the search or pick another type.</p>' : '<p>No pedals yet. <a href="gear-library.html">Add yours in Gear</a> and they turn up here.</p>');
+  $('shelfCount').textContent = q || type !== 'all' ? seen.length + ' of ' + pedals.length + ' pedals' : '';
+  $('shelfFilters').innerHTML = ['all', ...new Set(pedals.map(typeOf).sort())].map(t =>
+    `<button type="button" class="chip" data-t="${esc(t)}" aria-pressed="${t === type}">${esc(t === 'eq' ? 'EQ' : t[0].toUpperCase() + t.slice(1))}</button>`).join('');
 }
-function renderShelfFilters() {
-  const types = [...new Set(pedals.map(pedalType))].sort();
-  $('shelfFilters').innerHTML = ['all', ...types].map(t =>
-    `<button type="button" class="chip" data-t="${esc(t)}" aria-pressed="${t === shelfType}">${esc(t === 'eq' ? 'EQ' : t[0].toUpperCase() + t.slice(1))}</button>`
-  ).join('');
-}
-function renderShelf() {
-  const shelf = $('pedalShelf');
-  const q = shelfQuery.trim().toLowerCase();
-  const visible = pedals.filter(p => {
-    if (shelfType !== 'all' && pedalType(p) !== shelfType) return false;
-    if (!q) return true;
-    return ((p.name || '') + ' ' + (p.brand || '') + ' ' + (p.model || '') + ' ' + pedalType(p)).toLowerCase().includes(q);
-  });
-  shelf.innerHTML = visible.length ? visible.map(p => {
-    const on = board.chain.some(c => c.gearId === p.id), name = esc(shortName(p));
-    return `<div role="button" tabindex="0" draggable="${!on}" data-gid="${esc(p.id)}" class="${on ? 'on' : ''}" aria-disabled="${on}" aria-label="${on ? name + ' is on the board' : 'Add ' + name + ' to the board'}">
-      <svg class="li" viewBox="0 0 24 24" aria-hidden="true">${FAMILY_ICON[familyFor(p)]}</svg>${name}</div>`;
-  }).join('') : pedals.length ? '<p>No pedal matches that. Clear the search or pick another type.</p>' : '<p>No pedals yet. <a href="gear-library.html">Add yours in Gear</a> and they turn up here.</p>';
-  $('shelfCount').textContent = visible.length === pedals.length
-    ? pedals.length + (pedals.length === 1 ? ' pedal' : ' pedals')
-    : visible.length + ' of ' + pedals.length;
-  renderShelfFilters();
-}
-(function wireShelfFilters() {
-  $('shelfSearch').addEventListener('input', e => { shelfQuery = e.target.value; renderShelf(); });
-  $('shelfFilters').addEventListener('click', e => {
-    const b = e.target.closest('[data-t]');
-    if (!b) return;
-    shelfType = b.dataset.t;
-    renderShelf();
-    $('shelfFilters').querySelector('[aria-pressed=true]').focus({ preventScroll: true });
-  });
-})();
-function shortName(p) {
-  // Drop the brand prefix when the name repeats it, to keep cards compact.
-  return p.name || p.model || p.id;
-}
-function pedalById(id) { return pedals.find(p => p.id === id) || null; }
+$('shelfSearch').oninput = e => { query = e.target.value; drawShelf(); };
+$('shelfFilters').onclick = e => { const b = e.target.closest('[data-t]'); if (!b) return; const x = $('shelfFilters').scrollLeft; type = b.dataset.t; drawShelf(); $('shelfFilters').scrollLeft = x; $('shelfFilters').querySelector('[aria-pressed=true]').focus({ preventScroll: true }); };
+$('pedalShelf').onclick = e => { const b = e.target.closest('[data-id]'); if (b) add(b.dataset.id); };
+$('pedalShelf').ondragstart = e => { const b = e.target.closest('[data-id]'); if (!b) return; e.dataTransfer.setData('text/plain', 'shelf:' + b.dataset.id); e.dataTransfer.effectAllowed = 'copy'; };
 
-// click-to-add
-$('pedalShelf').addEventListener('click', e => {
-  const card = e.target.closest('[data-gid]');
-  if (!card) return;
-  addToChain(card.dataset.gid);
-});
-$('pedalShelf').addEventListener('keydown', e => {
-  if ((e.key === 'Enter' || e.key === ' ') && e.target.dataset.gid) { e.preventDefault(); addToChain(e.target.dataset.gid); }
-});
-// drag from shelf
-$('pedalShelf').addEventListener('dragstart', e => {
-  const card = e.target.closest('[data-gid]');
-  if (!card) return;
-  e.dataTransfer.setData('text/plain', 'shelf:' + card.dataset.gid);
-  e.dataTransfer.effectAllowed = 'copy';
-});
-
-// ---------- sound design: tiny physical sounds, gated by the global mute ----------
-// A muted-string THUNK when a pedal lands on the board; a mechanical CLUNK for the
-// fat switch. Quiet, short, and skippable — they ride audio.js's shared context+mute.
-function uiThunk(lowHz, gain) {
+// a muted-string thunk when something lands. Quiet, short, and off with the sound.
+function thunk(hz, gain) {
   try {
-    if (typeof getMuted === 'function' && getMuted()) return;
-    const a = ac(), t = a.currentTime;
-    const o = a.createOscillator(), g = a.createGain();
-    o.type = 'sine'; o.frequency.setValueAtTime(lowHz, t);
-    o.frequency.exponentialRampToValueAtTime(Math.max(30, lowHz * 0.55), t + 0.07);
-    g.gain.setValueAtTime(gain, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.09);
-    o.connect(g).connect(a.destination); o.start(t); o.stop(t + 0.1);
-    // a whisper of noise for the attack
-    const n = a.createBufferSource(), buf = a.createBuffer(1, 441, a.sampleRate);
-    const ch = buf.getChannelData(0); for (let i = 0; i < ch.length; i++) ch[i] = (Math.random() * 2 - 1) * (1 - i / ch.length);
-    const ng = a.createGain(); ng.gain.setValueAtTime(gain * 0.35, t); ng.gain.exponentialRampToValueAtTime(0.0001, t + 0.03);
-    n.buffer = buf; n.connect(ng).connect(a.destination); n.start(t);
+    if (getMuted()) return;
+    const a = ac(); if (a.state !== 'running') return;
+    const t = a.currentTime, o = a.createOscillator(), g = a.createGain();
+    o.frequency.setValueAtTime(hz, t); o.frequency.exponentialRampToValueAtTime(Math.max(30, hz * .55), t + .07);
+    g.gain.setValueAtTime(gain, t); g.gain.exponentialRampToValueAtTime(.0001, t + .09);
+    o.connect(g).connect(a.destination); o.start(t); o.stop(t + .1);
   } catch (e) {}
 }
-function addToChain(gearId) {
-  if (board.chain.some(c => c.gearId === gearId)) return; // one instance each
-  const p = pedalById(gearId); if (!p) return;
-  const settings = {};
-  knobsForPedal(p).forEach(k => { settings[k.name] = k.value; });
-  board.chain.push({ gearId, settings });
-  uiThunk(95, 0.16);
-  renderChain(); renderShelf(); sendSignal();
-}
-function removeFromChain(i) { board.chain.splice(i, 1); uiThunk(70, 0.1); renderChain(); renderShelf(); sendSignal(); }
-function moveChain(from, to) {
-  if (to < 0 || to >= board.chain.length) return;
-  const [it] = board.chain.splice(from, 1);
-  board.chain.splice(to, 0, it);
-  renderChain(); sendSignal();
-}
 
-// ---------- CHAIN: runs right to left, wrapping upward, like the real board ----------
-let dragIdx = null;
+// ---------- the pedals: right to left, wrapping upward, like the real board ----------
 const ICON = d => '<svg class="li" viewBox="0 0 24 24" aria-hidden="true"><path d="' + d + '"/></svg>';
-function renderChain() {
-  const el = $('chain');
-  el.innerHTML = board.chain.length ? board.chain.map((c, i) => {
-    const name = esc(shortName(pedalById(c.gearId) || { name: c.gearId }));
+function drawChain(was) {
+  const el = $('chain'), last = board.chain.length - 1;
+  el.innerHTML = board.chain.map((c, i) => {
+    const p = item(c.gearId), list = controlsFor(p), n = list.length, wide = list.filter(x => x.kind !== 'switch').length, name = esc(nameOf(c.gearId));
     // the buttons sit where they point: left is later (nearer the amp), right is earlier
-    return `<div class="chain-slot">
-      <div class="pedal chain-item" data-idx="${i}" draggable="true" role="group" aria-label="${name}">
-        <div class="knob-bank" data-knobs="${i}"></div><b>${name}</b><span class="foot"></span><i class="led"></i></div>
-      <div class="ci-ctl">
-        <button class="btn sm icon plain" data-cact="down" data-idx="${i}" aria-label="Move ${name} nearer the amp"${i === board.chain.length - 1 ? ' disabled' : ''}>${ICON('M15 5l-7 7 7 7')}</button>
-        <button class="btn sm icon plain" data-cact="remove" data-idx="${i}" aria-label="Take ${name} off the board">${ICON('M18 6 6 18M6 6l12 12')}</button>
-        <button class="btn sm icon plain" data-cact="up" data-idx="${i}" aria-label="Move ${name} nearer the guitar"${i ? '' : ' disabled'}>${ICON('M9 5l7 7-7 7')}</button>
+    return `<div class="slot" data-id="${esc(c.gearId)}">
+      <div class="pedal${wide > 4 ? ' wide' : wide > 3 ? ' four' : ''}" data-idx="${i}" draggable="true" role="group" aria-label="${name}">${n ? '<div class="knob-bank"></div>' : art(p)}<b>${name}</b><span class="foot"></span><i class="led"></i></div>
+      ${c.why ? `<p>${esc(c.why)}</p>` : ''}
+      <div class="moves">
+        <button class="btn sm icon plain" data-act="later" aria-label="Move ${name} nearer the amp"${i === last ? ' disabled' : ''}>${ICON('M15 5l-7 7 7 7')}</button>
+        <button class="btn sm icon plain" data-act="off" aria-label="Take ${name} off the board">${ICON('M18 6 6 18M6 6l12 12')}</button>
+        <button class="btn sm icon plain" data-act="sooner" aria-label="Move ${name} nearer the guitar"${i ? '' : ' disabled'}>${ICON('M9 5l7 7-7 7')}</button>
       </div></div>`;
-  }).join('') : '<p class="chain-empty">Straight into the amp. Pick a pedal from the shelf, or drag one here.</p>';
-  board.chain.forEach((c, i) => Object.keys(c.settings).forEach(name =>
-    el.querySelector(`[data-knobs="${i}"]`).appendChild(makeKnob({ name, value: c.settings[name], onChange: v => { c.settings[name] = v; } }))));
+  }).join('') || '<p class="straight">Straight into the amp. Pick a pedal from the shelf, or drag one here.</p>';
+  board.chain.forEach((c, i) => { const bank = el.children[i].querySelector('.knob-bank'); if (bank) dials(bank, controlsFor(item(c.gearId)), c.settings, was && was.pedals[c.gearId], was && was.mark); });
   drawCable();
 }
+const redraw = () => { drawChain(); drawShelf(); changed(); sendSignal(); };
+function add(id) {
+  if (board.chain.some(c => c.gearId === id)) return;
+  board.chain.push({ gearId: id, settings: startSettings(item(id)) }); thunk(95, .16); redraw();
+}
+function move(from, to) { if (to < 0 || to >= board.chain.length) return; board.chain.splice(to, 0, ...board.chain.splice(from, 1)); redraw(); }
+$('chain').onclick = e => {
+  const b = e.target.closest('[data-act]'); if (!b) return;
+  const slot = b.closest('.slot'), i = [...$('chain').children].indexOf(slot), act = b.dataset.act;
+  if (act === 'off') { board.chain.splice(i, 1); thunk(70, .1); redraw(); return; }
+  move(i, act === 'sooner' ? i - 1 : i + 1);
+  const now = $('chain').querySelector(`[data-id="${CSS.escape(slot.dataset.id)}"]`), same = now.querySelector(`[data-act=${act}]`);
+  (same.disabled ? now.querySelector('[data-act]:enabled') : same).focus({ preventScroll: true });
+};
+$('chain').ondragstart = e => {
+  const p = e.target.closest('.pedal'); if (!p) return;
+  if (p.querySelector('.knob.dragging')) { e.preventDefault(); return; }   // turning a knob, not moving the pedal
+  e.dataTransfer.setData('text/plain', 'chain:' + p.dataset.idx); e.dataTransfer.effectAllowed = 'move'; p.classList.add('drag-ghost');
+};
+$('chain').ondragend = e => { const p = e.target.closest('.pedal'); if (p) p.classList.remove('drag-ghost'); };
+$('chain').ondragover = e => { e.preventDefault(); $('chain').classList.add('drag-over'); };
+$('chain').ondragleave = e => { if (e.target === $('chain')) $('chain').classList.remove('drag-over'); };
+$('chain').ondrop = e => {
+  e.preventDefault(); $('chain').classList.remove('drag-over');
+  const [what, id] = e.dataTransfer.getData('text/plain').split(':'), over = e.target.closest('.slot');
+  if (what === 'shelf' && item(id)) add(id);
+  else if (what === 'chain') { const to = over ? [...$('chain').children].indexOf(over) : board.chain.length - 1; if (to !== +id) move(+id, to); }
+};
 
 // ---------- the cable ----------
-// One line from the guitar through every pedal to the amp, measured from the page so
-// it stays plugged in when the board wraps or stacks.
+// One line from the guitar through every pedal to the amp, measured from the page so it stays
+// plugged in when the board wraps or stacks.
 function drawCable() {
   const box = $('board').getBoundingClientRect();
-  const at = el => { const r = el.getBoundingClientRect(); return { l: r.left - box.left, r: r.right - box.left, t: r.top - box.top, b: r.bottom - box.top, w: r.width, h: r.height }; };
-  const g = at($('guitarPic')), a = at($('ampBox')), slots = [...document.querySelectorAll('.chain-slot')].map(at);
-  const peds = [...document.querySelectorAll('.pedal')].map(at), mid = p => p.t + 95, stacked = a.t > g.b;
-  const from = stacked ? [g.l + g.w / 2, g.b - g.h * .06] : [g.l + g.w * .5 - g.h * .19, g.t + g.h * .82];
-  const to = stacked ? [a.l + a.w / 2, a.t - 15] : [a.r, a.t + 58];
+  // where a thing rests, not where an animation has it right now
+  const at = el => { let x = 0, y = 0; for (let n = el; n && n !== $('board'); n = n.offsetParent) { x += n.offsetLeft; y += n.offsetTop; } return { l: x, r: x + el.offsetWidth, t: y, b: y + el.offsetHeight, w: el.offsetWidth, h: el.offsetHeight }; };
+  if (!box.width) return;
+  const g = at($('guitarPic')), a = at($('ampBox')), slots = [...document.querySelectorAll('.slot')].map(at), peds = [...document.querySelectorAll('.pedal')].map(at);
+  const chain = at($('chain')), mid = p => p.t + 95, q = 8, cx = g.l + g.w / 2;
+  const guitarAbove = g.b < chain.t + 20, guitarBelow = g.t > chain.b - 20, ampBelow = a.t > chain.b - 20;
+  const to = ampBelow ? [a.l + a.w / 2, a.t - 15] : [a.r, a.t + 58];
+  const from = guitarAbove ? [cx, g.b - g.h * .06] : guitarBelow ? [cx + g.h * .19, g.t + g.h * .82] : [cx - g.h * .19, g.t + g.h * .82];
   let d = `M${from}`;
-  // loose cable at either end, leaving and arriving level
-  const bend = (x0, y0, x1, y1) => { const k = (x0 - x1) / 2; d += `C${x0 - k} ${y0} ${x1 + k} ${y1} ${x1} ${y1}`; }, q = 8;
+  const bend = (x0, y0, x1, y1) => { const k = (x0 - x1) / 2; d += `C${x0 - k} ${y0} ${x1 + k} ${y1} ${x1} ${y1}`; };   // loose at either end, leaving and arriving level
   if (!peds.length) {
-    if (stacked) d += `L${to}`; else bend(...from, ...to);
+    if (guitarBelow) d = `M${cx - g.h * .19} ${from[1]}C${cx - g.h * .5} ${from[1]} ${a.r + 40} ${a.t + 58} ${a.r} ${a.t + 58}`;
+    else if (ampBelow) d += `L${to}`; else bend(...from, ...to);
   } else {
-    const f = peds[0], R = f.r + 13, top = slots[0].t - 16;
-    if (stacked) d += `V${top - q}Q${from[0]} ${top} ${from[0] + q} ${top}H${R - q}Q${R} ${top} ${R} ${top + q}V${mid(f) - q}Q${R} ${mid(f)} ${R - q} ${mid(f)}`;
-    else bend(...from, f.r + 5, mid(f));
+    const f = peds[0], y0 = mid(f), R = f.r + 13;
+    if (guitarAbove) { const top = slots[0].t - 16; d += `V${top - q}Q${from[0]} ${top} ${from[0] + q} ${top}H${R - q}Q${R} ${top} ${R} ${top + q}V${y0 - q}Q${R} ${y0} ${R - q} ${y0}`; }
+    else if (guitarBelow) { const x = Math.max(R, from[0] + 18); d += `H${x - q}Q${x} ${from[1]} ${x} ${from[1] - q}V${y0 + q}Q${x} ${y0} ${x - q} ${y0}H${f.r + 5}`; }
+    else bend(...from, f.r + 5, y0);
     peds.forEach((p, i) => {
       const y = mid(p), n = peds[i + 1];
       if (!n) { d += `L${p.l - 5} ${y}`; return; }
@@ -690,191 +430,112 @@ function drawCable() {
       const gap = yn < y ? (slots[i + 1].b + p.t) / 2 : (slots[i].b + n.t) / 2, v = yn < y ? -1 : 1, L = p.l - 13, R = n.r + 13;
       d += `L${L + q} ${y}Q${L} ${y} ${L} ${y + v * q}V${gap - v * q}Q${L} ${gap} ${L + q} ${gap}H${R - q}Q${R} ${gap} ${R} ${gap + v * q}V${yn - v * q}Q${R} ${yn} ${R - q} ${yn}`;
     });
-    const p = peds[peds.length - 1], y = mid(p), L = p.l - 13, low = slots[slots.length - 1].b + 6;
-    if (stacked) d += `H${L + q}Q${L} ${y} ${L} ${y + q}V${low - q}Q${L} ${low} ${L + q} ${low}H${to[0] - q}Q${to[0]} ${low} ${to[0]} ${low + q}V${to[1]}`;
-    else bend(p.l - 5, y, ...to);
+    const p = peds[peds.length - 1], y = mid(p), L = Math.min(...peds.map(x => x.l)) - 13, low = Math.max(...slots.map(s => s.b)) + 6;
+    if (!ampBelow) bend(p.l - 5, y, ...to);
+    else if (to[0] < L) d += `H${to[0] + q}Q${to[0]} ${y} ${to[0]} ${y + q}V${to[1]}`;
+    else d += `H${L + q}Q${L} ${y} ${L} ${y + q}V${low - q}Q${L} ${low} ${L + q} ${low}H${to[0] - q}Q${to[0]} ${low} ${to[0]} ${low + q}V${to[1]}`;
   }
   $('cable').setAttribute('d', d); $('pulse').setAttribute('d', d);
 }
-new ResizeObserver(drawCable).observe($('board'));
+const moved = new ResizeObserver(drawCable); ['board', 'guitarPic', 'chain', 'ampBox'].forEach(id => moved.observe($(id)));
+document.fonts.ready.then(drawCable);
 // after a change to the board, one signal runs the whole way to the amp
-function sendSignal() {
-  const p = $('pulse'); p.classList.remove('run'); p.getBoundingClientRect(); p.classList.add('run');
-}
-$('chain').addEventListener('click', e => {
-  const b = e.target.closest('[data-cact]'); if (!b) return;
-  const i = parseInt(b.dataset.idx, 10), act = b.dataset.cact;
-  if (act === 'up') moveChain(i, i - 1);
-  else if (act === 'down') moveChain(i, i + 1);
-  else if (act === 'remove') removeFromChain(i);
-});
-// drag reorder within chain + accept drop from shelf
-$('chain').addEventListener('dragstart', e => {
-  const item = e.target.closest('.chain-item'); if (!item) return;
-  if (item.querySelector('.knob.dragging')) { e.preventDefault(); return; } // turning a knob, not moving the pedal
-  dragIdx = parseInt(item.dataset.idx, 10);
-  e.dataTransfer.setData('text/plain', 'chain:' + dragIdx);
-  e.dataTransfer.effectAllowed = 'move';
-  item.classList.add('drag-ghost');
-});
-$('chain').addEventListener('dragend', e => {
-  const item = e.target.closest('.chain-item'); if (item) item.classList.remove('drag-ghost');
-});
-$('chain').addEventListener('dragover', e => { e.preventDefault(); $('chain').classList.add('drag-over'); });
-$('chain').addEventListener('dragleave', e => { if (e.target === $('chain')) $('chain').classList.remove('drag-over'); });
-$('chain').addEventListener('drop', e => {
-  e.preventDefault();
-  $('chain').classList.remove('drag-over');
-  const raw = e.dataTransfer.getData('text/plain') || '';
-  const overSlot = e.target.closest('.chain-slot');
-  const overItem = e.target.closest('.chain-item') || (overSlot && overSlot.querySelector('.chain-item'));
-  const overIdx = overItem ? parseInt(overItem.dataset.idx, 10) : board.chain.length;
-  if (raw.startsWith('shelf:')) {
-    addToChain(raw.slice(6));
-  } else if (raw.startsWith('chain:')) {
-    const from = parseInt(raw.slice(6), 10);
-    let to = overIdx;
-    if (from < to) to--;
-    moveChain(from, Math.max(0, Math.min(board.chain.length - 1, to)));
+function sendSignal() { const p = $('pulse'); p.classList.remove('run'); p.getBoundingClientRect(); p.classList.add('run'); }
+
+// ---------- putting a whole board on ----------
+const draw = was => { drawSay(); drawGuitar(was); drawAmp(was && was.amp, was && was.mark); drawChain(was); drawShelf(); drawPresets(); };
+let showing = 0;
+/** Swap the board for another while you watch: what goes lifts off, what stays slides over, what is new
+    lands one by one from the guitar as the cable reaches it, and the knobs turn to where they now stand. */
+async function present(next) {
+  next = tidy(next);
+  const run = ++showing, old = board, slow = !still.matches, stays = new Set(next.chain.map(c => c.gearId));
+  asking = false; board = next; keep();        // it is on the board from here on, however long the show takes
+  if (slow) {
+    const go = [...$('chain').querySelectorAll('.slot')].filter(s => !stays.has(s.dataset.id)); if (!old.chain.length) go.push(...$('chain').children);
+    go.forEach(s => s.animate({ opacity: [1, 0], transform: ['none', 'translateY(-16px)'] }, { duration: 240, easing: 'ease-in', fill: 'forwards' }));
+    if (go.length) { await wait(230); if (run !== showing) return; }
   }
-  dragIdx = null;
+  const places = Object.fromEntries([...$('chain').querySelectorAll('.slot')].map(s => [s.dataset.id, s.getBoundingClientRect()]));
+  // a tone being refined points out the knobs that moved; on a new one that would be all of them
+  const was = { mark: !!next.name && next.name === old.name, volume: old.volume, tone: old.tone, amp: old.ampId === next.ampId ? old.amp : null, pedals: Object.fromEntries(old.chain.map(c => [c.gearId, c.settings])) };
+  draw(was);
+  $('built').textContent = (next.name || 'Your board') + ' is on the board: ' + (next.chain.map(c => nameOf(c.gearId)).join(', then ') || 'no pedals') + ', into the ' + nameOf(next.ampId) + '.';
+  const turn = root => root.querySelectorAll('.knob-bank>*').forEach(n => n.turn(n.was));
+  if (!slow) return;
+
+  const fade = el => el.animate({ opacity: [0, 1], transform: ['translateY(8px)', 'none'] }, { duration: 480, easing: 'ease-out' });
+  fade($('say')); if (old.guitarId !== next.guitarId) fade($('guitarPic')); if (old.ampId !== next.ampId) fade($('ampBox'));
+  turn(document.querySelector('.guitar')); turn($('ampBox'));
+  const slots = [...$('chain').querySelectorAll('.slot')], fresh = slots.filter(s => !places[s.dataset.id]), GAP = 230;
+  slots.forEach(s => {
+    const from = places[s.dataset.id], to = s.getBoundingClientRect();
+    if (!from) { s.animate({ opacity: [0, 1], transform: ['translateY(-30px)', 'none'] }, { duration: 300, delay: 160 + fresh.indexOf(s) * GAP, easing: 'cubic-bezier(.3,.9,.4,1)', fill: 'backwards' }); return; }
+    if (from.left !== to.left || from.top !== to.top) s.animate({ transform: [`translate(${from.left - to.left}px,${from.top - to.top}px)`, 'none'] }, { duration: 460, easing: 'ease-in-out' });
+    turn(s);
+  });
+  const all = 300 + fresh.length * GAP;
+  if (fresh.length) $('cable').animate({ strokeDasharray: ['0 1', '1 0'] }, { duration: all + 160, easing: 'linear' });
+  for (const s of fresh) {
+    await wait(s === fresh[0] ? 340 : GAP); if (run !== showing) return;
+    thunk(95, .16); const c = next.chain.find(x => x.gearId === s.dataset.id), start = startSettings(item(c.gearId));
+    const list = controlsFor(item(c.gearId)); [...s.querySelectorAll('.knob-bank>*')].forEach((n, i) => n.turn(start[list[i].key]));
+  }
+  await wait(fresh.length ? 340 : 720); if (run === showing) sendSignal();
+}
+// a board you chose yourself: the one before it is one click away
+function swap(next, words) { const old = board; present(next); toBoard(); WoodshedPractice.say(words, () => present(old)); }
+const toBoard = () => scrollTo({ top: 0, behavior: still.matches ? 'auto' : 'smooth' });
+
+// The Instructor built one. Its show waits until you can see the page: a hidden tab, or the sheet over it.
+const covered = () => document.hidden || document.querySelector('.coach-scrim.coach-open');
+let waiting = null;
+function arrive(next) { waiting = next; look(); }
+function look() { if (!waiting || !board || covered()) return; const next = waiting; waiting = null; toBoard(); present(next); }
+document.addEventListener('visibilitychange', look);
+addEventListener('resize', look);      // the Instructor's frame says so when it opens or closes
+document.addEventListener('wsc:toneboard', e => { clearTimeout(later); later = null; Stats.setPref('tone', 'before', e.detail.before); arrive(e.detail.board); });
+document.addEventListener('wsc:filechanged', async e => {
+  if (e.detail.path.endsWith('tone-presets.json')) { await loadPresets(); drawPresets(); drawSave(); }
+  if (e.detail.path.endsWith('gear.json')) { await loadGear(); board = tidy(board); draw(); }
 });
 
-// ---------- board state read/apply ----------
-function currentBoardState() {
-  return {
-    guitarId: board.guitarId,
-    pickup: board.pickup + (board.split ? ' (split)' : ''),
-    volume: board.volume,
-    tone: board.tone,
-    chain: board.chain.map(c => ({ gearId: c.gearId, settings: Object.assign({}, c.settings) })),
-    amp: Object.assign({}, board.amp),
-  };
-}
-function applyPreset(p) {
-  if (p.guitarId && guitars.some(g => g.id === p.guitarId)) board.guitarId = p.guitarId;
-  // pickup may carry a "(split)" suffix
-  const pkRaw = String(p.pickup || '');
-  board.split = /\(split\)/i.test(pkRaw);
-  board.pickup = pkRaw.replace(/\s*\(split\)\s*/i, '').trim();
-  if (typeof p.volume === 'number') board.volume = clamp10(p.volume);
-  if (typeof p.tone === 'number') board.tone = clamp10(p.tone);
-  board.chain = Array.isArray(p.chain) ? p.chain
-    .filter(c => pedalById(c.gearId))
-    .map(c => ({ gearId: c.gearId, settings: Object.assign({}, c.settings || {}) })) : [];
-  if (p.amp) {
-    // current keys, plus legacy migration: gain→volume, mid→middle
-    ['volume', 'bass', 'middle', 'treble', 'master', 'reverb'].forEach(k => {
-      if (typeof p.amp[k] === 'number') board.amp[k] = clamp10(p.amp[k]);
-    });
-    if (typeof p.amp.gain === 'number' && typeof p.amp.volume !== 'number') board.amp.volume = clamp10(p.amp.gain);
-    if (typeof p.amp.mid === 'number' && typeof p.amp.middle !== 'number') board.amp.middle = clamp10(p.amp.mid);
-    board.amp.fat = !!p.amp.fat;
-    if (p.amp.channel) board.amp.channel = p.amp.channel;
-  }
-}
-function ampAsSet() {
-  const sp = amp && amp.specs || {};
-  for (const k of ['volume', 'treble', 'bass', 'middle', 'master', 'reverb']) if (sp[k] !== '' && Number.isFinite(+sp[k])) board.amp[k] = clamp10(+sp[k]);
-  board.amp.fat = !!sp.fat;
-}
-// the board is remembered as it is changed, so a reload finds it where it was
-let rememberTimer = null;
-function remember() { clearTimeout(rememberTimer); rememberTimer = setTimeout(() => Stats.setPref('tone', 'board', currentBoardState()), 300); }
-['click', 'pointerup', 'keyup', 'wheel', 'change', 'drop'].forEach(t => $('board').addEventListener(t, remember));
-
-// ---------- PRESETS ----------
-function uid() { return Math.random().toString(36).slice(2, 10); }
-function guitarName(id) { const g = guitars.find(x => x.id === id); return g ? g.name : id; }
+// ---------- saved tones ----------
 const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
-function renderPresets() {
-  const el = $('presetList');
-  if (!presets.length) {
-    el.innerHTML = '<div class="empty"><b>No saved tones yet</b>Set the board and the amp until it sounds right, then save it and it waits for you here.</div>';
-    return;
-  }
-  el.innerHTML = '<ul class="rows">' + presets.map(p => {
-    const chain = (p.chain || []).map(c => { const pe = pedalById(c.gearId); return pe ? shortName(pe) : c.gearId; });
-    return `<li><div class="main">
+function drawPresets() {
+  $('presetList').innerHTML = !presets.length
+    ? '<div class="empty"><b>No saved tones yet</b>Set the board and the amp until it sounds right, or have the Instructor build one. Save it and it waits for you here.</div>'
+    : '<ul class="rows">' + presets.map(p => `<li><div class="main">
         <h3>${esc(p.name)}${p.createdBy === 'coach' ? ' <span class="tag">From the Instructor</span>' : ''}</h3>
         ${p.desc ? `<p>${esc(p.desc)}</p>` : ''}
-        <p>${esc(cap([guitarName(p.guitarId), p.pickup && p.pickup.toLowerCase() + ' pickup', chain.length ? 'through ' + chain.join(', then ') : 'straight into the amp'].filter(Boolean).join(', ')))}</p>
-      </div>
-      <div class="acts">
-        <button class="btn sm" data-pact="load" data-id="${esc(p.id)}">Set the board to this</button>
-        <button class="btn sm danger" data-pact="del" data-id="${esc(p.id)}">Delete</button>
-      </div></li>`;
-  }).join('') + '</ul>';
+        <p>${esc(cap([nameOf(p.guitarId), p.pickup && p.pickup.toLowerCase() + ' pickup', p.chain.length ? 'through ' + p.chain.map(c => nameOf(c.gearId)).join(', then ') : 'straight in', 'into the ' + nameOf(tidy(p).ampId)].filter(Boolean).join(', ')))}</p>
+      </div><div class="acts">
+        <button class="btn sm" data-act="load" data-id="${esc(p.id)}">Set the board to this</button>
+        <button class="btn sm danger" data-act="del" data-id="${esc(p.id)}">Delete</button>
+      </div></li>`).join('') + '</ul>';
 }
-$('presetList').addEventListener('click', e => {
-  const b = e.target.closest('[data-pact]'); if (!b) return;
-  const id = b.dataset.id, act = b.dataset.pact;
-  if (act === 'load') { const p = presets.find(x => x.id === id); if (p) { applyPreset(p); renderAll(); remember(); scrollTo({ top: 0 }); sendSignal(); } }
-  else if (act === 'del') {
-    const p = presets.find(x => x.id === id);
-    WoodshedAsk('Delete ' + (p.name || 'this tone') + '?', 'Its pedals and settings go with it.', 'Delete tone').then(yes => {
-      if (yes) { presets = presets.filter(x => x.id !== id); renderPresets(); scheduleSave(); }
-    });
-  }
-});
-
-// save form
-$('saveToggleBtn').onclick = () => { $('saveForm').showModal(); $('saveName').focus(); };
+$('presetList').onclick = async e => {
+  const b = e.target.closest('[data-act]'), p = b && presets.find(x => x.id === b.dataset.id); if (!p) return;
+  if (b.dataset.act === 'load') swap({ ...p, createdBy: undefined }, p.name + ' is on the board');
+  else if (await WoodshedAsk('Delete ' + p.name + '?', 'Its pedals and settings go with it.', 'Delete tone')) tones('DELETE', '/' + encodeURIComponent(p.id));
+};
+function drawOver() { const n = $('saveName').value.trim().toLowerCase(); $('saveOver').hidden = !presets.some(p => p.name.trim().toLowerCase() === n); }
+$('saveName').oninput = drawOver;
 $('saveCancelBtn').onclick = () => $('saveForm').close();
-$('saveForm').addEventListener('close', () => { $('saveName').value = ''; $('saveDesc').value = ''; });
-$('saveBox').onsubmit = e => {
-  const name = $('saveName').value.trim();
-  if (!name) { e.preventDefault(); return; }
-  const st = currentBoardState();
-  presets.push({
-    id: uid(), name, desc: $('saveDesc').value.trim(),
-    guitarId: st.guitarId, pickup: st.pickup,
-    volume: st.volume, tone: st.tone,
-    chain: st.chain, amp: st.amp,
-    notes: '', createdBy: 'user',
-    added: new Date().toISOString().slice(0, 10),
-  });
-  renderPresets();
-  scheduleSave();
-  WoodshedPractice.say(name + ' is in your saved tones');
+$('saveBox').onsubmit = async e => {
+  const name = $('saveName').value.trim(), desc = $('saveDesc').value.trim(); if (!name) { e.preventDefault(); return; }
+  if (!await tones('POST', '', { ...board, name, desc })) return;
+  board.name = name; board.desc = desc; asking = false; keep(); drawSay(); WoodshedPractice.say(name + ' is in your saved tones');
 };
-
-// ---------- TONE GURU ----------
-$('chaseBtn').onclick = () => {
-  const v = $('guruInput').value.trim();
-  if (!v) { $('guruInput').focus(); return; }
-  WoodshedCoach.open({
-    tone: currentBoardState(),
-    ask: { label: 'Help me get this tone: ' + v, prompt: 'Chase this tone: ' + v + ' — research the rig, then build it from MY gear (read student/gear.json + student/tone-presets.json) and propose exact settings for my board. Save as a preset only after I confirm.' },
-  });
-};
-$('critiqueBtn').onclick = () => {
-  WoodshedCoach.open({
-    tone: currentBoardState(),
-    ask: { label: 'What do you think of my board?', prompt: 'Critique my current tone settings.' },
-  });
-};
-
-// ---------- render all ----------
-function renderAll() {
-  renderGuitarBay();
-  renderShelf();
-  renderChain();
-  renderAmpBay();
-  renderPresets();
-}
 
 // ---------- boot ----------
-(async function boot() {
-  await loadGear();
-  board.guitarId = gear.currentGuitarId && guitars.some(g => g.id === gear.currentGuitarId)
-    ? gear.currentGuitarId : (guitars[0] && guitars[0].id) || '';
-  ampAsSet();
-  const left = Stats.getPref('tone', 'board', null); if (left) applyPreset(left);
-  await loadPresets();
-  renderAll();
-  Stats.open('tone');
-})();
+await Promise.all([loadGear(), loadPresets()]);
+const amp = of('amp')[0], guitar = of('guitar').find(g => g.id === inHand) || of('guitar')[0];
+const own = tidy({ guitarId: guitar && guitar.id, volume: 8, tone: 7, chain: [], ampId: amp && amp.id }), kept = Stats.getPref('tone', 'board', null);
+// one the Instructor built while you were elsewhere is built again in front of you
+if (kept && kept.fresh) { board = tidy(before() || own); draw(); arrive(kept); }
+else { board = kept ? tidy(kept) : own; draw(); }
+Stats.open('tone');
 </script>
 </body>
 </html>

@@ -388,13 +388,16 @@ $('suggestBtn').onclick = () => {
 };
 
 // ---------- boot ----------
-(async function boot() {
+async function load() {
   await loadData();
   renderStatement();
   renderAxes();
   renderTonewords();
   renderInfluences();
-})();
+}
+load();
+// the Instructor wrote it down for you: show it here
+document.addEventListener('wsc:filechanged', e => { if (e.detail.path.endsWith('sound-identity.json')) load(); });
 </script>
 </body>
 </html>

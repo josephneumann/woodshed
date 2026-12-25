@@ -52,7 +52,7 @@
     'repertoire.html':['What should I learn next?','How do I get this section clean?'],
     'recital.html':['Which song is closest to ready?'],
     'resource-library.html':['Find me a lesson on my weakest spot','Which of these fits me now?'],
-    'tone-studio.html':['Get me closer to a sound I like','What would you change on this board?'],
+    'tone-studio.html':['What would you change on this board?','Build me a warm clean sound','Build me a singing lead sound'],
     'gear-library.html':['What does my rig do well?','What am I missing, if anything?'],
     'identity.html':['Help me put my sound into words','Who should I listen to?']
   };
@@ -79,7 +79,8 @@
     const s=WoodshedPractice.now(), tool=((window.WoodshedNav&&WoodshedNav.areas)||[]).flatMap(a=>a.tools).find(t=>t[1]===PAGE), ctx={page:location.pathname,title:document.title};
     if(s)ctx.session={step:s.cur+1,of:s.steps.length,title:s.step.title,note:s.step.note,doneWhen:s.step.success,clock:s.due?'time is up':s.time+' left',paused:s.paused,steps:s.steps.map(x=>({title:x.title,done:!!x.done}))};
     if(plan)ctx.plan={target:plan.target,items:plan.items.map(i=>({id:i.id,name:i.name,minutes:i.minutes,done:WoodshedPractice.isDone(i.id)}))};
-    if(tool&&tool[4]){ ctx.tool={id:tool[4],settings:settings()}; try{ ctx.tool.prefs=JSON.parse(recall('toolPrefs')||'{}')[tool[4]]; }catch(e){} }
+    if(tool&&tool[4]){ ctx.tool={id:tool[4],settings:settings()}; if(tool[4]!=='tone')ctx.tool.prefs=Stats.allPrefs()[tool[4]]; }
+    ctx.tone=Stats.getPref('tone','board',undefined);   // the board in Tone studio, wherever you ask from
     try{ ctx.stats={today:Stats.recentDays(1)[0],streak:Stats.streakDays(),weakEar:Stats.weakKeys('ear-trainer'),weakFret:Stats.weakKeys('fretboard-trainer'),due:Stats.review.due()}; }catch(e){}
     return Object.assign(ctx,extra);
   }
@@ -120,11 +121,12 @@
       if(turn)hold(turn,false);
     }).catch(()=>{ clear(); fail(addTurn(''),'offline'); });
   }
-  // the answer was asked for on another page: look again until it is there
+  // the answer was asked for on another page: look again until it is there. What it does meanwhile
+  // is handed over once, with whichever look finds it.
   function waitFor(id,turn){
     const w=make('p','coach-work on','Thinking'); turn.append(w);
     setTimeout(function look(){ if(sid!==id||live)return;
-      api('/sessions/'+encodeURIComponent(id)).then(d=>{ if(sid!==id||live)return; if(d.answering)setTimeout(look,1500); else { show(id); loadChats().catch(()=>{}); mark('ready'); } }).catch(()=>setTimeout(look,4000)); },1500);
+      api('/sessions/'+encodeURIComponent(id)).then(d=>{ (d.missed||[]).forEach(act); if(sid!==id||live)return; if(d.answering)setTimeout(look,1500); else { const notes=turn?[...turn.querySelectorAll('.coach-note')]:[]; show(id).then(()=>{ if(ui.last)ui.last.append(...notes); }); loadChats().catch(()=>{}); mark('ready'); } }).catch(()=>setTimeout(look,4000)); },1500);
   }
 
   const dayName=ts=>{ const d=new Date(ts), n=new Date(), days=Math.round((new Date(n.getFullYear(),n.getMonth(),n.getDate())-new Date(d.getFullYear(),d.getMonth(),d.getDate()))/86400000);
@@ -196,9 +198,9 @@
   const DOING={
     read_file:p=>p?'Reading '+fileName(p):'Reading your notes', list_files:()=>'Looking through your notes', write_file:p=>p?'Writing '+fileName(p):'Writing it down',
     web_search:()=>'Searching the web', add_resource:()=>'Saving a link', update_memory:()=>'Making a note', set_pref:()=>'Setting up a tool',
-    schedule_review:()=>'Putting it down for tomorrow', complete_review:()=>'Marking a test', start_practice_session:()=>'Setting up your session'
+    schedule_review:()=>'Putting it down for tomorrow', complete_review:()=>'Marking a test', open_tone_bench:()=>'Looking over your rig', set_tone_board:()=>'Building the board', save_tone:()=>'Saving the tone', start_practice_session:()=>'Setting up your session'
   };
-  const PAST={Reading:'Read',Looking:'Looked',Writing:'Wrote',Searching:'Searched',Saving:'Saved',Making:'Made',Setting:'Set',Putting:'Put',Marking:'Marked',Working:'Worked it out'};
+  const PAST={Reading:'Read',Looking:'Looked',Writing:'Wrote',Searching:'Searched',Saving:'Saved',Making:'Made',Setting:'Set',Putting:'Put',Marking:'Marked',Building:'Built',Working:'Worked it out'};
   const doing=(name,path)=>(DOING[name]||(()=>'Working'))(path);
   // files whose change shows on a page: what changed, and where to see it
   const CHANGED={'current-plan.json':['Today’s plan changed.','session.html'],'briefing.md':['This week’s focus changed.','dashboard.html'],'progress-data.json':['Your skill ratings changed.','dashboard.html'],
@@ -215,6 +217,10 @@
     go.onclick=()=>{ WoodshedPractice.start(steps,{plan:plan,coachSessionId:sid}); if(!WIDE.matches)close(); box.remove(); WoodshedPractice.open(steps[0].tool); };
     box.append(go); turn.append(box);
   }
+  // what changed, for this page and for every other window that shows it
+  const windows=window.BroadcastChannel?new BroadcastChannel('woodshed'):null;
+  function tell(name,detail){ document.dispatchEvent(new CustomEvent(name,{detail:detail})); if(windows)windows.postMessage({name:name,detail:detail}); }
+  if(windows)windows.onmessage=e=>document.dispatchEvent(new CustomEvent(e.data.name,{detail:e.data.detail}));
   function act(evt){
     const turn=live?live.turn:ui.last; if(!turn)return;
     if(evt.action==='practice_session'){
@@ -222,8 +228,15 @@
     }
     else if(evt.action==='fileChanged'){
       const c=CHANGED[evt.path.split('/').pop()]; if(evt.path.endsWith('current-plan.json'))loadPlan();
-      document.dispatchEvent(new CustomEvent('wsc:filechanged',{detail:{path:evt.path}}));
+      tell('wsc:filechanged',{path:evt.path});
       if(c)note(turn,c[0],c[1]===PAGE?'':'See it',c[1]);
+    }
+    else if(evt.action==='toneBoard'){
+      // the student's own board is kept until the Instructor's is gone, however often that one is refined
+      const now=Stats.getPref('tone','board',null), mine=now&&now.createdBy!=='coach'?now:Stats.getPref('tone','before',now);
+      Stats.setPref('tone','before',mine); Stats.setPref('tone','board',Object.assign({fresh:true},evt.board));
+      tell('wsc:toneboard',{board:evt.board,before:mine});
+      const here=PAGE==='tone-studio.html'; if(!here||!WIDE.matches)note(turn,evt.board.name+' is on the board.','See it',here?'#board':'tone-studio.html',here?e=>{ e.preventDefault(); close(); }:null);
     }
     else if(evt.action==='setPref'){ Stats.setPref(evt.tool,evt.key,evt.value);
       const t=WoodshedNav.areas.flatMap(a=>a.tools).find(x=>x[4]===evt.tool); if(t)note(turn,t[2]+' is set up for you.',t[1]===PAGE?'Use it':'Open it',t[1]); }

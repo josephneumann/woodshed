@@ -44,7 +44,7 @@ async function coach(replies, seed) {
   const mw = middleware({ root, apiKey: 'test', baseURL: api.url })
   const app = await listen((req, res) => mw(req, res, () => res.end()))
   return {
-    asked,
+    asked, root,
     get: async (path) => (await fetch(app.url + '/api/coach' + path)).json(),
     ask: (body, signal) => fetch(app.url + '/api/coach', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), signal }),
     say: async (body) => (await (await fetch(app.url + '/api/coach', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })).text()),
@@ -143,4 +143,17 @@ test('an answer carries on after the page that asked has gone', async () => {
     assert.ok(seen.missed.some((e) => e.action === 'scheduleReview'))      // done on the next page instead
     assert.deepEqual((await c.get('/sessions/' + id)).missed, [])
   } finally { c.close() }
+})
+
+test('a tone consultation: the bench is read, a wrong board comes back, the right one reaches the page', async () => {
+  const call = (id, name, input) => ({ content: [{ type: 'tool_use', id, name, input }], stop_reason: 'tool_use' })
+  const board = { name: 'Lead', desc: 'Singing.', guitarId: 'g', pickup: 'Neck', volume: 8, tone: 6, ampId: 'a', amp: { volume: 5, input: '1' }, chain: [] }
+  const c = await coach([call('1', 'open_tone_bench', {}), call('2', 'set_tone_board', { ...board, amp: { volume: 5, treble: 5 } }), call('3', 'set_tone_board', board), { content: [say('Try it.')], stop_reason: 'end_turn' }])
+  writeFileSync(join(c.root, 'student', 'gear.json'), JSON.stringify({ gear: [{ id: 'g', kind: 'guitar', name: 'Tele', specs: { pickups: 'Two single coils' } }, { id: 'a', kind: 'amp', name: "Fender '57 Custom Champ", specs: {} }] }))
+  const out = await c.say({ message: 'a singing lead' })
+  assert.equal(out.match(/"action":"toneBoard"/g).length, 1)
+  const refused = c.asked[2].messages.at(-1).content[0]
+  assert.equal(refused.is_error, true); assert.match(refused.content, /no "treble"/)
+  assert.match(out, /Try it\./)
+  c.close()
 })

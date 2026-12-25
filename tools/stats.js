@@ -78,7 +78,7 @@ const Stats=(function(){
   const RKEY='reviewQueue';            // {version:1, items:{ 'tool|key': {tool,key,note,added,due,attempts} }}
   const DKEY='statsDeviceId';          // this device's stable random branch id
 
-  let cache=null, prefCache=null, revCache=null;
+  let cache=null, revCache=null;
 
   /* ---- cross-device sync (spec: student/practice-stats.json is shared truth) ----
      localStorage stays the synchronous LIVE store for THIS device's branch. On boot
@@ -408,10 +408,10 @@ const Stats=(function(){
       return {date:date,active:active,minutes:active?dayMinutes(data):0}; }); },
 
     /* ---- per-tool UI prefs (settings that should survive reload) ---- */
-    getPref(tool,key,fallback){ if(!prefCache){ try{ prefCache=JSON.parse(localStorage.getItem(PREF))||{}; }catch(e){ prefCache={}; } }
-      const t=prefCache[tool]; return t&&key in t?t[key]:fallback; },
-    setPref(tool,key,val){ this.getPref(tool,'',null); prefCache[tool]=prefCache[tool]||{};
-      prefCache[tool][key]=val; try{ localStorage.setItem(PREF,JSON.stringify(prefCache)); }catch(e){} },
+    // read from the browser each time: another window may have changed them since
+    allPrefs(){ try{ return JSON.parse(localStorage.getItem(PREF))||{}; }catch(e){ return {}; } },
+    getPref(tool,key,fallback){ const t=this.allPrefs()[tool]; return t&&key in t?t[key]:fallback; },
+    setPref(tool,key,val){ const all=this.allPrefs(); (all[tool]=all[tool]||{})[key]=val; try{ localStorage.setItem(PREF,JSON.stringify(all)); }catch(e){} },
 
     // Exposed for tests + the module.exports guard below (pure, no side effects).
     mergeStatsDocs: mergeStatsDocs, _mergeRec: mergeRec, _mergeDayMaps: mergeDayMaps,

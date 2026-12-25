@@ -27,7 +27,7 @@ writes travel as SSE `client` events that the open page applies via `Stats`.
 | Resource Library | reference/resource-library.json | append only (dedup by URL) | add_resource |
 | **Coach memory** (durable notes about the student, auto-loaded into every request's system prompt) | student/coach-memory.md | read + write | update_memory (append/replace) |
 | **Repertoire queue** (song library; array order = priority; repertoire.html edits it via /api/repertoire; item `url` = source/tutorial, item `backingUrl` = backing track link; a section's `loops` are stretches of the lesson video, and a loop's `tab` is its timed tab as text, in the format at the top of `tools/phrase.js`) | student/repertoire.json | read + write (whole file) | read_file / write_file |
-| **Tone presets** (Tone Studio rigs; page edits via /api/tones; board state arrives as context.tone) | student/tone-presets.json | read + write (append on confirm) | read_file / write_file |
+| **Tone presets** (saved boards; the page adds and deletes one at a time via /api/tones) | student/tone-presets.json | read + add, once the student wants to keep it | read_file / save_tone |
 | **Sound identity** (My Sound page — target tone/style; page edits via /api/identity; page state arrives as context.identity) | student/sound-identity.json | read + write (statement/influences on approval) | read_file / write_file |
 | **Practice stats** (shared truth; every tool syncs its localStorage here via /api/stats so phone + desktop don't fork history) | student/practice-stats.json | **read only** — stats are EVIDENCE, never fabricated | read_file |
 | **Session log** (one record per sitting — duration, steps done vs planned, per-tool numbers, grade+note, coachSessionId → debrief; app-written via /api/sessions, upsert by id) | student/sessions.json | **read** for history; may **amend** a record's grade/note | read_file / write_file (grade/note only) |
@@ -68,6 +68,7 @@ drawer applies them through `Stats` and they persist in localStorage:
 | Control | Store | Agent tool | Applied as |
 |---|---|---|---|
 | Tool settings (metronome BPM, trainer modes…) | localStorage `toolPrefs` | set_pref(tool,key,value) | Stats.setPref |
+| **The board in Tone studio** (sent back on every page as `context.tone`; `tools/rig.js` says what a board is) | localStorage `toolPrefs` `tone.board`, the student's own kept in `tone.before` | open_tone_bench first, then set_tone_board (checked against gear.json, refused with reasons) | coach.js `act`, then `wsc:toneboard` in every open window; tone-studio.html shows it being built, or on the next visit |
 | Review queue (Tomorrow's bench) | localStorage `reviewQueue` | schedule_review(tool,key,note) | Stats.review.add (due tomorrow) |
 | Confirmations | localStorage `reviewQueue` + `practiceStats` | complete_review(tool,key,pass) | Stats.review.complete |
 | Practice stats | localStorage `practiceStats` (this device's live branch) — ALSO file-visible at student/practice-stats.json | read-only by design — stats are EVIDENCE; the agent never fabricates them | — |
